@@ -1,0 +1,14 @@
+home/.config/rclone/rclone.conf
+home/.tmux/plugins/
+home/.zsh/fzf-tab/
+home/.zsh/zsh-autosuggestions/
+home/.zsh/zsh-syntax-highlighting/
+
+__pycache__/
+
+
+# helix: the mode's theme, written by hypr/covert.sh
+home/.config/helix/themes/mode.toml
+
+# the portal config, written by hyprland.lua with the user's own home
+home/.config/hypr/xdph.conf

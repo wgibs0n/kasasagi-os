@@ -1,0 +1,577 @@
+#!/usr/bin/env bash
+# KASASAGI OS on Arch or Fedora 44+, as its own Hyprland session beside whatever desktop is already there.
+#   ./kasasagi install      packages, themes, fonts and configs; the existing ones are kept aside
+#     --entrench            also the login screen (SDDM) and boot splash (Plymouth); the ones in use come back on uninstall
+#   ./kasasagi uninstall    everything it added comes back out, the kept configs go back in place
+#   ./kasasagi packages     what it installs and where each comes from (changes nothing)
+# Run as your user (it asks for sudo for packages only). Everything it does is listed in
+# ~/.local/state/kasasagi/manifest; the package manager's output goes to install.log there.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/kasasagi"
+MANIFEST="$STATE/manifest"
+LOG="$STATE/install.log"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+BIN="$HOME/.local/bin"
+RICE="$CONF/kasasagi"
+
+# the rice's config folders and commands, linked from the checkout
+CONFIGS=(hypr quickshell kitty cava yazi satty fastfetch helix)
+COMMANDS=(bin/grimblast bin/snow bin/place home/.local/bin/qs-restart)
+# made while the desktop runs; removed on uninstall unless they were there before
+RUNTIME=("${XDG_STATE_HOME:-$HOME/.local/state}/quickshell" "${XDG_STATE_HOME:-$HOME/.local/state}/hypr"
+  "${XDG_CACHE_HOME:-$HOME/.cache}/quickshell" "${XDG_CACHE_HOME:-$HOME/.cache}/kasasagi"
+  "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf" "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf"
+  "${XDG_CACHE_HOME:-$HOME/.cache}/kdeglobals-replika" "${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig")
+# parent folders, outermost first: the ones made here go again on uninstall if nothing else moved in
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+DIRS=("$HOME/.local" "$DATA" "$DATA/icons" "$DATA/fonts" "$DATA/color-schemes" "$BIN" "$CONF" "$CONF/Kvantum"
+  "$CONF/systemd" "$CONF/systemd/user" "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_CACHE_HOME:-$HOME/.cache}")
+# Fedora: Hyprland and Quickshell come from these COPRs, and what they ship
+COPRS=(sdegler/hyprland errornointernet/quickshell)
+COPR_PKGS=(hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland hyprsunset hyprpicker satty quickshell)
+NEED_HYPRLAND=0.57
+NEED_QUICKSHELL=0.3.2
+# --entrench: the only system paths it makes, and so the only ones uninstall deletes
+SDDM_THEME=/usr/share/sddm/themes/replika
+SDDM_CONF=/etc/sddm.conf.d/zz-kasasagi.conf
+SPLASH_THEME=/usr/share/plymouth/themes/replika
+SPLASH_FONTS=/usr/local/share/fonts/kasasagi
+SPLASH_FEED=/etc/systemd/system/kasasagi-splash-feed.service
+HOOK_CONF=/etc/mkinitcpio.conf.d/kasasagi.conf
+DRACUT_MOD=/usr/lib/dracut/modules.d/99kasasagi-splash
+SYSNEW=("$SDDM_THEME" "$SDDM_CONF" "$SPLASH_THEME" "$SPLASH_FONTS" "$SPLASH_FEED" "$HOOK_CONF" "$DRACUT_MOD")
+ENTRENCH=0
+
+# ---------------------------------------------------------------- look: the DOS-setup banner and a progress bar
+if [[ "${COLORTERM:-}" == truecolor || "${COLORTERM:-}" == 24bit ]]; then
+  RED=$'\e[38;2;212;25;0m'; BLUE=$'\e[38;2;40;110;230m'; DIM=$'\e[38;2;126;127;124m'; WHITE=$'\e[1;38;2;235;235;235m'
+  BAR=$'\e[1;38;2;255;255;255;48;2;0;0;168m'; LQ="｢"; RQ="｣"; FULL="█"; EMPTY="░"; MAGPIE="鵲"
+else
+  RED=$'\e[1;31m'; BLUE=$'\e[1;34m'; DIM=$'\e[37m'; WHITE=$'\e[1;37m'; BAR=$'\e[1;37;44m'; LQ="["; RQ="]"; FULL="#"; EMPTY="-"; MAGPIE="KASASAGI"
+fi
+OFF=$'\e[0m'
+bar() { printf "%s %-74s %s\n" "$BAR" "$1" "$OFF"; }
+say() { printf "  %-11s %s\n" "$1" "$2"; }
+warn() { printf "\n  %sWARNING%s %s\n" "$RED" "$OFF" "$1"; echo "warning: $1" >> "$LOG"; }
+die() {
+  printf "\n  %sHALTED%s  %s\n" "$RED" "$OFF" "$1" >&2
+  # a half-done install is listed as far as it got
+  [ "${INSTALLING:-}" != 1 ] || printf "          ./kasasagi uninstall recalls what already went in.\n" >&2
+  echo >&2
+  exit 1
+}
+ask() { local a; read -r -p "  $1 " a; [[ "${a:-$2}" =~ ^[Yy] ]]; }
+
+banner() {
+  local version
+  version="$(git -C "$REPO" log --format=%s 2>/dev/null | grep -m1 -oE '^[0-9]+\.[0-9]+\.[0-9]+' || true)"
+  # no git, or a download without its history: the version share/version keeps
+  [ -n "$version" ] || version="$(cat "$REPO/share/version" 2>/dev/null || true)"
+  echo
+  bar "KASASAGI OS Setup"
+  printf "\n%s" "$RED"
+  cat <<'BANNER'
+ o   o      .oo .oPYo.      .oo .oPYo.      .oo .oPYo. o   .oPYo. .oPYo.
+ 8  .P     .P 8 8          .P 8 8          .P 8 8    8 8   8    8 8
+o8ob'     .P  8 `Yooo.    .P  8 `Yooo.    .P  8 8      8   8    8 `Yooo.
+ 8  `b   oPooo8     `8   oPooo8     `8   oPooo8 8   oo 8   8    8     `8
+ 8   8  .P    8      8  .P    8      8  .P    8 8    8 8   8    8      8
+ 8   8 .P     8 `YooP' .P     8 `YooP' .P     8 `YooP8 8   `YooP' `YooP'
+:..::....:::::..:.....:..:::::..:.....:..:::::..:....8 ..:::.....::.....:
+:::::::::::::::::::::::::::::::::::::::::::::::::::::8 ::::::::::::::::::
+:::::::::::::::::::::::::::::::::::::::::::::::::::::..::::::::::::::::::
+BANNER
+  printf "%s%s%72s%s\n\n" "$OFF" "$BLUE" "MADE BY DICHTUNG WERKE" "$OFF"
+  printf " %sThe KASASAGI OS Installation Program%s\n" "$WHITE" "$OFF"
+  printf " Version %s  %s%sSTATESIDE%s%s\n\n" "${version:-?}" "$RED" "$LQ" "$RQ" "$OFF"
+}
+
+# progress <percent> <label>: one line, redrawn in place
+progress() {
+  local n=$(( $1 * 40 / 100 )) full="" empty=""
+  for ((i = 0; i < n; i++)); do full+="$FULL"; done
+  for ((i = n; i < 40; i++)); do empty+="$EMPTY"; done
+  printf "\r  %s%s%s%s%s%s  %3d%%  %-28.28s" "$LQ" "$BLUE" "$full" "$DIM$empty" "$OFF" "$RQ" "$1" "$2"
+}
+
+# ---------------------------------------------------------------- the system
+DISTRO=""
+detect() {
+  [ "$(id -u)" -ne 0 ] || die "run it as yourself, not as root or with sudo. It asks for your password when the packages need it"
+  # shellcheck disable=SC1091
+  . "${KASASAGI_OS_RELEASE:-/etc/os-release}"   # override: tests only
+  case " ${ID:-} ${ID_LIKE:-} " in
+    *" arch "*) DISTRO=arch ;;
+    *" fedora "*)
+      [ "${VERSION_ID%%.*}" -ge 44 ] 2>/dev/null || die "Fedora 44 or newer only (this unit reports ${VERSION_ID:-?})"
+      DISTRO=fedora ;;
+    *) die "Arch and Fedora 44+ only. ${PRETTY_NAME:-This system} is not on the contract" ;;
+  esac
+  command -v sudo >/dev/null || die "no sudo on this unit, and the packages need it"
+}
+
+installed() {
+  case "$DISTRO" in
+    arch) pacman -Qq "$1" >/dev/null 2>&1 ;;
+    fedora) rpm -q "$1" >/dev/null 2>&1 ;;
+  esac
+}
+
+# pkgmgr <percent from> <percent to> <command...>: runs it into the log, the bar following its (n/N) count
+pkgmgr() {
+  local from=$1 to=$2 pid line n total label
+  shift 2
+  echo "\$ $*" >> "$LOG"
+  sudo -n "$@" >> "$LOG" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    line="$(grep -aoE '[([] *[0-9]+/[0-9]+[])] *[A-Za-z]* *[^ ]+' "$LOG" | tail -1 || true)"
+    if [[ "$line" =~ ([0-9]+)/([0-9]+)[^A-Za-z]*([A-Za-z]*)\ *([^ ]*) ]]; then
+      n=${BASH_REMATCH[1]} total=${BASH_REMATCH[2]} label="${BASH_REMATCH[3],,} ${BASH_REMATCH[4]}"
+      progress $(( from + (to - from) * n / total )) "$label"
+    fi
+    sleep 0.2
+  done
+  wait "$pid"
+}
+
+# have <a|b>: any of the alternatives is installed
+have() { local a; for a in ${1//|/ }; do installed "$a" && return 0; done; return 1; }
+
+# share/deps for this distro: ALL (each line's name, alternatives as written, purpose in PURPOSE) and MISSING (to
+# install: the first name of each line that isn't here)
+ALL=() MISSING=() PURPOSE=()
+read_deps() {
+  local col=1 line name file="${1:-$REPO/share/deps}"
+  [ "$DISTRO" = fedora ] && col=2
+  while read -r line; do
+    case "$line" in "" | "#"*) continue ;; esac
+    name="$(echo "$line" | awk -v c="$col" '{print $c}')"
+    [ "$name" = - ] && continue
+    ALL+=("$name")
+    PURPOSE+=("$(echo "$line" | awk '{$1 = $2 = ""; sub(/^ +/, ""); print}')")
+    have "$name" || MISSING+=("${name%%|*}")
+  done < "$file"
+}
+
+record() { printf '%s\t%s\n' "$1" "$2" >> "$MANIFEST"; }
+
+# ---------------------------------------------------------------- entrench: login screen and boot splash
+dm_now() { local u; u="$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)"; u="${u##*/}"; echo "${u%.service}"; }
+splash_now() { command -v plymouth-set-default-theme >/dev/null && plymouth-set-default-theme 2>/dev/null || true; }
+initramfs() {
+  case "$DISTRO" in
+    arch) sudo -n mkinitcpio -P ;;
+    fedora) sudo -n dracut -f --regenerate-all ;;
+  esac >> "$LOG" 2>&1
+}
+# put <file> <path>: a root-owned copy
+put() { sudo -n install -Dm644 "$1" "$2"; }
+
+# the login screen: SDDM in the Replika theme; another login manager is switched off (not stopped) until uninstall
+entrench_login() {
+  sudo -n cp -r "$REPO/share/sddm/replika" "$SDDM_THEME" && record sysnew "$SDDM_THEME"
+  [ -d /etc/sddm.conf.d ] || { sudo -n mkdir -p /etc/sddm.conf.d && record sysdir /etc/sddm.conf.d; }
+  record sysnew "$SDDM_CONF"
+  {
+    printf '[Theme]\nCurrent=replika\n'
+    # an SDDM already in use keeps its own display server; a new one gets a Wayland greeter on Weston, so it
+    # needs no X server (and a plain Wayland window: Fedora's SDDM asks the greeter for KWin's layer shell)
+    [ "$OLD_DM" = sddm ] || printf '\n[General]\nDisplayServer=wayland\nGreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=xdg-shell\n\n[Wayland]\nCompositorCommand=weston --shell=kiosk\n'
+  } | sudo -n tee "$SDDM_CONF" >/dev/null
+  if [ "$OLD_DM" != sddm ]; then
+    record dm "${OLD_DM:--}"
+    sudo -n systemctl enable --force sddm.service >> "$LOG" 2>&1 || warn "SDDM couldn't be switched on (see $LOG)"
+  fi
+  local t
+  t="$(systemctl get-default)"
+  if [ "$t" != graphical.target ]; then
+    record target "$t"
+    sudo -n systemctl set-default graphical.target >> "$LOG" 2>&1
+  fi
+}
+
+# the kernel line gets what the splash needs to show; each word added is recorded, so uninstall takes out only those
+kernel_args() {
+  local f w line found=0
+  if [ "$DISTRO" = fedora ]; then
+    line="$(sudo -n grubby --info=DEFAULT 2>/dev/null | sed -n 's/^args="\(.*\)"$/\1/p' || true)"
+    for w in rhgb quiet; do
+      [[ " $line " == *" $w "* ]] && continue
+      sudo -n grubby --update-kernel=ALL --args="$w" >> "$LOG" 2>&1 && record karg "grubby $w"
+    done
+    return 0
+  fi
+  # systemd-boot entries
+  while read -r f; do
+    found=1
+    line="$(sudo -n grep -m1 '^options' "$f" || true)"
+    for w in quiet splash; do
+      [[ " $line " == *" $w "* ]] && continue
+      sudo -n sed -i "/^options/ s/\$/ $w/" "$f" && record karg "$f $w"
+    done
+  done < <(sudo -n find /boot /efi -path '*/loader/entries/*.conf' 2>/dev/null | sort -u || true)
+  # GRUB
+  if [ -f /etc/default/grub ] && [ -f /boot/grub/grub.cfg ]; then
+    found=1
+    line="$(grep -m1 '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub || true)"
+    for w in quiet splash; do
+      [[ "$line " == *[\"\ ]"$w"[\"\ ]* ]] && continue
+      sudo -n sed -i "/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/\"\$/ $w\"/" /etc/default/grub && record karg "/etc/default/grub $w"
+    done
+    record grubcfg -
+    sudo -n grub-mkconfig -o /boot/grub/grub.cfg >> "$LOG" 2>&1 || warn "grub-mkconfig failed (see $LOG)"
+  fi
+  [ "$found" = 1 ] || warn "no systemd-boot or GRUB found: add 'quiet splash' to the kernel line yourself for the splash"
+}
+
+# the boot splash: Plymouth in the Replika theme, filled in for this machine
+entrench_splash() {
+  local tmp
+  tmp="$(mktemp -d)"
+  python3 "$REPO/share/plymouth/build.py" "$REPO/share/plymouth/replika" "$tmp" "$SPLASH_THEME" \
+    "$(cat "$REPO/share/version")" "$(findmnt -no SOURCE / | sed 's/\[.*//')" 2>> "$LOG" ||
+    { warn "the splash theme couldn't be built (see $LOG); boot splash skipped"; rm -rf "$tmp"; return; }
+  record sysnew "$SPLASH_THEME"
+  put "$tmp/replika.plymouth" "$SPLASH_THEME/replika.plymouth"
+  put "$tmp/replika.script" "$SPLASH_THEME/replika.script"
+  put "$REPO/home/.config/quickshell/icons/boot-logo.png" "$SPLASH_THEME/logo.png"
+  put "$REPO/home/.config/quickshell/icons/boot-title.png" "$SPLASH_THEME/title.png"
+  for f in "$REPO"/share/plymouth/replika/bracket-*.png; do put "$f" "$SPLASH_THEME/${f##*/}"; done
+  rm -rf "$tmp"
+  # the splash's pixel font, where the system (not just this user) finds it
+  record sysnew "$SPLASH_FONTS"
+  put "$DATA/fonts/kasasagi/unscii-16.otf" "$SPLASH_FONTS/unscii-16.otf" || true
+  sudo -n fc-cache -f >/dev/null 2>&1 || true
+
+  record splash "${OLD_SPLASH:--}"
+  sudo -n plymouth-set-default-theme replika >> "$LOG" 2>&1
+  # Arch: the plymouth hook, in a drop-in that adds it after udev or systemd in the system's own HOOKS
+  if [ "$DISTRO" = arch ] && ! (set +u; . /etc/mkinitcpio.conf; for f in /etc/mkinitcpio.conf.d/*.conf; do [ -f "$f" ] && . "$f"; done
+    [[ " ${HOOKS[*]} " == *" plymouth "* ]]); then
+    if [ -d /etc/mkinitcpio.conf.d ]; then
+      record sysnew "$HOOK_CONF"
+      printf '%s\n' '# added by ./kasasagi install --entrench; uninstall removes it' \
+        '_k=(); for _h in "${HOOKS[@]}"; do _k+=("$_h"); [[ $_h == udev || $_h == systemd ]] && _k+=(plymouth); done' \
+        'HOOKS=("${_k[@]}"); unset _k _h' | sudo -n tee "$HOOK_CONF" >/dev/null
+    else
+      warn "this mkinitcpio has no conf.d folder: add plymouth to HOOKS yourself for the splash"
+    fi
+  fi
+  # Fedora: dracut points the boot image's splash font at the system default whatever the theme asks; a module
+  # after plymouth's points it at unscii
+  if [ "$DISTRO" = fedora ]; then
+    record sysnew "$DRACUT_MOD"
+    sudo -n install -Dm755 "$REPO/share/plymouth/dracut-module-setup.sh" "$DRACUT_MOD/module-setup.sh"
+  fi
+  kernel_args
+  record sysnew "$SPLASH_FEED"
+  put "$REPO/share/plymouth/splash-feed.service" "$SPLASH_FEED"
+  sudo -n systemctl enable kasasagi-splash-feed.service >> "$LOG" 2>&1 || true
+
+  record initramfs -
+  initramfs && return
+  # a boot image that won't build is never left in place: back to the old splash, and build again
+  warn "the boot image didn't build with the splash (see $LOG); putting the old one back"
+  sudo -n rm -rf "$HOOK_CONF" "$DRACUT_MOD"
+  if [ -n "$OLD_SPLASH" ]; then sudo -n plymouth-set-default-theme "$OLD_SPLASH"; else sudo -n plymouth-set-default-theme --reset; fi >> "$LOG" 2>&1 || true
+  initramfs || die "the boot image doesn't build at all now: check '$LOG' and run 'sudo mkinitcpio -P' (Arch) or 'sudo dracut -f' (Fedora) before rebooting"
+}
+
+# ---------------------------------------------------------------- install
+install() {
+  detect
+  [ ! -e "$MANIFEST" ] || die "KASASAGI OS is already here (./kasasagi uninstall first)"
+  [ ! -e "$RICE" ] || die "$RICE already exists, and DW does not write over other people's things"
+  banner
+  printf " Field deployment. KASASAGI OS moves in beside your desktop, as a session of its own.\n"
+  printf " Nothing of yours is touched, and %s./kasasagi uninstall%s recalls every last piece.\n\n" "$WHITE" "$OFF"
+
+  read_deps
+  OLD_DM="" OLD_SPLASH=""
+  if [ "$ENTRENCH" = 1 ]; then
+    read_deps "$REPO/share/deps-entrench"
+    for p in "$SDDM_THEME" "$SPLASH_THEME"; do [ ! -e "$p" ] || die "$p already exists, and DW does not write over other people's things"; done
+    OLD_DM="$(dm_now)" OLD_SPLASH="$(splash_now)"
+  fi
+
+  local kept=()
+  for c in "${CONFIGS[@]}"; do [ -e "$CONF/$c" ] || [ -L "$CONF/$c" ] && kept+=("$c"); done
+
+  say REQUISITION "${#ALL[@]} packages · $(( ${#ALL[@]} - ${#MISSING[@]} )) on hand · ${#MISSING[@]} to procure (./kasasagi packages)"
+  say SUPPLIES "fonts, icons and cursors, into ~/.local/share"
+  [ "${#kept[@]}" -eq 0 ] || say STORAGE "your ${kept[*]} config moves to ~/.local/state/kasasagi/kept, back on uninstall"
+  [ "$DISTRO" = fedora ] && say SUPPLIERS "COPR ${COPRS[*]}"
+  if [ "$ENTRENCH" = 1 ]; then
+    if [ "$OLD_DM" = sddm ]; then say LOGIN "your SDDM, in the Replika theme"
+    else say LOGIN "SDDM in the Replika theme${OLD_DM:+ (your $OLD_DM is switched off until uninstall)}"; fi
+    say BOOT "Plymouth splash in Replika${OLD_SPLASH:+ (your $OLD_SPLASH comes back on uninstall)}"
+  fi
+  echo
+  local pkgs=("${MISSING[@]}")
+  ask "Authorize deployment? [Y/n]" y || die "stood down. Nothing was touched"
+  echo
+
+  local made=()
+  for d in "${DIRS[@]}"; do [ -d "$d" ] || made+=("$d"); done
+  mkdir -p "$STATE"
+  : > "$LOG"
+  : > "$MANIFEST"
+  INSTALLING=1
+  # anything that fails without its own message still says where it stopped
+  set -E
+  trap 'die "a step failed (line $LINENO; see $LOG)"' ERR
+  for d in "${made[@]}"; do record dir "$d"; done
+  sudo -v || die "sudo was refused. Noted"
+  # sudo stays fresh through a long download
+  while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done &
+  KEEPALIVE=$!
+  trap 'kill "$KEEPALIVE" 2>/dev/null' EXIT
+
+  # runtime files that aren't there yet are ours to remove later
+  for p in "${RUNTIME[@]}"; do [ -e "$p" ] || record path "$p"; done
+
+  # packages
+  progress 0 "procuring"
+  if [ "$DISTRO" = fedora ]; then
+    local ver repo swap=()
+    ver="$(. /etc/os-release; echo "${VERSION_ID%%.*}")"
+    for c in "${COPRS[@]}"; do
+      repo="/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:${c%/*}:${c#*/}.repo"
+      [ -e "$repo" ] && continue
+      curl -fsSL "https://copr.fedorainfracloud.org/coprs/$c/repo/fedora-$ver/${c%/*}-${c#*/}-fedora-$ver.repo" \
+        | sudo tee "$repo" >/dev/null || die "supplier COPR $c didn't answer"
+      record repo "$repo"
+    done
+    # COPR builds replace older ones already here (Fedora's own Quickshell is too old); uninstall puts Fedora's back
+    for p in "${COPR_PKGS[@]}"; do installed "$p" && swap+=("$p"); done
+    if [ "${#swap[@]}" -gt 0 ]; then
+      pkgmgr 0 6 dnf upgrade -y "${swap[@]}" || die "the upgrade fell through (see $LOG)"
+      for p in "${swap[@]}"; do record swap "$p"; done
+    fi
+    if [ "${#pkgs[@]}" -gt 0 ]; then
+      pkgmgr 6 60 dnf install -y "${pkgs[@]}" || die "the packages never arrived (see $LOG)"
+    fi
+  elif [ "${#pkgs[@]}" -gt 0 ]; then
+    pkgmgr 0 60 pacman -S --needed --noconfirm "${pkgs[@]}" ||
+      die "the packages never arrived (see $LOG; a full 'sudo pacman -Syu' first usually clears it)"
+  fi
+  for p in "${pkgs[@]}"; do installed "$p" && record pkg "$p"; done
+
+  # the versions the config is written for
+  local hv qv
+  hv="$(Hyprland --version 2>/dev/null | grep -m1 -oE '[0-9]+\.[0-9]+\.[0-9]+' || echo 0)"
+  qv="$(quickshell --version 2>/dev/null | grep -m1 -oE '[0-9]+\.[0-9]+\.[0-9]+' || echo 0)"
+  [ "$(printf '%s\n' "$NEED_HYPRLAND" "$hv" | sort -V | head -1)" = "$NEED_HYPRLAND" ] ||
+    die "Hyprland $hv is below spec ($NEED_HYPRLAND): update the system, uninstall, install again"
+  [ "$(printf '%s\n' "$NEED_QUICKSHELL" "$qv" | sort -V | head -1)" = "$NEED_QUICKSHELL" ] ||
+    die "Quickshell $qv is below spec ($NEED_QUICKSHELL)"
+
+  # themes, icons, fonts, cursors
+  progress 60 "unpacking supplies"
+  { "$REPO/share/assets.sh" 2>> "$LOG" | while read -r p; do record path "$p"; done; } ||
+    die "the fonts and icons never arrived (see $LOG)"
+
+  # configs: what's there moves into the state folder, the rice's are linked from the checkout
+  progress 75 "wiring configs"
+  mkdir -p "$STATE/kept" "$BIN" "$CONF/systemd/user"
+  for c in "${CONFIGS[@]}"; do
+    if [ -e "$CONF/$c" ] || [ -L "$CONF/$c" ]; then
+      mv "$CONF/$c" "$STATE/kept/$c"
+      record kept "$c"
+    fi
+    ln -s "$REPO/home/.config/$c" "$CONF/$c"
+    record path "$CONF/$c"
+  done
+  for c in "${COMMANDS[@]}"; do
+    [ -e "$BIN/${c##*/}" ] && continue
+    ln -s "$REPO/$c" "$BIN/${c##*/}"
+    record path "$BIN/${c##*/}"
+  done
+  ln -s "$REPO/share/signal-radio.service" "$CONF/systemd/user/signal-radio.service"
+  record path "$CONF/systemd/user/signal-radio.service"
+  systemctl --user daemon-reload 2>/dev/null || true
+
+  # the session's own settings (session.lua), read after the user's: KDE colours, Kvantum's theme
+  mkdir -p "$RICE/Kvantum"
+  record path "$RICE"
+  cat "$REPO/share/color-schemes/Replika.colors" "$REPO/share/kde/kdeglobals" > "$RICE/kdeglobals"
+  printf '[General]\ntheme=Replika\n' > "$RICE/Kvantum/kvantum.kvconfig"
+  ln -s "$REPO/share/session.lua" "$RICE/session.lua"
+
+  if [ "$ENTRENCH" = 1 ]; then
+    progress 85 "digging in: login"
+    entrench_login
+    progress 90 "digging in: boot splash"
+    entrench_splash
+  fi
+
+  progress 100 "deployed"
+  if [ "$ENTRENCH" = 1 ]; then
+    printf "\n\n  %sDeployed.%s Reboot and pick %sHyprland%s at the new login screen.\n" "$WHITE" "$OFF" "$WHITE" "$OFF"
+    printf "  Should the login screen ever fail: Ctrl+Alt+F3, log in, ./kasasagi uninstall.\n"
+  else
+    printf "\n\n  %sDeployed.%s Log out and pick %sHyprland%s at the login screen.\n" "$WHITE" "$OFF" "$WHITE" "$OFF"
+  fi
+  printf "  Super+F1 shows the keys. ./kasasagi uninstall recalls it all, no questions asked.\n\n"
+  printf "  %sWelcome back. %s is awake.%s\n\n" "$DIM" "$MAGPIE" "$OFF"
+}
+
+# ---------------------------------------------------------------- uninstall
+uninstall() {
+  detect
+  [ -e "$MANIFEST" ] || die "nothing here to recall (no $MANIFEST)"
+  banner
+  local kind val pkgs=() repos=() swaps=() kept=() paths=() dirs=() sysnew=() sysdirs=() kargs=() dm="" target="" splash="" initrd=0 grubcfg=0
+  while IFS=$'\t' read -r kind val; do
+    case "$kind" in
+      pkg) pkgs+=("$val") ;; repo) repos+=("$val") ;; swap) swaps+=("$val") ;;
+      kept) kept+=("$val") ;; path) paths+=("$val") ;; dir) dirs+=("$val") ;;
+      sysnew) sysnew+=("$val") ;; sysdir) sysdirs+=("$val") ;; karg) kargs+=("$val") ;;
+      dm) dm="$val" ;; target) target="$val" ;; splash) splash="$val" ;; initramfs) initrd=1 ;; grubcfg) grubcfg=1 ;;
+    esac
+  done < "$MANIFEST"
+  say RECALL "${#pkgs[@]} packages"
+  [ "${#kept[@]}" -eq 0 ] || say STORAGE "your ${kept[*]} config goes back in place"
+  [ "${#repos[@]}" -eq 0 ] || say SUPPLIERS "${#repos[@]} COPR dropped"
+  [ -z "$dm" ] || say LOGIN "$([ "$dm" = - ] && echo "SDDM switched off" || echo "back to your $dm") (from the next boot)"
+  [ -z "$splash" ] || say BOOT "$([ "$splash" = - ] && echo "the splash goes" || echo "back to your $splash splash")"
+  echo
+  [ "$(readlink "$CONF/hypr" 2>/dev/null)" != "$REPO/home/.config/hypr" ] || [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] ||
+    die "it won't take itself apart from the inside. Run this from your other desktop or a text console"
+  ask "Recall KASASAGI OS? [y/N]" n || die "stood down. Nothing was touched"
+  echo
+  sudo -v || die "sudo was refused. Noted"
+  systemctl --user stop signal-radio 2>/dev/null || true
+  echo "--- uninstall $(date)" >> "$LOG"
+
+  # files first, newest first, then the kept configs back
+  progress 0 "recalling files"
+  local i
+  for ((i = ${#paths[@]} - 1; i >= 0; i--)); do
+    case "${paths[i]}" in "$HOME"/?*) ;; *) continue ;; esac   # only ever inside the home folder
+    [ -L "${paths[i]}" ] || chmod -R u+w "${paths[i]}" 2>/dev/null || true
+    rm -rf "${paths[i]}"
+  done
+  for c in "${kept[@]}"; do
+    [ -e "$CONF/$c" ] || [ -L "$CONF/$c" ] || mv "$STATE/kept/$c" "$CONF/$c"
+  done
+  systemctl --user daemon-reload 2>/dev/null || true
+
+  # --entrench: the login manager, boot target, splash and kernel line as they were; never stops a running login
+  # screen (the next boot gets the old one)
+  if [ -n "$dm" ]; then
+    if [ "$dm" = - ]; then sudo -n systemctl disable sddm.service; else sudo -n systemctl enable --force "$dm.service"; fi >> "$LOG" 2>&1 || true
+  fi
+  [ -z "$target" ] || sudo -n systemctl set-default "$target" >> "$LOG" 2>&1 || true
+  if [ -n "$splash" ] && command -v plymouth-set-default-theme >/dev/null; then
+    if [ "$splash" = - ]; then sudo -n plymouth-set-default-theme --reset; else sudo -n plymouth-set-default-theme "$splash"; fi >> "$LOG" 2>&1 || true
+  fi
+  local f w
+  for val in "${kargs[@]}"; do
+    f="${val% *}" w="${val##* }"
+    if [ "$f" = grubby ]; then sudo -n grubby --update-kernel=ALL --remove-args="$w" >> "$LOG" 2>&1 || true
+    else sudo -n sed -i -E "/^(options|GRUB_CMDLINE_LINUX_DEFAULT=)/ s/ $w( |\"|\$)/\1/" "$f" || true; fi
+  done
+  [ "$grubcfg" = 0 ] || sudo -n grub-mkconfig -o /boot/grub/grub.cfg >> "$LOG" 2>&1 || true
+  for val in "${sysnew[@]}"; do
+    [[ " ${SYSNEW[*]} " == *" $val "* ]] || continue   # only ever the paths it makes
+    [ "$val" != "$SPLASH_FEED" ] || sudo -n systemctl disable kasasagi-splash-feed.service >> "$LOG" 2>&1 || true
+    sudo -n rm -rf "$val"
+  done
+  for val in "${sysdirs[@]}"; do [ "$val" != /etc/sddm.conf.d ] || sudo -n rmdir "$val" 2>/dev/null || true; done
+
+  # packages one by one, so one that other software now needs stays and the rest still go; a few passes, since
+  # ours can need each other
+  local left=("${pkgs[@]}") n
+  for _ in 1 2 3; do
+    local todo=("${left[@]}")
+    left=()
+    n=0
+    for p in "${todo[@]}"; do
+      n=$((n + 1))
+      progress $(( 20 + 70 * n / ${#todo[@]} )) "recalling $p"
+      installed "$p" || continue
+      case "$DISTRO" in
+        arch) sudo -n pacman -Rns --noconfirm "$p" >> "$LOG" 2>&1 || left+=("$p") ;;
+        fedora) sudo -n dnf remove -y "$p" >> "$LOG" 2>&1 || left+=("$p") ;;
+      esac
+    done
+    [ "${#left[@]}" -gt 0 ] || break
+  done
+  if [ "${#repos[@]}" -gt 0 ]; then
+    sudo rm -f "${repos[@]}"
+    [ "${#swaps[@]}" -eq 0 ] || sudo dnf distro-sync -y "${swaps[@]}" >> "$LOG" 2>&1 || true
+  fi
+  # the boot image, rebuilt without the splash (or with the old one)
+  if [ "$initrd" = 1 ]; then
+    progress 95 "rebuilding the boot image"
+    initramfs || printf "\n  %sWARNING%s the boot image didn't rebuild: run 'sudo mkinitcpio -P' (Arch) or 'sudo dracut -f' (Fedora)\n" "$RED" "$OFF"
+  fi
+
+  progress 100 "recalled"
+  printf "\n\n  %sRecalled.%s" "$WHITE" "$OFF"
+  [ "${#left[@]}" -eq 0 ] || printf " Left behind, other software leans on them: %s." "${left[*]}"
+  # apps that were open still hold the fonts that just went: a fresh login reloads them. Only a font cache that was
+  # there before is refreshed (one made by the install went with the rest)
+  [ ! -d "${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig" ] || ! command -v fc-cache >/dev/null || fc-cache -f >/dev/null 2>&1 || true
+  printf "\n  Log out and back in, so open apps let go of the fonts.\n"
+  printf "  This checkout (%s) can go too.\n\n" "$REPO"
+  printf "  %sDICHTUNG WERKE · unit returned to civilian use · contract closed · no refunds%s\n\n" "$BLUE" "$OFF"
+  rm -rf "$STATE"
+  for ((i = ${#dirs[@]} - 1; i >= 0; i--)); do rmdir "${dirs[i]}" 2>/dev/null || true; done
+}
+
+# ---------------------------------------------------------------- packages
+packages() {
+  detect
+  read_deps
+  local base=${#ALL[@]}
+  read_deps "$REPO/share/deps-entrench"
+  local i name src first
+  declare -A repo=()
+  if [ "$DISTRO" = arch ]; then
+    # each one's repository, from pacman's sync database
+    local firsts=()
+    for name in "${ALL[@]}"; do firsts+=("${name%%|*}"); done
+    while read -r name src; do repo[$name]="$src"; done < <(pacman -Si "${firsts[@]}" 2>/dev/null |
+      awk -F': *' '/^Repository/ {r = $2} /^Name/ {print $2, r}')
+  fi
+  echo
+  say REQUISITION "${#ALL[@]} packages · $(( ${#ALL[@]} - ${#MISSING[@]} )) on hand (·) · ${#MISSING[@]} to procure (+)"
+  echo
+  for i in "${!ALL[@]}"; do
+    [ "$i" != "$base" ] || printf "\n  with --entrench, for the login screen and boot splash:\n"
+    name="${ALL[i]}" first="${ALL[i]%%|*}"
+    if [ "$DISTRO" = arch ]; then src="${repo[$first]:-?}"
+    elif [ "$first" = quickshell ]; then src="COPR errornointernet/quickshell"
+    elif [[ " ${COPR_PKGS[*]} " == *" $first "* ]]; then src="COPR sdegler/hyprland"
+    else src="Fedora"; fi
+    printf "  %s %-28s %-32s %s\n" "$(have "$name" && echo "·" || echo "+")" "$name" "$src" "${PURPOSE[i]}"
+  done
+  echo
+  say SUPPLIES "into ~/.local/share, pinned and checked by sha256 (share/assets.sh):"
+  grep -oE 'https?://[^ ]+' "$REPO/share/assets.sh" | sed 's/^/              /'
+  say "IN THE KIT" "grimblast, from github.com/hyprwm/contrib (MIT), in bin/"
+  echo
+}
+
+usage() {
+  printf "\n %sKASASAGI OS%s field kit · %sDICHTUNG WERKE%s\n\n" "$RED" "$OFF" "$BLUE" "$OFF"
+  printf "  ./kasasagi install      deploy: packages, themes, fonts, configs (yours go into storage)\n"
+  printf "    --entrench            dig in deeper: the login screen and boot splash too (yours come back on recall)\n"
+  printf "  ./kasasagi uninstall    recall: all of it back out, your configs back in place\n"
+  printf "  ./kasasagi packages     the requisition list and its suppliers (changes nothing)\n\n"
+  printf "  Run it as your user. Every move is logged in ~/.local/state/kasasagi/manifest.\n\n"
+}
+
+case "${1:-}" in
+  install)
+    case "${2:-}" in "") ;; --entrench) ENTRENCH=1 ;; *) usage; exit 1 ;; esac
+    install ;;
+  packages) packages ;;
+  uninstall) uninstall ;;
+  *) usage; exit 1 ;;
+esac
