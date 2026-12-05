@@ -1,0 +1,27 @@
+# What a machine tells the OS about itself (set in its machine.nix).
+{ config, lib, ... }:
+
+{
+  options.kasasagi = {
+    user = lib.mkOption {
+      type = lib.types.str;
+      description = "The desktop's user.";
+    };
+    fullName = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "The user's full name.";
+    };
+    dotfiles = lib.mkOption {
+      type = lib.types.str;
+      default = "/home/${config.kasasagi.user}/kobo/dotfiles";
+      defaultText = lib.literalExpression ''"/home/''${config.kasasagi.user}/kobo/dotfiles"'';
+      description = "The dotfiles checkout.";
+    };
+    hwspec = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "A /proc snapshot for the boot splash (hwspec.sh).";
+    };
+  };
+}

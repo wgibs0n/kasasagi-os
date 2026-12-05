@@ -1,0 +1,2 @@
+# zsh writes its completion cache next to the rc it starts from
+.zcompdump*

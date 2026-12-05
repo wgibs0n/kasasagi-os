@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Replika
+Description=Boot screen with the live systemd unit log, in the shell's palette
+ModuleName=script
+
+[script]
+ImageDir=@out@/share/plymouth/themes/replika
+ScriptFile=@out@/share/plymouth/themes/replika/replika.script

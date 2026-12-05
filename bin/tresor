@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# tresor (German for "safe"): tar the ssh keys, ~/.justfile and the zsh history, nothing else.
+#
+#   tresor [output.tar.gz]     default: ~/Nextcloud/lstr/tresor-<date>.tar.gz, or ~/ if that folder is missing
+#
+# Restore with: tar -xzf tresor-*.tar.gz -C ~
+set -euo pipefail
+
+cat <<'ART'
+  _____ ____  _____ ____   ___  ____
+ |_   _|  _ \| ____/ ___| / _ \|  _ \
+   | | | |_) |  _| \___ \| | | | |_) |
+   | | |  _ <| |___ ___) | |_| |  _ <
+   |_| |_| \_\_____|____/ \___/|_| \_\
+ART
+
+dest="$HOME/Nextcloud/lstr"
+[ -d "$dest" ] || dest="$HOME"
+out="${1:-$dest/tresor-$(date +%Y%m%d-%H%M%S).tar.gz}"
+cd "$HOME"
+
+paths=()
+for p in .ssh .justfile .zsh_history; do
+  if [ -e "$p" ]; then paths+=("$p"); else echo "tresor: skipping $p (not found)" >&2; fi
+done
+[ ${#paths[@]} -gt 0 ] || { echo "tresor: nothing to back up" >&2; exit 1; }
+
+case "$out" in /*) ;; *) out="$OLDPWD/$out" ;; esac
+umask 077
+tar --exclude=.ssh/agent -czf "$out" "${paths[@]}"
+echo "tresor: wrote $out (${paths[*]})"

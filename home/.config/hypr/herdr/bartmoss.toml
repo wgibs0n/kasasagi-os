@@ -1,0 +1,26 @@
+# herdr in bartmoss (herdr-theme.sh adds it to base.toml): ONO-SENDAI CYBERSPACE 7, the matrix as seen through
+# Case's deck in Neuromancer. Blue-black void, electric blue lattice, cyan for the live trace, violet ICE, hot red for
+# black ICE.
+[theme]
+name = "catppuccin"
+
+[theme.custom]
+panel_bg = "#02040a"
+sidebar_bg = "#040814"
+surface_dim = "#060b1a"
+surface0 = "#0a1226"
+surface1 = "#13204a"
+active_row_bg = "#0e1a3c"
+selection_bg = "#1c2f6e"
+overlay0 = "#2a3f80"
+overlay1 = "#3d58a8"
+subtext0 = "#7f9ad8"
+text = "#d8e6ff"
+accent = "#3fd8ff"
+green = "#4ef0b0"
+teal = "#3fd8ff"
+blue = "#4f7dff"
+yellow = "#e8d36a"
+peach = "#ff9a4a"
+mauve = "#a77bff"
+red = "#ff3355"

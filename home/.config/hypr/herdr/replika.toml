@@ -1,0 +1,25 @@
+# herdr in Replika (herdr-theme.sh adds it to base.toml): the desktop palette, black, white and red; grey blocks,
+# the active item red, cyan for live, yellow for danger.
+[theme]
+name = "catppuccin"
+
+[theme.custom]
+panel_bg = "#151515"
+sidebar_bg = "#101010"
+surface_dim = "#121212"
+surface0 = "#1b1b1b"
+surface1 = "#2a2a2a"
+active_row_bg = "#242424"
+selection_bg = "#4a4a4a"
+overlay0 = "#4a4a4a"
+overlay1 = "#7e7f7c"
+subtext0 = "#bdbcb4"
+text = "#ffffff"
+accent = "#ff2a0d"
+green = "#7fbf7f"
+teal = "#02b9ec"
+blue = "#4a9fd0"
+yellow = "#f0d22a"
+peach = "#ff8a3d"
+mauve = "#c06c9c"
+red = "#ff4a33"

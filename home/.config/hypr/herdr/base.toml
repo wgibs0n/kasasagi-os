@@ -1,0 +1,47 @@
+onboarding = false
+
+# Keys follow ~/.tmux.conf (prefix layer) and hyprland.lua (direct ctrl+alt layer, Super's shapes one modifier over).
+# ctrl+alt+d / enter / t belong to kitty; keep them free.
+[keys]
+prefix = "ctrl+a"
+help = ["prefix+?", "prefix+f1"]
+
+# panes: tmux splits (- stacked, _ side by side), hjkl focus, HJKL resize, x kills
+split_horizontal = "prefix+minus"
+split_vertical = "prefix+_"
+focus_pane_left = ["prefix+h", "ctrl+alt+h"]
+focus_pane_down = ["prefix+j", "ctrl+alt+j"]
+focus_pane_up = ["prefix+k", "ctrl+alt+k"]
+focus_pane_right = ["prefix+l", "ctrl+alt+l"]
+resize_pane_left = "prefix+shift+h"
+resize_pane_down = "prefix+shift+j"
+resize_pane_up = "prefix+shift+k"
+resize_pane_right = "prefix+shift+l"
+# swap like Hyprland's Super+Shift+hjkl move
+swap_pane_left = "ctrl+alt+shift+h"
+swap_pane_down = "ctrl+alt+shift+j"
+swap_pane_up = "ctrl+alt+shift+k"
+swap_pane_right = "ctrl+alt+shift+l"
+zoom = ["prefix+z", "prefix+f", "ctrl+alt+f"]
+last_pane = "prefix+tab"
+cycle_pane_next = "prefix+space"
+cycle_pane_previous = "prefix+shift+space"
+copy_mode = ["prefix+[", "prefix+enter"]
+
+# tabs = tmux windows / Hyprland workspaces
+switch_tab = ["prefix+1..9", "ctrl+alt+1..9"]
+previous_tab = ["prefix+p", "prefix+shift+tab", "shift+left", "ctrl+alt+comma"]
+next_tab = ["prefix+n", "shift+right", "ctrl+alt+period"]
+
+# workspaces stack in the sidebar: up / down
+previous_workspace = "ctrl+alt+up"
+next_workspace = "ctrl+alt+down"
+
+# drop-down shell, like Hyprland's Super+Z scratch terminal
+[[keys.command]]
+key = "prefix+t"
+type = "popup"
+command = "exec \"${SHELL:-sh}\""
+description = "scratch terminal"
+width = "90%"
+height = "50%"

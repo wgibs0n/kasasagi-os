@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""ops: a devops shell per environment, each with its own gcloud login / project and its own cluster contexts.
+
+  ops enter <env>   a shell scoped to <env>: CLOUDSDK_CONFIG=~/.config/gcloud-<env> (and GOOGLE_APPLICATION_CREDENTIALS
+                    to its application-default creds, for sops / tofu), KUBECONFIG=~/.kube/config-<env>
+  ops list          the environments (the gcloud config dirs), and the account + project each one holds
+
+<env> is a short name (prod, staging, ...). The dirs are made on first `enter`; the first time into a new one, run
+`gcloud auth login`. Two shells in different environments run side by side and never cross accounts or projects.
+"""
+import argparse
+import configparser
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+FLAKE = Path(__file__).resolve().parent.parent / "devops"
+GCLOUD = Path.home() / ".config"   # the gcloud-<env> config dirs live here, beside the default ~/.config/gcloud
+KUBE = Path.home() / ".kube"       # the config-<env> kubeconfigs live here
+NAME = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
+
+
+def env_dir(name):
+    return GCLOUD / f"gcloud-{name}"
+
+
+def kube_file(name):
+    return KUBE / f"config-{name}"
+
+
+def environments():
+    return sorted(p.name[len("gcloud-"):] for p in GCLOUD.glob("gcloud-*") if p.is_dir())
+
+
+# the active gcloud configuration's account and project, read from the config dir's own files (no gcloud on PATH needed)
+def account_project(cfg):
+    try:
+        active = (cfg / "active_config").read_text().strip() or "default"
+    except OSError:
+        active = "default"
+    f = cfg / "configurations" / f"config_{active}"
+    cp = configparser.ConfigParser()
+    try:
+        cp.read(f)
+    except (OSError, configparser.Error):
+        return "", ""
+    if not cp.has_section("core"):
+        return "", ""
+    return cp.get("core", "account", fallback=""), cp.get("core", "project", fallback="")
+
+
+def cmd_enter(a):
+    if not NAME.match(a.env):
+        sys.exit("ops: an environment name is lowercase letters, digits, . _ - (it names a config dir)")
+    cfg = env_dir(a.env)
+    cfg.mkdir(mode=0o700, parents=True, exist_ok=True)
+    KUBE.mkdir(mode=0o700, exist_ok=True)
+    env = dict(
+        os.environ,
+        OPS_ENV=a.env,
+        CLOUDSDK_CONFIG=str(cfg),
+        # the environment's application-default creds for everything that isn't gcloud: sops, Terraform / tofu and
+        # other Go and client-library tools only look at this or the fixed ~/.config/gcloud, never CLOUDSDK_CONFIG, so
+        # without it they'd quietly use (or fail on) the default login instead of this environment's
+        GOOGLE_APPLICATION_CREDENTIALS=str(cfg / "application_default_credentials.json"),
+        KUBECONFIG=str(kube_file(a.env)),
+        ZDOTDIR=str(FLAKE / "zsh"),   # the prompt's OPS tag (devops/zsh/.zshrc sources ~/.zshrc first)
+    )
+    inner = f"nix develop {shlex.quote(str(FLAKE))}#default -c zsh -i"
+    acct, _ = account_project(cfg)
+    if not acct:
+        print(f"ops: {a.env} is new — run `gcloud auth login` once inside")
+    print(f"ops: {a.env}  (gcloud config: {cfg})")
+    subprocess.run(["sh", "-c", inner], env=env)
+    print(f"ops: left {a.env}")
+
+
+def cmd_list(a):
+    envs = environments()
+    if not envs:
+        sys.exit("ops: no environments yet (ops enter <env>)")
+    for e in envs:
+        acct, proj = account_project(env_dir(e))
+        print(f"{e:12} {acct or '-':32} {proj or '-'}")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="ops", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("enter", help="enter a devops shell scoped to <env>")
+    e.add_argument("env")
+    e.set_defaults(fn=cmd_enter)
+    ls = sub.add_parser("list", help="the environments and their account / project")
+    ls.set_defaults(fn=cmd_list)
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()
