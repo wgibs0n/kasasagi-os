@@ -16,16 +16,7 @@ layout(std140, binding = 0) uniform buf {
     float scale;
     float heavy;
     float band;     // the bar's height in px: the wall at half strength there, fading back in under it
-    vec4 r0; vec4 r1; vec4 r2; vec4 r3; vec4 r4; vec4 r5;   // the bar's islands (x, y, w, h): a clear space round each
 };
-
-// px from a rectangle's edge (negative inside); far away for an unused one
-float boxDist(vec2 p, vec4 r) {
-    if (r.z <= 0.0)
-        return 1e5;
-    vec2 d = abs(p - (r.xy + r.zw * 0.5)) - r.zw * 0.5;
-    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
-}
 
 float hash(vec2 c) {
     return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453);
@@ -79,16 +70,10 @@ void main() {
         if (y < rowH * 0.7 && abs(lx - cx) < 0.5)
             ink = 0.9;
     }
-    // kept off the bar: half strength in its strip (back to full just under it), and nearly gone in a soft space
-    // round each island
-    vec2 px = qt_TexCoord0 * size;
+    // kept off the bar: half strength in its strip, back to full just under it
     float keep = 1.0;
-    if (band > 0.0) {
-        keep = mix(0.5, 1.0, smoothstep(band, band + 14.0, px.y));
-        float d = min(min(min(boxDist(px, r0), boxDist(px, r1)), min(boxDist(px, r2), boxDist(px, r3))),
-                      min(boxDist(px, r4), boxDist(px, r5)));
-        keep *= mix(0.06, 1.0, smoothstep(2.0, 20.0, d));
-    }
+    if (band > 0.0)
+        keep = mix(0.5, 1.0, smoothstep(band, band + 14.0, qt_TexCoord0.y * size.y));
     float a = ink * color.a * keep;
     fragColor = vec4(color.rgb * a, a) * qt_Opacity;
 }

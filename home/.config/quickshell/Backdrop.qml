@@ -5,7 +5,8 @@ import Quickshell.Wayland
 
 // The desktop background, one per screen. Replika: the day's glaciated range as a point cloud (Survey.qml,
 // pointcloud/) under its live weather, six crosses and the title block. bartmoss: an isometric city district
-// (netmap/, tools/isomap.py) with traffic driven by network throughput. Covert: CovertBackdrop.qml.
+// (netmap/, tools/isomap.py) with traffic driven by network throughput. Covert: CovertBackdrop.qml. Each layer has an
+// alternate (`backdrop alt`): its logo on the plain ground, Replika's Penrose, bartmoss's Ono-Sendai (logos/).
 // A workspace with windows fades the sheet to bare charcoal; radio stations can add weather behind windows.
 Scope {
     id: root
@@ -37,6 +38,19 @@ Scope {
         onLoaded: root.bare = text().trim() === "1"
         onLoadFailed: root.bare = false
     }
+    // Super+Ctrl+S (`qs ipc call backdrop alt`) puts the layer's logo on the plain ground: Replika's Penrose,
+    // bartmoss's Ono-Sendai (tools/logos.py). Saved in ~/.local/state/quickshell/backdrop-alt, which every screen follows
+    property bool alt: false
+    FileView {
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.alt = text().trim() === "1"
+        onLoadFailed: root.alt = false
+    }
+    // the logo shown, "" when this layer shows its map or range (covert has no alternate)
+    readonly property string emblem: !alt || Theme.mode === "covert" ? "" : Theme.ice ? "ono-sendai" : "penrose"
 
     // pointcloud/<id>.json: the whiteout thickens toward this horizon
     property var cloudInfo: null
@@ -78,8 +92,8 @@ Scope {
         Behavior on sheet {
             NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
         }
-        // overlays fold away like a tube switching off (0 shown .. 1 off)
-        property real fold: root.bare ? 1 : 0
+        // overlays fold away like a tube switching off (0 shown .. 1 off); a logo is the whole cover, so the data sheet goes
+        property real fold: root.bare || root.emblem ? 1 : 0
         Behavior on fold {
             NumberAnimation { duration: 520; easing.type: Easing.InOutQuad }
         }
@@ -138,7 +152,7 @@ Scope {
             id: streetMist
             anchors.fill: parent
             visible: Theme.ice && root.isomap !== null && opacity > 0
-            opacity: win.sheet
+            opacity: win.sheet * (root.emblem ? 0 : 1)
             property real time: 0
             readonly property vector2d size: Qt.vector2d(width, height)
             readonly property color color: Qt.rgba(0.44, 0.5, 0.68, 0.32)
@@ -202,7 +216,7 @@ Scope {
             id: traffic
             anchors.fill: parent
             visible: Theme.ice && roadMap.roads.length > 0 && opacity > 0
-            opacity: win.sheet
+            opacity: win.sheet * (root.emblem ? 0 : 1)
             property variant roads: roadTex
             property real time: 0
             property real speed: 0.5
@@ -247,7 +261,10 @@ Scope {
         ShaderEffect {
             id: cloudFx
             anchors.fill: parent
-            opacity: win.sheet
+            opacity: win.sheet * (root.emblem ? 0 : 1)
+            Behavior on opacity {
+                NumberAnimation { duration: 400 }
+            }
             visible: cloud.visible && opacity > 0
             readonly property bool live: visible && opacity > 0.5
             property variant source: ShaderEffectSource {
@@ -336,7 +353,10 @@ Scope {
                 y: Math.round((fieldTop + fieldEnd) / 2 + (Math.floor(index / 3) - 0.5) * (fieldEnd - fieldTop) * 0.6) - arm
                 width: arm * 2 + 2
                 height: arm * 2 + 2
-                opacity: 0.85
+                opacity: root.emblem ? 0 : 0.85
+                Behavior on opacity {
+                    NumberAnimation { duration: 400 }
+                }
                 Rectangle {
                     x: 0
                     y: mark.arm
@@ -360,7 +380,10 @@ Scope {
             id: city
             anchors.fill: parent
             // kept on the scene so it's painted before it's needed
-            opacity: Theme.ice ? win.sheet : 0
+            opacity: Theme.ice ? win.sheet * (root.emblem ? 0 : 1) : 0
+            Behavior on opacity {
+                NumberAnimation { duration: 400 }
+            }
             renderStrategy: Canvas.Threaded
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
@@ -570,6 +593,98 @@ Scope {
             }
         }
 
+        // the alternate: a logo on the plain ground, drawn by a tube (shaders/crt.frag) that warms up when it appears
+        // and collapses to a line when it goes
+        Item {
+            id: emblem
+            // the logo is about 40% of the screen's height, as on the 4:3 monitor of the film still it comes from; the
+            // pixel logo (Penrose) in whole blocks, so none is wider than its neighbours
+            readonly property real fitH: Math.min(win.height * 0.42, win.width * 0.3 / Math.max(0.2, aspect))
+            readonly property int blocks: name === "penrose" ? emblemImg.implicitHeight : 0
+            readonly property real logoH: blocks ? blocks * Math.max(1, Math.round(fitH / blocks)) : fitH
+            readonly property real aspect: emblemImg.implicitHeight > 0 ? emblemImg.implicitWidth / emblemImg.implicitHeight : 1
+            readonly property real pad: 1.3
+            // keeps the last logo while it collapses
+            property string name: "penrose"
+            // 0 off, 0.004 a line, 1 on
+            property real pwr: 0
+            visible: pwr > 0 && win.sheet > 0
+            opacity: win.sheet
+            width: Math.round(logoH * aspect * pad)
+            height: Math.round(logoH * pad)
+            x: Math.round((win.width - width) / 2)
+            // on a multiple of three, so its scanlines sit with the backdrop's own
+            y: Math.round((win.height - height) / 2 / 3) * 3
+            transform: Scale {
+                origin.x: emblem.width / 2
+                origin.y: emblem.height / 2
+                yScale: Math.max(0.004, emblem.pwr)
+            }
+            Connections {
+                target: root
+                function onEmblemChanged() {
+                    if (root.emblem) {
+                        emblem.name = root.emblem;
+                        emblemOff.stop();
+                        emblemOn.restart();
+                    } else {
+                        emblemOn.stop();
+                        emblemOff.restart();
+                    }
+                }
+            }
+            SequentialAnimation {
+                id: emblemOn
+                // the map and the range fade first
+                PauseAnimation { duration: 260 }
+                NumberAnimation { target: emblem; property: "pwr"; to: 0.004; duration: 1 }
+                PauseAnimation { duration: 90 }
+                NumberAnimation { target: emblem; property: "pwr"; to: 1; duration: 340; easing.type: Easing.OutCubic }
+            }
+            SequentialAnimation {
+                id: emblemOff
+                NumberAnimation { target: emblem; property: "pwr"; to: 0.004; duration: 240; easing.type: Easing.InCubic }
+                PauseAnimation { duration: 80 }
+                NumberAnimation { target: emblem; property: "pwr"; to: 0; duration: 1 }
+            }
+            Image {
+                id: emblemImg
+                visible: false
+                x: (emblem.width - width) / 2
+                y: (emblem.height - height) / 2
+                width: emblem.logoH * emblem.aspect
+                height: emblem.logoH
+                source: Qt.resolvedUrl("logos/" + emblem.name + ".png")
+                fillMode: Image.PreserveAspectFit
+                // the pixel logo as it is, scaled by whole blocks without smoothing
+                smooth: emblem.name !== "penrose"
+                mipmap: emblem.name !== "penrose"
+                asynchronous: true
+                sourceSize.height: emblem.name === "penrose" ? 0 : Math.min(2048, Math.ceil(win.height * 0.42 * win.devicePixelRatio))
+            }
+            ShaderEffect {
+                id: crtFx
+                anchors.fill: parent
+                readonly property vector2d size: Qt.vector2d(width, height)
+                readonly property real pad: emblem.pad
+                property real t: 0
+                readonly property real pwr: emblem.pwr
+                readonly property real row0: emblem.y % 3
+                property variant source: ShaderEffectSource {
+                    sourceItem: emblemImg
+                    hideSource: true
+                    sourceRect: Qt.rect(0, 0, emblemImg.width, emblemImg.height)
+                }
+                fragmentShader: Qt.resolvedUrl("shaders/crt.frag.qsb")
+                Timer {
+                    running: emblem.visible
+                    repeat: true
+                    interval: 100
+                    onTriggered: crtFx.t = (Date.now() / 1000) % 3600
+                }
+            }
+        }
+
         Canvas {
             id: scan
             visible: Theme.mode !== "covert"   // covert has its own desktop (CovertBackdrop.qml)
@@ -620,16 +735,8 @@ Scope {
                 property real slant: 0
                 property real scale: 0.3
                 property real heavy: 0
-                // px of bar strip: half strength there, cleared round each island (BarRects)
+                // px of bar strip: half strength there (stone)
                 property real band: 0
-                readonly property var isles: BarRects.list(root.modelData.name)
-                readonly property var rect: i => isles[i] ? Qt.vector4d(isles[i][0], isles[i][1], isles[i][2], isles[i][3]) : Qt.vector4d(0, 0, 0, 0)
-                property vector4d r0: rect(0)
-                property vector4d r1: rect(1)
-                property vector4d r2: rect(2)
-                property vector4d r3: rect(3)
-                property vector4d r4: rect(4)
-                property vector4d r5: rect(5)
                 // 0: a still picture, drawn once
                 property real speed: 1
                 FrameAnimation {
@@ -713,16 +820,19 @@ Scope {
                     return [["MODE", "BLACK ICE"], ["UPLINK", tunnel.toUpperCase()], ["STATE", ServerMode.on ? "OVERCLOCK" : "GHOSTED"]];
                 }
                 const sh = Survey.sheet;
-                return [["STANDORT", sh ? sh.name : "--"], ["WETTER", Survey.weather + "  " + Survey.temperature],
+                return [["STANDORT", sh ? sh.name : "--"], ["WETTER", Survey.weather], ["TEMPERATUR", Survey.temperature],
                     ["WIND", Survey.windSpeed], ["NEUSCHNEE", Survey.freshSnow]];
             }
             readonly property var sysCells: {
+                // Replika's sheet gives the NixOS generation its own cell; bartmoss keeps it on the build's
+                const own = !Theme.ice && !!Sys.gen;
                 return [
                     ["HOST", (Sys.host || "--").toUpperCase()],
-                    ["BUILD", (Sys.build || "--").split(".").slice(0, 3).join(".") + (Sys.gen ? " ▪ GEN " + Sys.gen : "")],
+                    ["BUILD", (Sys.build || "--").split(".").slice(0, 3).join(".") + (Sys.gen && !own ? " ▪ GEN " + Sys.gen : "")]
+                ].concat(own ? [["GEN", String(Sys.gen)]] : [], [
                     ["KERNEL", Sys.kernel || "--"],
                     [Theme.say("LAUFZEIT", "UPTIME", "UPTIME"), upText]
-                ];
+                ]);
             }
             readonly property var cells: [["SYSTEM", Theme.ice ? "BARTMOSS" : "REPLIKA"],
                 [Theme.say("BLATT", "SHEET", "NODE"), block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)

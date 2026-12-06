@@ -21,10 +21,21 @@ ShellRoot {
         blockLoading: true
         printErrors: false
     }
+    FileView {
+        id: backdropAlt
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
+        blockLoading: true
+        printErrors: false
+    }
     IpcHandler {
         target: "backdrop"
         function toggle(): void {
             backdropBare.setText(backdropBare.text().trim() === "1" ? "0\n" : "1\n");
+            Sound.play("click");
+        }
+        // the layer's alternate wallpaper (Replika: Penrose, bartmoss: Ono-Sendai) on / off
+        function alt(): void {
+            backdropAlt.setText(backdropAlt.text().trim() === "1" ? "0\n" : "1\n");
             Sound.play("click");
         }
     }
