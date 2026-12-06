@@ -49,8 +49,8 @@ Scope {
         onLoaded: root.alt = text().trim() === "1"
         onLoadFailed: root.alt = false
     }
-    // the logo shown, "" when this layer shows its map or range (covert and cogitator have no alternate)
-    readonly property string emblem: !alt || Theme.mode === "covert" || Theme.cog ? "" : Theme.ice ? "ono-sendai" : "penrose"
+    // the logo shown, "" when this layer shows its map or range (covert has no alternate)
+    readonly property string emblem: !alt || Theme.mode === "covert" ? "" : Theme.ice ? "ono-sendai" : "penrose"
 
     // pointcloud/<id>.json: the whiteout thickens toward this horizon
     property var cloudInfo: null
@@ -105,7 +105,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "qs-backdrop"
         mask: Region {}
-        color: Theme.mode === "covert" ? "#05070a" : Theme.ice ? "#0a0f22" : Theme.cog ? "#040a05" : "#151515"
+        color: Theme.mode === "covert" ? "#05070a" : Theme.ice ? "#0a0f22" : "#151515"
 
         CovertBackdrop {
             anchors.fill: parent
@@ -137,7 +137,7 @@ Scope {
                 const ctx = getContext("2d");
                 const w = width, h = height;
                 ctx.reset();
-                ctx.fillStyle = Theme.ice ? "rgb(10,15,34)" : Theme.cog ? "rgb(4,10,5)" : "rgb(21,21,21)";
+                ctx.fillStyle = Theme.ice ? "rgb(10,15,34)" : "rgb(21,21,21)";
                 ctx.fillRect(0, 0, w, h);
                 for (let i = 0; i < w * h / 40; i++) {
                     const l = Math.random() < 0.5;
@@ -820,15 +820,12 @@ Scope {
                     return [["MODE", "BLACK ICE"], ["UPLINK", tunnel.toUpperCase()], ["STATE", ServerMode.on ? "OVERCLOCK" : "GHOSTED"]];
                 }
                 const sh = Survey.sheet;
-                if (Theme.cog)
-                    return [["SURVEY", sh ? sh.name : "--"], ["ATMOSPHERE", Survey.weather + "  " + Survey.temperature],
-                        ["WIND", Survey.windSpeed], ["FRESH SNOW", Survey.freshSnow]];
                 return [["STANDORT", sh ? sh.name : "--"], ["WETTER", Survey.weather], ["TEMPERATUR", Survey.temperature],
                     ["WIND", Survey.windSpeed], ["NEUSCHNEE", Survey.freshSnow]];
             }
             readonly property var sysCells: {
                 // Replika's sheet gives the NixOS generation its own cell; the other layers keep it on the build's
-                const own = !Theme.ice && !Theme.cog && !!Sys.gen;
+                const own = !Theme.ice && !!Sys.gen;
                 return [
                     ["HOST", (Sys.host || "--").toUpperCase()],
                     ["BUILD", (Sys.build || "--").split(".").slice(0, 3).join(".") + (Sys.gen && !own ? " ▪ GEN " + Sys.gen : "")]
@@ -837,7 +834,7 @@ Scope {
                     [Theme.say("LAUFZEIT", "UPTIME", "UPTIME"), upText]
                 ]);
             }
-            readonly property var cells: [["SYSTEM", Theme.ice ? "BARTMOSS" : Theme.cog ? "COGITATOR" : "REPLIKA"],
+            readonly property var cells: [["SYSTEM", Theme.ice ? "BARTMOSS" : "REPLIKA"],
                 [Theme.say("BLATT", "SHEET", "NODE"), block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)
             readonly property int logoW: 190
             // cells sized to their text (monospace, measured once), spare room shared out, scaled down on narrow screens
@@ -866,10 +863,10 @@ Scope {
             readonly property real room: width - logoW
             readonly property real share: Math.max(0, (room - naturalSum) / Math.max(1, cells.length))
             readonly property real fit: Math.min(1, room / Math.max(1, naturalSum))
-            readonly property color heading: Theme.ice ? "#6b7420" : Theme.cog ? "#8a2e1c" : "#8a1c0c"
-            readonly property color rule: Theme.ice ? "#1c2a5c" : Theme.cog ? "#1a3320" : "#3a3a38"
-            readonly property color label: Theme.ice ? "#2c3d82" : Theme.cog ? "#2c5a36" : "#4a4a48"
-            readonly property color value: Theme.ice ? "#6f7fae" : Theme.cog ? "#5f9e6a" : "#7e7f7c"
+            readonly property color heading: Theme.ice ? "#6b7420" : "#8a1c0c"
+            readonly property color rule: Theme.ice ? "#1c2a5c" : "#3a3a38"
+            readonly property color label: Theme.ice ? "#2c3d82" : "#4a4a48"
+            readonly property color value: Theme.ice ? "#6f7fae" : "#7e7f7c"
 
             anchors.left: parent.left
             anchors.right: parent.right
@@ -929,8 +926,8 @@ Scope {
                                         visible: cell.index === 0
                                         anchors.verticalCenter: parent.verticalCenter
                                         px: 1
-                                        art: Jack.marks[Theme.ice ? 1 : Theme.cog ? 2 : 0]
-                                        color: Theme.ice ? Theme.cyan : Theme.cog ? Theme.accentFg : Jack.red
+                                        art: Jack.marks[Theme.ice ? 1 : 0]
+                                        color: Theme.ice ? Theme.cyan : Jack.red
                                     }
                                     Rectangle {
                                         visible: index > 0

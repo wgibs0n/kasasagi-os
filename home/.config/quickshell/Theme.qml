@@ -32,23 +32,21 @@ Singleton {
     }
 
     // modes: replika (default, Signalis), bartmoss (BlackIce.qml, Cyberpunk; the organizer screen's hidden layer mark),
-    // cogitator (BlackIce.qml, Warhammer 40k's Adeptus Mechanicus; the same mark), covert (Covert.qml, Deus Ex:
-    // see-through panels over Hyprland's blur)
+    // covert (Covert.qml, Deus Ex: see-through panels over Hyprland's blur). Three modes, no more
     property bool ice: false        // set by BlackIce.qml
-    property bool cog: false        // set by BlackIce.qml
     property bool covert: false     // set from Covert.qml (shell.qml binds it)
-    readonly property string mode: ice ? "bartmoss" : cog ? "cogitator" : covert ? "covert" : "replika"
-    readonly property QtObject p: ice ? bartmoss : cog ? cogitator : covert ? stealth : replika
+    readonly property string mode: ice ? "bartmoss" : covert ? "covert" : "replika"
+    readonly property QtObject p: ice ? bartmoss : covert ? stealth : replika
 
     readonly property color bg: p.bg
     readonly property color surface: p.surface
     readonly property color island: p.island
     // covert is English only: no kanji, German or Dutch
     readonly property bool english: p.english
-    // a label in each mode's voice: Replika German (`de`), covert English (`en`), bartmoss slang (`net`, else `en`),
-    // cogitator the Mechanicus' words (`mech`, else `en`)
-    function say(de, en, net, mech) {
-        return ice ? (net || en) : cog ? (mech || en) : english ? en : de;
+    // a label in each mode's voice: Replika German (`de`), covert English (`en`), bartmoss slang (`net`,
+    // else `en`)
+    function say(de, en, net) {
+        return ice ? (net || en) : english ? en : de;
     }
     readonly property color live: p.live
     readonly property color tuned: p.tuned
@@ -90,8 +88,8 @@ Singleton {
     // glitch: scrambles and steps (Replika, bartmoss); off: eased (covert)
     readonly property bool glitch: p.glitch
     readonly property int motionMs: glitch ? 230 : 200
-    // what scrambled text runs through: block noise, bartmoss hex, cogitator binary cant
-    readonly property string noise: ice ? "0123456789ABCDEF" : cog ? "01" : "▓▒░█#%&*+=/<>01"
+    // what scrambled text runs through: block noise, bartmoss hex
+    readonly property string noise: ice ? "0123456789ABCDEF" : "▓▒░█#%&*+=/<>01"
     readonly property int motionEase: glitch ? Easing.OutCubic : Easing.OutQuint
     readonly property color border: p.border
     readonly property color dim: p.dim
@@ -279,85 +277,6 @@ Singleton {
         property real panelAlpha: 1
         property color panelTint: bg
         property bool textured: true
-    }
-
-    // ------------------------------------------------------------------ cogitator
-    // a Mechanicus terminal: green phosphor text on black, rust red for its frames and fills, brass for the selection
-    // and warnings, red for critical
-    QtObject {
-        id: cogitator
-        property color bg: "#040a05"
-        property color surface: "#08130a"
-        property color border: "#2c5a36"
-        property color dim: "#10241a"
-        property color muted: "#5f9e6a"
-        property color fg: "#a8f0b0"
-        property color accent: "#c8452c"
-        property color accentFg: "#e0603f"
-        property color bad: "#ff5a3c"
-        property color good: "#6cff8a"
-        property color viz: "#4fae63"
-        property color titleBar: "#10241a"
-        property color edge: "#1f3d26"
-        property color select: "#c9a04a"
-        property color selectFg: "#040a05"
-        property color green: "#5dff7a"
-        property color amber: "#d9a441"
-        property color teal: "#4fd6a0"
-        property color cyan: "#7dff9a"
-        property color warn: "#d9a441"
-        property color danger: "#c8452c"
-        property color frame: accent
-        property color frameHot: select
-        property color frameLive: accent
-        property color wsActive: select
-        property color wsActiveFg: selectFg
-        property color wsIdle: accent
-        property color wsIdleFg: "#000000"
-        property color wsAway: accent
-        property bool icons: false
-        property color island: "transparent"
-        property bool english: true
-        // the phosphor is what's live: the signal, what plays, the levels, the clock and the window title; the date in brass
-        property color live: cyan
-        property color tuned: cyan
-        property color clock: cyan
-        property color clockDate: amber
-        property color windowTitle: cyan
-        property color badge: accent
-        property color badgeFg: bg
-        property bool quietFull: false
-        property color barFill: "transparent"
-        property color barLine: "transparent"
-        property int barShade: 0
-        property color barShadow: "transparent"
-        property bool boxed: true
-        property bool glitch: true
-        property color batteryOk: cyan
-        property color caution: warn
-        property color signalInk: accent
-        property color signalFrame: accent
-        property color signalStrip: accent
-        property color signalStripFg: bg
-        property color signalOn: cyan
-        property color signalAlert: accent
-        property color level: cyan
-        property color boost: warn
-        property color levelMuted: accent
-        property color osdLevel: level
-        property color osdLevelFg: bg
-        property color osdLine: level
-        property color bandTitle: bg
-        property color bandFg: bg
-        property color bandInk: fg
-        property color soft: fg
-        property color lift: dim
-        property color outline: border
-        property color chip: surface
-        property color chipDeep: bg
-        property real panelAlpha: 1
-        property color panelTint: bg
-        property bool textured: true      // grain and scanlines: the phosphor screen
     }
 
     // ------------------------------------------------------------------ covert (gold kept sparse)

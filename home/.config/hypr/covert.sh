@@ -1,11 +1,10 @@
 #!/bin/sh
-# Applies a mode's look outside Quickshell: `covert.sh covert|replika|bartmoss|cogitator`, run by Covert.qml on every mode
+# Applies a mode's look outside Quickshell: `covert.sh covert|replika|bartmoss`, run by Covert.qml on every mode
 # change (and after a Hyprland reload).
 #   covert    Hyprland: 1 px grey focus border, shadows, narrow gaps, stronger blur, eased animations; kitty, KDE apps
 #             (kdeglobals, Kvantum, Colloid icons), the cursor, yazi and tmux in covert's colours
 #   replika   back to hyprland.lua's values (mirrored below) and Replika's colours
 #   bartmoss  the same minus borders and kitty, which blackice.sh paints
-#   cogitator the same minus borders and kitty, which cogitator.sh paints
 # One `hyprctl eval` per setting (eval runs one expression).
 ev() { hyprctl eval "$1" >/dev/null; }
 
@@ -144,7 +143,7 @@ covert)
         [ -f "$ydir/covert-icons.toml" ] && cat "$ydir/covert-icons.toml" >> "$ycache/theme.toml"
     fi
     ;;
-replika | bartmoss | cogitator)
+replika | bartmoss)
     ev 'hl.config({ general = { border_size = 2, gaps_in = 0, gaps_out = 0 } })'
     [ "$1" = replika ] && ev 'hl.config({ general = { col = { active_border = "rgb(D41900)", inactive_border = "rgb(2a2a2a)" } } })'
     ev 'hl.config({ decoration = { rounding = 0, rounding_power = 2, dim_inactive = false, dim_strength = 0.15, shadow = { enabled = false, range = 18, render_power = 3, color = "rgba(00000099)", color_inactive = "rgba(00000099)" }, blur = { size = 8, passes = 3, vibrancy = 0.1696, brightness = 0.9, noise = 0.02 } } })'
@@ -165,7 +164,7 @@ replika | bartmoss | cogitator)
     [ "$1" = replika ] && kitties set-colors --all --configured "$kdir/replika.conf"
     kde_leave "$1"
     ;;
-*) echo "usage: $0 covert|replika|bartmoss|cogitator" >&2; exit 2 ;;
+*) echo "usage: $0 covert|replika|bartmoss" >&2; exit 2 ;;
 esac
 # tmux and herdr in the mode's colours (tmux-theme.sh, herdr-theme.sh)
 "$HOME/.config/hypr/tmux-theme.sh" "$1"
@@ -175,7 +174,6 @@ esac
 case "$1" in
 covert)   hxtheme=ayu_dark ;;
 bartmoss) hxtheme=material_deep_ocean ;;
-cogitator) hxtheme=base16_terminal ;;   # kitty's phosphor palette
 *)        hxtheme=ashen ;;
 esac
 mkdir -p "$HOME/.config/helix/themes"

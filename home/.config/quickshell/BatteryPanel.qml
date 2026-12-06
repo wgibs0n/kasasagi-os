@@ -351,7 +351,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.rightMargin: mains.cut + 6
                         anchors.bottomMargin: 6
-                        text: (Theme.cog ? "COGITATOR LOAD " : "LOAD ") + Math.round(Sys.cpuLoad * 100) + "%"
+                        text: "LOAD " + Math.round(Sys.cpuLoad * 100) + "%"
                         color: Theme.bg
                         font.pixelSize: Theme.fontSize
                         font.letterSpacing: 1

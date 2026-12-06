@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes herdr's config.toml from herdr/base.toml plus herdr/<mode>.toml and has a running herdr server reload it:
-# `herdr-theme.sh [replika|bartmoss|cogitator|covert]`; with no mode, the one in force. herdr can't include files, so its
+# `herdr-theme.sh [replika|bartmoss|covert]`; with no mode, the one in force. herdr can't include files, so its
 # config.toml is a real file (not linked): edit hypr/herdr/ and rerun this (blackice.sh and covert.sh run it on every
 # mode change, the Home Manager activation on every switch).
 dir="$(dirname "$(readlink -f "$0")")/herdr"
@@ -8,7 +8,6 @@ mode="$1"
 if [ -z "$mode" ]; then
     if [ "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/covert" 2>/dev/null)" = on ]; then mode=covert
     elif [ -s "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf" ]; then mode=bartmoss
-    elif [ -s "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-cogitator.conf" ]; then mode=cogitator
     else mode=replika; fi
 fi
 [ -f "$dir/base.toml" ] && [ -f "$dir/$mode.toml" ] || exit 1

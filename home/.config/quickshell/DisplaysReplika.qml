@@ -98,7 +98,7 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: head.verticalCenter
                         spacing: 12
-                        // the magpie layer: click to step Replika -> bartmoss -> cogitator (Jack.qml); no label on purpose
+                        // the magpie layer: click to flip the layer to bartmoss (Jack.qml); no label on purpose
                         Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: layerMark.width
@@ -106,8 +106,8 @@ Item {
                             PixelIcon {
                                 id: layerMark
                                 px: 3
-                                art: Jack.marks[Theme.cog ? 2 : 0]
-                                color: Theme.cog ? Theme.accentFg : Jack.red
+                                art: Jack.marks[0]
+                                color: Jack.red
                             }
                             MouseArea {
                                 anchors.fill: parent

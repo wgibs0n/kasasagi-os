@@ -25,7 +25,7 @@ Singleton {
         target: Theme
         function onModeChanged() { root.applyHypr(); }
     }
-    // a Hyprland reload resets live settings to hyprland.lua's: put the mode's look back (Black ICE's and cogitator's too)
+    // a Hyprland reload resets live settings to hyprland.lua's: put the mode's look back (Black ICE's too)
     Connections {
         target: Hyprland
         function onRawEvent(ev): void {
@@ -36,7 +36,7 @@ Singleton {
     Timer {
         id: reapply
         interval: 400
-        onTriggered: Quickshell.execDetached(["sh", "-c", '"$HOME/.config/hypr/covert.sh" "$1"; [ "$1" = bartmoss ] && "$HOME/.config/hypr/blackice.sh" on; [ "$1" = cogitator ] && "$HOME/.config/hypr/cogitator.sh" on; :', "sh", Theme.mode])
+        onTriggered: Quickshell.execDetached(["sh", "-c", '"$HOME/.config/hypr/covert.sh" "$1"; [ "$1" = bartmoss ] && "$HOME/.config/hypr/blackice.sh" on; :', "sh", Theme.mode])
     }
 
     IpcHandler {

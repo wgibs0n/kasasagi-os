@@ -109,7 +109,7 @@ Scope {
                 width: parent.width - 20
                 spacing: 8
                 BarText {
-                    text: Theme.say("◉ MELDUNG", "◉ MESSAGE", "◉ INTERCEPT", "◉ ASTROPATHIC MESSAGE")
+                    text: Theme.say("◉ MELDUNG", "◉ MESSAGE", "◉ INTERCEPT")
                     color: Theme.cyan
                     font.pixelSize: Theme.fontSize - 2
                     font.letterSpacing: 1
@@ -263,7 +263,7 @@ Scope {
                             anchors.rightMargin: 10
                             spacing: 10
                             BarText {
-                                text: Theme.say("▲ ACHTUNG ▲", "▲ WARNING ▲", "▲ PRIORITY TRAFFIC ▲", "+++ WARNING +++")
+                                text: Theme.say("▲ ACHTUNG ▲", "▲ WARNING ▲", "▲ PRIORITY TRAFFIC ▲")
                                 color: Theme.fg
                                 font.bold: true
                                 font.letterSpacing: 2

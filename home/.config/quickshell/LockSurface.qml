@@ -150,7 +150,7 @@ WlSessionLockSurface {
                 BarText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: 6
-                    text: Theme.say("GESPERRT", "LOCKED", "DECK LOCKED", "LITANY OF ACCESS")
+                    text: Theme.say("GESPERRT", "LOCKED", "DECK LOCKED")
                     color: Theme.muted
                     font.pixelSize: 11
                     font.letterSpacing: 3
@@ -338,7 +338,7 @@ WlSessionLockSurface {
 
                             BarText {
                                 anchors.centerIn: parent
-                                text: surface.lockState.busy ? "…" : Theme.say("IDENTIFIKATION ERFORDERLICH", "IDENTIFICATION REQUIRED", "AUTH REQUIRED", "SPEAK THE LITANY")
+                                text: surface.lockState.busy ? "…" : Theme.say("IDENTIFIKATION ERFORDERLICH", "IDENTIFICATION REQUIRED", "AUTH REQUIRED")
                                 color: Theme.muted
                                 font.pixelSize: 13
                                 font.letterSpacing: 2

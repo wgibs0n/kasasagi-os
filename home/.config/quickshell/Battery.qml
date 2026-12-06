@@ -125,7 +125,7 @@ BarText {
     HoverTip {
         suppress: panel.open
         target: tipArea
-        text: !bat.present ? "Power · AC" : (Theme.cog ? "Power cell · " : "Battery · ") + Math.round(bat.pct) + "%" + (bat.charging ? " · CHARGING" : bat.full ? " · FULL" : "")
+        text: !bat.present ? "Power · AC" : "Battery · " + Math.round(bat.pct) + "%" + (bat.charging ? " · CHARGING" : bat.full ? " · FULL" : "")
         hints: [["CLICK", bat.present ? "Battery and display" : "Power and display"]]
     }
 }

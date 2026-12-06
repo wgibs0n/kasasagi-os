@@ -54,11 +54,11 @@ Scope {
             return;
         busy = true;
         error = false;
-        message = Theme.say("ABGLEICH LÄUFT…", "VERIFYING…", "HANDSHAKE…", "COMMUNING…");
+        message = Theme.say("ABGLEICH LÄUFT…", "VERIFYING…", "HANDSHAKE…");
         if (!pam.start()) {
             busy = false;
             error = true;
-            message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR", "DAEMON FAULT", "THE MACHINE SPIRIT IS DISPLEASED");
+            message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR", "DAEMON FAULT");
         }
     }
 
@@ -86,7 +86,7 @@ Scope {
             } else {
                 root.error = true;
                 root.attempts++;
-                root.message = root.attempts >= 3 ? Theme.say("ANOMALIE ERKANNT", "ANOMALY DETECTED", "SKELETON FLAGGED", "TECH-HERESY DETECTED")
+                root.message = root.attempts >= 3 ? Theme.say("ANOMALIE ERKANNT", "ANOMALY DETECTED", "SKELETON FLAGGED")
                     : root.attempts === 2 ? Theme.say("KEIN ABGLEICH — NEUER VERSUCH", "NO MATCH — TRY AGAIN", "BAD KEY — RETRY")
                     : Theme.say("KENNUNG ABGELEHNT", "ACCESS DENIED", "ACCESS DENIED");
                 root.password = "";
@@ -100,7 +100,7 @@ Scope {
         onError: err => {
             root.busy = false;
             root.error = true;
-            root.message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR", "DAEMON FAULT", "THE MACHINE SPIRIT IS DISPLEASED");
+            root.message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR", "DAEMON FAULT");
             Sound.play("error");
             root.failed();
         }

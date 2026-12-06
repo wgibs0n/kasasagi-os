@@ -117,7 +117,7 @@ Item {
                     font.letterSpacing: 2
                 }
             }
-            // the magpie layer: click to step on to cogitator (Jack.qml); no label on purpose
+            // the magpie layer: click to flip the layer to Replika (Jack.qml); no label on purpose
             Item {
                 id: layerSlot
                 anchors.right: parent.right

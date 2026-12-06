@@ -73,7 +73,7 @@ Item {
         BarText {
             Layout.alignment: Qt.AlignHCenter
             visible: status.mode === "idle" && !Theme.icons
-            text: Theme.ice ? "BIOMON" : Theme.cog ? "AUSPEX" : Theme.english ? "MONITOR" : "監視"
+            text: Theme.ice ? "BIOMON" : Theme.english ? "MONITOR" : "監視"
             font.family: Theme.english || Theme.ice ? Theme.font : "Noto Sans CJK JP"
             font.weight: Font.Medium
             font.letterSpacing: 2

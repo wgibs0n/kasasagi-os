@@ -2,10 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The magpie layers' switch: Replika, bartmoss (Black ICE) or cogitator, picked by the layer mark hidden on the
-// display organizer's screen (Jack.qml). Covert overrides it.
-// The shell recolours through Theme.ice / Theme.cog; hypr/blackice.sh and hypr/cogitator.sh recolour Hyprland, kitty
-// and the terminal apps.
+// The magpie layers' switch: Replika or bartmoss (Black ICE), picked by the layer mark hidden on the display
+// organizer's screen (Jack.qml). Covert overrides it.
+// The shell recolours through Theme.ice; hypr/blackice.sh recolours Hyprland, kitty and the terminal apps.
 Scope {
     id: root
 
@@ -18,11 +17,6 @@ Scope {
         target: Theme
         property: "ice"
         value: root.applied === "bartmoss"
-    }
-    Binding {
-        target: Theme
-        property: "cog"
-        value: root.applied === "cogitator"
     }
 
     BlackIceFx {
@@ -79,12 +73,10 @@ Scope {
         Sound.play(layer === "replika" ? "jackout" : "blackice");
     }
 
-    // the layer that's leaving first (each script only acts if its layer was on), then the one coming in
+    // bartmoss in, or out (the script only acts if its layer was on)
     function apply() {
-        const off = '[ -s "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-$1.conf" ] && "$HOME/.config/hypr/$1.sh" off; :';
-        const script = applied === "bartmoss" ? 'f() { ' + off + '; }; f cogitator; "$HOME/.config/hypr/blackice.sh" on'
-            : applied === "cogitator" ? 'f() { ' + off + '; }; f blackice; "$HOME/.config/hypr/cogitator.sh" on'
-            : 'f() { ' + off + '; }; f blackice; f cogitator';
+        const script = applied === "bartmoss" ? '"$HOME/.config/hypr/blackice.sh" on'
+            : '[ -s "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf" ] && "$HOME/.config/hypr/blackice.sh" off; :';
         Quickshell.execDetached(["sh", "-c", script]);
     }
 }

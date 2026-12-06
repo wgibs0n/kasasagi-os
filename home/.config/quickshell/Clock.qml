@@ -14,14 +14,6 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // cogitator's date, the Imperial way: check number 0 (Terra), the year's elapsed thousandths, the year of the
-    // millennium, M42 (e.g. 0 917 026.M42)
-    function imperial(d) {
-        const start = new Date(d.getFullYear(), 0, 1), end = new Date(d.getFullYear() + 1, 0, 1);
-        const part = Math.floor((d - start) / (end - start) * 1000);
-        return "0 " + String(part).padStart(3, "0") + " " + String(d.getFullYear() % 1000).padStart(3, "0") + ".M42";
-    }
-
     RowLayout {
         id: row
         anchors.fill: parent
@@ -105,7 +97,6 @@ Item {
 
         BarText {
             text: Theme.ice ? Qt.locale("en_US").toString(clock.date, "ddd yyyy-MM-dd").toUpperCase()
-                : Theme.cog ? root.imperial(clock.date)
                 : Theme.english ? Qt.locale("en_US").toString(clock.date, "dddd, MMM d") : Qt.locale("de_DE").toString(clock.date, "dddd, d. MMM")
             color: Theme.clockDate
             font.family: Theme.font

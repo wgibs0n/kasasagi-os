@@ -58,9 +58,8 @@ eval "$(direnv hook zsh)"
 autoload -Uz colors && colors
 
 # Palette and prompt: Replika by default; covert (the stealth interface) while ~/.cache/kitty-covert.conf is non-empty
-# (hypr/covert.sh writes it); cogitator (Replika's prompt in phosphor green, rust and brass) while
-# ~/.cache/kitty-cogitator.conf is (hypr/cogitator.sh writes it); bartmoss (Black ICE, the macos branch's deck prompt in
-# ICE colours) while ~/.cache/kitty-blackice.conf is (hypr/blackice.sh writes it), which wins over both.
+# (hypr/covert.sh writes it); bartmoss (Black ICE, the macos branch's deck prompt in ICE colours) while
+# ~/.cache/kitty-blackice.conf is (hypr/blackice.sh writes it), which wins over covert.
 # precmd re-checks it, so open shells switch at their next prompt.
 typeset -A ZSH_HIGHLIGHT_STYLES
 # ls: folders anyone can write to (/tmp, shared mounts) as the usual bold blue, underlined, instead of GNU's blue or
@@ -94,8 +93,7 @@ _shorten_pwd() {
 _apply_palette() {
   local mode=replika chev gold frame user path branch warn ok fail sshbg cmd builtin str misc dim fn
   [[ -s ${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf ]] && mode=covert
-  [[ -s ${XDG_CACHE_HOME:-$HOME/.cache}/kitty-cogitator.conf ]] && mode=cogitator
-  [[ -s ${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf ]] && mode=ice
+    [[ -s ${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf ]] && mode=ice
   [[ $mode == $_ice_state ]] && return
   _ice_state=$mode
   if [[ $mode == ice ]]; then
@@ -109,10 +107,6 @@ _apply_palette() {
     # comments ash, errors samurai red; git in its own diff colours (yellow changed, green added)
     frame='#625e5a' user='#a6a69c' path='#c5c9c5' branch='#8992a7' warn='#dca561' ok='#76946a' fail='#e82424' sshbg='#c34043'
     cmd='#8ba4b0' builtin='#8992a7' str='#8a9a7b' misc='#c4746e' dim='#737c73' fn='#c4b28a' chev='#87a987' gold='#c4b28a'
-  elif [[ $mode == cogitator ]]; then
-    # phosphor green for what you type and where you are, brass for strings and the branch, rust red for operators
-    frame='#2c5a36' user='#5f9e6a' path='#a8f0b0' branch='#d9a441' warn='#d9a441' ok='#7dff9a' fail='#ff5a3c' sshbg='#c8452c'
-    cmd='#7dff9a' builtin='#4fd6a0' str='#d9a441' misc='#c8452c' dim='#3d6a48'
   else
     frame='#4a4a4a' user='#8a9199' path='#ffffff' branch='#D41900' warn='#f0d22a' ok='#02b9ec' fail='#f07078' sshbg='#8E020F'
     cmd='#b8cc52' builtin='#95e5cb' str='#f0d22a' misc='#f19618' dim='#5c6773'

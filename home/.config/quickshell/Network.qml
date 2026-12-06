@@ -24,7 +24,7 @@ BarText {
     text: Theme.icons
         ? Theme.ico(kind === "none" ? (radioOn ? 0xf092f : 0xf092d) : error ? 0xf092b : kind === "ethernet" ? 0xf0200
             : dbm > -55 ? 0xf0928 : dbm > -67 ? 0xf0925 : dbm > -75 ? 0xf0922 : 0xf091f)
-        : kind === "ethernet" && !error ? "ETH" : (Theme.cog ? "NOOSPHERE " : "NET ") + (kind === "none" ? (radioOn ? "ON" : "OFF") : error ? "ERR" : dbm + "dBm")
+        : kind === "ethernet" && !error ? "ETH" : "NET " + (kind === "none" ? (radioOn ? "ON" : "OFF") : error ? "ERR" : dbm + "dBm")
 
     Process {
         id: poll
