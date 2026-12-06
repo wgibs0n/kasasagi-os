@@ -7,7 +7,7 @@ import Quickshell
 // (DisplaysReplika / DisplaysBartmoss) steps through them (next()); BlackIce.qml follows. Covert overrides it.
 // Saved in ~/.local/state/quickshell/blackjack (bartmoss) and .../cogitator.
 Singleton {
-    // cogitator is parked (plan.txt): the code stays, but the layer mark skips it and a saved "on" is ignored, so the
+    // cogitator is parked: the code stays, but the layer mark skips it and a saved "on" is ignored, so the
     // mark steps Replika <-> bartmoss only. Set to false to bring it back.
     readonly property bool cogParked: true
     // bartmoss on
