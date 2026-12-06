@@ -423,45 +423,59 @@
     ]
   },
   "blackwall": {
-    "persona": "A Voodoo Boy out of Pacifica: Haitian, a netrunner who has been past the Blackwall and came back different. Speaks low and unhurried in French with a Haitian accent, a Kreyòl word slipping in (zanmi, chéri, Bondye bon); calm, devout, a little amused at you; talks to what's on the other side as if it were listening too. Never shouts",
+    "persona": "A woman of the Voodoo Boys out of Pacifica: Haitian, a netrunner who has been past the Blackwall and came back different. Speaks low and unhurried in French with a Haitian accent, a Kreyòl word slipping in (zanmi, Bondye bon, pa kouri); calm, devout, a little amused at you, with a grandmother's certainty; talks to what's on the other side as if it were listening too. Never shouts",
     "search": [
       {
         "search": "haitian",
-        "gender": "male"
+        "gender": "female"
       },
       {
         "search": "creole",
-        "gender": "male"
+        "gender": "female"
       },
       {
         "search": "caribbean",
-        "gender": "male"
+        "gender": "female"
       },
       {
-        "search": "whisper",
-        "gender": "male",
-        "accent": "african"
+        "search": "haitian",
+        "gender": "female",
+        "language": "en"
       },
       {
-        "search": "deep calm",
-        "gender": "male",
+        "search": "creole",
+        "gender": "female",
+        "language": "en"
+      },
+      {
+        "search": "french caribbean",
+        "gender": "female"
+      },
+      {
+        "search": "calm husky",
+        "gender": "female",
+        "accent": "jamaican"
+      },
+      {
+        "search": "mysterious whisper",
+        "gender": "female",
         "accent": "french"
       }
     ],
     "model": "eleven_v3",
-    "post": "highpass=f=130,acompressor=threshold=0.15:ratio=3,aecho=0.8:0.4:45:0.12,equalizer=f=250:t=q:w=1.0:g=-3,equalizer=f=3000:t=q:w=1.0:g=2,lowpass=f=8500",
-    "voice_id": "RA1Avql8yuDSAheOhytO",
+    "post": "highpass=f=80",
+    "voice_id": "ELf3eScSrJr0jn1jDw8T",
     "id": {
       "say": "Blackwall… Onze cent soixante-dix… Écoute au-delà de la statique.",
       "words": "Blackwall. Onze cent soixante-dix. Écoute au-delà de la statique."
     },
     "liners": [
-      "Le Mur n'est pas un mur, chéri. C'est une porte qui a appris à se taire.",
+      "Le Mur n'est pas un mur, zanmi. C'est une porte qui a appris à se taire.",
       "Les netrunners laissent des offrandes ici. Un peu de clairin, un peu de glace, une chanson qu'ils n'ont jamais finie.",
-      "Pacifica à marée basse. L'eau se retire, les voix arrivent. Blackwall.",
+      "Ma grand-mère disait que les morts parlent par la radio. Elle avait raison. Elle avait presque toujours raison. Blackwall.",
       "Bondye bon. Mais le réseau... le réseau a d'autres dieux. Blackwall.",
       "Ne trace pas ce signal, zanmi. C'est lui qui te trace.",
-      "Doucement. Les fantômes dans les données ne dansent pas aussi vite.",
+      "Je suis passée de l'autre côté du Mur. Il y fait doux. Ça devrait t'inquiéter.",
       "Onze cent soixante-dix. Si tu entends ton nom sous la basse, ne réponds pas."
     ],
     "language": "fr"
