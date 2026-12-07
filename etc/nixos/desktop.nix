@@ -6,6 +6,7 @@
 let
   user = config.kasasagi.user;
   dotfiles = config.kasasagi.dotfiles;
+  keyboard = config.kasasagi.keyboard;
 
   kde = pkgs.kdePackages;
 
@@ -339,9 +340,9 @@ in
     '';
   };
 
-  # the greeter's keyboard (Hyprland's is in hyprland.lua)
+  # the greeter's keyboard; Hyprland reads the same list from ~/.config/kasasagi/keyboard (below)
   services.xserver.xkb = {
-    layout = "latam,us";
+    layout = config.kasasagi.keyboard;
     options = "grp:win_space_toggle";
   };
 
@@ -464,6 +465,7 @@ in
         "hypr" "quickshell" "kitty" "helix" "cava" "k9s" "satty" "yazi" "fish" "fastfetch"
       ] (name: { source = link ".config/${name}"; }) // {
         "nom/config.yml".source = link ".config/nom/config.yml";
+        "kasasagi/keyboard".text = keyboard + "\n";
         # (herdr's config.toml is a real file: see home.activation.herdrConfig)
         # Kvantum themes, one per mode
         "Kvantum/Replika".source = ./kvantum-replika;

@@ -16,6 +16,9 @@ From the NixOS ISO (UEFI, online), with this repo cloned: `sudo ./install.sh /de
 On an existing NixOS: put the checkout at `~/kobo/dotfiles`, fill in `host/flake.nix` and `host/machine.nix` in
 `/etc/nixos`, run `sudo ./etc/nixos/hwspec.sh`, then `sudo nixos-rebuild switch`.
 
+The desktop's keyboard layouts are `kasasagi.keyboard` in `host/machine.nix` (default `us`; a list such as
+`"us,latam"` puts the first one on the login screen, the lock screen and sudo, Super+Space switches).
+
 ## Update
 
 ```sh

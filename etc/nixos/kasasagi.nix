@@ -18,6 +18,12 @@
       defaultText = lib.literalExpression ''"/home/''${config.kasasagi.user}/kobo/dotfiles"'';
       description = "The dotfiles checkout.";
     };
+    keyboard = lib.mkOption {
+      type = lib.types.str;
+      default = "us";
+      example = "us,latam";
+      description = "The desktop's X keyboard layouts, comma-separated; the first is the default (greeter, lock screen, sudo).";
+    };
     hwspec = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;

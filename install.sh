@@ -71,6 +71,9 @@ TIME_ZONE="${TIME_ZONE:-UTC}"
 [ -e "/etc/zoneinfo/$TIME_ZONE" ] || { echo "unknown time zone: $TIME_ZONE" >&2; exit 1; }
 read -r -p "Console keyboard (e.g. us, la-latin1, de) [us]: " KEY_MAP
 KEY_MAP="${KEY_MAP:-us}"
+read -r -p "Desktop keyboard layouts, first is the default (e.g. us, latam, us,latam, de) [us]: " KB_LAYOUT
+KB_LAYOUT="${KB_LAYOUT:-us}"
+[[ "$KB_LAYOUT" =~ ^[a-z0-9_,()-]+$ ]] || { echo "invalid keyboard layout: $KB_LAYOUT" >&2; exit 1; }
 
 [ -f "$REPO/etc/nixos/configuration.nix" ] || { echo "can't find the repo's etc/nixos" >&2; exit 1; }
 
@@ -144,7 +147,7 @@ STATE_VERSION="$(sed -n 's/^ *system.stateVersion = "\([^"]*\)".*/\1/p' "$CONF/c
 rm -f "$CONF/configuration.nix"
 DOTFILES_PATH="/home/$USER_NAME/kobo/dotfiles"
 sed "s|@DOTFILES@|$DOTFILES_PATH|g; s|@HOST@|$HOST_NAME|g" "$REPO/etc/nixos/host/flake.nix" > "$CONF/flake.nix"
-sed "s|@HOST@|$HOST_NAME|; s|@USER@|$USER_NAME|; s|@FULLNAME@||; s|@TIMEZONE@|$TIME_ZONE|; s|@KEYMAP@|$KEY_MAP|; s|@STATEVERSION@|${STATE_VERSION:-26.05}|" \
+sed "s|@HOST@|$HOST_NAME|; s|@USER@|$USER_NAME|; s|@FULLNAME@||; s|@TIMEZONE@|$TIME_ZONE|; s|@KEYMAP@|$KEY_MAP|; s|@LAYOUT@|$KB_LAYOUT|; s|@STATEVERSION@|${STATE_VERSION:-26.05}|" \
   "$REPO/etc/nixos/host/machine.nix" > "$CONF/machine.nix"
 "$REPO/etc/nixos/hwspec.sh" "$CONF" >/dev/null
 

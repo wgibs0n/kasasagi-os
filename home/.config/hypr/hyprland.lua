@@ -164,10 +164,24 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "out", s
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "out", style = "slidevert" })
 
 -- ---------------------------------------------------------------- input
+-- the layouts, comma-separated with the default first, from ~/.config/kasasagi/keyboard (the NixOS option
+-- kasasagi.keyboard writes it; elsewhere it is a one-line file); US when there is none
+local kb_layout = "us"
+do
+    local f = io.open(os.getenv("HOME") .. "/.config/kasasagi/keyboard")
+    if f then
+        local line = (f:read("l") or ""):gsub("%s", "")
+        f:close()
+        if line:match("^[%w_,()-]+$") then
+            kb_layout = line
+        end
+    end
+end
+
 hl.config({
     input = {
         -- Super+Space switches via the shell's Keymap (every keyboard, remembered)
-        kb_layout = "latam,us",
+        kb_layout = kb_layout,
         numlock_by_default = true,
         follow_mouse = 1,
         natural_scroll = true,
