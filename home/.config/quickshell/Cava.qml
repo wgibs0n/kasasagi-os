@@ -62,7 +62,7 @@ Item {
 
     // an outline round the meter, top-right corner cut, in the meter's colour
     ChamferFrame {
-        visible: meter.visible
+        visible: !Theme.icons
         anchors.fill: meter
         anchors.leftMargin: -5
         anchors.rightMargin: -5
@@ -77,7 +77,7 @@ Item {
     // cava's 12 bands in 4 groups (loudest of each), stepped in 2 px, as tall as the readout boxes with its frame
     Row {
         id: meter
-        visible: !Theme.icons
+        visible: !Theme.icons && !playAnim.running
         anchors.centerIn: parent
         height: 20
         spacing: 2
@@ -96,6 +96,42 @@ Item {
                 width: 4
                 height: root.idle ? held : live
                 color: meter.ink
+            }
+        }
+    }
+
+    // the sound coming back (power on, unmute, tape resumed): a play triangle in the meter's place for a moment
+    Item {
+        id: playMark
+        visible: glow > 0
+        anchors.centerIn: meter
+        width: meter.width
+        height: meter.height
+        property real lit: 0        // 0 small .. 1 full size
+        property real glow: 0
+        readonly property bool audible: Radio.playing && !Radio.muted
+        onAudibleChanged: if (audible && !Theme.icons) playAnim.restart()
+        SequentialAnimation {
+            id: playAnim
+            onStopped: playMark.glow = 0
+            PropertyAction { target: playMark; property: "lit"; value: 0 }
+            PropertyAction { target: playMark; property: "glow"; value: 1 }
+            NumberAnimation { target: playMark; property: "lit"; to: 1; duration: 140; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 420 }
+            NumberAnimation { target: playMark; property: "glow"; to: 0; duration: 160 }
+        }
+        Shape {
+            anchors.centerIn: parent
+            width: 14
+            height: 16
+            opacity: playMark.glow
+            scale: 0.6 + 0.4 * playMark.lit
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: "transparent"
+                fillColor: meter.ink
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M2 1L13 8L2 15Z" }
             }
         }
     }
