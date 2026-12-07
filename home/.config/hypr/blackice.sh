@@ -76,7 +76,7 @@ fi
 
 case "$1" in
 on)
-    paint '#dcec3c' '#2c3d82'
+    paint '#5fe3f0' '#2c3d82'
     cp "$kdir/blackice.conf" "$cache"
     conf="$kdir/blackice.conf"
     ;;

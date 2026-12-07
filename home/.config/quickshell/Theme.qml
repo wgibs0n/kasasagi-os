@@ -240,7 +240,7 @@ Singleton {
         property color live: cyan
         property color tuned: cyan
         // the HUD reads in cyan like the game's objective and time: the window title and the clock; the date stays yellow
-        property color clock: cyan
+        property color clock: accent
         property color clockDate: accentFg
         property color windowTitle: cyan
         property color badge: accent
