@@ -13,7 +13,7 @@ The OS as a flake. Each machine has its own small flake in `/etc/nixos` that use
 
 From the NixOS ISO (UEFI, online), with this repo cloned: `sudo ./install.sh /dev/<disk>` (at the repo root).
 
-On an existing NixOS: put the checkout at `~/kobo/dotfiles`, fill in `host/flake.nix` and `host/machine.nix` in
+On an existing NixOS: put the checkout at `~/Workbench/kasasagi-os`, fill in `host/flake.nix` and `host/machine.nix` in
 `/etc/nixos`, run `sudo ./etc/nixos/hwspec.sh`, then `sudo nixos-rebuild switch`.
 
 The desktop's keyboard layouts are `kasasagi.keyboard` in `host/machine.nix` (default `us`; a list such as
@@ -22,7 +22,7 @@ The desktop's keyboard layouts are `kasasagi.keyboard` in `host/machine.nix` (de
 ## Update
 
 ```sh
-git -C ~/kobo/dotfiles pull
+git -C ~/Workbench/kasasagi-os pull
 sudo nix flake update kasasagi --flake /etc/nixos && sudo nixos-rebuild switch   # plus your profile's input, if any
 ```
 

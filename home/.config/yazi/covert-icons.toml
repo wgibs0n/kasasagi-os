@@ -19,12 +19,7 @@ dirs  = [
 	{ name = "Public", text = "" },
 	{ name = "Videos", text = "" },
 	# the names the NixOS install gives them (desktop.nix)
-	{ name = "kobo", text = "" },
-	{ name = "shards", text = "" },
-	{ name = "uketori", text = "" },
-	{ name = "ongaku", text = "" },
-	{ name = "holos", text = "" },
-	{ name = "footage", text = "" },
+	{ name = "Workbench", text = "" },
 ]
 files = [
 	{ name = ".babelrc", text = "" },

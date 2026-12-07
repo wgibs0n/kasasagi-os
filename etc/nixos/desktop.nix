@@ -368,12 +368,12 @@ in
 
   # the folders xdg-user-dirs-update creates in a new home (no Desktop, Public or Templates); scripts use these names
   environment.etc."xdg/user-dirs.defaults".text = ''
-    DOWNLOAD=uketori
-    PROJECTS=kobo
-    DOCUMENTS=shards
-    MUSIC=ongaku
-    PICTURES=holos
-    VIDEOS=footage
+    DOWNLOAD=Downloads
+    PROJECTS=Workbench
+    DOCUMENTS=Documents
+    MUSIC=Music
+    PICTURES=Pictures
+    VIDEOS=Videos
   '';
 
   # ---------------------------------------------------------------- portals: Hyprland (screen), KDE (files), GTK (rest)

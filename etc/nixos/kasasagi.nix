@@ -14,8 +14,8 @@
     };
     dotfiles = lib.mkOption {
       type = lib.types.str;
-      default = "/home/${config.kasasagi.user}/kobo/dotfiles";
-      defaultText = lib.literalExpression ''"/home/''${config.kasasagi.user}/kobo/dotfiles"'';
+      default = "/home/${config.kasasagi.user}/Workbench/kasasagi-os";
+      defaultText = lib.literalExpression ''"/home/''${config.kasasagi.user}/Workbench/kasasagi-os"'';
       description = "The dotfiles checkout.";
     };
     keyboard = lib.mkOption {

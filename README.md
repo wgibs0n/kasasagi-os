@@ -15,15 +15,15 @@ sudo ./install.sh /dev/<disk>
 > [!WARNING]
 > This erases the whole disk. The installer asks for a username, hostname, time zone, keyboard layout and a disk passphrase (LUKS2 + btrfs), and offers to register a security key.
 
-When it finishes, reboot, unlock the disk and log in (SDDM, then Hyprland). `--user` and `--host` answer the first two questions up front. The repo ends up in `~/kobo/dotfiles`.
+When it finishes, reboot, unlock the disk and log in (SDDM, then Hyprland). `--user` and `--host` answer the first two questions up front. The repo ends up in `~/Workbench/kasasagi-os`.
 
 ### On an existing NixOS
 
-KASASAGI OS is a flake that your own flake takes as an input. Clone the repo to `~/kobo/dotfiles` (the desktop links its configs from that checkout, so it has to stay there), then write `/etc/nixos/flake.nix`:
+KASASAGI OS is a flake that your own flake takes as an input. Clone the repo to `~/Workbench/kasasagi-os` (the desktop links its configs from that checkout, so it has to stay there), then write `/etc/nixos/flake.nix`:
 
 ```nix
 {
-  inputs.kasasagi.url = "path:/home/<user>/kobo/dotfiles/etc/nixos";
+  inputs.kasasagi.url = "path:/home/<user>/Workbench/kasasagi-os/etc/nixos";
 
   outputs = { kasasagi, ... }: {
     nixosConfigurations.<host> = kasasagi.lib.mkSystem {
@@ -45,7 +45,7 @@ Then `sudo nixos-rebuild switch --flake /etc/nixos#<host>`. It sets up systemd-b
 ## Update
 
 ```sh
-git -C ~/kobo/dotfiles pull
+git -C ~/Workbench/kasasagi-os pull
 sudo nix flake update kasasagi --flake /etc/nixos && sudo nixos-rebuild switch
 ```
 

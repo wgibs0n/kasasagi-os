@@ -145,7 +145,7 @@ CONF=/mnt/etc/nixos
 # stateVersion from the generated configuration.nix, then drop it
 STATE_VERSION="$(sed -n 's/^ *system.stateVersion = "\([^"]*\)".*/\1/p' "$CONF/configuration.nix")"
 rm -f "$CONF/configuration.nix"
-DOTFILES_PATH="/home/$USER_NAME/kobo/dotfiles"
+DOTFILES_PATH="/home/$USER_NAME/Workbench/kasasagi-os"
 sed "s|@DOTFILES@|$DOTFILES_PATH|g; s|@HOST@|$HOST_NAME|g" "$REPO/etc/nixos/host/flake.nix" > "$CONF/flake.nix"
 sed "s|@HOST@|$HOST_NAME|; s|@USER@|$USER_NAME|; s|@FULLNAME@||; s|@TIMEZONE@|$TIME_ZONE|; s|@KEYMAP@|$KEY_MAP|; s|@LAYOUT@|$KB_LAYOUT|; s|@STATEVERSION@|${STATE_VERSION:-26.05}|" \
   "$REPO/etc/nixos/host/machine.nix" > "$CONF/machine.nix"
@@ -167,12 +167,12 @@ EOF
 # ---------------------------------------------------------------- dotfiles, install
 export NIX_CONFIG="experimental-features = nix-command flakes"
 
-DOTFILES="/mnt/home/$USER_NAME/kobo/dotfiles"
+DOTFILES="/mnt/home/$USER_NAME/Workbench/kasasagi-os"
 mkdir -p "$(dirname "$DOTFILES")"
 cp -a "$REPO" "$DOTFILES"
 # plugins: zsh into the dotfiles (~/.zsh links there), tmux into ~/.tmux/plugins
 ZSH_PLUGIN_DIR="$DOTFILES/home/.zsh" TMUX_PLUGIN_DIR="/mnt/home/$USER_NAME/.tmux/plugins" "$REPO/install-plugins.sh" \
-  || echo "warning: some plugins didn't clone; run ~/kobo/dotfiles/install-plugins.sh after the first login"
+  || echo "warning: some plugins didn't clone; run ~/Workbench/kasasagi-os/install-plugins.sh after the first login"
 
 # the flake's input path is /home/<user>/...; make it exist here too
 mkdir -p "/home/$USER_NAME"
@@ -201,4 +201,4 @@ esac
 echo; bar "Setup is complete."; echo
 echo "Reboot, unlock the disk, then log in (SDDM -> Hyprland)."
 echo "This machine's config is /etc/nixos (machine.nix, flake.nix); to update the OS later:"
-echo "  git -C ~/kobo/dotfiles pull && sudo nix flake update kasasagi --flake /etc/nixos && sudo nixos-rebuild switch"
+echo "  git -C ~/Workbench/kasasagi-os pull && sudo nix flake update kasasagi --flake /etc/nixos && sudo nixos-rebuild switch"
