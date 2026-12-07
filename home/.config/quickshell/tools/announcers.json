@@ -610,5 +610,60 @@
       "Continue? Ten... nine... eight... Memory Card.",
       "Checking memory card in slot one... Data found."
     ]
+  },
+  "rada-lounge": {
+    "persona": "VESPER in Spanish, SIGNAL's network voice (Nathan, same voice and settings as the English stations), reading the fork's dry, wry one-line drops in plain neutral Spanish, ending on the station's name; on RÄDA LOUNGE the drops are late-night and bohemian, rock en tu idioma",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.81,
+      "similarity_boost": 1.0,
+      "style": 0.0,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "loudness": -22.5,
+    "language": "es",
+    "id": {
+      "say": "Rada Lounge. Mil quinientos cincuenta.",
+      "words": "RÄDA LOUNGE 1550."
+    },
+    "voice_id": "x70vRnQBMBu4FAYhjJbO",
+    "liners": [
+      {
+        "say": "Si sigues despierto a esta hora, ya sabemos cómo estás. Pasa. Rada Lounge.",
+        "words": "Si sigues despierto a esta hora, ya sabemos cómo estás. Pasa. RÄDA LOUNGE."
+      },
+      {
+        "say": "Si la letra te suena a tu vida, no es casualidad. Rada Lounge.",
+        "words": "Si la letra te suena a tu vida, no es casualidad. RÄDA LOUNGE."
+      },
+      {
+        "say": "El bar cierra cuando tú quieras. Rada Lounge.",
+        "words": "El bar cierra cuando tú quieras. RÄDA LOUNGE."
+      }
+    ]
+  },
+  "sonido-rosa": {
+    "persona": "VESPER in Spanish, SIGNAL's network voice (Nathan, same voice and settings as the English stations), reading the fork's dry, wry one-line drops in plain neutral Spanish, ending on the station's name; on SONIDO ROSA the drops are about a summer of pop that someone left on pause",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.81,
+      "similarity_boost": 1.0,
+      "style": 0.0,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "loudness": -22.5,
+    "language": "es",
+    "id": {
+      "say": "Sonido Rosa. Quinientos uno punto cincuenta y seis.",
+      "words": "SONIDO ROSA 501.56."
+    },
+    "voice_id": "x70vRnQBMBu4FAYhjJbO",
+    "liners": [
+      "Sigue siendo verano en algún lado. Aquí, para ser exactos. Sonido Rosa.",
+      "No recuerdas dónde estabas en 2003, pero la canción sí. Sonido Rosa.",
+      "El verano se quedó en pausa. Nadie ha tocado el botón. Sonido Rosa."
+    ]
   }
 }
