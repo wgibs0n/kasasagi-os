@@ -65,7 +65,7 @@ Scope {
             }
 
             // a window: the frame lit, the shadow in the frame's resting colour
-            HatchShadow { id: shadow; color: Theme.frame }
+            HatchShadow { id: shadow; color: Theme.ice ? Theme.frameHot : Theme.frame }
             MenuFrame { id: frame; w: 0; shards: true; anchors.fill: parent }
             WindowFrame { anchors.fill: parent }
 

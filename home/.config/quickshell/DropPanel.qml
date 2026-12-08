@@ -52,6 +52,9 @@ Item {
     // palette overrides for a panel with its own look
     property color frameColor: Theme.frame
     property color frameHover: Theme.frameHot
+    // bartmoss swaps the two: panels rest in the hot colour (blue) and light up in the frame colour (yellow); a window's frame is lit yellow over a blue shadow
+    readonly property color restStroke: Theme.ice ? frameHover : frameColor
+    readonly property color litStroke: Theme.ice ? frameColor : frameHover
     property color surfaceColor: "transparent"
     property color pillColor: Theme.fg
     property color pillText: Theme.bg
@@ -360,7 +363,7 @@ Item {
             height: win.height
             opacity: win.opacity
             // a window (hatched) holds its colours: the frame lit, the shadow in the frame's resting colour
-            HatchShadow { color: dp.frameColor }
+            HatchShadow { color: dp.restStroke }
         }
 
         Item {
@@ -411,9 +414,9 @@ Item {
                 height: win.fullHeight
                 cut: 0
                 fill: dp.surfaceColor.a > 0 ? dp.surfaceColor : dp.carbon ? "transparent" : Theme.panelBg
-                // a bar panel lights on hover; a window (hatched) is always lit, against its shadow, in a double rule
+                // a bar panel lights on hover (bartmoss: rests blue, lights yellow); a window (hatched) is always lit, against its shadow, in a double rule
                 // (WindowFrame below) instead of this line
-                stroke: Theme.icons ? "transparent" : dp.hatch || bodyHover.hovered ? dp.frameHover : dp.frameColor
+                stroke: Theme.icons ? "transparent" : dp.hatch || bodyHover.hovered ? dp.litStroke : dp.restStroke
                 strokeWidth: dp.hatch ? 0 : 2
                 Behavior on stroke {
                     ColorAnimation { duration: 140 }
@@ -424,7 +427,7 @@ Item {
                 visible: dp.hatch && !Theme.icons
                 width: parent.width
                 height: win.fullHeight
-                color: dp.frameHover
+                color: dp.litStroke
             }
 
             // the header band in the frame's colour; a window (hatched) has none, only its [ESC] in the accent
