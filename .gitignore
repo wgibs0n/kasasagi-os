@@ -13,3 +13,4 @@ home/.config/helix/themes/mode.toml
 # the portal config, written by hyprland.lua with the user's own home
 home/.config/hypr/xdph.conf
 
+.worktrees/
