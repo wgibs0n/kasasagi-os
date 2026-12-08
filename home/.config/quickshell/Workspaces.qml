@@ -85,18 +85,18 @@ Item {
                 }
                 function startWipe() {
                     fromLeft = Compositor.names.indexOf(root.prevName) < Compositor.names.indexOf(modelData);
-                    // covert fades its fill instead (below)
-                    if (Theme.glitch)
+                    // covert fades its fill instead (below); an outlined bar has nothing to wipe
+                    if (Theme.glitch && Theme.wsFilled)
                         wipe.restart();
                 }
 
-                // orange with black numerals; focused white; on another monitor an outline
+                // orange with black numerals; focused white; on another monitor an outline (bartmoss: no fills, see wsFilled)
                 ChamferFrame {
                     anchors.fill: parent
                     cut: ws.focused ? 6 : 0
                     cutTop: true
                     strokeWidth: 0
-                    fill: ws.outlined || (Theme.icons && ws.focused && !ws.flash) ? "transparent" : ws.flash ? Theme.caution : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
+                    fill: !Theme.wsFilled || ws.outlined || (Theme.icons && ws.focused && !ws.flash) ? "transparent" : ws.flash ? Theme.wsUrgent : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
                 }
 
                 // covert: crossfade between old and new
@@ -116,6 +116,15 @@ Item {
                     color: "transparent"
                     border.width: 2
                     border.color: Theme.wsAway
+                }
+
+                // bartmoss: no fill; the focused one and an urgent one are outlined in their colour
+                Rectangle {
+                    anchors.fill: parent
+                    visible: !Theme.wsFilled && (ws.focused || ws.flash)
+                    color: "transparent"
+                    border.width: 2
+                    border.color: ws.flash ? Theme.wsUrgent : Theme.wsActive
                 }
 
                 ChamferFrame {
@@ -166,7 +175,7 @@ Item {
                     id: label
                     anchors.centerIn: parent
                     text: ws.focused && !Theme.english ? (root.kanji[ws.modelData] ?? ws.modelData) : ws.modelData
-                    color: ws.flash ? "#000000" : ws.outlined ? Theme.wsAway : ws.focused ? Theme.wsActiveFg : Theme.wsIdleFg
+                    color: ws.flash ? (Theme.wsFilled ? "#000000" : Theme.wsUrgent) : ws.outlined ? Theme.wsAway : ws.focused ? Theme.wsActiveFg : Theme.wsIdleFg
                     Behavior on color {
                         enabled: Theme.icons
                         ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }

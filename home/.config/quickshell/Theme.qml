@@ -124,6 +124,8 @@ Singleton {
     readonly property color wsIdle: p.wsIdle
     readonly property color wsIdleFg: p.wsIdleFg
     readonly property color wsAway: p.wsAway
+    readonly property color wsUrgent: p.wsUrgent
+    readonly property bool wsFilled: p.wsFilled
     // covert: icons instead of words. Pattern: `Theme.icons ? Theme.ico(glyph, value) : "WORD value"`
     readonly property bool icons: p.icons
 
@@ -161,6 +163,8 @@ Singleton {
         property color wsIdle: accent
         property color wsIdleFg: "#000000"
         property color wsAway: accent
+        property color wsUrgent: caution
+        property bool wsFilled: true
         property bool icons: false
         property color island: "transparent"
         property bool english: false
@@ -234,11 +238,13 @@ Singleton {
         property color frame: accent
         property color frameHot: select
         property color frameLive: accent
-        property color wsActive: select
-        property color wsActiveFg: selectFg
-        property color wsIdle: accent
-        property color wsIdleFg: "#000000"
-        property color wsAway: accent
+        property color wsActive: pick
+        property color wsActiveFg: pick
+        property color wsIdle: select
+        property color wsIdleFg: select
+        property color wsAway: select
+        property color wsUrgent: accent
+        property bool wsFilled: false     // outlines and coloured numerals, no fill
         property bool icons: false
         property color island: "transparent"
         property bool english: false
@@ -320,6 +326,8 @@ Singleton {
         property color wsIdle: "transparent"      // unfocused: just the number
         property color wsIdleFg: "#e6e8ea"
         property color wsAway: "#6b737a"
+        property color wsUrgent: caution
+        property bool wsFilled: true
         property bool icons: true      // the bar shows icons with values, not words
         property color island: "transparent"
         property bool english: true    // English only: no kanji, no German or Dutch
