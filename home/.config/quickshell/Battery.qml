@@ -17,8 +17,12 @@ BarText {
     property bool interactive: true
 
     readonly property color levelColor: pct > 70 ? Theme.cyan : pct >= 30 ? Theme.warn : Theme.danger
-    // the state's colour: cyan on mains, white charging, yellow full, else the health colour (the bar block's fill; bartmoss draws it as outline and ink, healthy in the selection blue)
-    readonly property color tone: !present ? Theme.cyan : charging ? Theme.fg : full ? Theme.accent : Theme.ice && pct > 70 ? Theme.select : levelColor
+    // the state's colour (the bar block's fill; bartmoss draws it as outline and ink): cyan on mains, white charging, yellow full,
+    // else the health colour. Bartmoss: cyan above 70%, orange mid, red low, lime yellow charging, the selection blue full
+    readonly property color tone: !present ? Theme.cyan
+        : charging ? (Theme.ice ? Theme.accent : Theme.fg)
+        : full ? (Theme.ice ? Theme.select : Theme.accent)
+        : levelColor
 
     HitArea {
         id: tipArea
