@@ -498,6 +498,80 @@ Scope {
                                 ctx.lineTo(fb[0], fb[1]);
                             }
                             ctx.stroke();
+                            // facade texture in the same ink, one style per building: fins, window ribbons, a lit-cell grid,
+                            // or braced bays
+                            const wl = Math.hypot(bx - ax, by - ay), wh = z - z0;
+                            if (wl > 7 && wh > 12) {
+                                const st = dice(bi, 600);
+                                const at = (t, zz) => P(ax + (bx - ax) * t, ay + (by - ay) * t, zz);
+                                const ztop = z - 1.5, zbot = z0 + 3.2;
+                                if (st < 0.26) {
+                                    // fins
+                                    const nf = Math.min(60, Math.floor(wl / 3.2));
+                                    ctx.strokeStyle = ink(0.19);
+                                    ctx.lineWidth = 0.7;
+                                    ctx.beginPath();
+                                    for (let j = 1; j < nf; j++) {
+                                        const p0 = at(j / nf, zbot), p1 = at(j / nf, ztop);
+                                        ctx.moveTo(p0[0], p0[1]);
+                                        ctx.lineTo(p1[0], p1[1]);
+                                    }
+                                    ctx.stroke();
+                                } else if (st < 0.5) {
+                                    // window ribbons, broken into runs
+                                    ctx.fillStyle = ink(0.18);
+                                    for (let f = zbot; f + 3.6 < ztop; f += 6.2) {
+                                        let t = 0.06;
+                                        while (t < 0.94) {
+                                            const run = Math.min(0.94 - t, (6 + 14 * dice(bi * 131 + wi, Math.floor(f * 3) + Math.floor(t * 40))) / wl);
+                                            if (dice(bi * 977 + wi, Math.floor(f) * 31 + Math.floor(t * 100)) < 0.8) {
+                                                const q0 = at(t, f + 1.2), q1 = at(t + run, f + 1.2), q2 = at(t + run, f + 3.6), q3 = at(t, f + 3.6);
+                                                ctx.beginPath();
+                                                ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]);
+                                                ctx.closePath();
+                                                ctx.fill();
+                                            }
+                                            t += run + 2.5 / wl;
+                                        }
+                                    }
+                                } else if (st < 0.72) {
+                                    // a grid of cells, some lit
+                                    const cw = Math.max(2.6, wl / Math.min(30, Math.floor(wl / 2.6)));
+                                    const cols = Math.floor(wl / cw);
+                                    ctx.fillStyle = ink(0.26);
+                                    let cells = 0;
+                                    for (let f = zbot; f + 3 < ztop && cells < 260; f += 3.1)
+                                        for (let c = 0; c < cols; c++) {
+                                            if (dice(bi * 613 + wi, Math.floor(f * 5) * 97 + c) < 0.2) {
+                                                const t0 = (c + 0.15) / cols, t1 = (c + 0.85) / cols;
+                                                const q0 = at(t0, f + 0.5), q1 = at(t1, f + 0.5), q2 = at(t1, f + 2.4), q3 = at(t0, f + 2.4);
+                                                ctx.beginPath();
+                                                ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]);
+                                                ctx.closePath();
+                                                ctx.fill();
+                                                cells++;
+                                            }
+                                        }
+                                } else if (st < 0.86 && z >= 36 && wl > 12) {
+                                    // braced bays: a column every ~8 m, crossed over two floors
+                                    const nb = Math.min(24, Math.floor(wl / 8));
+                                    ctx.strokeStyle = ink(0.18);
+                                    ctx.lineWidth = 0.7;
+                                    ctx.beginPath();
+                                    for (let j = 0; j <= nb; j++) {
+                                        const p0 = at(j / nb, zbot), p1 = at(j / nb, ztop);
+                                        ctx.moveTo(p0[0], p0[1]);
+                                        ctx.lineTo(p1[0], p1[1]);
+                                    }
+                                    for (let j = 0; j < nb; j++)
+                                        for (let f = zbot; f + 12.4 <= ztop; f += 12.4) {
+                                            const d0 = at(j / nb, f), d1 = at((j + 1) / nb, f + 12.4), d2 = at((j + 1) / nb, f), d3 = at(j / nb, f + 12.4);
+                                            ctx.moveTo(d0[0], d0[1]); ctx.lineTo(d1[0], d1[1]);
+                                            ctx.moveTo(d2[0], d2[1]); ctx.lineTo(d3[0], d3[1]);
+                                        }
+                                    ctx.stroke();
+                                }
+                            }
                             // street-level mist thinning by ~28 m
                             const mx2 = (ax + bx) / 2, my2 = (ay + by) / 2;
                             if (z0 < haze) {
@@ -572,6 +646,65 @@ Scope {
                                     }
                                     ctx.stroke();
                                 }
+                            }
+                        }
+                        // the big towers get a recessed roof; low sheds get tanks and stacks, all in the one ink. Seeded like the
+                        // rest, so the same every time
+                        if (z >= 55 && area > 350) {
+                            // a recessed roof: a second outline inside the first, as a parapet
+                            if (dice(bi, 420) < 0.5) {
+                                ctx.beginPath();
+                                for (let i = 0; i < n; i++) {
+                                    const [x, y] = pt(i), r = P(mx + (x - mx) * 0.86, my + (y - my) * 0.86, z);
+                                    i ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]);
+                                }
+                                ctx.closePath();
+                                ctx.strokeStyle = ink(0.35);
+                                ctx.lineWidth = 0.8;
+                                ctx.stroke();
+                            }
+                        } else if (z < 30 && area > 1400) {
+                            const r = Math.sqrt(area) * 0.22;
+                            // a water tank
+                            if (dice(bi, 500) < 0.3) {
+                                const tx = mx + (dice(bi, 501) - 0.5) * r * 2, ty = my + (dice(bi, 502) - 0.5) * r * 2, tr = 3.2, th = 5;
+                                const ring = zz => {
+                                    ctx.beginPath();
+                                    for (let a = 0; a <= 20; a++) {
+                                        const e = P(tx + tr * Math.cos(a / 20 * Math.PI * 2), ty + tr * Math.sin(a / 20 * Math.PI * 2), zz);
+                                        a ? ctx.lineTo(e[0], e[1]) : ctx.moveTo(e[0], e[1]);
+                                    }
+                                };
+                                const k2 = tr / Math.SQRT2;
+                                ctx.fillStyle = navy;
+                                ctx.strokeStyle = ink(0.5);
+                                ctx.lineWidth = 0.8;
+                                ring(z);
+                                ctx.fill();
+                                ctx.stroke();
+                                const l0 = P(tx - k2, ty + k2, z), l1 = P(tx - k2, ty + k2, z + th), r0 = P(tx + k2, ty - k2, z), r1 = P(tx + k2, ty - k2, z + th);
+                                ctx.beginPath();
+                                ctx.moveTo(l0[0], l0[1]); ctx.lineTo(l1[0], l1[1]);
+                                ctx.lineTo(r1[0], r1[1]); ctx.lineTo(r0[0], r0[1]);
+                                ctx.closePath();
+                                ctx.fill();
+                                ring(z + th);
+                                ctx.fill();
+                                ctx.strokeStyle = ink(0.6);
+                                ctx.stroke();
+                            }
+                            // a stack with a small tip
+                            if (dice(bi, 510) < 0.18) {
+                                const sx2 = mx + (dice(bi, 511) - 0.5) * r * 2, sy2 = my + (dice(bi, 512) - 0.5) * r * 2;
+                                const c0 = P(sx2, sy2, z), c1 = P(sx2, sy2, z + 14 + 8 * dice(bi, 513));
+                                ctx.strokeStyle = ink(0.6);
+                                ctx.lineWidth = 1.4;
+                                ctx.beginPath();
+                                ctx.moveTo(c0[0], c0[1]);
+                                ctx.lineTo(c1[0], c1[1]);
+                                ctx.stroke();
+                                ctx.fillStyle = ink(0.8);
+                                ctx.fillRect(c1[0] - 1, c1[1] - 1, 2, 2);
                             }
                         }
                     }
