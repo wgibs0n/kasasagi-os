@@ -624,8 +624,8 @@
     "loudness": -22.5,
     "language": "es",
     "id": {
-      "say": "Rada Lounge. Mil quinientos cincuenta.",
-      "words": "RÄDA LOUNGE 1550."
+      "say": "Rada Lounge.",
+      "words": "RÄDA LOUNGE."
     },
     "voice_id": "x70vRnQBMBu4FAYhjJbO",
     "liners": [
@@ -656,8 +656,8 @@
     "loudness": -22.5,
     "language": "es",
     "id": {
-      "say": "Sonido Rosa. Quinientos uno punto cincuenta y seis.",
-      "words": "SONIDO ROSA 501.56."
+      "say": "Sonido Rosa.",
+      "words": "SONIDO ROSA."
     },
     "voice_id": "x70vRnQBMBu4FAYhjJbO",
     "liners": [
