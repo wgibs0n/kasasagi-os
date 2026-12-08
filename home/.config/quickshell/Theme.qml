@@ -238,12 +238,12 @@ Singleton {
         property color frame: accent
         property color frameHot: select
         property color frameLive: accent
-        property color wsActive: pick
-        property color wsActiveFg: pick
+        property color wsActive: accent
+        property color wsActiveFg: accent
         property color wsIdle: select
         property color wsIdleFg: select
         property color wsAway: select
-        property color wsUrgent: accent
+        property color wsUrgent: caution
         property bool wsFilled: false     // outlines and coloured numerals, no fill
         property bool icons: false
         property color island: "transparent"
