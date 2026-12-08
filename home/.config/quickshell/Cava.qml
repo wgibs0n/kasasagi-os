@@ -77,11 +77,12 @@ Item {
     // cava's 12 bands in 4 groups (loudest of each), stepped in 2 px, as tall as the readout boxes with its frame
     Row {
         id: meter
-        visible: !Theme.icons && !playAnim.running
+        visible: !Theme.icons && !playAnim.running && !stopAnim.running
         anchors.centerIn: parent
         height: 20
         spacing: 2
-        readonly property color ink: root.idle ? Theme.muted : Theme.live
+        // grey while off air or muted
+        readonly property color ink: root.idle || Radio.muted ? Theme.muted : Theme.live
         Repeater {
             model: 4
             delegate: Rectangle {
@@ -133,6 +134,41 @@ Item {
                 joinStyle: ShapePath.RoundJoin
                 PathSvg { path: "M2 1L13 8L2 15Z" }
             }
+        }
+    }
+
+    // the sound going away (radio switched off, tape paused): a stop square in the meter's place for a moment
+    Item {
+        id: stopMark
+        visible: glow > 0
+        anchors.centerIn: meter
+        width: meter.width
+        height: meter.height
+        property real lit: 0        // 0 small .. 1 full size
+        property real glow: 0
+        SequentialAnimation {
+            id: stopAnim
+            onStopped: stopMark.glow = 0
+            PropertyAction { target: stopMark; property: "lit"; value: 0 }
+            PropertyAction { target: stopMark; property: "glow"; value: 1 }
+            NumberAnimation { target: stopMark; property: "lit"; to: 1; duration: 140; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 420 }
+            NumberAnimation { target: stopMark; property: "glow"; to: 0; duration: 160 }
+        }
+        Connections {
+            target: Radio
+            function onPlayingChanged() {
+                if (!Radio.playing && !Theme.icons)
+                    stopAnim.restart();
+            }
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 12
+            height: 12
+            opacity: stopMark.glow
+            scale: 0.6 + 0.4 * stopMark.lit
+            color: Theme.muted
         }
     }
 
