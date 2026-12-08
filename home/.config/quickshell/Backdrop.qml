@@ -459,6 +459,91 @@ Scope {
                         ctx.stroke();
                     };
                     const haze = 28;
+                    // the district's few tallest towers carry a landmark spire, a handful more a mast of a varying kind
+                    const heights = iso.buildings.map(b => b[0]).sort((p, q) => q - p);
+                    const zLand = heights[Math.min(7, heights.length - 1)];
+                    // towers drawn later stand in front of earlier ones: a mast is skipped when a taller-looking tower in front
+                    // of it would cover it, and the rest are drawn after all the buildings
+                    const front = new Map();
+                    iso.buildings.forEach((b, i) => {
+                        if (b[0] < 45)
+                            return;
+                        let sx = 0, sy = 0;
+                        const m = (b.length - 2) / 2;
+                        for (let q = 0; q < m; q++) { sx += b[2 + q * 2] / m; sy += b[3 + q * 2] / m; }
+                        const key = Math.floor(sx / 80) + "," + Math.floor(sy / 80);
+                        if (!front.has(key))
+                            front.set(key, []);
+                        front.get(key).push([i, sx, sy, b[0]]);
+                    });
+                    const covered = (bi, mx, my, z) => {
+                        const cx = Math.floor(mx / 80), cy = Math.floor(my / 80);
+                        for (let gx = cx - 1; gx <= cx + 1; gx++)
+                            for (let gy = cy - 1; gy <= cy + 1; gy++)
+                                for (const [i, x, y, hz] of front.get(gx + "," + gy) ?? [])
+                                    if (i > bi && hz > z * 0.8 && Math.hypot(x - mx, y - my) < 60)
+                                        return true;
+                        return false;
+                    };
+                    const pending = [];
+                    const mast = (bi, mx, my, r, z, landmark) => {
+                        const x = mx + (dice(bi, 710) - 0.5) * r * 1.4, y = my + (dice(bi, 711) - 0.5) * r * 1.4;
+                        const kind = landmark ? 4 : Math.floor(dice(bi, 701) * 4);
+                        // tall for the tower it sits on: a mast of 10-35% of its height, a landmark spire more
+                        const h = Math.max(10, z * (landmark ? 0.25 + 0.15 * dice(bi, 702) : 0.1 + 0.25 * dice(bi, 702) * dice(bi, 703)));
+                        const seg = (x0, y0, z0, x1, y1, z1) => {
+                            const a = P(x0, y0, z0), b = P(x1, y1, z1);
+                            ctx.moveTo(a[0], a[1]);
+                            ctx.lineTo(b[0], b[1]);
+                        };
+                        ctx.strokeStyle = ink(0.75);
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        if (kind === 0) {
+                            // a pole with one to three crossbars
+                            seg(x, y, z, x, y, z + h);
+                            const bars = 1 + Math.floor(dice(bi, 720) * 3);
+                            for (let i = 0; i < bars; i++) {
+                                const fz = z + h * (0.5 + 0.45 * dice(bi, 721 + i)), hw = 0.8 + 1.8 * dice(bi, 724 + i);
+                                seg(x - hw, y + hw, fz, x + hw, y - hw, fz);
+                            }
+                        } else if (kind === 1) {
+                            // a lattice mast: two legs closing toward the tip, zigzag between
+                            const w0 = 1.3, n = 5 + Math.floor(dice(bi, 730) * 4);
+                            seg(x - w0, y + w0, z, x - 0.2, y + 0.2, z + h);
+                            seg(x + w0, y - w0, z, x + 0.2, y - 0.2, z + h);
+                            for (let i = 0; i < n; i++) {
+                                const t0 = i / n, t1 = (i + 1) / n, w1 = w0 + (0.2 - w0) * t0, w2 = w0 + (0.2 - w0) * t1;
+                                const up = i % 2 === 0;
+                                seg(up ? x - w1 : x + w1, up ? y + w1 : y - w1, z + h * t0, up ? x + w2 : x - w2, up ? y - w2 : y + w2, z + h * t1);
+                            }
+                        } else if (kind === 2) {
+                            // two poles of different height with a tie between them
+                            const o = 2 + 2 * dice(bi, 740), h2 = h * (0.5 + 0.3 * dice(bi, 741));
+                            seg(x - o, y + o, z, x - o, y + o, z + h);
+                            seg(x + o, y - o, z, x + o, y - o, z + h2);
+                            seg(x - o, y + o, z + h2 * 0.55, x + o, y - o, z + h2 * 0.55);
+                        } else if (kind === 3) {
+                            // a pole with a dish: a ring on a short arm
+                            seg(x, y, z, x, y, z + h);
+                            const dz = z + h * (0.6 + 0.3 * dice(bi, 750)), side = dice(bi, 751) < 0.5 ? -1 : 1;
+                            seg(x, y, dz, x + side * 2, y - side * 2, dz);
+                            for (let a = 0; a <= 16; a++) {
+                                const e = P(x + side * 2 + 1.7 * Math.cos(a / 16 * Math.PI * 2) * 0.7, y - side * 2 + 1.7 * Math.cos(a / 16 * Math.PI * 2) * 0.7, dz + 1.7 * Math.sin(a / 16 * Math.PI * 2));
+                                a ? ctx.lineTo(e[0], e[1]) : ctx.moveTo(e[0], e[1]);
+                            }
+                        } else {
+                            // a landmark spire: two sides meeting at the tip, a few bands across
+                            const w0 = 2.2;
+                            seg(x - w0, y + w0, z, x, y, z + h);
+                            seg(x + w0, y - w0, z, x, y, z + h);
+                            for (const t of [0.18, 0.4, 0.62]) {
+                                const w = w0 * (1 - t);
+                                seg(x - w, y + w, z + h * t, x + w, y - w, z + h * t);
+                            }
+                        }
+                        ctx.stroke();
+                    };
                     let helipads = 0;
                     for (let bi = 0; bi < order.length; bi++) {
                         const b = order[bi][1];
@@ -648,8 +733,8 @@ Scope {
                                 }
                             }
                         }
-                        // the big towers get a recessed roof; low sheds get tanks and stacks, all in the one ink. Seeded like the
-                        // rest, so the same every time
+                        // the big towers get a recessed roof and, rarely, an antenna; low sheds get tanks and stacks, all in the one ink.
+                        // Seeded like the rest, so the same every time
                         if (z >= 55 && area > 350) {
                             // a recessed roof: a second outline inside the first, as a parapet
                             if (dice(bi, 420) < 0.5) {
@@ -663,6 +748,9 @@ Scope {
                                 ctx.lineWidth = 0.8;
                                 ctx.stroke();
                             }
+                            // antennas: the tallest in the district always, a few others, never the same twice
+                            if (z >= 60 && (z >= zLand || dice(bi, 700) < 0.09) && !covered(bi, mx, my, z))
+                                pending.push([bi, mx, my, Math.sqrt(area) * 0.22, z, z >= zLand]);
                         } else if (z < 30 && area > 1400) {
                             const r = Math.sqrt(area) * 0.22;
                             // a water tank
@@ -708,6 +796,8 @@ Scope {
                             }
                         }
                     }
+                    for (const m of pending)
+                        mast(...m);
                     const roads = [];
                     for (const l of iso.streets) {
                         const pts = [], cum = [0];
