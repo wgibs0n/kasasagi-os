@@ -355,12 +355,38 @@ Singleton {
     function startRebel() {
         rebel = true;
         rebelHold.restart();
-        Sound.play("blackice");
     }
     Timer {
         id: rebelHold
         interval: 45000
         onTriggered: root.rebel = false
+    }
+    // the backdrop's datamosh (Backdrop.qml) works in bursts: `rebelPulse` is 1 as a burst starts and falls to 0,
+    // `rebelSeed` changes per burst so the damage moves
+    property real rebelPulse: 0
+    property int rebelSeed: 0
+    function rebelBurst() {
+        rebelSeed++;
+        rebelPulse = 1;
+        rebelFall.restart();
+        rebelBursts.interval = 700 + Math.floor(Math.random() * 1600);
+    }
+    NumberAnimation {
+        id: rebelFall
+        target: root
+        property: "rebelPulse"
+        to: 0
+        duration: 900
+        easing.type: Easing.OutQuad
+    }
+    Timer {
+        id: rebelBursts
+        running: root.rebel
+        repeat: true
+        interval: 300
+        onRunningChanged: if (!running)
+            root.rebelPulse = 0
+        onTriggered: root.rebelBurst()
     }
     IpcHandler {
         target: "rebel"

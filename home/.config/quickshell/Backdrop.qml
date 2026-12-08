@@ -726,6 +726,27 @@ Scope {
             }
         }
 
+        // the easter egg (Radio.rebel): the city drawing pixel-stretched into streaks in bursts (shaders/mosh.frag)
+        readonly property bool moshing: Theme.ice && Radio.rebel && root.emblem === ""
+        ShaderEffectSource {
+            id: cityTex
+            sourceItem: city
+            hideSource: win.moshing
+            live: win.moshing
+            visible: false
+        }
+        ShaderEffect {
+            anchors.fill: parent
+            visible: win.moshing && opacity > 0
+            opacity: city.opacity
+            readonly property vector2d size: Qt.vector2d(width, height)
+            property variant source: cityTex
+            property real pulse: Radio.rebelPulse
+            property real step: Radio.rebelSeed
+            readonly property color colorA: Theme.cyan
+            readonly property color colorB: Theme.select
+            fragmentShader: Qt.resolvedUrl("shaders/mosh.frag.qsb")
+        }
         // the alternate: a logo on the plain ground, drawn by a tube (shaders/crt.frag) that warms up when it appears
         // and collapses to a line when it goes
         Item {

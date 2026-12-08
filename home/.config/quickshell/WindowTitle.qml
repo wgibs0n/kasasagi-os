@@ -199,10 +199,8 @@ BarText {
         }
         onTriggered: {
             n++;
-            if (n % 40 === 0) {
+            if (n % 40 === 0)
                 idx = (idx + 1) % lines.length;
-                Sound.play("blackice");
-            }
             tick();
         }
     }
