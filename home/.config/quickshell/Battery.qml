@@ -17,6 +17,8 @@ BarText {
     property bool interactive: true
 
     readonly property color levelColor: pct > 70 ? Theme.cyan : pct >= 30 ? Theme.warn : Theme.danger
+    // the state's colour: cyan on mains, white charging, yellow full, else the health colour (the bar block's fill; bartmoss draws it as outline and ink, healthy in the selection blue)
+    readonly property color tone: !present ? Theme.cyan : charging ? Theme.fg : full ? Theme.accent : Theme.ice && pct > 70 ? Theme.select : levelColor
 
     HitArea {
         id: tipArea
@@ -50,7 +52,8 @@ BarText {
         : (charging ? Theme.glyph(0xf0e7) + " " : "") + Math.round(pct) + "%")
     // text on a block: black on light fills, white on dark; covert: grey full, white charging, then by charge
     readonly property color covertColor: full ? Theme.muted : charging ? Theme.fg : pct <= 15 ? Theme.bad : pct < 30 ? Theme.caution : Theme.batteryOk
-    color: !present ? (Theme.quietFull ? Theme.muted : onAccent ? Theme.bg : Theme.fg)
+    color: Theme.ice && onAccent ? tone
+        : !present ? (Theme.quietFull ? Theme.muted : onAccent ? Theme.bg : Theme.fg)
         : Theme.quietFull ? covertColor : onAccent ? (charging || full || pct >= 30 ? Theme.bg : Theme.fg) : levelColor
 
     // covert: a battery icon filled to the charge; a plug on mains

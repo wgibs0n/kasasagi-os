@@ -357,11 +357,12 @@ PanelWindow {
             }
 
             Box {
-                // outlined while discharging, or on mains with no battery (not in bartmoss: the block's own colour edges it)
+                // outlined while discharging, or on mains with no battery (not in bartmoss: an outline in the state's colour)
                 ring: (!batItem.present || !batItem.full) && !Theme.quietFull && !Theme.ice
                 cutTopLeft: true
-                // cyan on mains, white charging, orange full, else the health colour; covert draws its own icon
-                fill: Theme.quietFull ? "transparent" : !batItem.present ? Theme.cyan : batItem.charging ? Theme.fg : batItem.full ? Theme.accent : batItem.levelColor
+                outline: batItem.tone
+                // cyan on mains, white charging, yellow full, else the health colour; covert draws its own icon, bartmoss only the outline
+                fill: Theme.quietFull || Theme.ice ? "transparent" : batItem.tone
                 Battery {
                     id: batItem
                     onAccent: true
