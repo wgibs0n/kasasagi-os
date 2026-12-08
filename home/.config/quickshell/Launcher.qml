@@ -191,7 +191,7 @@ Scope {
                     visible: row.current && !Theme.icons
                     width: parent.width
                     height: 28
-                    color: Theme.fg
+                    color: Theme.pick
                 }
                 // covert: list rows with MenuTab
                 MenuTab {

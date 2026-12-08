@@ -104,6 +104,8 @@ Singleton {
     readonly property color edge: p.edge
     readonly property color select: p.select
     readonly property color selectFg: p.selectFg
+    readonly property color pick: p.pick
+    readonly property color pickTuned: p.pickTuned
     readonly property color green: p.green
     readonly property color amber: p.amber
     readonly property color teal: p.teal
@@ -143,6 +145,8 @@ Singleton {
         property color edge: "#3a3a3a"
         property color select: fg
         property color selectFg: "#000000"
+        property color pick: fg
+        property color pickTuned: tuned
         property color green: accent
         property color amber: accent
         property color teal: "#02b9ec"
@@ -219,6 +223,8 @@ Singleton {
         property color edge: "#34478f"
         property color select: "#5b7cf5"
         property color selectFg: "#ffffff"
+        property color pick: "#ff8a1f"     // the lit row of the launcher, the clipboard and the station dial
+        property color pickTuned: "#06404a"     // cyan's dark twin: the tuned station under the cursor, readable on the orange
         property color green: "#58e8a0"
         property color amber: "#f5a623"
         property color teal: "#38d4bc"
@@ -298,6 +304,8 @@ Singleton {
         property color edge: "#1f252a"
         property color select: "#e9eaea"     // a solid white block, dark text (the menu's selected item)
         property color selectFg: "#0a0d10"
+        property color pick: select
+        property color pickTuned: tuned
         property color green: "#4fd1a5"
         property color amber: "#e8b63a"
         property color teal: "#29b6d8"       // energy cyan

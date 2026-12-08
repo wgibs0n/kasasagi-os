@@ -175,14 +175,14 @@ Scope {
                             color: Theme.icons && row.current ? ticketTab.highlight : "#101010"
                             border.width: row.current && !Theme.icons ? 2 : 1
                             // a command palette's cells: the accent's outline, the current one lit (covert: its own tab)
-                            border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.select) : Theme.icons ? Theme.dim : Theme.accent
+                            border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.pick) : Theme.icons ? Theme.dim : Theme.accent
                         }
                         Rectangle {
                             x: 1
                             y: 1
                             width: 54
                             height: parent.height - 2
-                            color: row.current ? Theme.fg : Theme.dim
+                            color: row.current ? Theme.pick : Theme.dim
                             Column {
                                 anchors.centerIn: parent
                                 spacing: 0
