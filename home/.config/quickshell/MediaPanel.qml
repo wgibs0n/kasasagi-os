@@ -1666,9 +1666,9 @@ Item {
                                             NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                         }
                                         opacity: (1 - Math.min(1, Math.abs(rel) / 4) * 0.7) * enter
-                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.select : Theme.dim
-                                        border.width: Theme.icons && !atCursor ? 1 : 0
-                                        border.color: Theme.frame
+                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
+                                        border.width: Theme.icons && !atCursor ? 1 : Theme.ice && atCursor ? 2 : 0
+                                        border.color: Theme.ice && atCursor ? Theme.pickGlow : Theme.frame
                                         Rectangle {
                                             visible: Theme.icons && tr.modelData.on
                                             x: 10
@@ -1698,7 +1698,7 @@ Item {
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
                                             font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
-                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.modelData.on ? Theme.tuned : tr.atCursor ? (Theme.ice ? Theme.selectFg : Theme.bg) : Theme.fg
+                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.atCursor ? (tr.modelData.on ? Theme.pickTuned : Theme.pickInk) : tr.modelData.on ? Theme.tuned : Theme.fg
                                             elide: Text.ElideRight
                                             width: Math.min(implicitWidth, parent.width - 24)
                                         }
@@ -1725,14 +1725,14 @@ Item {
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: tr.atCursor ? Theme.bg : Theme.accent
+                                                color: tr.atCursor ? Theme.pickInk : Theme.accent
                                             }
                                             BarText {
                                                 x: rowLabel.x - matchMark.x
                                                 y: rowLabel.y - matchMark.y
                                                 text: rowLabel.text
                                                 font: rowLabel.font
-                                                color: tr.atCursor ? Theme.select : Theme.bg
+                                                color: tr.atCursor ? Theme.pick : Theme.bg
                                             }
                                         }
                                         MouseArea {
