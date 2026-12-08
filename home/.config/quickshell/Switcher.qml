@@ -38,6 +38,10 @@ Scope {
     readonly property var wins: groups[wsIdx]?.wins ?? []
     readonly property var current: level === 1 ? (wins[winIdx] ?? null) : null
     readonly property int mapCols: 4
+    // the site plan's colours; bartmoss: blue is the background, yellow what is active (here, focused), orange the cursor
+    readonly property color mapRest: Theme.ice ? Theme.select : Theme.border
+    readonly property color mapRestText: Theme.ice ? Theme.select : Theme.muted
+    readonly property color mapCursor: Theme.pick
     // covert: a row per monitor, scratchpad last
     readonly property var netRows: {
         const out = [];
@@ -734,13 +738,13 @@ Scope {
                                 anchors.fill: parent
                                 cut: 10
                                 strokeWidth: 1
-                                stroke: tile.chosen ? Theme.fg : tile.here ? Theme.accent : Theme.border
+                                stroke: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : root.mapRest
                                 fill: "#0c0c0c"
                             }
                             Canvas {
                                 visible: tile.vacant
                                 anchors.fill: parent
-                                readonly property color ink: tile.chosen ? Theme.fg : tile.here ? Theme.accent : Theme.dim
+                                readonly property color ink: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : Theme.ice ? root.mapRest : Theme.dim
                                 onInkChanged: requestPaint()
                                 onWidthChanged: requestPaint()
                                 onHeightChanged: requestPaint()
@@ -766,7 +770,37 @@ Scope {
                                 visible: tile.chosen
                                 color: "transparent"
                                 border.width: 2
-                                border.color: Theme.select
+                                border.color: root.mapCursor
+                            }
+
+                            // the workspace you are in is filled with diagonal lines, cut to the tile's chamfer
+                            Canvas {
+                                visible: tile.here && !tile.vacant
+                                anchors.fill: parent
+                                onWidthChanged: requestPaint()
+                                onHeightChanged: requestPaint()
+                                onVisibleChanged: if (visible) requestPaint()
+                                onPaint: {
+                                    const ctx = getContext("2d");
+                                    ctx.reset();
+                                    ctx.beginPath();
+                                    ctx.moveTo(2, 2);
+                                    ctx.lineTo(width - 2, 2);
+                                    ctx.lineTo(width - 2, height - 12);
+                                    ctx.lineTo(width - 12, height - 2);
+                                    ctx.lineTo(2, height - 2);
+                                    ctx.closePath();
+                                    ctx.clip();
+                                    ctx.strokeStyle = String(Theme.accent);
+                                    ctx.globalAlpha = 0.28;
+                                    ctx.lineWidth = 1;
+                                    for (let d = -height; d < width; d += 6) {
+                                        ctx.beginPath();
+                                        ctx.moveTo(d, height);
+                                        ctx.lineTo(d + height, 0);
+                                        ctx.stroke();
+                                    }
+                                }
                             }
 
                             Row {
@@ -785,7 +819,7 @@ Scope {
                                 }
                                 BarText {
                                     text: root.label(tile.modelData)
-                                    color: tile.chosen ? Theme.fg : tile.here ? Theme.accent : tile.vacant ? Theme.dim : Theme.muted
+                                    color: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : tile.vacant ? (Theme.ice ? root.mapRest : Theme.dim) : root.mapRestText
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
                                 }
@@ -834,94 +868,90 @@ Scope {
                                     }
                                 }
 
-                                Repeater {
-                                    model: tile.modelData.scratch ? [] : tile.modelData.wins
-
-                                    delegate: Item {
-                                        id: blk
-                                        required property var modelData
-                                        readonly property bool picked: tile.chosen && root.level === 1 && modelData.id === root.wins[root.winIdx]?.id
-                                        x: (modelData.rect.x - tile.modelData.rect.x) * tile.k
-                                        y: (modelData.rect.y - tile.modelData.rect.y) * tile.k
-                                        width: Math.max(6, modelData.rect.width * tile.k - 2)
-                                        height: Math.max(6, modelData.rect.height * tile.k - 2)
-                                        z: modelData.floating ? 1 : 0
-
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            color: "#0c0c0c"
-                                            border.width: blk.picked ? 2 : 1
-                                            border.color: blk.picked ? Theme.select : blk.modelData.focused ? Theme.accent : blk.modelData.floating ? Theme.cyan : Theme.muted
-                                        }
-                                        Canvas {
-                                            visible: blk.modelData.focused
-                                            anchors.fill: parent
-                                            anchors.margins: 2
-                                            onWidthChanged: requestPaint()
-                                            onHeightChanged: requestPaint()
-                                            onPaint: {
-                                                const ctx = getContext("2d");
-                                                ctx.reset();
-                                                ctx.strokeStyle = String(Theme.accent);
-                                                ctx.globalAlpha = 0.35;
-                                                ctx.lineWidth = 1;
-                                                for (let d = -height; d < width; d += 6) {
-                                                    ctx.beginPath();
-                                                    ctx.moveTo(d, height);
-                                                    ctx.lineTo(d + height, 0);
-                                                    ctx.stroke();
+                                // the apps as a list like the scratchpad, a thin line between them (click jumps, drag moves)
+                                Column {
+                                    id: appList
+                                    visible: !tile.modelData.scratch
+                                    anchors.centerIn: parent
+                                    width: parent.width - 16
+                                    spacing: 5
+                                    readonly property int cap: Math.max(1, Math.floor(parent.height / 19))
+                                    readonly property bool over: tile.modelData.wins.length > cap
+                                    Repeater {
+                                        model: !tile.modelData.scratch ? (appList.over ? tile.modelData.wins.slice(0, appList.cap - 1) : tile.modelData.wins) : []
+                                        delegate: Item {
+                                            id: lrow
+                                            required property var modelData
+                                            required property int index
+                                            readonly property bool picked: tile.chosen && root.level === 1 && modelData.id === root.wins[root.winIdx]?.id
+                                            width: appList.width
+                                            height: 14
+                                            Rectangle {
+                                                visible: lrow.index > 0
+                                                y: -3
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                width: Math.min(parent.width, 70)
+                                                height: 1
+                                                color: Qt.alpha(root.mapRest, 0.55)
+                                            }
+                                            BarText {
+                                                anchors.centerIn: parent
+                                                width: parent.width
+                                                horizontalAlignment: Text.AlignHCenter
+                                                text: root.appName(lrow.modelData.app)
+                                                elide: Text.ElideRight
+                                                color: lrow.picked ? Theme.pick : lrow.modelData.focused ? Theme.accent : root.mapRestText
+                                                font.bold: lrow.picked
+                                                font.pixelSize: Theme.fontSize - 4
+                                                font.letterSpacing: 1
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                cursorShape: dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                                                preventStealing: true
+                                                property point start
+                                                property bool dragging: false
+                                                property bool dropped: false
+                                                onPressed: m => start = Qt.point(m.x, m.y)
+                                                onPositionChanged: m => {
+                                                    if (!dragging && Math.hypot(m.x - start.x, m.y - start.y) > 6) {
+                                                        dragging = true;
+                                                        mapView.dragFrom = tile.index;
+                                                        mapView.dragSize = Qt.size(lrow.width, lrow.height);
+                                                        mapView.dragWin = lrow.modelData;
+                                                    }
+                                                    if (dragging)
+                                                        mapView.dragAt = mapToItem(mapView, m.x, m.y);
+                                                }
+                                                onReleased: {
+                                                    dropped = dragging;
+                                                    if (dragging)
+                                                        mapView.drop();
+                                                    dragging = false;
+                                                }
+                                                onCanceled: {
+                                                    dragging = false;
+                                                    mapView.dragWin = null;
+                                                }
+                                                onClicked: {
+                                                    if (dropped)
+                                                        return;
+                                                    root.wsIdx = tile.index;
+                                                    root.level = 1;
+                                                    root.winIdx = Math.max(0, root.wins.findIndex(w => w.id === lrow.modelData.id));
+                                                    root.jump();
                                                 }
                                             }
                                         }
-                                        BarText {
-                                            anchors.centerIn: parent
-                                            width: parent.width - 6
-                                            horizontalAlignment: Text.AlignHCenter
-                                            visible: parent.width > 30 && parent.height > 14
-                                            text: root.appName(blk.modelData.app)
-                                            elide: Text.ElideRight
-                                            color: blk.picked ? Theme.fg : blk.modelData.focused ? Theme.fg : Theme.muted
-                                            font.pixelSize: Theme.fontSize - 5
-                                            font.letterSpacing: 1
-                                        }
-                                        // click jumps to it; drag it onto another room to move it there
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-                                            preventStealing: true
-                                            property point start
-                                            property bool dragging: false
-                                            onPressed: m => start = Qt.point(m.x, m.y)
-                                            onPositionChanged: m => {
-                                                if (!dragging && Math.hypot(m.x - start.x, m.y - start.y) > 6) {
-                                                    dragging = true;
-                                                    mapView.dragFrom = tile.index;
-                                                    mapView.dragSize = Qt.size(blk.width, blk.height);
-                                                    mapView.dragWin = blk.modelData;
-                                                }
-                                                if (dragging)
-                                                    mapView.dragAt = mapToItem(mapView, m.x, m.y);
-                                            }
-                                            property bool dropped: false
-                                            onReleased: {
-                                                dropped = dragging;
-                                                if (dragging)
-                                                    mapView.drop();
-                                                dragging = false;
-                                            }
-                                            onCanceled: {
-                                                dragging = false;
-                                                mapView.dragWin = null;
-                                            }
-                                            onClicked: {
-                                                if (dropped)
-                                                    return;
-                                                root.wsIdx = tile.index;
-                                                root.level = 1;
-                                                root.winIdx = Math.max(0, root.wins.findIndex(w => w.id === blk.modelData.id));
-                                                root.jump();
-                                            }
-                                        }
+                                    }
+                                    BarText {
+                                        visible: appList.over
+                                        width: parent.width
+                                        horizontalAlignment: Text.AlignHCenter
+                                        text: "+" + (tile.modelData.wins.length - appList.cap + 1) + " MORE"
+                                        color: Theme.muted
+                                        font.pixelSize: Theme.fontSize - 5
+                                        font.letterSpacing: 1
                                     }
                                 }
                             }
@@ -970,7 +1000,7 @@ Scope {
                         Rectangle {
                             anchors.fill: parent
                             visible: wrow.current
-                            color: Theme.fg
+                            color: Theme.pick
                         }
                         Rectangle {
                             visible: !wrow.current
