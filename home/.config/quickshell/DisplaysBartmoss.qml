@@ -20,7 +20,7 @@ Item {
         anchors.fill: parent
     }
 
-    // the glass, filling the display: dark tinted phosphor, the content, scanlines and the tube's falloff over it
+    // the screen, filling the display: flat dark tinted phosphor
     component Lcd: Rectangle {
         default property alias content: lcdBody.data
         color: deck.ink
@@ -29,33 +29,6 @@ Item {
             id: lcdBody
             anchors.fill: parent
             anchors.margins: 28
-        }
-        // the phosphor's faint glow from the middle of the tube
-        Rectangle {
-            anchors.fill: parent
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 0.5; color: Qt.alpha(deck.glow, 0.05) }
-                GradientStop { position: 1; color: "transparent" }
-            }
-        }
-        Canvas {
-            anchors.fill: parent
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                ctx.fillStyle = "rgba(0,0,0,0.22)";
-                for (let y = 0; y < height; y += 3)
-                    ctx.fillRect(0, y, width, 1);
-                const g = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.4, width / 2, height / 2, Math.max(width, height) * 0.75);
-                g.addColorStop(0, "rgba(0,0,0,0)");
-                g.addColorStop(1, "rgba(0,0,0,0.55)");
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, width, height);
-            }
         }
     }
     Lcd {
