@@ -175,7 +175,7 @@ Scope {
                             color: Theme.icons && row.current ? ticketTab.highlight : "#101010"
                             border.width: row.current && !Theme.icons ? 2 : 1
                             // a command palette's cells: the accent's outline, the current one lit (covert: its own tab)
-                            border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.pick) : Theme.icons ? Theme.dim : Theme.accent
+                            border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.pickGlow) : Theme.icons ? Theme.dim : Theme.accent
                         }
                         Rectangle {
                             x: 1
@@ -189,14 +189,14 @@ Scope {
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: "№" + String(row.index + 1).padStart(3, "0")
-                                    color: row.current ? Theme.bg : Theme.muted
+                                    color: row.current ? Theme.pickInk : Theme.muted
                                     font.family: Theme.font
                                     font.pixelSize: Theme.fontSize - 3
                                 }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: row.modelData.image ? "IMG" : "TXT"
-                                    color: row.current ? Theme.bg : row.modelData.image ? Theme.cyan : Theme.border
+                                    color: row.current ? Theme.pickInk : row.modelData.image ? Theme.cyan : Theme.border
                                     font.pixelSize: Theme.fontSize - 5
                                     font.letterSpacing: 1
                                 }

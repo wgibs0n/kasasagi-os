@@ -41,7 +41,7 @@ Scope {
     // the site plan's colours; bartmoss: blue is the background, yellow what is active (here, focused), orange the cursor
     readonly property color mapRest: Theme.ice ? Theme.select : Theme.border
     readonly property color mapRestText: Theme.ice ? Theme.select : Theme.muted
-    readonly property color mapCursor: Theme.pick
+    readonly property color mapCursor: Theme.pickGlow
     // covert: a row per monitor, scratchpad last
     readonly property var netRows: {
         const out = [];
@@ -900,7 +900,7 @@ Scope {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 text: root.appName(lrow.modelData.app)
                                                 elide: Text.ElideRight
-                                                color: lrow.picked ? Theme.pick : lrow.modelData.focused ? Theme.accent : root.mapRestText
+                                                color: lrow.picked ? Theme.pickGlow : lrow.modelData.focused ? Theme.accent : root.mapRestText
                                                 font.bold: lrow.picked
                                                 font.pixelSize: Theme.fontSize - 4
                                                 font.letterSpacing: 1
@@ -1018,14 +1018,14 @@ Scope {
                             BarText {
                                 Layout.preferredWidth: 22
                                 text: String(wrow.index + 1).padStart(2, "0")
-                                color: wrow.current ? Theme.bg : Theme.border
+                                color: wrow.current ? Theme.pickInk : Theme.border
                                 font.family: Theme.font
                                 font.pixelSize: Theme.fontSize - 2
                             }
                             BarText {
                                 Layout.preferredWidth: 110
                                 text: root.appName(wrow.modelData.app)
-                                color: wrow.current ? Theme.bg : wrow.modelData.focused ? Theme.accent : Theme.muted
+                                color: wrow.current ? Theme.pickInk : wrow.modelData.focused ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.fontSize - 2
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
@@ -1033,7 +1033,7 @@ Scope {
                             BarText {
                                 Layout.fillWidth: true
                                 text: wrow.modelData.title || wrow.modelData.app
-                                color: wrow.current ? Theme.bg : Theme.fg
+                                color: wrow.current ? Theme.pickInk : Theme.fg
                                 font.family: Theme.font
                                 font.capitalization: Font.MixedCase
                                 font.pixelSize: Theme.fontSize - 1
@@ -1042,13 +1042,13 @@ Scope {
                             BarText {
                                 visible: text.length > 0
                                 text: (wrow.modelData.marks ?? []).filter(m => m.length === 1).map(m => "'" + m).join(" ")
-                                color: wrow.current ? Theme.bg : Theme.teal
+                                color: wrow.current ? Theme.pickInk : Theme.teal
                                 font.weight: Font.DemiBold
                             }
                             BarText {
                                 visible: wrow.modelData.floating
                                 text: "FLOAT"
-                                color: wrow.current ? Theme.bg : Theme.cyan
+                                color: wrow.current ? Theme.pickInk : Theme.cyan
                                 font.pixelSize: Theme.fontSize - 4
                                 font.letterSpacing: 1
                             }

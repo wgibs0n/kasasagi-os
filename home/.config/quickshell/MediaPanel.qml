@@ -1312,8 +1312,8 @@ Item {
                                     opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
                                     // cursor row: selection colour; covert: gold cell, the tuned one marked mint
                                     color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
-                                    border.width: Theme.icons && !atCursor ? 1 : 0
-                                    border.color: Theme.frame
+                                    border.width: Theme.icons && !atCursor ? 1 : Theme.ice && atCursor ? 2 : 0
+                                    border.color: Theme.ice && atCursor ? Theme.pickGlow : Theme.frame
                                     Rectangle {
                                         visible: Theme.icons && st.tuned
                                         x: 10
@@ -1329,7 +1329,7 @@ Item {
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.atCursor ? (st.tuned ? Theme.pickTuned : Theme.bg) : st.tuned ? Theme.tuned : Theme.fg
+                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.atCursor ? (st.tuned ? Theme.pickTuned : Theme.pickInk) : st.tuned ? Theme.tuned : Theme.fg
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }

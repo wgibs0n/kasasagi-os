@@ -105,6 +105,8 @@ Singleton {
     readonly property color select: p.select
     readonly property color selectFg: p.selectFg
     readonly property color pick: p.pick
+    readonly property color pickInk: p.pickInk
+    readonly property color pickGlow: p.pickGlow
     readonly property color pickTuned: p.pickTuned
     readonly property color green: p.green
     readonly property color amber: p.amber
@@ -148,6 +150,8 @@ Singleton {
         property color select: fg
         property color selectFg: "#000000"
         property color pick: fg
+        property color pickInk: bg
+        property color pickGlow: fg
         property color pickTuned: tuned
         property color green: accent
         property color amber: accent
@@ -227,7 +231,11 @@ Singleton {
         property color edge: "#34478f"
         property color select: "#5b7cf5"
         property color selectFg: "#ffffff"
-        property color pick: "#ff8a1f"     // the lit row of the launcher, the clipboard and the station dial
+        // the lit row of the launcher, the clipboard and the station dial, after the game's dialogue choice: an amber-yellow
+        // bar, dark oxblood type, an orange edge; the orange also marks a cursor drawn as outline or type
+        property color pick: "#ffd740"
+        property color pickInk: "#5a1d12"
+        property color pickGlow: "#ff8a1f"
         property color pickTuned: "#06404a"     // cyan's dark twin: the tuned station under the cursor, readable on the orange
         property color green: "#58e8a0"
         property color amber: "#f5a623"
@@ -311,6 +319,8 @@ Singleton {
         property color select: "#e9eaea"     // a solid white block, dark text (the menu's selected item)
         property color selectFg: "#0a0d10"
         property color pick: select
+        property color pickInk: bg
+        property color pickGlow: select
         property color pickTuned: tuned
         property color green: "#4fd1a5"
         property color amber: "#e8b63a"
