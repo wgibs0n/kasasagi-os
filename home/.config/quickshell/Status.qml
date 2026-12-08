@@ -20,7 +20,7 @@ Item {
     }
 
     // fill by alarm: red default, cyan own SSH out, yellow failed logins / mic or camera in use, flashing for an
-    // incoming SSH session or a critical CPU temperature
+    // incoming SSH session or a critical CPU temperature (white; bartmoss: the selection blue)
     readonly property string alarm: Ssh.incoming.length > 0 || Sys.critical ? "critical"
         : Ssh.failed > 0 || (Paranoid.on && (Privacy.mic || Privacy.cam)) ? "warn"
         : Ssh.outgoing.length > 0 ? "info" : ""
@@ -32,7 +32,7 @@ Item {
         onTriggered: status.blink = !status.blink
         onRunningChanged: if (!running) status.blink = false
     }
-    readonly property color idleFill: alarm === "critical" ? (blink ? Theme.fg : Theme.accent)
+    readonly property color idleFill: alarm === "critical" ? (blink ? (Theme.ice ? Theme.select : Theme.fg) : Theme.accent)
         : alarm === "warn" ? Theme.warn : alarm === "info" ? Theme.cyan : Theme.badge
 
     implicitWidth: box.implicitWidth
@@ -45,7 +45,7 @@ Item {
         cutRight: true
         // covert: boxed only for the timer and SHARING
         fill: status.mode === "rec" ? Theme.fg : status.mode === "share" ? Theme.accent : Theme.icons ? "transparent"
-            : status.open ? Theme.fg : status.idleFill
+            : status.open ? (Theme.ice ? Theme.select : Theme.fg) : status.idleFill
 
         // covert: the gold triangle, filled while paranoid
         Shape {
