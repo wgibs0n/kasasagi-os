@@ -41,3 +41,10 @@ elevation datasets. Their providers ask for this credit, from
 ## Lyrics
 
 Synced lyrics come from [LRCLIB](https://lrclib.net/), on request into your own music library. None are shipped here.
+
+## Fonts
+
+IBM Plex Mono and IBM Plex Sans Condensed, © 2017 IBM Corp., under the SIL Open Font License 1.1, used from the system
+`ibm-plex` package (not bundled).
+Orbitron (The Orbitron Project Authors) and Rubik Mono One (The Rubik Project Authors) are under the same licence, texts
+beside the fonts in `home/.config/quickshell/fonts/`.
