@@ -27,20 +27,8 @@ Scope {
             }
         }
     }
-    // Super+Ctrl+S (`qs ipc call backdrop alt`) switches Replika between the city (off) and the mountain range (on).
-    // Saved in ~/.local/state/quickshell/backdrop-alt, which every screen follows; bartmoss always shows its city
-    property bool alt: false
-    FileView {
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.alt = text().trim() === "1"
-        onLoadFailed: root.alt = false
-    }
-    // Replika shows bartmoss's city in its own paper and charcoal, or the glacier range while `alt` is on
-    readonly property bool replikaCity: !alt
-    readonly property bool cityLayer: Theme.ice || replikaCity && Theme.mode === "replika"
+    // the city (bartmoss, and Replika unless Super+Ctrl+S picked the range: Scenery.qml)
+    readonly property bool cityLayer: Theme.ice || Scenery.city
 
     // pointcloud/<id>.json: the whiteout thickens toward this horizon
     property var cloudInfo: null
@@ -359,7 +347,7 @@ Scope {
             }
         }
 
-        // the city (bartmoss, and Replika while replikaCity), painted off the main thread when the map loads (start,
+        // the city (bartmoss, and Replika while Scenery.city), painted off the main thread when the map loads (start,
         // midnight) whatever the mode, so switching in only shows it; repainted on a mode change for the ink. Also builds
         // the traffic's roads
         Canvas {
@@ -806,7 +794,7 @@ Scope {
         }
 
         // the easter egg (Radio.rebel): the city drawing pixel-stretched into streaks in bursts (shaders/mosh.frag)
-        readonly property bool moshing: Theme.ice && Radio.rebel
+        readonly property bool moshing: root.cityLayer && Radio.rebel
         ShaderEffectSource {
             id: cityTex
             sourceItem: city

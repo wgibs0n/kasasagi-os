@@ -291,11 +291,12 @@ Singleton {
         onTriggered: root.flash = ""
     }
 
-    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min; once a night.
+    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min, Replika over the mountain
+    // range (Scenery.qml); once a night.
     // `qs ipc call haunt trigger` forces it.
     property int hour: new Date().getHours()
     readonly property bool emptyFocus: Object.values(Compositor.workspaces).some(w => w.focused && w.windows === 0)
-    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && !Theme.ice && Theme.glitch
+    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Scenery.range && !Theme.ice && Theme.glitch
     // <music folder>/signal/.haunt/haunt.*; none, no haunt
     property string hauntedOn: ""
 
@@ -338,11 +339,11 @@ Singleton {
         }
     }
 
-    // bartmoss easter egg: Johnny takes over the title for 45 s (WindowTitle). `qs ipc call rebel trigger`.
+    // the rebel path: Johnny takes over the title for 45 s (WindowTitle) and the city streaks. `qs ipc call rebel trigger`.
     property bool rebel: false
     property string rebelOn: ""
-    // "The Rebel Path" on air in bartmoss, between midnight and 4: once a night
-    readonly property bool rebelTrack: Theme.ice && on && hour < 4 && /rebel path/i.test(title)
+    // "The Rebel Path" on air over the city (bartmoss, or Replika's city backdrop), between midnight and 4: once a night
+    readonly property bool rebelTrack: (Theme.ice || Scenery.city) && on && hour < 4 && /rebel path/i.test(title)
     onRebelTrackChanged: {
         const today = Qt.formatDate(new Date(), "yyyy-MM-dd");
         if (rebelTrack && rebelOn !== today) {

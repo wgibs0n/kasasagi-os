@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 
 // Top bar, one per screen (shell.qml). Three islands: left (workspaces, title), center (clock, notifications),
@@ -37,19 +36,9 @@ PanelWindow {
         color: Theme.barFill
     }
 
-    // Replika's backdrop: "1" while Super+Ctrl+S shows the mountain range instead of the city (Backdrop.qml)
-    property bool rangeShown: false
-    FileView {
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: bar.rangeShown = text().trim() === "1"
-        onLoadFailed: bar.rangeShown = false
-    }
     // over the city (bartmoss, and Replika's city): the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml)
     DitherShadow {
-        visible: Theme.ice || Theme.mode === "replika" && !bar.rangeShown
+        visible: Theme.ice || Scenery.city
         anchors.left: parent.left
         anchors.right: parent.right
         height: Theme.barHeight
@@ -120,7 +109,7 @@ PanelWindow {
     }
 
     // the bar's readouts in one item, so the easter egg (Radio.rebel) can stretch them like the backdrop's city
-    readonly property bool moshing: Theme.ice && Radio.rebel
+    readonly property bool moshing: (Theme.ice || Scenery.city) && Radio.rebel
     Item {
         id: barScene
         anchors.fill: parent

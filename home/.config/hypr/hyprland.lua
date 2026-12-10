@@ -265,7 +265,7 @@ hl.bind(mod .. " + SHIFT + Q", hl.dsp.window.close())
 -- reload Hyprland and restart the shell (live reload crashes it; run.sh brings it back)
 run(mod .. " + SHIFT + C", "hyprctl reload; qs kill")
 run(mod .. " + SHIFT + E", "qs ipc call power toggle")
-run(mod .. " + Q", "qs ipc call quickhack toggle")  -- bartmoss: the focused window's quickhacks (nothing in the other modes)
+run(mod .. " + Q", "qs ipc call eingriff toggle")  -- EINGRIFF: quick actions on the focused window
 
 -- focus / move windows
 local dirs = { h = "left", j = "down", k = "up", l = "right", Left = "left", Down = "down", Up = "up", Right = "right" }

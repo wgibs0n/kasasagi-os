@@ -5,7 +5,7 @@ import Quickshell.Wayland
 
 // Bar window title, scrambled in on change. Empty workspace: cycles idle lines (replikaLines / iceLines below).
 // Radio.haunted: noise, then the numbers-station transcript in time with the audio (Radio.readFeed).
-// Radio.rebel: Johnny's lines take over (bartmoss).
+// Radio.rebel: Johnny's lines take over (over the city).
 BarText {
     id: title
 
@@ -55,7 +55,7 @@ BarText {
         NumberAnimation { target: title; property: "opacity"; to: 1; duration: 260; easing.type: Easing.OutQuint }
     }
 
-    // bartmoss easter egg (Radio.rebel)
+    // the rebel path (Radio.rebel)
     readonly property bool takeover: Radio.rebel
     onTakeoverChanged: {
         if (takeover) {

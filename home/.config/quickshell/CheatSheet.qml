@@ -52,7 +52,7 @@ Scope {
         "TAB": { s: ["SWITCH", "Window switcher: the site plan (H J K L, Enter, / filter, X, M, ' marks)"], ss: ["PREV", "Flip to the previous window"] },
         "-": { s: ["VOL −", "Volume down"], ss: ["BRT −", "Brightness down"] },
         "+": { s: ["VOL +", "Volume up (to 150%)"], ss: ["BRT +", "Brightness up"] },
-        "Q": { s: ["HACKS", "Quickhacks on the focused window (bartmoss only)"], ss: ["CLOSE", "Close the window"] },
+        "Q": { s: ["EINGRIFF", "Quick actions on the focused window: close, kill, mute, float, fullscreen, stash"], ss: ["CLOSE", "Close the window"] },
         "E": { s: ["SPLIT", "Toggle the split direction"], ss: ["POWER", "Power menu (hold Enter to run)"] },
         "R": { s: ["RESIZE", "Resize mode: H J K L or arrows, Enter / Esc to leave"], ss: ["REC", "Start / stop a screen recording"] },
         "I": { s: ["MONITOR", "Monitoring: the instrument rack"] },

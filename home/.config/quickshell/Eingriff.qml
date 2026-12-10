@@ -3,36 +3,30 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 
-// bartmoss quickhacks (Super+Q, `qs ipc call quickhack toggle`): actions on the focused window (close, kill,
-// mute, float, fullscreen, scratchpad), each costing RAM cells that refill every 2 s. Add one in `hacks`.
-// J / K or the number picks, Enter runs.
+// EINGRIFF (Super+Q, `qs ipc call eingriff toggle`): quick actions on the focused window (close, kill, mute, float,
+// fullscreen, stash), a technician's intervention panel. J / K or the number picks, Enter runs. Add one in `actions`.
 Scope {
     id: root
     property bool open: false
     property int sel: 0
-    // kept between uses
-    property int ram: 8
-    readonly property int ramMax: 8
     // read on open: { address, cls, title, pid }
     property var target: null
-    // 0 .. 1
-    property real upload: 0
+    // 0 .. 1 while an action runs
+    property real progress: 0
     property int running: -1
 
-    readonly property var hacks: [
-        { name: "CLOSE", note: "Close the window", cost: 2 },
-        { name: "KILL PROCESS", note: "Kill its process outright (SIGKILL)", cost: 5 },
-        { name: "MUTE AUDIO", note: "Mute / unmute what it plays", cost: 2 },
-        { name: "FLOAT", note: "Float / tile it", cost: 1 },
-        { name: "FULLSCREEN", note: "Fullscreen / back", cost: 1 },
-        { name: "STASH", note: "Send it to the scratchpad", cost: 1 }
+    readonly property var actions: [
+        { name: Theme.say("SCHLIESSEN", "CLOSE"), note: Theme.say("Fenster schließen", "Close the window") },
+        { name: Theme.say("PROZESS BEENDEN", "KILL PROCESS"), note: Theme.say("Prozess sofort beenden (SIGKILL)", "Kill its process outright (SIGKILL)") },
+        { name: Theme.say("TON AUS", "MUTE AUDIO"), note: Theme.say("Ton stumm / an", "Mute / unmute what it plays") },
+        { name: Theme.say("LÖSEN", "FLOAT"), note: Theme.say("Frei schwebend / gekachelt", "Float / tile it") },
+        { name: Theme.say("VOLLBILD", "FULLSCREEN"), note: Theme.say("Vollbild / zurück", "Fullscreen / back") },
+        { name: Theme.say("ABLEGEN", "STASH"), note: Theme.say("Ins Ablagefach schieben (Scratchpad)", "Send it to the scratchpad") }
     ]
 
     IpcHandler {
-        target: "quickhack"
+        target: "eingriff"
         function toggle(): void {
-            if (!Theme.ice)
-                return;
             if (root.open)
                 root.open = false;
             else
@@ -51,20 +45,13 @@ Scope {
                         return;
                     root.target = { address: w.address, cls: (w.class || "?").toUpperCase(), title: w.title || "", pid: w.pid };
                     root.sel = 0;
-                    root.upload = 0;
+                    root.progress = 0;
                     root.running = -1;
                     root.open = true;
                     Sound.play("click");
                 } catch (e) {}
             }
         }
-    }
-
-    Timer {
-        interval: 2000
-        repeat: true
-        running: root.ram < root.ramMax
-        onTriggered: root.ram = Math.min(root.ramMax, root.ram + 1)
     }
 
     function hypr(dsp: string): void {
@@ -90,18 +77,16 @@ Scope {
             return;
         sel = i;
         running = i;
-        const short = ram < hacks[i].cost;
-        ram = Math.max(0, ram - hacks[i].cost);
-        uploadAnim.duration = short ? 900 : 300;
         Sound.play("plug");
-        uploadAnim.restart();
+        progressAnim.restart();
     }
     NumberAnimation {
-        id: uploadAnim
+        id: progressAnim
         target: root
-        property: "upload"
+        property: "progress"
         from: 0
         to: 1
+        duration: 260
         onFinished: {
             const i = root.running;
             root.open = false;
@@ -113,7 +98,7 @@ Scope {
     Overlay {
         screen: Theme.focusedScreen
         visible: root.open
-        layerName: "qs-quickhack"
+        layerName: "qs-eingriff"
         color: "transparent"
 
         Item {
@@ -125,12 +110,12 @@ Scope {
                 if (e.key === Qt.Key_Escape)
                     root.open = false;
                 else if (e.key === Qt.Key_J || e.key === Qt.Key_Down || e.key === Qt.Key_Tab)
-                    root.sel = (root.sel + 1) % root.hacks.length;
+                    root.sel = (root.sel + 1) % root.actions.length;
                 else if (e.key === Qt.Key_K || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab)
-                    root.sel = (root.sel + root.hacks.length - 1) % root.hacks.length;
+                    root.sel = (root.sel + root.actions.length - 1) % root.actions.length;
                 else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
                     root.start(root.sel);
-                else if (e.key >= Qt.Key_1 && e.key < Qt.Key_1 + root.hacks.length)
+                else if (e.key >= Qt.Key_1 && e.key < Qt.Key_1 + root.actions.length)
                     root.start(e.key - Qt.Key_1);
                 else
                     return;
@@ -160,10 +145,12 @@ Scope {
             height: col.implicitHeight + 24
             color: Theme.bg
             border.width: 1
-            border.color: Theme.border
+            border.color: Theme.frame
             MouseArea {
                 anchors.fill: parent
             }
+            // a window: the shadow in the frame's colour, like the cheat sheet and the switcher
+            HatchShadow { color: Theme.frame }
 
             ColumnLayout {
                 id: col
@@ -173,40 +160,15 @@ Scope {
                 anchors.margins: 12
                 spacing: 6
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    BarText {
-                        text: "QUICKHACKS"
-                        font.family: Theme.pixelFont
-                        color: Theme.accent
-                        font.letterSpacing: 2
-                    }
-                    Item {
-                        Layout.fillWidth: true
-                    }
-                    BarText {
-                        text: "RAM"
-                        color: Theme.muted
-                        rightPadding: 4
-                    }
-                    Row {
-                        spacing: 2
-                        Repeater {
-                            model: root.ramMax
-                            Rectangle {
-                                required property int index
-                                width: 5
-                                height: 11
-                                color: index < root.ram ? Theme.accent : "transparent"
-                                border.width: index < root.ram ? 0 : 1
-                                border.color: Theme.border
-                            }
-                        }
-                    }
+                BarText {
+                    text: Theme.say("EINGRIFF", "INTERVENTION")
+                    font.family: Theme.pixelFont
+                    color: Theme.accent
+                    font.letterSpacing: 2
                 }
                 BarText {
                     Layout.fillWidth: true
-                    text: root.target ? "TARGET · " + root.target.cls + (root.target.title ? " · " + root.target.title : "") : ""
+                    text: root.target ? Theme.say("ZIEL", "TARGET") + " · " + root.target.cls + (root.target.title ? " · " + root.target.title : "") : ""
                     color: Theme.muted
                     font.pixelSize: Theme.fontSize - 2
                     elide: Text.ElideRight
@@ -219,7 +181,7 @@ Scope {
                 }
 
                 Repeater {
-                    model: root.hacks
+                    model: root.actions
                     Rectangle {
                         id: row
                         required property var modelData
@@ -227,40 +189,28 @@ Scope {
                         readonly property bool chosen: root.sel === index
                         Layout.fillWidth: true
                         implicitHeight: 30
-                        color: chosen ? Qt.alpha(Theme.accent, 0.14) : "transparent"
-                        border.width: chosen ? 1 : 0
-                        border.color: Theme.accent
+                        // the chosen row lit like the launcher's: a solid selection block
+                        color: chosen ? Theme.pick : "transparent"
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 8
                             anchors.rightMargin: 8
                             spacing: 10
                             BarText {
-                                text: String(row.index + 1)
-                                color: Theme.muted
+                                text: String(row.index + 1).padStart(2, "0")
+                                color: row.chosen ? Theme.pickInk : Theme.muted
                             }
                             BarText {
                                 Layout.fillWidth: true
                                 text: row.modelData.name
-                                color: row.chosen ? Theme.fg : Theme.muted
-                            }
-                            Row {
-                                spacing: 2
-                                Repeater {
-                                    model: row.modelData.cost
-                                    Rectangle {
-                                        width: 4
-                                        height: 9
-                                        color: row.modelData.cost > root.ram ? Theme.warn : Theme.accent
-                                    }
-                                }
+                                color: row.chosen ? Theme.pickInk : Theme.fg
                             }
                         }
                         Rectangle {
                             visible: root.running === row.index
                             anchors.bottom: parent.bottom
                             height: 2
-                            width: parent.width * root.upload
+                            width: parent.width * root.progress
                             color: Theme.accent
                         }
                         MouseArea {
@@ -273,7 +223,7 @@ Scope {
                 BarText {
                     Layout.fillWidth: true
                     Layout.topMargin: 2
-                    text: root.running >= 0 ? "UPLOADING…" : root.hacks[root.sel].note
+                    text: root.running >= 0 ? Theme.say("AUSFÜHRUNG…", "EXECUTING…") : root.actions[root.sel].note
                     color: Theme.muted
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.fontSize - 2
