@@ -5,8 +5,8 @@ import Quickshell.Wayland
 
 // The desktop background, one per screen. Replika: the day's glaciated range as a point cloud (Survey.qml,
 // pointcloud/) under its live weather, six crosses and the title block. bartmoss: an isometric city district
-// (netmap/, tools/isomap.py) with traffic driven by network throughput. Covert: CovertBackdrop.qml. Each layer has an
-// alternate (`backdrop alt`): its logo on the plain ground, Replika's Penrose, bartmoss's Ono-Sendai (logos/).
+// (netmap/, tools/isomap.py) with traffic driven by network throughput, which Replika also shows in its own colours;
+// `backdrop alt` switches Replika between the city and the range. Covert: CovertBackdrop.qml.
 // A workspace with windows fades the sheet to bare charcoal; radio stations can add weather behind windows.
 Scope {
     id: root
@@ -27,19 +27,8 @@ Scope {
             }
         }
     }
-    // Super+Ctrl+H (`qs ipc call backdrop toggle`) hides the title block; saved in
-    // ~/.local/state/quickshell/backdrop-bare, which every screen follows
-    property bool bare: false
-    FileView {
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-bare"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.bare = text().trim() === "1"
-        onLoadFailed: root.bare = false
-    }
-    // Super+Ctrl+S (`qs ipc call backdrop alt`) puts the layer's logo on the plain ground: Replika's Penrose,
-    // bartmoss's Ono-Sendai (tools/logos.py). Saved in ~/.local/state/quickshell/backdrop-alt, which every screen follows
+    // Super+Ctrl+S (`qs ipc call backdrop alt`) switches Replika between the city (off) and the mountain range (on).
+    // Saved in ~/.local/state/quickshell/backdrop-alt, which every screen follows; bartmoss always shows its city
     property bool alt: false
     FileView {
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
@@ -49,8 +38,9 @@ Scope {
         onLoaded: root.alt = text().trim() === "1"
         onLoadFailed: root.alt = false
     }
-    // the logo shown, "" when this layer shows its map or range (covert has no alternate)
-    readonly property string emblem: !alt || Theme.mode === "covert" ? "" : Theme.ice ? "ono-sendai" : "penrose"
+    // Replika shows bartmoss's city in its own paper and charcoal, or the glacier range while `alt` is on
+    readonly property bool replikaCity: !alt
+    readonly property bool cityLayer: Theme.ice || replikaCity && Theme.mode === "replika"
 
     // pointcloud/<id>.json: the whiteout thickens toward this horizon
     property var cloudInfo: null
@@ -92,14 +82,6 @@ Scope {
         Behavior on sheet {
             NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
         }
-        // overlays fold away like a tube switching off (0 shown .. 1 off); a logo is the whole cover, so the data sheet goes
-        property real fold: root.bare || root.emblem ? 1 : 0
-        Behavior on fold {
-            NumberAnimation { duration: 520; easing.type: Easing.InOutQuad }
-        }
-        readonly property real foldY: fold < 0.5 ? Math.max(0.015, 1 - fold * 2) : 0.015
-        readonly property real foldX: fold < 0.5 ? 1 : Math.max(0, 1 - (fold - 0.5) * 2)
-        readonly property real foldGlow: fold <= 0 || fold >= 1 ? 0 : Math.min(1, fold * 3) * Math.min(1, (1 - fold) * 3)
         anchors { left: true; right: true; top: true; bottom: true }
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
@@ -119,6 +101,8 @@ Scope {
             function onModeChanged() {
                 surface.requestPaint();
                 scan.requestPaint();
+                // the city's ink is baked per mode
+                city.requestPaint();
             }
         }
 
@@ -147,15 +131,15 @@ Scope {
             }
         }
 
-        // bartmoss: mist and traffic under the drawing, so buildings hide them
+        // the city's mist and traffic under the drawing, so buildings hide them
         ShaderEffect {
             id: streetMist
             anchors.fill: parent
-            visible: Theme.ice && root.isomap !== null && opacity > 0
-            opacity: win.sheet * (root.emblem ? 0 : 1)
+            visible: root.cityLayer && root.isomap !== null && opacity > 0
+            opacity: win.sheet
             property real time: 0
             readonly property vector2d size: Qt.vector2d(width, height)
-            readonly property color color: Qt.rgba(0.44, 0.5, 0.68, 0.32)
+            readonly property color color: Theme.ice ? Qt.rgba(0.44, 0.5, 0.68, 0.32) : Qt.rgba(0.73, 0.71, 0.65, 0.22)
             property color color2: "transparent"
             property real slant: 0
             property real scale: 0.6
@@ -215,8 +199,8 @@ Scope {
         ShaderEffect {
             id: traffic
             anchors.fill: parent
-            visible: Theme.ice && roadMap.roads.length > 0 && opacity > 0
-            opacity: win.sheet * (root.emblem ? 0 : 1)
+            visible: root.cityLayer && roadMap.roads.length > 0 && opacity > 0
+            opacity: win.sheet
             property variant roads: roadTex
             property real time: 0
             property real speed: 0.5
@@ -229,8 +213,9 @@ Scope {
             Behavior on up {
                 NumberAnimation { duration: 1500; easing.type: Easing.InOutQuad }
             }
-            readonly property color color: Qt.rgba(0.88, 0.93, 1.0, 0.9)
-            readonly property color color2: Qt.rgba(1.0, 0.23, 0.29, 0.85)
+            // Replika: paper headlights, its red for the taillights
+            readonly property color color: Theme.ice ? Qt.rgba(0.88, 0.93, 1.0, 0.9) : Qt.rgba(0.91, 0.89, 0.85, 0.85)
+            readonly property color color2: Theme.ice ? Qt.rgba(1.0, 0.23, 0.29, 0.85) : Qt.rgba(0.83, 0.1, 0.0, 0.8)
             fragmentShader: Qt.resolvedUrl("shaders/traffic.frag.qsb")
             FrameAnimation {
                 running: traffic.visible
@@ -242,7 +227,7 @@ Scope {
         Image {
             id: cloud
             anchors.fill: parent
-            visible: ready && !Theme.ice && Theme.mode !== "covert"
+            visible: ready && !root.cityLayer && Theme.mode !== "covert"
             readonly property bool ready: status === Image.Ready
             source: Survey.currentId ? Qt.resolvedUrl("pointcloud/" + Survey.currentId + ".jpg") : ""
             fillMode: Image.PreserveAspectCrop
@@ -261,7 +246,7 @@ Scope {
         ShaderEffect {
             id: cloudFx
             anchors.fill: parent
-            opacity: win.sheet * (root.emblem ? 0 : 1)
+            opacity: win.sheet
             Behavior on opacity {
                 NumberAnimation { duration: 400 }
             }
@@ -353,7 +338,7 @@ Scope {
                 y: Math.round((fieldTop + fieldEnd) / 2 + (Math.floor(index / 3) - 0.5) * (fieldEnd - fieldTop) * 0.6) - arm
                 width: arm * 2 + 2
                 height: arm * 2 + 2
-                opacity: root.emblem ? 0 : 0.85
+                opacity: 0.85
                 Behavior on opacity {
                     NumberAnimation { duration: 400 }
                 }
@@ -374,13 +359,14 @@ Scope {
             }
         }
 
-        // bartmoss's city, painted off the main thread when the map loads (start, midnight) whatever the mode, so
-        // switching in only shows it. Also builds the traffic's roads
+        // the city (bartmoss, and Replika while replikaCity), painted off the main thread when the map loads (start,
+        // midnight) whatever the mode, so switching in only shows it; repainted on a mode change for the ink. Also builds
+        // the traffic's roads
         Canvas {
             id: city
             anchors.fill: parent
             // kept on the scene so it's painted before it's needed
-            opacity: Theme.ice ? win.sheet * (root.emblem ? 0 : 1) : 0
+            opacity: root.cityLayer ? win.sheet : 0
             Behavior on opacity {
                 NumberAnimation { duration: 400 }
             }
@@ -392,7 +378,10 @@ Scope {
                 const w = width, h = height;
                 ctx.reset();
                 roadMap.roads = [];
-                const ln = "111,127,174";
+                // Replika: its paper (the crosses' #bbb4a5, a touch lighter) on charcoal, a little fainter than bartmoss's blue
+                const rep = !Theme.ice;
+                const ln = rep ? "200,194,180" : "111,127,174";
+                const f = rep ? 0.8 : 1;
                 const iso = root.isomap;
                 if (iso) {
                     // isometric: east down-right, south down-left; streets, then buildings back to front
@@ -406,9 +395,9 @@ Scope {
                     const k = Math.max(w / (x1 - x0), h / (y1 - y0)) * 1.8;
                     const ox = (w - (x1 + x0) * k) / 2, oy = (h - (y1 + y0) * k) / 2 + h * 0.06;
                     const P = (x, y, z) => [ox + (x - y) * C * k, oy + ((x + y) * S - z) * k];
-                    const ink = a => "rgba(" + ln + "," + a + ")";
-                    const navy = "rgb(10,15,34)";
-                    ctx.fillStyle = "rgba(" + ln + ",0.05)";
+                    const ink = a => "rgba(" + ln + "," + a * f + ")";
+                    const navy = rep ? "rgb(21,21,21)" : "rgb(10,15,34)";
+                    ctx.fillStyle = "rgba(" + ln + "," + 0.05 * f + ")";
                     ctx.fillRect(0, 0, w, h);
                     ctx.strokeStyle = ink(0.16);
                     ctx.lineWidth = 0.8;
@@ -662,7 +651,7 @@ Scope {
                             if (z0 < haze) {
                                 const g0 = P(mx2, my2, z0), g1 = P(mx2, my2, haze);
                                 const g = ctx.createLinearGradient(g0[0], g0[1], g1[0], g1[1]);
-                                g.addColorStop(0, "rgba(" + ln + "," + (0.3 * (1 - z0 / haze)) + ")");
+                                g.addColorStop(0, "rgba(" + ln + "," + (0.3 * f * (1 - z0 / haze)) + ")");
                                 g.addColorStop(1, "rgba(" + ln + ",0)");
                                 ctx.beginPath();
                                 ctx.moveTo(a0[0], a0[1]); ctx.lineTo(b0[0], b0[1]); ctx.lineTo(b1[0], b1[1]); ctx.lineTo(a1[0], a1[1]);
@@ -683,7 +672,7 @@ Scope {
                         ctx.lineWidth = 1;
                         ctx.stroke();
                         if (z < haze) {
-                            ctx.fillStyle = "rgba(" + ln + "," + (0.3 * (1 - z / haze) * 0.8) + ")";
+                            ctx.fillStyle = "rgba(" + ln + "," + (0.3 * f * (1 - z / haze) * 0.8) + ")";
                             ctx.fill();
                         }
                         const area = Math.abs(ar) / 2;
@@ -817,7 +806,7 @@ Scope {
         }
 
         // the easter egg (Radio.rebel): the city drawing pixel-stretched into streaks in bursts (shaders/mosh.frag)
-        readonly property bool moshing: Theme.ice && Radio.rebel && root.emblem === ""
+        readonly property bool moshing: Theme.ice && Radio.rebel
         ShaderEffectSource {
             id: cityTex
             sourceItem: city
@@ -837,98 +826,6 @@ Scope {
             readonly property color colorB: Theme.select
             fragmentShader: Qt.resolvedUrl("shaders/mosh.frag.qsb")
         }
-        // the alternate: a logo on the plain ground, drawn by a tube (shaders/crt.frag) that warms up when it appears
-        // and collapses to a line when it goes
-        Item {
-            id: emblem
-            // the logo is about 40% of the screen's height, as on the 4:3 monitor of the film still it comes from; the
-            // pixel logo (Penrose) in whole blocks, so none is wider than its neighbours
-            readonly property real fitH: Math.min(win.height * 0.42, win.width * 0.3 / Math.max(0.2, aspect))
-            readonly property int blocks: name === "penrose" ? emblemImg.implicitHeight : 0
-            readonly property real logoH: blocks ? blocks * Math.max(1, Math.round(fitH / blocks)) : fitH
-            readonly property real aspect: emblemImg.implicitHeight > 0 ? emblemImg.implicitWidth / emblemImg.implicitHeight : 1
-            readonly property real pad: 1.3
-            // keeps the last logo while it collapses
-            property string name: "penrose"
-            // 0 off, 0.004 a line, 1 on
-            property real pwr: 0
-            visible: pwr > 0 && win.sheet > 0
-            opacity: win.sheet
-            width: Math.round(logoH * aspect * pad)
-            height: Math.round(logoH * pad)
-            x: Math.round((win.width - width) / 2)
-            // on a multiple of three, so its scanlines sit with the backdrop's own
-            y: Math.round((win.height - height) / 2 / 3) * 3
-            transform: Scale {
-                origin.x: emblem.width / 2
-                origin.y: emblem.height / 2
-                yScale: Math.max(0.004, emblem.pwr)
-            }
-            Connections {
-                target: root
-                function onEmblemChanged() {
-                    if (root.emblem) {
-                        emblem.name = root.emblem;
-                        emblemOff.stop();
-                        emblemOn.restart();
-                    } else {
-                        emblemOn.stop();
-                        emblemOff.restart();
-                    }
-                }
-            }
-            SequentialAnimation {
-                id: emblemOn
-                // the map and the range fade first
-                PauseAnimation { duration: 260 }
-                NumberAnimation { target: emblem; property: "pwr"; to: 0.004; duration: 1 }
-                PauseAnimation { duration: 90 }
-                NumberAnimation { target: emblem; property: "pwr"; to: 1; duration: 340; easing.type: Easing.OutCubic }
-            }
-            SequentialAnimation {
-                id: emblemOff
-                NumberAnimation { target: emblem; property: "pwr"; to: 0.004; duration: 240; easing.type: Easing.InCubic }
-                PauseAnimation { duration: 80 }
-                NumberAnimation { target: emblem; property: "pwr"; to: 0; duration: 1 }
-            }
-            Image {
-                id: emblemImg
-                visible: false
-                x: (emblem.width - width) / 2
-                y: (emblem.height - height) / 2
-                width: emblem.logoH * emblem.aspect
-                height: emblem.logoH
-                source: Qt.resolvedUrl("logos/" + emblem.name + ".png")
-                fillMode: Image.PreserveAspectFit
-                // the pixel logo as it is, scaled by whole blocks without smoothing
-                smooth: emblem.name !== "penrose"
-                mipmap: emblem.name !== "penrose"
-                asynchronous: true
-                sourceSize.height: emblem.name === "penrose" ? 0 : Math.min(2048, Math.ceil(win.height * 0.42 * win.devicePixelRatio))
-            }
-            ShaderEffect {
-                id: crtFx
-                anchors.fill: parent
-                readonly property vector2d size: Qt.vector2d(width, height)
-                readonly property real pad: emblem.pad
-                property real t: 0
-                readonly property real pwr: emblem.pwr
-                readonly property real row0: emblem.y % 3
-                property variant source: ShaderEffectSource {
-                    sourceItem: emblemImg
-                    hideSource: true
-                    sourceRect: Qt.rect(0, 0, emblemImg.width, emblemImg.height)
-                }
-                fragmentShader: Qt.resolvedUrl("shaders/crt.frag.qsb")
-                Timer {
-                    running: emblem.visible
-                    repeat: true
-                    interval: 100
-                    onTriggered: crtFx.t = (Date.now() / 1000) % 3600
-                }
-            }
-        }
-
         Canvas {
             id: scan
             visible: Theme.mode !== "covert"   // covert has its own desktop (CovertBackdrop.qml)
@@ -1039,26 +936,13 @@ Scope {
                 return d ? d + "D " + hr % 24 + "H" : hr ? hr + "H " + m % 60 + "M" : m + "M";
             }
             readonly property var ws: win.ws
-            opacity: win.fold >= 1 ? 0 : win.sheet
+            opacity: win.sheet
             visible: opacity > 0 && Theme.mode !== "covert"
-            transform: Scale {
-                origin.x: block.width / 2
-                origin.y: block.height / 2
-                xScale: win.foldX
-                yScale: win.foldY
-            }
-            Rectangle {
-                anchors.fill: parent
-                z: 10
-                visible: win.foldGlow > 0
-                color: block.heading
-                opacity: win.foldGlow * 0.85
-            }
             // [label, value]; " ▪ " in a value draws a small square dot
             readonly property var siteCells: {
                 const iso = root.isomap;
-                if (Theme.ice && iso)
-                    return [["GRID", iso.place ?? ""], ["SECTOR", iso.name ?? ""]];
+                if (root.cityLayer && iso)
+                    return Theme.ice ? [["GRID", iso.place ?? ""], ["SECTOR", iso.name ?? ""]] : [["STANDORT", iso.place ?? ""], ["SEKTOR", iso.name ?? ""]];
                 if (Theme.ice) {
                     const tunnel = Vpn.activeTunnel ? "VPN " + Vpn.activeTunnel.name : Ovpn.active ? "OVPN " + Ovpn.active.name : Tailscale.exitNode ? "EXIT " + Tailscale.exitNode.name : "--";
                     return [["MODE", "BLACK ICE"], ["UPLINK", tunnel.toUpperCase()], ["STATE", ServerMode.on ? "OVERCLOCK" : "GHOSTED"]];

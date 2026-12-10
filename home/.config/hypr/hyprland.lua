@@ -237,8 +237,7 @@ run(mod .. " + SHIFT + V", "qs ipc call clipboard toggle")
 run(mod .. " + M", "qs ipc call media toggle")
 run(mod .. " + SPACE", "qs ipc call layout next || hyprctl switchxkblayout all next", { locked = true })
 run(mod .. " + I", "qs ipc call status toggle")
-run(mod .. " + CTRL + H", "qs ipc call backdrop toggle")  -- the desktop's title block and OS stamp away / back
-run(mod .. " + CTRL + S", "qs ipc call backdrop alt")  -- the layer's logo on a plain ground: Replika's Penrose, bartmoss's Ono-Sendai
+run(mod .. " + CTRL + S", "qs ipc call backdrop alt")  -- Replika's backdrop: the city or the mountain range
 -- the bar's panels, one key each: opened this way they take the keyboard (J / K, Enter, H / L, Esc)
 run(mod .. " + CTRL + C", "qs ipc call calendar toggle")
 run(mod .. " + CTRL + A", "qs ipc call audio toggle")

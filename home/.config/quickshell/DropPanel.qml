@@ -465,10 +465,10 @@ Item {
                     font.letterSpacing: 1
                 }
             }
-            // bartmoss: a bar panel's header shades into the body in dithered edge blue (DitherShadow.qml); centred
-            // panels stay plain
+            // bartmoss and Replika: a bar panel's header shades into the body in the dithered edge colour (DitherShadow.qml;
+            // blue in bartmoss, grey in Replika); centred panels stay plain
             DitherShadow {
-                visible: Theme.ice && !dp.centered
+                visible: (Theme.ice || Theme.mode === "replika") && !dp.centered
                 x: 2
                 y: dp.titleHeight
                 width: parent.width - 4

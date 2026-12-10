@@ -14,13 +14,6 @@ ShellRoot {
 
         Backdrop {}
     }
-    // Super+Ctrl+H hides the title block on every Backdrop
-    FileView {
-        id: backdropBare
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-bare"
-        blockLoading: true
-        printErrors: false
-    }
     FileView {
         id: backdropAlt
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
@@ -29,11 +22,7 @@ ShellRoot {
     }
     IpcHandler {
         target: "backdrop"
-        function toggle(): void {
-            backdropBare.setText(backdropBare.text().trim() === "1" ? "0\n" : "1\n");
-            Sound.play("click");
-        }
-        // the layer's alternate wallpaper (Replika: Penrose, bartmoss: Ono-Sendai) on / off
+        // Replika's backdrop: the city or the mountain range (Super+Ctrl+S)
         function alt(): void {
             backdropAlt.setText(backdropAlt.text().trim() === "1" ? "0\n" : "1\n");
             Sound.play("click");
