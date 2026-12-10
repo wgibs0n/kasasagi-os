@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Every colour, font and mode flag the shell uses. Components read the tokens (Theme.accent, Theme.font...),
-// never a mode's palette directly. Each mode is a full palette QtObject below; add a token to all four.
+// never a mode's palette directly. Each mode is a full palette QtObject below; add a token to both.
 // theme.json can override Replika's base colours.
 Singleton {
     id: root
@@ -21,7 +21,7 @@ Singleton {
         id: orbitronLoader
         source: Qt.resolvedUrl("fonts/Orbitron.ttf")
     }
-    // monoMMM_5 and Visitor: Replika's and bartmoss's text and titles
+    // monoMMM_5 and Visitor: Replika's text and titles
     FontLoader {
         id: monoLoader
         source: Qt.resolvedUrl("fonts/monoMMM_5.ttf")
@@ -31,22 +31,19 @@ Singleton {
         source: Qt.resolvedUrl("fonts/Visitor.ttf")
     }
 
-    // modes: replika (default, Signalis), bartmoss (BlackIce.qml, Cyberpunk; the organizer screen's hidden layer mark),
-    // covert (Covert.qml, Deus Ex: see-through panels over Hyprland's blur). Three modes, no more
-    property bool ice: false        // set by BlackIce.qml
+    // modes: replika (default, Signalis) and covert (Covert.qml, Deus Ex: see-through panels over Hyprland's blur)
     property bool covert: false     // set from Covert.qml (shell.qml binds it)
-    readonly property string mode: ice ? "bartmoss" : covert ? "covert" : "replika"
-    readonly property QtObject p: ice ? bartmoss : covert ? stealth : replika
+    readonly property string mode: covert ? "covert" : "replika"
+    readonly property QtObject p: covert ? stealth : replika
 
     readonly property color bg: p.bg
     readonly property color surface: p.surface
     readonly property color island: p.island
     // covert is English only: no kanji, German or Dutch
     readonly property bool english: p.english
-    // a label in each mode's voice: Replika German (`de`), covert English (`en`), bartmoss slang (`net`,
-    // else `en`)
-    function say(de, en, net) {
-        return ice ? (net || en) : english ? en : de;
+    // a label in each mode's voice: Replika German (`de`), covert English (`en`)
+    function say(de, en) {
+        return english ? en : de;
     }
     readonly property color live: p.live
     readonly property color tuned: p.tuned
@@ -85,11 +82,11 @@ Singleton {
     readonly property int barShade: p.barShade
     readonly property color barShadow: p.barShadow
     readonly property bool boxed: p.boxed
-    // glitch: scrambles and steps (Replika, bartmoss); off: eased (covert)
+    // glitch: scrambles and steps (Replika); off: eased (covert)
     readonly property bool glitch: p.glitch
     readonly property int motionMs: glitch ? 230 : 200
-    // what scrambled text runs through: block noise, bartmoss hex
-    readonly property string noise: ice ? "0123456789ABCDEF" : "▓▒░█#%&*+=/<>01"
+    // what scrambled text runs through
+    readonly property string noise: "▓▒░█#%&*+=/<>01"
     readonly property int motionEase: glitch ? Easing.OutCubic : Easing.OutQuint
     readonly property color border: p.border
     readonly property color dim: p.dim
@@ -100,7 +97,6 @@ Singleton {
     readonly property color bad: p.bad
     readonly property color good: p.good
     readonly property color viz: p.viz
-    readonly property color titleBar: p.titleBar
     readonly property color edge: p.edge
     readonly property color select: p.select
     readonly property color selectFg: p.selectFg
@@ -127,7 +123,6 @@ Singleton {
     readonly property color wsIdleFg: p.wsIdleFg
     readonly property color wsAway: p.wsAway
     readonly property color wsUrgent: p.wsUrgent
-    readonly property bool wsFilled: p.wsFilled
     // covert: icons instead of words. Pattern: `Theme.icons ? Theme.ico(glyph, value) : "WORD value"`
     readonly property bool icons: p.icons
 
@@ -145,7 +140,6 @@ Singleton {
         property color bad: "#D41900"
         property color good: "#ffffff"
         property color viz: "#7e7f7c"
-        property color titleBar: "#262626"
         property color edge: "#3a3a3a"
         property color select: fg
         property color selectFg: "#000000"
@@ -168,7 +162,6 @@ Singleton {
         property color wsIdleFg: "#000000"
         property color wsAway: accent
         property color wsUrgent: caution
-        property bool wsFilled: true
         property bool icons: false
         property color island: "transparent"
         property bool english: false
@@ -213,92 +206,6 @@ Singleton {
         property bool textured: true      // grain and scanlines on the panels
     }
 
-    // ------------------------------------------------------------------ bartmoss
-    QtObject {
-        id: bartmoss
-        property color bg: "#070b1a"
-        property color surface: "#0c142a"
-        property color border: "#2c3d82"
-        property color dim: "#131c3d"
-        property color muted: "#6f7fae"
-        property color fg: "#e6f4ff"
-        property color accent: "#dcec3c"
-        property color accentFg: "#dcec3c"
-        property color bad: "#ff3b5c"
-        property color good: "#5de08a"
-        property color viz: "#6f91e1"
-        property color titleBar: "#16224a"
-        property color edge: "#34478f"
-        property color select: "#5b7cf5"
-        property color selectFg: "#ffffff"
-        // the lit row of the launcher, the clipboard and the station dial, after the game's dialogue choice: an amber-yellow
-        // bar, dark oxblood type, an orange edge; the orange also marks a cursor drawn as outline or type
-        property color pick: "#ffd740"
-        property color pickInk: "#5a1d12"
-        property color pickGlow: "#ff8a1f"
-        property color pickTuned: "#06404a"     // cyan's dark twin: the tuned station under the cursor, readable on the orange
-        property color green: "#58e8a0"
-        property color amber: "#f5a623"
-        property color teal: "#38d4bc"
-        property color cyan: "#5fe3f0"
-        property color warn: "#f0a830"
-        property color danger: "#ff3b5c"
-        property color frame: accent
-        property color frameHot: select
-        property color frameLive: accent
-        property color wsActive: accent
-        property color wsActiveFg: accent
-        property color wsIdle: select
-        property color wsIdleFg: select
-        property color wsAway: select
-        property color wsUrgent: caution
-        property bool wsFilled: false     // outlines and coloured numerals, no fill
-        property bool icons: false
-        property color island: "transparent"
-        property bool english: false
-        // cyan is what you're jacked into, live: the signal on air, what plays, the levels; yellow stays the frame
-        property color live: cyan
-        property color tuned: cyan
-        // the HUD reads in cyan like the game's objective and time: the window title and the clock; the date stays yellow
-        property color clock: accent
-        property color clockDate: accentFg
-        property color windowTitle: cyan
-        property color badge: accent
-        property color badgeFg: bg
-        property bool quietFull: false
-        property color barFill: "transparent"
-        property color barLine: "transparent"
-        property int barShade: 0
-        property color barShadow: "transparent"
-        property bool boxed: true
-        property bool glitch: true
-        property color batteryOk: cyan
-        property color caution: warn
-        property color signalInk: accent
-        property color signalFrame: accent
-        property color signalStrip: accent
-        property color signalStripFg: bg
-        property color signalOn: cyan
-        property color signalAlert: accent
-        property color level: cyan
-        property color boost: warn
-        property color levelMuted: accent
-        property color osdLevel: level
-        property color osdLevelFg: bg
-        property color osdLine: level
-        property color bandTitle: bg
-        property color bandFg: bg
-        property color bandInk: fg
-        property color soft: fg
-        property color lift: dim
-        property color outline: border
-        property color chip: surface
-        property color chipDeep: bg
-        property real panelAlpha: 1
-        property color panelTint: bg
-        property bool textured: true
-    }
-
     // ------------------------------------------------------------------ covert (gold kept sparse)
     QtObject {
         id: stealth
@@ -314,7 +221,6 @@ Singleton {
         property color bad: "#d8432f"
         property color good: "#4fd1a5"       // the game's mint: its health bar and switched-on toggles
         property color viz: "#c9a03a"
-        property color titleBar: "#12171b"
         property color edge: "#1f252a"
         property color select: "#e9eaea"     // a solid white block, dark text (the menu's selected item)
         property color selectFg: "#0a0d10"
@@ -337,7 +243,6 @@ Singleton {
         property color wsIdleFg: "#e6e8ea"
         property color wsAway: "#6b737a"
         property color wsUrgent: caution
-        property bool wsFilled: true
         property bool icons: true      // the bar shows icons with values, not words
         property color island: "transparent"
         property bool english: true    // English only: no kanji, no German or Dutch
@@ -390,7 +295,7 @@ Singleton {
     // the Mono Nerd variants draw the glyphs small and thin
     readonly property string iconFont: "MesloLGS Nerd Font Propo"
     readonly property int barHeight: 40
-    // depth of bartmoss's dithered header shading inside the bar panels (DitherShadow.qml)
+    // depth of the dithered header shading inside the bar panels (DitherShadow.qml)
     readonly property int dither: 40
 
     // overlays (notifications, OSD, launcher) open here

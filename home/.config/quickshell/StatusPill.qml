@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Small status tag. kind: caution, danger, info, black, white.
+// Small status tag. kind: caution, danger, info, white.
 Rectangle {
     id: pill
     property string kind: "caution"
@@ -14,13 +14,11 @@ Rectangle {
     property bool triangle: false
     readonly property bool warn: triangle && !bare && (kind === "caution" || kind === "danger")
     readonly property color ink: bare ? (kind === "danger" ? Theme.bad : kind === "caution" ? Theme.warn : Theme.good)
-        : kind === "danger" || kind === "black" ? Theme.fg : Theme.ice ? Theme.bg : "#000000"
+        : kind === "danger" ? Theme.fg : "#000000"
 
     implicitWidth: label.implicitWidth + (bare ? 4 : 14 + (warn ? 12 : 0))
     implicitHeight: 26
-    color: bare ? "transparent" : kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.teal : kind === "black" ? "#000000" : Theme.warn
-    border.width: kind === "black" && !bare ? 1 : 0
-    border.color: Theme.border
+    color: bare ? "transparent" : kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.teal : Theme.warn
 
     Shape {
         visible: pill.warn

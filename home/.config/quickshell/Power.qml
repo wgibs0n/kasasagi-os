@@ -11,13 +11,13 @@ Scope {
     id: power
     property bool open: false
 
-    // de: the label shown (net: bartmoss's); danger: ends the session
+    // de: the label shown; danger: ends the session
     readonly property var actions: [
-        { icon: 0xf033e, label: "Lock", de: "SPERREN", net: "LOCK DECK", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
-        { icon: 0xf04b2, label: "Suspend", de: "RUHEZUSTAND", net: "DOWNTIME", danger: false, cmd: ["systemctl", "suspend"] },
-        { icon: 0xf0343, label: "Log out", de: "ABMELDEN", net: "DELTA", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
-        { icon: 0xf0709, label: "Reboot", de: "NEUSTART", net: "REBOOT DECK", danger: true, cmd: ["systemctl", "reboot"] },
-        { icon: 0xf0425, label: "Shut down", de: "ABSCHALTEN", net: "FLATLINE", danger: true, cmd: ["systemctl", "poweroff"] }
+        { icon: 0xf033e, label: "Lock", de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
+        { icon: 0xf04b2, label: "Suspend", de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
+        { icon: 0xf0343, label: "Log out", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: 0xf0709, label: "Reboot", de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
+        { icon: 0xf0425, label: "Shut down", de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
     ]
 
     property int sel: 0
@@ -204,7 +204,7 @@ Scope {
                                 }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: Theme.say(pos.modelData.de, pos.modelData.label.toUpperCase(), pos.modelData.net)
+                                    text: Theme.say(pos.modelData.de, pos.modelData.label.toUpperCase())
                                     color: pos.chosen ? Theme.fg : Theme.muted
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
@@ -354,7 +354,7 @@ Scope {
                         }
                         BarText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Theme.english || Theme.ice ? (power.latched ? "ARMED" : "SAFE") : power.latched ? "SCHARF" : "SICHER"
+                            text: Theme.english ? (power.latched ? "ARMED" : "SAFE") : power.latched ? "SCHARF" : "SICHER"
                             color: power.latched ? Theme.accent : Theme.cyan
                             font.pixelSize: Theme.fontSize - 4
                             font.letterSpacing: 1
@@ -384,7 +384,7 @@ Scope {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Theme.say(power.actions[power.sel].de, power.actions[power.sel].label.toUpperCase(), power.actions[power.sel].net)
+                    text: Theme.say(power.actions[power.sel].de, power.actions[power.sel].label.toUpperCase())
                     color: Theme.fg
                     font.pixelSize: Theme.fontSize
                     font.letterSpacing: 1

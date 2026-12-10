@@ -20,7 +20,7 @@ Item {
     }
 
     // fill by alarm: red default, cyan own SSH out, yellow failed logins / mic or camera in use, flashing for an
-    // incoming SSH session or a critical CPU temperature (white; bartmoss: the selection blue)
+    // incoming SSH session or a critical CPU temperature (white)
     readonly property string alarm: Ssh.incoming.length > 0 || Sys.critical ? "critical"
         : Ssh.failed > 0 || (Paranoid.on && (Privacy.mic || Privacy.cam)) ? "warn"
         : Ssh.outgoing.length > 0 ? "info" : ""
@@ -32,7 +32,7 @@ Item {
         onTriggered: status.blink = !status.blink
         onRunningChanged: if (!running) status.blink = false
     }
-    readonly property color idleFill: alarm === "critical" ? (blink ? (Theme.ice ? Theme.select : Theme.fg) : Theme.accent)
+    readonly property color idleFill: alarm === "critical" ? (blink ? Theme.fg : Theme.accent)
         : alarm === "warn" ? Theme.warn : alarm === "info" ? Theme.cyan : Theme.badge
 
     implicitWidth: box.implicitWidth
@@ -45,7 +45,7 @@ Item {
         cutRight: true
         // covert: boxed only for the timer and SHARING
         fill: status.mode === "rec" ? Theme.fg : status.mode === "share" ? Theme.accent : Theme.icons ? "transparent"
-            : status.open ? (Theme.ice ? Theme.select : Theme.fg) : status.idleFill
+            : status.open ? Theme.fg : status.idleFill
 
         // covert: the gold triangle, filled while paranoid
         Shape {
@@ -73,8 +73,8 @@ Item {
         BarText {
             Layout.alignment: Qt.AlignHCenter
             visible: status.mode === "idle" && !Theme.icons
-            text: Theme.ice ? "BIOMON" : Theme.english ? "MONITOR" : "監視"
-            font.family: Theme.english || Theme.ice ? Theme.font : "Noto Sans CJK JP"
+            text: Theme.english ? "MONITOR" : "監視"
+            font.family: Theme.english ? Theme.font : "Noto Sans CJK JP"
             font.weight: Font.Medium
             font.letterSpacing: 2
             // dark on an alarm's or the open panel's fill
@@ -128,7 +128,7 @@ Item {
     }
 
     DropPanel {
-        title: Theme.ice ? "Biomon" : "Monitoring"
+        title: "Monitoring"
         shards: true
         open: status.open
         anchorItem: status
@@ -146,7 +146,7 @@ Item {
     HoverTip {
         suppress: status.open
         target: tipArea
-        text: status.mode === "rec" ? "Recording" : Theme.ice ? "Biomon" : "Monitoring"
+        text: status.mode === "rec" ? "Recording" : "Monitoring"
         hints: status.mode === "rec" ? [["CLICK", "Stop"]] : [["CLICK", "System and security"]]
     }
 }

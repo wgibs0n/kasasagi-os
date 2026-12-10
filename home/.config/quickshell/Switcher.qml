@@ -6,7 +6,7 @@ import Quickshell.Widgets
 import Quickshell.Hyprland
 
 // Window switcher (Super+Tab; `qs ipc call switcher toggle|last|reveal|dismiss`, three-finger swipes).
-// Replika / bartmoss: a site plan, a floor per monitor, a room per workspace, the windows drawn where they
+// Replika: a site plan, a floor per monitor, a room per workspace, the windows drawn where they
 // sit, the chosen workspace's windows listed below. Covert: CovertNet.qml over the same state and keys.
 // Keys: H J K L move, Enter jumps, Tab into a workspace's windows and back, gg / G, 1-9, / filters, X closes,
 // M 1-9 sends, M a-z marks, ' a-z jumps to a mark. Double-tap Super+Tab: previous window.
@@ -38,9 +38,9 @@ Scope {
     readonly property var wins: groups[wsIdx]?.wins ?? []
     readonly property var current: level === 1 ? (wins[winIdx] ?? null) : null
     readonly property int mapCols: 4
-    // the site plan's colours; bartmoss: blue is the background, yellow what is active (here, focused), orange the cursor
-    readonly property color mapRest: Theme.ice ? Theme.select : Theme.border
-    readonly property color mapRestText: Theme.ice ? Theme.select : Theme.muted
+    // the site plan's colours
+    readonly property color mapRest: Theme.border
+    readonly property color mapRestText: Theme.muted
     readonly property color mapCursor: Theme.pickGlow
     // covert: a row per monitor, scratchpad last
     readonly property var netRows: {
@@ -532,7 +532,7 @@ Scope {
                 }
 
                 // a window: the frame lit, the shadow in the frame's resting colour
-                HatchShadow { color: Theme.ice ? Theme.frameHot : Theme.frame }
+                HatchShadow { color: Theme.frame }
                 MenuFrame { id: mapFrame; w: 0; anchors.fill: parent }
                 WindowFrame { anchors.fill: parent }
 
@@ -551,8 +551,7 @@ Scope {
                         anchors.left: parent.left
                         anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.level === 0 ? (Theme.ice ? "NET ARCHITECTURE · FLOORS" : "SITE PLAN · WORKSPACES")
-                            : (Theme.ice ? "NET ARCHITECTURE · " : "SITE PLAN · ") + root.label(root.groups[root.wsIdx])
+                        text: root.level === 0 ? "SITE PLAN · WORKSPACES" : "SITE PLAN · " + root.label(root.groups[root.wsIdx])
                     }
                     WindowChevron {
                         id: mapChevron
@@ -680,10 +679,9 @@ Scope {
                             width: mapView.headW - 12
                             spacing: 2
                             BarText {
-                                text: Theme.ice ? (modelData.scratch ? "STASH" : "FLOOR " + String(parent.floor).padStart(2, "0"))
-                                    : modelData.scratch ? "ANNEX" : String(parent.floor) + "F"
+                                text: modelData.scratch ? "ANNEX" : String(parent.floor) + "F"
                                 color: Theme.fg
-                                font.pixelSize: Theme.ice ? Theme.fontSize + 1 : Theme.fontSize + 6
+                                font.pixelSize: Theme.fontSize + 6
                                 font.letterSpacing: 1
                             }
                             BarText {
@@ -744,7 +742,7 @@ Scope {
                             Canvas {
                                 visible: tile.vacant
                                 anchors.fill: parent
-                                readonly property color ink: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : Theme.ice ? root.mapRest : Theme.dim
+                                readonly property color ink: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : Theme.dim
                                 onInkChanged: requestPaint()
                                 onWidthChanged: requestPaint()
                                 onHeightChanged: requestPaint()
@@ -819,7 +817,7 @@ Scope {
                                 }
                                 BarText {
                                     text: root.label(tile.modelData)
-                                    color: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : tile.vacant ? (Theme.ice ? root.mapRest : Theme.dim) : root.mapRestText
+                                    color: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : tile.vacant ? Theme.dim : root.mapRestText
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
                                 }
@@ -837,7 +835,7 @@ Scope {
                                 visible: tile.vacant
                                 anchors.centerIn: parent
                                 anchors.verticalCenterOffset: 8
-                                text: Theme.ice ? "EMPTY FLOOR" : "VACANT"
+                                text: "VACANT"
                                 color: tile.chosen ? Theme.muted : Theme.dim
                                 font.pixelSize: Theme.fontSize - 4
                                 font.letterSpacing: 2

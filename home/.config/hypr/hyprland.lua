@@ -1,5 +1,5 @@
 -- Hyprland config (Lua, 0.55+). Quickshell draws the bar, lock, notifications and OSD; mode looks are applied
--- live by covert.sh and blackice.sh over the Replika defaults here. Keys at the bottom; CheatSheet.qml mirrors
+-- live by covert.sh over the Replika defaults here. Keys at the bottom; CheatSheet.qml mirrors
 -- them by hand.
 
 local mod = "SUPER"
@@ -72,10 +72,10 @@ end)
 hl.config({
     general = {
         border_size = 2,
-        -- windows edge to edge in Replika and bartmoss (covert.sh gives covert its gaps)
+        -- windows edge to edge in Replika (covert.sh gives covert its gaps)
         gaps_in = 0,
         gaps_out = 0,
-        -- blackice.sh mirrors these
+        -- covert.sh mirrors these
         col = {
             active_border = "rgb(D41900)",
             inactive_border = "rgb(2a2a2a)",
@@ -155,11 +155,10 @@ hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "snap" })
 hl.animation({ leaf = "layers", enabled = true, speed = 4, bezier = "out", style = "slide" })
 -- overlays fade instead of sliding. covert's see-through panels: blurred only where translucent (ignore_alpha)
 hl.layer_rule({ name = "blur-panels", match = { namespace = "^qs-(switcher|clipboard|cheatsheet|displays|panel|launcher|notifications)$" }, blur = true, ignore_alpha = 0.3 })
--- screenshot layers fade; the bartmoss transition, OSD, save screen and SSH alert animate themselves, so no
--- Hyprland animation on them
-hl.layer_rule({ name = "blackice-instant", match = { namespace = "^qs-(blackice|osd|ssh-alert)$" }, no_anim = true })
+-- screenshot layers fade; the OSD, save screen and SSH alert animate themselves, so no Hyprland animation on them
+hl.layer_rule({ name = "instant", match = { namespace = "^qs-(osd|ssh-alert)$" }, no_anim = true })
 hl.layer_rule({ name = "fade-selection", match = { namespace = "^(selection|hyprpicker)$" }, animation = "fade" })
-hl.layer_rule({ name = "fade-switcher", match = { namespace = "^qs-(switcher|cheatsheet|displays|organizer|panel)$" }, animation = "fade" })
+hl.layer_rule({ name = "fade-switcher", match = { namespace = "^qs-(switcher|cheatsheet|displays|panel)$" }, animation = "fade" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "out", style = "slidefade 8%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "out", style = "slidevert" })
 

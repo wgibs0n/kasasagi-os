@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button: Replika and bartmoss a framed four-bar level from CavaLevels (frozen at the last level off
+// Bar radio button: Replika a framed four-bar level from CavaLevels (frozen at the last level off
 // air), covert the Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
@@ -221,7 +221,7 @@ Item {
     HoverTip {
         suppress: media.open
         target: tipArea
-        text: Radio.on ? "SIGNAL · " + (Radio.title || Radio.label(Radio.stations[Radio.current])) : Radio.tape ? "SIGNAL · TAPE · " + (Radio.title || Radio.tape.album) : (Theme.ice ? "SIGNAL · NO CARRIER" : "SIGNAL · OFF AIR")
+        text: Radio.on ? "SIGNAL · " + (Radio.title || Radio.label(Radio.stations[Radio.current])) : Radio.tape ? "SIGNAL · TAPE · " + (Radio.title || Radio.tape.album) : "SIGNAL · OFF AIR"
         hints: [["CLICK", "Radio"]]
     }
 }

@@ -4,9 +4,9 @@ import Quickshell.Io
 import Quickshell.Wayland
 
 // The desktop background, one per screen. Replika: the day's glaciated range as a point cloud (Survey.qml,
-// pointcloud/) under its live weather, six crosses and the title block. bartmoss: an isometric city district
-// (netmap/, tools/isomap.py) with traffic driven by network throughput, which Replika also shows in its own colours;
-// `backdrop alt` switches Replika between the city and the range. Covert: CovertBackdrop.qml.
+// pointcloud/) under its live weather, six crosses and the title block, or an isometric city district (netmap/,
+// tools/isomap.py) with traffic driven by network throughput; `backdrop alt` switches between the city and the range
+// (Scenery.qml). Covert: CovertBackdrop.qml.
 // A workspace with windows fades the sheet to bare charcoal; radio stations can add weather behind windows.
 Scope {
     id: root
@@ -27,9 +27,6 @@ Scope {
             }
         }
     }
-    // the city (bartmoss, and Replika unless Super+Ctrl+S picked the range: Scenery.qml)
-    readonly property bool cityLayer: Theme.ice || Scenery.city
-
     // pointcloud/<id>.json: the whiteout thickens toward this horizon
     property var cloudInfo: null
     FileView {
@@ -75,7 +72,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "qs-backdrop"
         mask: Region {}
-        color: Theme.mode === "covert" ? "#05070a" : Theme.ice ? "#0a0f22" : "#151515"
+        color: Theme.mode === "covert" ? "#05070a" : "#151515"
 
         CovertBackdrop {
             anchors.fill: parent
@@ -89,7 +86,6 @@ Scope {
             function onModeChanged() {
                 surface.requestPaint();
                 scan.requestPaint();
-                // the city's ink is baked per mode
                 city.requestPaint();
             }
         }
@@ -101,15 +97,11 @@ Scope {
             anchors.fill: parent
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
-            Connections {
-                target: Theme
-                function onIceChanged() { surface.requestPaint(); }
-            }
             onPaint: {
                 const ctx = getContext("2d");
                 const w = width, h = height;
                 ctx.reset();
-                ctx.fillStyle = Theme.ice ? "rgb(10,15,34)" : "rgb(21,21,21)";
+                ctx.fillStyle = "rgb(21,21,21)";
                 ctx.fillRect(0, 0, w, h);
                 for (let i = 0; i < w * h / 40; i++) {
                     const l = Math.random() < 0.5;
@@ -123,11 +115,11 @@ Scope {
         ShaderEffect {
             id: streetMist
             anchors.fill: parent
-            visible: root.cityLayer && root.isomap !== null && opacity > 0
+            visible: Scenery.city && root.isomap !== null && opacity > 0
             opacity: win.sheet
             property real time: 0
             readonly property vector2d size: Qt.vector2d(width, height)
-            readonly property color color: Theme.ice ? Qt.rgba(0.44, 0.5, 0.68, 0.32) : Qt.rgba(0.73, 0.71, 0.65, 0.22)
+            readonly property color color: Qt.rgba(0.73, 0.71, 0.65, 0.22)
             property color color2: "transparent"
             property real slant: 0
             property real scale: 0.6
@@ -187,7 +179,7 @@ Scope {
         ShaderEffect {
             id: traffic
             anchors.fill: parent
-            visible: root.cityLayer && roadMap.roads.length > 0 && opacity > 0
+            visible: Scenery.city && roadMap.roads.length > 0 && opacity > 0
             opacity: win.sheet
             property variant roads: roadTex
             property real time: 0
@@ -201,9 +193,9 @@ Scope {
             Behavior on up {
                 NumberAnimation { duration: 1500; easing.type: Easing.InOutQuad }
             }
-            // Replika: paper headlights, its red for the taillights
-            readonly property color color: Theme.ice ? Qt.rgba(0.88, 0.93, 1.0, 0.9) : Qt.rgba(0.91, 0.89, 0.85, 0.85)
-            readonly property color color2: Theme.ice ? Qt.rgba(1.0, 0.23, 0.29, 0.85) : Qt.rgba(0.83, 0.1, 0.0, 0.8)
+            // paper headlights, Replika's red for the taillights
+            readonly property color color: Qt.rgba(0.91, 0.89, 0.85, 0.85)
+            readonly property color color2: Qt.rgba(0.83, 0.1, 0.0, 0.8)
             fragmentShader: Qt.resolvedUrl("shaders/traffic.frag.qsb")
             FrameAnimation {
                 running: traffic.visible
@@ -215,7 +207,7 @@ Scope {
         Image {
             id: cloud
             anchors.fill: parent
-            visible: ready && !root.cityLayer && Theme.mode !== "covert"
+            visible: ready && !Scenery.city && Theme.mode !== "covert"
             readonly property bool ready: status === Image.Ready
             source: Survey.currentId ? Qt.resolvedUrl("pointcloud/" + Survey.currentId + ".jpg") : ""
             fillMode: Image.PreserveAspectCrop
@@ -347,14 +339,13 @@ Scope {
             }
         }
 
-        // the city (bartmoss, and Replika while Scenery.city), painted off the main thread when the map loads (start,
-        // midnight) whatever the mode, so switching in only shows it; repainted on a mode change for the ink. Also builds
-        // the traffic's roads
+        // the city (while Scenery.city), painted off the main thread when the map loads (start, midnight) whatever the
+        // scenery, so switching in only shows it. Also builds the traffic's roads
         Canvas {
             id: city
             anchors.fill: parent
             // kept on the scene so it's painted before it's needed
-            opacity: root.cityLayer ? win.sheet : 0
+            opacity: Scenery.city ? win.sheet : 0
             Behavior on opacity {
                 NumberAnimation { duration: 400 }
             }
@@ -366,10 +357,9 @@ Scope {
                 const w = width, h = height;
                 ctx.reset();
                 roadMap.roads = [];
-                // Replika: its paper (the crosses' #bbb4a5, a touch lighter) on charcoal, a little fainter than bartmoss's blue
-                const rep = !Theme.ice;
-                const ln = rep ? "200,194,180" : "111,127,174";
-                const f = rep ? 0.8 : 1;
+                // Replika's paper (the crosses' #bbb4a5, a touch lighter) on charcoal; f fades every ink a little
+                const ln = "200,194,180";
+                const f = 0.8;
                 const iso = root.isomap;
                 if (iso) {
                     // isometric: east down-right, south down-left; streets, then buildings back to front
@@ -384,7 +374,7 @@ Scope {
                     const ox = (w - (x1 + x0) * k) / 2, oy = (h - (y1 + y0) * k) / 2 + h * 0.06;
                     const P = (x, y, z) => [ox + (x - y) * C * k, oy + ((x + y) * S - z) * k];
                     const ink = a => "rgba(" + ln + "," + a * f + ")";
-                    const navy = rep ? "rgb(21,21,21)" : "rgb(10,15,34)";
+                    const navy = "rgb(21,21,21)";
                     ctx.fillStyle = "rgba(" + ln + "," + 0.05 * f + ")";
                     ctx.fillRect(0, 0, w, h);
                     ctx.strokeStyle = ink(0.16);
@@ -794,7 +784,7 @@ Scope {
         }
 
         // the easter egg (Radio.rebel): the city drawing pixel-stretched into streaks in bursts (shaders/mosh.frag)
-        readonly property bool moshing: root.cityLayer && Radio.rebel
+        readonly property bool moshing: Scenery.city && Radio.rebel
         ShaderEffectSource {
             id: cityTex
             sourceItem: city
@@ -875,14 +865,14 @@ Scope {
             }
             Weather {
                 name: "rain"
-                readonly property color color: Theme.ice ? Qt.rgba(0.62, 0.72, 0.95, 0.5) : Qt.rgba(0.78, 0.8, 0.82, 0.42)
+                readonly property color color: Qt.rgba(0.78, 0.8, 0.82, 0.42)
                 slant: 0.18
                 heavy: weather.heavy
                 fragmentShader: Qt.resolvedUrl("shaders/rain.frag.qsb")
             }
             Weather {
                 name: "dust"
-                readonly property color color: Theme.ice ? Qt.rgba(0.6, 0.58, 0.5, 0.35) : Qt.rgba(0.78, 0.58, 0.32, 0.35)
+                readonly property color color: Qt.rgba(0.78, 0.58, 0.32, 0.35)
                 scale: 0.6
                 speed: 0.6
                 fragmentShader: Qt.resolvedUrl("shaders/fog.frag.qsb")
@@ -890,13 +880,13 @@ Scope {
             Weather {
                 name: "stone"
                 band: Theme.barHeight
-                readonly property color color: Theme.ice ? Qt.rgba(0.62, 0.72, 0.95, 0.5) : Qt.rgba(0.82, 0.8, 0.76, 0.5)
+                readonly property color color: Qt.rgba(0.82, 0.8, 0.76, 0.5)
                 speed: 0
                 fragmentShader: Qt.resolvedUrl("shaders/stone.frag.qsb")
             }
             Weather {
                 name: "fog"
-                readonly property color color: Theme.ice ? Qt.rgba(0.55, 0.62, 0.8, 0.45) : Qt.rgba(0.7, 0.7, 0.68, 0.4)
+                readonly property color color: Qt.rgba(0.7, 0.7, 0.68, 0.4)
                 scale: 0.6
                 fragmentShader: Qt.resolvedUrl("shaders/fog.frag.qsb")
             }
@@ -929,29 +919,22 @@ Scope {
             // [label, value]; " ▪ " in a value draws a small square dot
             readonly property var siteCells: {
                 const iso = root.isomap;
-                if (root.cityLayer && iso)
-                    return Theme.ice ? [["GRID", iso.place ?? ""], ["SECTOR", iso.name ?? ""]] : [["STANDORT", iso.place ?? ""], ["SEKTOR", iso.name ?? ""]];
-                if (Theme.ice) {
-                    const tunnel = Vpn.activeTunnel ? "VPN " + Vpn.activeTunnel.name : Ovpn.active ? "OVPN " + Ovpn.active.name : Tailscale.exitNode ? "EXIT " + Tailscale.exitNode.name : "--";
-                    return [["MODE", "BLACK ICE"], ["UPLINK", tunnel.toUpperCase()], ["STATE", ServerMode.on ? "OVERCLOCK" : "GHOSTED"]];
-                }
+                if (Scenery.city && iso)
+                    return [["STANDORT", iso.place ?? ""], ["SEKTOR", iso.name ?? ""]];
                 const sh = Survey.sheet;
                 return [["STANDORT", sh ? sh.name : "--"], ["WETTER", Survey.weather], ["TEMPERATUR", Survey.temperature],
                     ["WIND", Survey.windSpeed], ["NEUSCHNEE", Survey.freshSnow]];
             }
-            readonly property var sysCells: {
-                // Replika's sheet gives the NixOS generation its own cell; the other layers keep it on the build's
-                const own = !Theme.ice && !!Sys.gen;
-                return [
-                    ["HOST", (Sys.host || "--").toUpperCase()],
-                    ["BUILD", (Sys.build || "--").split(".").slice(0, 3).join(".") + (Sys.gen && !own ? " ▪ GEN " + Sys.gen : "")]
-                ].concat(own ? [["GEN", String(Sys.gen)]] : [], [
-                    ["KERNEL", Sys.kernel || "--"],
-                    [Theme.say("LAUFZEIT", "UPTIME", "UPTIME"), upText]
-                ]);
-            }
-            readonly property var cells: [["SYSTEM", Theme.ice ? "BARTMOSS" : "REPLIKA"],
-                [Theme.say("BLATT", "SHEET", "NODE"), block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)
+            // the NixOS generation gets its own cell
+            readonly property var sysCells: [
+                ["HOST", (Sys.host || "--").toUpperCase()],
+                ["BUILD", (Sys.build || "--").split(".").slice(0, 3).join(".")]
+            ].concat(Sys.gen ? [["GEN", String(Sys.gen)]] : [], [
+                ["KERNEL", Sys.kernel || "--"],
+                [Theme.say("LAUFZEIT", "UPTIME"), upText]
+            ])
+            readonly property var cells: [["SYSTEM", "REPLIKA"],
+                [Theme.say("BLATT", "SHEET"), block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)
             readonly property int logoW: 190
             // cells sized to their text (monospace, measured once), spare room shared out, scaled down on narrow screens
             TextMetrics {
@@ -971,7 +954,7 @@ Scope {
             function natural(c) {
                 const parts = String(c[1]).split(" ▪ ");
                 const value = parts.reduce((t, p) => t + p.length, 0) * valueM.advanceWidth / 10 + (parts.length - 1) * 20;
-                // the SYSTEM cell leads with its layer's mark
+                // the SYSTEM cell leads with Replika's mark
                 return Math.ceil(Math.max(value + (c[0] === "SYSTEM" ? 19 : 0), c[0].length * labelM.advanceWidth / 10)) + 22;
             }
             readonly property var naturals: cells.map(c => natural(c))
@@ -979,10 +962,10 @@ Scope {
             readonly property real room: width - logoW
             readonly property real share: Math.max(0, (room - naturalSum) / Math.max(1, cells.length))
             readonly property real fit: Math.min(1, room / Math.max(1, naturalSum))
-            readonly property color heading: Theme.ice ? "#6b7420" : "#8a1c0c"
-            readonly property color rule: Theme.ice ? "#1c2a5c" : "#3a3a38"
-            readonly property color label: Theme.ice ? "#2c3d82" : "#4a4a48"
-            readonly property color value: Theme.ice ? "#6f7fae" : "#7e7f7c"
+            readonly property color heading: "#8a1c0c"
+            readonly property color rule: "#3a3a38"
+            readonly property color label: "#4a4a48"
+            readonly property color value: "#7e7f7c"
 
             anchors.left: parent.left
             anchors.right: parent.right
@@ -1042,8 +1025,8 @@ Scope {
                                         visible: cell.index === 0
                                         anchors.verticalCenter: parent.verticalCenter
                                         px: 1
-                                        art: Jack.marks[Theme.ice ? 1 : 0]
-                                        color: Theme.ice ? Theme.cyan : Jack.red
+                                        art: ["xxxxxxxxxxx", ".xxxxxxxxx.", ".xxxxxxxxx.", "..xxxxxxx..", "..xxxxxxx..", "...xxxxx...", "...xxxxx...", "....xxx....", "....xxx....", ".....x.....", "..........."]
+                                        color: "#d41900"
                                     }
                                     Rectangle {
                                         visible: index > 0

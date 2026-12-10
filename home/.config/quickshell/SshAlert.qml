@@ -52,11 +52,6 @@ Scope {
         }
         mask: Region {}
 
-        // bartmoss: Netwatch look, lime on black
-        readonly property bool cp: Theme.ice
-        readonly property color lime: "#d8f23a"
-        readonly property color tone: cp ? lime : Theme.danger
-
         Item {
             id: fx
             anchors.fill: parent
@@ -66,16 +61,16 @@ Scope {
                 anchors.fill: parent
                 color: "transparent"
                 border.width: 10
-                border.color: win.tone
+                border.color: Theme.danger
             }
             Rectangle {
                 anchors.fill: parent
                 gradient: Gradient {
                     orientation: Gradient.Vertical
-                    GradientStop { position: 0; color: win.cp ? Qt.rgba(0.85, 0.95, 0.23, 0.28) : Qt.rgba(0.56, 0.01, 0.06, 0.35) }
+                    GradientStop { position: 0; color: Qt.rgba(0.56, 0.01, 0.06, 0.35) }
                     GradientStop { position: 0.25; color: "transparent" }
                     GradientStop { position: 0.75; color: "transparent" }
-                    GradientStop { position: 1; color: win.cp ? Qt.rgba(0.85, 0.95, 0.23, 0.28) : Qt.rgba(0.56, 0.01, 0.06, 0.35) }
+                    GradientStop { position: 1; color: Qt.rgba(0.56, 0.01, 0.06, 0.35) }
                 }
             }
         }
@@ -91,41 +86,23 @@ Scope {
                 id: banner
                 width: Math.max(360, msg.implicitWidth + 48)
                 height: 64
-                color: win.cp ? "#050805" : Theme.bg
+                color: Theme.bg
                 border.width: 2
-                border.color: win.tone
+                border.color: Theme.danger
 
                 Rectangle {
                     x: 2
                     y: 2
                     width: parent.width - 4
                     height: 20
-                    color: win.tone
+                    color: Theme.danger
                     BarText {
                         anchors.centerIn: parent
                         text: "▲ ACHTUNG · INCOMING SSH LINK ▲"
-                        color: win.cp ? "#050805" : Theme.fg
+                        color: Theme.fg
                         font.bold: true
                         font.letterSpacing: 2
                         font.pixelSize: Theme.fontSize - 3
-                    }
-                }
-                Rectangle {
-                    visible: win.cp
-                    anchors.right: parent.right
-                    anchors.top: parent.bottom
-                    anchors.topMargin: 4
-                    width: tag.implicitWidth + 12
-                    height: 16
-                    color: "#ff2a3a"
-                    BarText {
-                        id: tag
-                        anchors.centerIn: parent
-                        text: "BREACH DETECTED"
-                        color: "#050805"
-                        font.bold: true
-                        font.letterSpacing: 1
-                        font.pixelSize: Theme.fontSize - 4
                     }
                 }
                 BarText {
@@ -133,7 +110,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 32
                     text: (root.who ? root.who + "@" : "") + root.ip
-                    color: win.cp ? win.lime : Theme.fg
+                    color: Theme.fg
                     font.bold: true
                 }
             }

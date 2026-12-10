@@ -1,7 +1,7 @@
 import QtQuick
 
 // A shadow printed in dots: an ordered (Bayer 4×4) dither thinning from `from` (coverage at the top) to nothing at
-// the bottom, in square `dot`-sized pixels. Hard-edged on purpose, so it sits with bartmoss's blocky panels.
+// the bottom, in square `dot`-sized pixels. Hard-edged on purpose, so it sits with the blocky panels.
 //   DitherShadow { width: panel.width; height: 28; color: Theme.bg }
 Canvas {
     id: ds

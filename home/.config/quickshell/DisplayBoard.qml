@@ -1,14 +1,12 @@
 import QtQuick
 
-// The organizer's arrangement board in all three designs: the grid at the layout's scale with the monitors as
-// tiles. `org` is Displays.qml. Style flags: `plus` (Signalis crosshairs), `holo` (bartmoss), `phosphor`
-// (Replika); covert is the default.
+// The organizer's arrangement board in both designs: the grid at the layout's scale with the monitors as
+// tiles. `org` is Displays.qml. Style flags: `plus` (Signalis crosshairs), `phosphor` (Replika); covert is the
+// default.
 Item {
     id: board
     required property var org
     property bool plus: false
-    property bool holo: false
-    readonly property color holoInk: Theme.cyan
     property bool phosphor: false
     // line ink, and the colour cut out of the solid one
     property color ph: "#e8e4da"
@@ -23,7 +21,7 @@ Item {
         id: slots
         anchors.fill: parent
         readonly property var w: board.world
-        readonly property color ink: Theme.icons ? Qt.alpha(Theme.fg, 0.16) : board.holo ? Theme.dim : Theme.border
+        readonly property color ink: Theme.icons ? Qt.alpha(Theme.fg, 0.16) : Theme.border
         onWChanged: requestPaint()
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
@@ -48,8 +46,8 @@ Item {
             }
             // the full grid is covert's; Signalis's board has only crosshairs
             if (!board.plus) {
-            if (Theme.icons || board.holo) {
-                ctx.fillStyle = board.holo ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.035)";
+            if (Theme.icons) {
+                ctx.fillStyle = "rgba(255,255,255,0.035)";
                 for (let i = 0; i < nx; i++)
                     for (let j = 0; j < ny; j++)
                         ctx.fillRect(Math.round(board.ox + i * c) + 2, Math.round(board.oy + j * c) + 2, Math.round(c) - 3, Math.round(c) - 3);
@@ -97,7 +95,7 @@ Item {
             y: vert ? board.oy : Math.round(board.oy + (modelData.v - board.world.y) * board.k)
             width: vert ? 1 : board.world.w * board.k
             height: vert ? board.world.h * board.k : 1
-            color: board.phosphor ? board.ph : Theme.icons || board.holo ? Theme.accent : Theme.warn
+            color: board.phosphor ? board.ph : Theme.icons ? Theme.accent : Theme.warn
             opacity: 0.85
         }
     }
@@ -149,18 +147,16 @@ Item {
                 visible: !board.phosphor
                 anchors.fill: parent
                 color: Theme.icons ? (tile.chosen ? Qt.rgba(0.75, 0.77, 0.78, tile.held ? 0.42 : 0.3) : Qt.rgba(1, 1, 1, 0.04))
-                    : board.holo ? (tile.chosen ? Theme.titleBar : Theme.surface)
                     : tile.held ? Theme.surface : Theme.bg
                 border.width: Theme.icons ? 1 : tile.chosen ? 2 : 1
                 border.color: Theme.icons ? Qt.alpha(Theme.fg, tile.chosen ? 0.5 : 0.18)
-                    : board.holo ? (tile.chosen ? Theme.accent : Theme.select)
                     : tile.chosen ? Theme.select : Theme.border
             }
             // a bar along its top edge, wherever rotation puts it
             Rectangle {
                 visible: !Theme.icons && !board.phosphor
                 readonly property int t: tile.modelData.transform
-                color: board.holo ? (tile.chosen ? Theme.accent : Qt.alpha(board.holoInk, 0.6)) : tile.chosen ? (Theme.icons ? Theme.accent : Theme.select) : Theme.muted
+                color: tile.chosen ? (Theme.icons ? Theme.accent : Theme.select) : Theme.muted
                 x: t === 3 ? parent.width - 5 : 0
                 y: t === 2 ? parent.height - 5 : 0
                 width: t % 2 ? 5 : parent.width
@@ -175,14 +171,14 @@ Item {
                     text: tile.modelData.name
                     font.family: Theme.pixelFont
                     font.pixelSize: Math.max(18, Math.min(36, tile.width / 6))
-                    color: board.holo ? (tile.chosen ? Theme.accent : board.holoInk) : tile.chosen ? (Theme.icons ? Theme.accent : Theme.fg) : Theme.fg
+                    color: tile.chosen ? (Theme.icons ? Theme.accent : Theme.fg) : Theme.fg
                 }
                 BarText {
                     id: modeLine
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: implicitWidth < tile.width - 12
                     text: tile.modelData.mode.split("@")[0].replace("x", "×") + " · " + Math.round(Number(tile.modelData.mode.split("@")[1])) + " HZ"
-                    color: Theme.icons ? Theme.muted : board.holo ? Qt.alpha(board.holoInk, 0.75) : Qt.alpha(Theme.fg, 0.75)
+                    color: Theme.icons ? Theme.muted : Qt.alpha(Theme.fg, 0.75)
                     font.family: Theme.pixelFont
                     font.pixelSize: Math.max(17, Math.min(24, tile.width / 12))
                 }
@@ -352,7 +348,7 @@ Item {
             Brackets {
                 anchors.fill: parent
                 always: true
-                visible: !Theme.icons && !board.holo && !board.phosphor
+                visible: !Theme.icons && !board.phosphor
                 on: tile.chosen
                 out: 5
                 arm: 10

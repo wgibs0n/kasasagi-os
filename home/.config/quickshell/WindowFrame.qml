@@ -1,13 +1,12 @@
 import QtQuick
 
 // A window's lit double rule (the hatched windows: power menu, cheat sheet, switcher, prompt island): a 2 px line in
-// the active frame colour, a dark gap, and a thin dimmer line inside it, over the HatchShadow in the resting colour
-// (bartmoss swaps the two: blue shadow, yellow frame).
+// the active frame colour, a dark gap, and a thin dimmer line inside it, over the HatchShadow in the resting colour.
 // Covert has no frames.
 //   WindowFrame { anchors.fill: parent }
 Item {
     id: wf
-    property color color: Theme.ice ? Theme.frame : Theme.frameHot
+    property color color: Theme.frameHot
     visible: !Theme.icons
     Rectangle {
         anchors.fill: parent

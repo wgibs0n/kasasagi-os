@@ -296,7 +296,7 @@ Singleton {
     // `qs ipc call haunt trigger` forces it.
     property int hour: new Date().getHours()
     readonly property bool emptyFocus: Object.values(Compositor.workspaces).some(w => w.focused && w.windows === 0)
-    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Scenery.range && !Theme.ice && Theme.glitch
+    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Scenery.range && Theme.glitch
     // <music folder>/signal/.haunt/haunt.*; none, no haunt
     property string hauntedOn: ""
 
@@ -342,8 +342,8 @@ Singleton {
     // the rebel path: Johnny takes over the title for 45 s (WindowTitle) and the city streaks. `qs ipc call rebel trigger`.
     property bool rebel: false
     property string rebelOn: ""
-    // "The Rebel Path" on air over the city (bartmoss, or Replika's city backdrop), between midnight and 4: once a night
-    readonly property bool rebelTrack: (Theme.ice || Scenery.city) && on && hour < 4 && /rebel path/i.test(title)
+    // "The Rebel Path" on air over the city backdrop, between midnight and 4: once a night
+    readonly property bool rebelTrack: Scenery.city && on && hour < 4 && /rebel path/i.test(title)
     onRebelTrackChanged: {
         const today = Qt.formatDate(new Date(), "yyyy-MM-dd");
         if (rebelTrack && rebelOn !== today) {

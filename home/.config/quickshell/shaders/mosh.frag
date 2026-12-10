@@ -1,5 +1,5 @@
 #version 440
-// bartmoss datamosh (Backdrop.qml, while Radio.rebel): the city drawing pixel-stretched into vertical streaks, like a
+// the city's datamosh (Backdrop.qml, while Radio.rebel): the city drawing pixel-stretched into vertical streaks, like a
 // stuck video decoder: each 2 px column is cut into segments of random height, and a segment that breaks repeats the
 // row where it starts straight down, some shifted sideways, some tinted or darkened. How much breaks follows a slow
 // field across the screen, so there are calm drips on one side and a grain of short, torn blocks on the other.

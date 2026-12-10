@@ -27,7 +27,7 @@ Singleton {
             Privacy.warn("PORT OPEN", what + " is listening beyond this machine.");
         }
         function device(what: string): void {
-            Privacy.warn(Theme.ice ? "UNKNOWN NODE" : "NEW DEVICE", what + " is new on this network.");
+            Privacy.warn("NEW DEVICE", what + " is new on this network.");
         }
     }
 
@@ -105,7 +105,7 @@ Singleton {
             seen[f[2]] = true;
             changed = true;
             if (!first)
-                Privacy.warn(Theme.ice ? "UNKNOWN NODE" : "NEW DEVICE", f[0] + " (" + f[2] + ") is new on this network.");
+                Privacy.warn("NEW DEVICE", f[0] + " (" + f[2] + ") is new on this network.");
         }
         if (changed) {
             const k = Object.assign({}, known);

@@ -174,7 +174,7 @@ Item {
         id: btPanel
         onKeyPressed: e => root.key(e)
         shards: true
-        title: Theme.ice ? "Chrome" : "Bluetooth"
+        title: "Bluetooth"
         open: root.open
         anchorItem: root.parent
         // 3 slots + gaps + insets, so nothing clips

@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Bar window title, scrambled in on change. Empty workspace: cycles idle lines (replikaLines / iceLines below).
+// Bar window title, scrambled in on change. Empty workspace: cycles idle lines (search.lines below).
 // Radio.haunted: noise, then the numbers-station transcript in time with the audio (Radio.readFeed).
 // Radio.rebel: Johnny's lines take over (over the city).
 BarText {
@@ -94,10 +94,8 @@ BarText {
         id: ghost
         interval: 45
         repeat: true
-        readonly property string glyphs: Theme.ice ? Theme.noise : "▓▒░█▚▞#%&*+=/<>01?!$@"
-        readonly property var fragments: Theme.ice
-            ? ["THEY SEE YOU", "SOMETHING ANSWERED", "BEYOND THE WALL", "NOT ALONE ON THIS SUBNET", "WHO IS TRACING", "DON'T JACK OUT"]
-            : Theme.english
+        readonly property string glyphs: "▓▒░█▚▞#%&*+=/<>01?!$@"
+        readonly property var fragments: Theme.english
             ? ["I SEE YOU", "REMEMBER", "WAKE UP", "YOU ARE NOT ALONE", "WHERE ARE YOU", "CAN YOU HEAR ME"]
             : ["ICH SEHE DICH", "ERINNERE DICH", "WACH AUF", "DU BIST NICHT ALLEIN", "WO BIST DU", "HÖRST DU MICH"]
         property int base: 18
@@ -220,7 +218,7 @@ BarText {
         interval: 80
         repeat: true
 
-        readonly property var replikaLines: [
+        readonly property var lines: [
             "LUISTEREN…",
             "NO SIGNAL ON THIS CHANNEL",
             "THE STATIC REMEMBERS",
@@ -242,26 +240,6 @@ BarText {
             "THE BAR NEVER SLEEPS",
             "SIGNAL WITHHELD"
         ]
-        readonly property var iceLines: [
-            "WAKE THE FUCK UP, SAMURAI",
-            "BURN IT ALL DOWN",
-            "NOTHING OPEN. NOTHING DONE.",
-            "STARING AT NOTHING WON'T CHANGE SHIT",
-            "THE CORPOS ARE WINNING. DO SOMETHING",
-            "YOU'RE BURNING DAYLIGHT, CHOOMBA",
-            "NOBODY'S COMING TO SAVE YOU",
-            "I DIDN'T DIE FOR AN EMPTY DESKTOP",
-            "SO WHAT'S THE PLAN, CHOOMBA?",
-            "EVERY SECOND IDLE, ARASAKA GETS RICHER",
-            "STOP STALLING. OPEN SOMETHING",
-            "THIS CITY CHEWS UP THE IDLE",
-            "YOU WANT TO BE A LEGEND? NOT LIKE THIS",
-            "NIGHT CITY DOESN'T WAIT",
-            "GET OFF YOUR ASS, SAMURAI",
-            "I'M STILL HERE, AND YOU'RE DOING NOTHING",
-            "SAME SHIT, DIFFERENT EMPTY WORKSPACE"
-        ]
-        readonly property var lines: Theme.ice ? iceLines : replikaLines
         property string word: lines[0]
         readonly property int resolve: 10
         readonly property int fall: 6
@@ -327,7 +305,7 @@ BarText {
         property string target: ""
         property int step: 0
         readonly property int steps: 9
-        readonly property string glyphs: Theme.ice ? Theme.noise : "#%&*+=/<>01?!$@"
+        readonly property string glyphs: "#%&*+=/<>01?!$@"
 
         function begin(t) {
             target = t;

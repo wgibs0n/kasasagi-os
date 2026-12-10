@@ -54,11 +54,11 @@ Scope {
             return;
         busy = true;
         error = false;
-        message = Theme.say("ABGLEICH LÄUFT…", "VERIFYING…", "HANDSHAKE…");
+        message = Theme.say("ABGLEICH LÄUFT…", "VERIFYING…");
         if (!pam.start()) {
             busy = false;
             error = true;
-            message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR", "DAEMON FAULT");
+            message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR");
         }
     }
 
@@ -71,7 +71,7 @@ Scope {
             if (responseRequired)
                 respond(root.password);
             else if (message.length > 0)
-                root.message = /touch|device|key/i.test(message) ? Theme.say("SCHLÜSSEL BERÜHREN", "TOUCH YOUR KEY", "PRESENT AUTH TOKEN") : message;
+                root.message = /touch|device|key/i.test(message) ? Theme.say("SCHLÜSSEL BERÜHREN", "TOUCH YOUR KEY") : message;
         }
 
         onCompleted: result => {
@@ -86,9 +86,9 @@ Scope {
             } else {
                 root.error = true;
                 root.attempts++;
-                root.message = root.attempts >= 3 ? Theme.say("ANOMALIE ERKANNT", "ANOMALY DETECTED", "SKELETON FLAGGED")
-                    : root.attempts === 2 ? Theme.say("KEIN ABGLEICH — NEUER VERSUCH", "NO MATCH — TRY AGAIN", "BAD KEY — RETRY")
-                    : Theme.say("KENNUNG ABGELEHNT", "ACCESS DENIED", "ACCESS DENIED");
+                root.message = root.attempts >= 3 ? Theme.say("ANOMALIE ERKANNT", "ANOMALY DETECTED")
+                    : root.attempts === 2 ? Theme.say("KEIN ABGLEICH — NEUER VERSUCH", "NO MATCH — TRY AGAIN")
+                    : Theme.say("KENNUNG ABGELEHNT", "ACCESS DENIED");
                 root.password = "";
                 Sound.play(root.attempts >= 3 ? "klaxon" : "error");
                 // paranoid mode: a quiet picture of whoever's at the keyboard (Intruder.qml)
@@ -100,7 +100,7 @@ Scope {
         onError: err => {
             root.busy = false;
             root.error = true;
-            root.message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR", "DAEMON FAULT");
+            root.message = Theme.say("SYSTEMFEHLER", "SYSTEM ERROR");
             Sound.play("error");
             root.failed();
         }

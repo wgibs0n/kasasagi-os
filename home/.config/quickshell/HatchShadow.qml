@@ -1,7 +1,7 @@
 import QtQuick
 
-// A hard drop shadow printed as a checkerboard in the mode's accent, offset down-right of its parent; Replika and
-// bartmoss, not covert. Only the strips that show past the window are drawn, so it works under see-through frames.
+// A hard drop shadow printed as a checkerboard in the mode's accent, offset down-right of its parent; Replika,
+// not covert. Only the strips that show past the window are drawn, so it works under see-through frames.
 //   HatchShadow {}   (a child of the window's container; it follows its fade and scale)
 Canvas {
     id: hs

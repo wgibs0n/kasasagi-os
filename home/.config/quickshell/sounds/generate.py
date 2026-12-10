@@ -214,20 +214,6 @@ wind = sweep(70, 25, 0.45, lambda t: exp_ramp(0.4, 0.0001, t, 0.45), "square")
 shudder = [w * (0.55 + 0.45 * math.sin(2 * math.pi * 19 * i / RATE)) for i, w in enumerate(wind)]
 save("jackout", scale(drive(over((0, shudder), (0.0, [s * 0.35 for s in biquad(noise_burst(0.35), "lowpass", 250, 0.9)]), (0.38, relay_thunk(False, 0.5)))), 0.5))
 
-# black ice: the HUD boots. A stuttering digital glitch (bit-gated chirps and static), a sub thump,
-# then a clean rising shimmer that settles on a held fifth
-def gated(samples, rate_hz, duty=0.5):
-    return [s if (i / RATE * rate_hz) % 1.0 < duty else 0.0 for i, s in enumerate(samples)]
-
-
-glitch = gated(sweep(900, 3200, 0.3, lambda t: 0.3 * exp_ramp(1.0, 0.1, t, 0.3), "square"), 28, 0.55)
-static = [s * 0.35 * exp_ramp(1.0, 0.01, i / RATE, 0.3) for i, s in enumerate(gated(biquad(noise_burst(0.3), "highpass", 3000), 40, 0.4))]
-thump = sweep(95, 38, 0.35, lambda t: 0.9 * exp_ramp(1.0, 0.0001, t, 0.35), "sine")
-rise = sweep(320, 1280, 0.5, lambda t: 0.22 * (exp_ramp(0.01, 1.0, t, 0.35) if t < 0.35 else exp_ramp(1.0, 0.0001, t - 0.35, 0.15)), "triangle")
-hold_a = sweep(659, 659, 0.7, lambda t: 0.16 * exp_ramp(1.0, 0.0001, t, 0.7), "sine")
-hold_b = sweep(988, 988, 0.7, lambda t: 0.12 * exp_ramp(1.0, 0.0001, t, 0.7), "sine")
-save("blackice", scale(over((0, glitch), (0, static), (0.28, thump), (0.34, rise), (0.7, hold_a), (0.7, hold_b)), 0.8))
-
 # battery: charger in (relay engages, two rising blips), charger out (relay drops, two falling blips)
 def blip(freq, dur=0.07, amp=0.18):
     return sweep(freq, freq, dur, lambda t: amp * (exp_ramp(0.0001, 1.0, t, 0.006) if t < 0.006 else exp_ramp(1.0, 0.0001, t - 0.006, dur - 0.006)), "triangle")

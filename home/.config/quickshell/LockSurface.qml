@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Services.UPower
 
 // The lock screen on each monitor (Lock.qml drives it): backdrop, scanlines, a window with the clock and the
-// password prompt. bartmoss adds the breach matrix; covert uses CovertLock.qml.
+// password prompt; covert uses CovertLock.qml.
 WlSessionLockSurface {
     id: surface
     required property var lockState
@@ -83,7 +83,7 @@ WlSessionLockSurface {
                     required property var modelData
                     kind: "danger"
                     blink: true
-                    text: Theme.say("SSH EIN  ", "SSH IN  ", "INBOUND  ") + (modelData.user ? modelData.user + "@" : "") + modelData.ip
+                    text: Theme.say("SSH EIN  ", "SSH IN  ") + (modelData.user ? modelData.user + "@" : "") + modelData.ip
                 }
             }
             Repeater {
@@ -91,7 +91,7 @@ WlSessionLockSurface {
                 StatusPill {
                     required property var modelData
                     kind: "info"
-                    text: Theme.say("SSH AUS  ", "SSH OUT  ", "OUTBOUND  ") + modelData.target
+                    text: Theme.say("SSH AUS  ", "SSH OUT  ") + modelData.target
                 }
             }
         }
@@ -150,7 +150,7 @@ WlSessionLockSurface {
                 BarText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: 6
-                    text: Theme.say("GESPERRT", "LOCKED", "DECK LOCKED")
+                    text: Theme.say("GESPERRT", "LOCKED")
                     color: Theme.muted
                     font.pixelSize: 11
                     font.letterSpacing: 3
@@ -168,8 +168,7 @@ WlSessionLockSurface {
 
                 BarText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Theme.ice ? Qt.locale("en_US").toString(clock.date, "ddd yyyy-MM-dd").toUpperCase()
-                        : Theme.english ? Qt.locale("en_US").toString(clock.date, "dddd, MMMM d") : Qt.locale("de_DE").toString(clock.date, "dddd, d MMMM")
+                    text: Theme.english ? Qt.locale("en_US").toString(clock.date, "dddd, MMMM d") : Qt.locale("de_DE").toString(clock.date, "dddd, d MMMM")
                     color: Theme.muted
                     font.pixelSize: 16
                     font.letterSpacing: 2
@@ -186,87 +185,17 @@ WlSessionLockSurface {
                         color: Theme.muted
                     }
                     BarText {
-                        text: Weather.temp + "°  ·  " + Weather.words(Weather.code, !Theme.english && !Theme.ice)
+                        text: Weather.temp + "°  ·  " + Weather.words(Weather.code, !Theme.english)
                         color: Theme.muted
                         font.pixelSize: 14
                         font.letterSpacing: 2
                     }
                 }
 
-                // bartmoss: the breach matrix; each key typed picks the next cell (row, column, row...). Random per lock and
-                // per failed try: nothing shown comes from what's typed, only its length
-                Grid {
-                    id: matrix
-                    visible: Theme.ice
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 18
-                    columns: 5
-                    columnSpacing: 6
-                    rowSpacing: 4
-                    property var codes: []
-                    property var path: []
-                    readonly property int picked: Math.min(input.text.length, path.length)
-                    function shuffle() {
-                        const hex = "0123456789ABCDEF", pool = ["1C", "55", "BD", "E9", "7A", "FF"];
-                        const c = [];
-                        for (let i = 0; i < 25; i++)
-                            c.push(Math.random() < 0.6 ? pool[Math.floor(Math.random() * pool.length)]
-                                : hex[Math.floor(Math.random() * 16)] + hex[Math.floor(Math.random() * 16)]);
-                        const p = [], used = {};
-                        let r = 0, col = Math.floor(Math.random() * 5), byRow = true;
-                        for (let k = 0; k < 24; k++) {
-                            const free = [];
-                            for (let j = 0; j < 5; j++) {
-                                const cell = byRow ? r * 5 + j : j * 5 + col;
-                                if (!used[cell])
-                                    free.push(cell);
-                            }
-                            if (!free.length)
-                                break;
-                            const cell = free[Math.floor(Math.random() * free.length)];
-                            used[cell] = true;
-                            p.push(cell);
-                            r = Math.floor(cell / 5);
-                            col = cell % 5;
-                            byRow = !byRow;
-                        }
-                        codes = c;
-                        path = p;
-                    }
-                    Component.onCompleted: shuffle()
-                    Connections {
-                        target: surface.lockState
-                        function onFailed() {
-                            matrix.shuffle();
-                        }
-                    }
-                    Repeater {
-                        model: 25
-                        Rectangle {
-                            required property int index
-                            readonly property int step: matrix.path.indexOf(index)
-                            readonly property bool on: step >= 0 && step < matrix.picked
-                            readonly property bool last: on && step === matrix.picked - 1
-                            width: 30
-                            height: 20
-                            color: last ? Theme.accent : "transparent"
-                            border.width: on && !last ? 1 : 0
-                            border.color: Theme.accent
-                            BarText {
-                                anchors.centerIn: parent
-                                text: matrix.codes[parent.index] ?? ""
-                                color: parent.last ? Theme.bg : parent.on ? Theme.accent : Qt.alpha(Theme.muted, 0.45)
-                                font.pixelSize: 12
-                                font.letterSpacing: 1
-                            }
-                        }
-                    }
-                }
-
                 Rectangle {
                     id: field
                     Layout.fillWidth: true
-                    Layout.topMargin: Theme.ice ? 12 : 22
+                    Layout.topMargin: 22
                     implicitHeight: 46
                     color: "transparent"
 
@@ -338,7 +267,7 @@ WlSessionLockSurface {
 
                             BarText {
                                 anchors.centerIn: parent
-                                text: surface.lockState.busy ? "…" : Theme.say("IDENTIFIKATION ERFORDERLICH", "IDENTIFICATION REQUIRED", "AUTH REQUIRED")
+                                text: surface.lockState.busy ? "…" : Theme.say("IDENTIFIKATION ERFORDERLICH", "IDENTIFICATION REQUIRED")
                                 color: Theme.muted
                                 font.pixelSize: 13
                                 font.letterSpacing: 2
@@ -359,7 +288,7 @@ WlSessionLockSurface {
                                     interval: 45
                                     triggeredOnStart: true
                                     onTriggered: {
-                                        const g = Theme.ice ? Theme.noise : "▒░▓█";
+                                        const g = "▒░▓█";
                                         let t = "";
                                         for (let i = 0; i < field.noiseLen; i++)
                                             t += g[Math.floor(Math.random() * g.length)];
@@ -377,19 +306,9 @@ WlSessionLockSurface {
                                     model: Math.min(input.text.length, 24)
                                     Rectangle {
                                         required property int index
-                                        visible: !Theme.ice || index >= Math.min(input.text.length, 24) - 8
-                                        width: Theme.ice ? 26 : 10
-                                        height: Theme.ice ? 20 : 16
-                                        color: Theme.ice ? "transparent" : surface.lockState.error ? Theme.danger : Theme.fg
-                                        border.width: Theme.ice ? 1 : 0
-                                        border.color: surface.lockState.error ? Theme.danger : Theme.accent
-                                        BarText {
-                                            visible: Theme.ice
-                                            anchors.centerIn: parent
-                                            text: matrix.codes[matrix.path[parent.index % Math.max(1, matrix.path.length)]] ?? "00"
-                                            color: surface.lockState.error ? Theme.danger : Theme.fg
-                                            font.pixelSize: 12
-                                        }
+                                        width: 10
+                                        height: 16
+                                        color: surface.lockState.error ? Theme.danger : Theme.fg
                                     }
                                 }
 

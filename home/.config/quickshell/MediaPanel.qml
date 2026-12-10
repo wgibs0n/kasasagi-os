@@ -224,7 +224,7 @@ Item {
     DropPanel {
         title: "Signal"
         // covert: what's tuned after the title
-        subtitle: !root.onSignal ? "" : Radio.tapeView || !Radio.on && Radio.tape ? "Tape · " + (Radio.tape ? Radio.tape.album : "no tape") : (Radio.on && Radio.stations[Radio.current] ? (Radio.stations[Radio.current].freq ? Radio.stations[Radio.current].freq.toFixed(3) + " " : "") + Radio.stations[Radio.current].name : Theme.ice ? "NO CARRIER" : "OFF AIR")
+        subtitle: !root.onSignal ? "" : Radio.tapeView || !Radio.on && Radio.tape ? "Tape · " + (Radio.tape ? Radio.tape.album : "no tape") : (Radio.on && Radio.stations[Radio.current] ? (Radio.stations[Radio.current].freq ? Radio.stations[Radio.current].freq.toFixed(3) + " " : "") + Radio.stations[Radio.current].name : "OFF AIR")
         rule: root.onSignal
         open: root.open
         anchorItem: root.parent
@@ -579,7 +579,7 @@ Item {
                                     levels: sigScope.amp
                                 }
                                 readonly property bool coverUp: Radio.showCover && !infolink
-                                // Replika, bartmoss: off air with no tape, the box is an empty module slot
+                                // Replika: off air with no tape, the box is an empty module slot
                                 readonly property bool slotEmpty: !Theme.icons && !Radio.on && !Radio.tape
                                 // cover art dithered in blocks (shaders/dither.frag), like Signalis's pictures
                                 Image {
@@ -692,7 +692,7 @@ Item {
                                 BarText {
                                     visible: parent.coverUp && coverArt.status !== Image.Ready && !emptySlot.visible
                                     anchors.centerIn: parent
-                                    text: Radio.tapeView ? (Radio.tape ? "NO COVER" : Theme.ice ? "SLOT EMPTY" : "NO TAPE") : Radio.on ? "NO COVER" : Theme.ice ? "NO CARRIER" : "OFF AIR"
+                                    text: Radio.tapeView ? (Radio.tape ? "NO COVER" : "NO TAPE") : Radio.on ? "NO COVER" : "OFF AIR"
                                     color: Theme.border
                                     font.letterSpacing: 2
                                 }
@@ -798,7 +798,7 @@ Item {
                                         BarText {
                                             id: slotWord
                                             anchors.centerIn: parent
-                                            text: Radio.tapeView ? (Theme.ice ? "SLOT EMPTY" : "NO TAPE") : Theme.ice ? "NO CARRIER" : "OFF AIR"
+                                            text: Radio.tapeView ? "NO TAPE" : "OFF AIR"
                                             color: Theme.bg
                                             font.letterSpacing: 2
                                         }
@@ -831,8 +831,8 @@ Item {
                             Repeater {
                                 model: [
                                     // lit while SIGNAL makes sound, radio or tape; with a tape in (radio off) it pauses / plays the tape
-                                    { label: Theme.say("EIN", "ON", "ON"), on: Radio.playing, act: () => Radio.tape && !Radio.on ? Radio.tapePause() : Radio.power() },
-                                    { label: Theme.say("STUMM", "MUTE", "MUTE"), on: Radio.muted, act: () => Radio.toggleMute() },
+                                    { label: Theme.say("EIN", "ON"), on: Radio.playing, act: () => Radio.tape && !Radio.on ? Radio.tapePause() : Radio.power() },
+                                    { label: Theme.say("STUMM", "MUTE"), on: Radio.muted, act: () => Radio.toggleMute() },
                                     { label: "YM", on: Radio.band === "ym", act: () => { if (Radio.band !== "ym") Radio.nextBand(); } },
                                     { label: "ZM", on: Radio.band === "zm", act: () => { if (Radio.band !== "zm") Radio.nextBand(); } },
                                     // no tag for the tape's sort: the list shows it
@@ -872,7 +872,7 @@ Item {
 
                             BarText {
                                 Layout.preferredWidth: 48
-                                text: Theme.say("PEGEL", "LEVEL", "GAIN")
+                                text: Theme.say("PEGEL", "LEVEL")
                                 color: Theme.muted
                                 font.letterSpacing: 1
                             }
@@ -1355,7 +1355,7 @@ Item {
                             // dial height minus what the deck's receiver adds (112 vs 92), so the panel keeps its size
                             Layout.preferredHeight: stationDial.implicitHeight - 20
                             spacing: 3
-                            // the search line: Replika / bartmoss a prompt slab with a counter; covert one quiet line
+                            // the search line: Replika a prompt slab with a counter; covert one quiet line
                             Item {
                                 id: searchLine
                                 visible: Theme.icons && (root.tapeSearching || root.tapeQuery.length > 0)
@@ -1483,7 +1483,7 @@ Item {
                                     anchors.right: parent.right
                                     anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + Theme.say(" TREFFER", " HITS", " MATCHES")
+                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + Theme.say(" TREFFER", " HITS")
                                     color: root.tapeRows.length ? (root.tapeSearching ? Theme.fg : Theme.muted) : Theme.danger
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
@@ -1506,7 +1506,7 @@ Item {
                                     text: Radio.albums.length ? "" : "NO ALBUMS"
                                     color: Theme.border
                                 }
-                                // Replika, bartmoss: no hits types out an error log (after a beat, so it doesn't stutter mid-typing)
+                                // Replika: no hits types out an error log (after a beat, so it doesn't stutter mid-typing)
                                 Item {
                                     id: emptyLog
                                     visible: !Theme.icons && !root.tapeRows.length && root.tapeQuery.length > 0
@@ -1516,12 +1516,7 @@ Item {
                                     readonly property string q: "\u201C" + root.tapeQuery.toUpperCase() + "\u201D"
                                     readonly property int reels: Radio.albums.length
                                     // [label, text, tone]: 0 plain, 1 error, 2 the deck speaking
-                                    readonly property var lines: Theme.ice ? [
-                                        ["PING", q, 0],
-                                        ["SWEEP", reels + " REELS ........ COLD", 0],
-                                        ["NULL", "NOTHING ANSWERS", 1],
-                                        ["", "THE ARCHIVE HAS NOTHING FOR YOU", 2]
-                                    ] : [
+                                    readonly property var lines: [
                                         ["ANFRAGE", q, 0],
                                         ["ARCHIV", reels + " BÄNDER ...... GEPRÜFT", 0],
                                         ["FEHLER", "DATEI NICHT GEFUNDEN", 1],
@@ -1620,7 +1615,7 @@ Item {
                                         required property int index
                                         readonly property int rel: index - root.tapeCursor
                                         readonly property bool atCursor: rel === 0
-                                        // Replika, bartmoss: each key scrambles the row ~120 ms
+                                        // Replika: each key scrambles the row ~120 ms
                                         property int scramble: 0
                                         readonly property string shownLabel: {
                                             if (!scramble)
@@ -1702,7 +1697,7 @@ Item {
                                             elide: Text.ElideRight
                                             width: Math.min(implicitWidth, parent.width - 24)
                                         }
-                                        // Replika, bartmoss: the match inverted
+                                        // Replika: the match inverted
                                         Item {
                                             id: matchMark
                                             readonly property int at: !Theme.icons && root.tapeLevel === 0 && root.tapeQuery.length
@@ -1771,7 +1766,7 @@ Item {
                                     color: (Radio.tapeView ? Radio.tape && !Radio.tape.paused : radioBox.cur) && !Radio.muted ? Theme.live : Theme.border
                                 }
                                 Text {
-                                    text: Radio.muted ? "MUTED" : Radio.tapeView ? (!Radio.tape ? (Theme.ice ? "SLOT EMPTY" : "NO TAPE") : Radio.tape.paused ? "PAUSED" : "NOW PLAYING") : radioBox.cur ? "NOW PLAYING" : Theme.ice ? "NO CARRIER" : "OFF AIR"
+                                    text: Radio.muted ? "MUTED" : Radio.tapeView ? (!Radio.tape ? "NO TAPE" : Radio.tape.paused ? "PAUSED" : "NOW PLAYING") : radioBox.cur ? "NOW PLAYING" : "OFF AIR"
                                     color: Theme.muted
                                     font.family: Theme.font
                                     font.pixelSize: 10
@@ -1805,7 +1800,7 @@ Item {
                                 readonly property string speaking: Radio.hostSpeaking && radioBox.cur?.host && !Theme.icons ? "HOST SPEAKING - " + radioBox.cur.host : ""
                                 readonly property string lq: Theme.icons ? "" : "「"
                                 readonly property string rq: Theme.icons ? "" : "」"
-                                readonly property string msg: Radio.tapeView ? lq + (Radio.tape ? Radio.nowPlaying || Radio.tape.album + " — " + Radio.tape.artist : (Theme.icons ? "No tape in the deck" : Theme.ice ? "NO SHARD IN THE SLOT" : "NO TAPE IN THE DECK")) + rq
+                                readonly property string msg: Radio.tapeView ? lq + (Radio.tape ? Radio.nowPlaying || Radio.tape.album + " — " + Radio.tape.artist : (Theme.icons ? "No tape in the deck" : "NO TAPE IN THE DECK")) + rq
                                     : radioBox.cur ? lq + (Radio.haunted ? (Radio.feed || Radio.noise) : speaking || Radio.flash || Radio.nowPlaying || radioBox.cur.tagline) + rq : lq + (Theme.icons ? "No data feed" : "NO DATA FEED") + rq
                                 // the haunt's line (the word or digit group being spoken, glitching) is typed in place, so it never scrolls
                                 readonly property bool scrolls: !Radio.haunted && feedText.implicitWidth > width

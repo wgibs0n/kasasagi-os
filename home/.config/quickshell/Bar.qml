@@ -5,7 +5,7 @@ import Quickshell.Wayland
 
 // Top bar, one per screen (shell.qml). Three islands: left (workspaces, title), center (clock, notifications),
 // right (status pills, readouts, battery). New readouts go in the right island's Box. Mode looks branch on
-// Theme.icons (covert) and Theme.ice (bartmoss).
+// Theme.icons (covert).
 PanelWindow {
     id: bar
     required property var modelData
@@ -36,9 +36,9 @@ PanelWindow {
         color: Theme.barFill
     }
 
-    // over the city (bartmoss, and Replika's city): the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml)
+    // over the city: the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml)
     DitherShadow {
-        visible: Theme.ice || Scenery.city
+        visible: Scenery.city
         anchors.left: parent.left
         anchors.right: parent.right
         height: Theme.barHeight
@@ -109,7 +109,7 @@ PanelWindow {
     }
 
     // the bar's readouts in one item, so the easter egg (Radio.rebel) can stretch them like the backdrop's city
-    readonly property bool moshing: (Theme.ice || Scenery.city) && Radio.rebel
+    readonly property bool moshing: Scenery.city && Radio.rebel
     Item {
         id: barScene
         anchors.fill: parent
@@ -236,7 +236,7 @@ PanelWindow {
                     readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
                     readonly property bool up: Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null
                     Layout.alignment: Qt.AlignVCenter
-                    kind: connecting ? "caution" : Theme.ice ? "black" : "info"
+                    kind: connecting ? "caution" : "info"
                     bare: Theme.icons
                     text: Theme.icons ? Theme.ico(0xf099d) : "VEIL" + (connecting ? "…" : "")
                     visible: connecting || up
@@ -244,7 +244,7 @@ PanelWindow {
                 // paranoid mode; covert shows it in its status triangle instead
                 StatusPill {
                     Layout.alignment: Qt.AlignVCenter
-                    kind: Theme.ice ? "black" : "info"
+                    kind: "info"
                     text: "ICE"
                     visible: Paranoid.on && !Theme.icons
                 }
@@ -362,12 +362,12 @@ PanelWindow {
                 }
 
                 Box {
-                    // outlined while discharging, or on mains with no battery (not in bartmoss: an outline in the state's colour)
-                    ring: (!batItem.present || !batItem.full) && !Theme.quietFull && !Theme.ice
+                    // outlined while discharging, or on mains with no battery
+                    ring: (!batItem.present || !batItem.full) && !Theme.quietFull
                     cutTopLeft: true
                     outline: batItem.tone
-                    // cyan on mains, white charging, yellow full, else the health colour; covert draws its own icon, bartmoss only the outline
-                    fill: Theme.quietFull || Theme.ice ? "transparent" : batItem.tone
+                    // cyan on mains, white charging, yellow full, else the health colour; covert draws its own icon
+                    fill: Theme.quietFull ? "transparent" : batItem.tone
                     Battery {
                         id: batItem
                         onAccent: true

@@ -1,5 +1,5 @@
 #version 440
-// bartmoss city traffic (Backdrop.qml). `roads`: the street map painted once (red = px along the road mod 256,
+// the city backdrop's traffic (Backdrop.qml). `roads`: the street map painted once (red = px along the road mod 256,
 // green = road id). Lanes light up with `down` (headlights) and `up` (taillights), 0..1.
 // Rebuild: qsb --qt6 -o traffic.frag.qsb traffic.frag  (nix-shell -p qt6.qtshadertools)
 layout(location = 0) in vec2 qt_TexCoord0;

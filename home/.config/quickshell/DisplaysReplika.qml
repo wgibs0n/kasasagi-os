@@ -1,7 +1,7 @@
 import QtQuick
 
 // The organizer in Replika: a phosphor screen, edge to edge (DisplayBoard, the chosen display drawn and described,
-// the keys on its foot). The layer glyph in its header flips Replika <-> bartmoss. `org` is Displays.qml.
+// the keys on its foot), Replika's mark in its header. `org` is Displays.qml.
 Item {
     id: crt
     required property var org
@@ -25,7 +25,7 @@ Item {
     Connections {
         target: org
         function onOpenChanged() {
-            if (org.open && !Theme.icons && !Theme.ice)
+            if (org.open && !Theme.icons)
                 powerOn.restart();
         }
         function onSelChanged() {
@@ -98,26 +98,12 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: head.verticalCenter
                         spacing: 12
-                        // the magpie layer: click to flip the layer to bartmoss (Jack.qml); no label on purpose
-                        Item {
+                        // Replika's mark (Signalis's downward triangle), as on the desktop's data sheet
+                        PixelIcon {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: layerMark.width
-                            height: layerMark.height
-                            PixelIcon {
-                                id: layerMark
-                                px: 3
-                                art: Jack.marks[0]
-                                color: Jack.red
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -6
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    Sound.play("latch");
-                                    Jack.next();
-                                }
-                            }
+                            px: 3
+                            art: ["xxxxxxxxxxx", ".xxxxxxxxx.", ".xxxxxxxxx.", "..xxxxxxx..", "..xxxxxxx..", "...xxxxx...", "...xxxxx...", "....xxx....", "....xxx....", ".....x.....", "..........."]
+                            color: "#d41900"
                         }
                         Item {
                             width: 6

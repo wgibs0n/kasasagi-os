@@ -60,10 +60,9 @@ let
     '';
     meta.license = lib.licenses.ofl;
   };
-  # Replika's and bartmoss's icons: Pixelitos by ItsZariep (MIT, github.com/ItsZariep/pixelitos-icon-theme; the
-  # licence is in each theme), prebuilt in pixelitos.tar.zst. Built from the 16px art once kept in pixelitos-replika/
-  # (in git history up to its removal): Replika adds a 128px set scaled with hard pixels (mogrify -filter point
-  # -resize 128x128!); Bartmoss tints the art blue steel first (-colorspace Gray +level-colors '#1a2550,#d6e2ff')
+  # Replika's icons: Pixelitos by ItsZariep (MIT, github.com/ItsZariep/pixelitos-icon-theme; the licence is in the
+  # theme), prebuilt in pixelitos.tar.zst. Built from the 16px art once kept in pixelitos-replika/ (in git history up
+  # to its removal), plus a 128px set scaled with hard pixels (mogrify -filter point -resize 128x128!)
   pixelitos = pkgs.runCommand "pixelitos-icon-themes" { nativeBuildInputs = [ pkgs.zstd ]; } ''
     mkdir -p $out/share/icons
     tar -C $out/share/icons --zstd -xf ${./pixelitos.tar.zst}
@@ -469,7 +468,6 @@ in
         # (herdr's config.toml is a real file: see home.activation.herdrConfig)
         # Kvantum themes, one per mode
         "Kvantum/Replika".source = ./kvantum-replika;
-        "Kvantum/Bartmoss".source = ./kvantum-bartmoss;
         "Kvantum/Covert".source = ./kvantum-covert;
       };
 
@@ -514,21 +512,18 @@ in
       # a real file: KDE apps write to it
       home.activation.kdeglobals = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         run install -Dm644 ${kdeglobals} "$HOME/.config/kdeglobals"
-        # put the active mode's KDE look back over the fresh Replika file: Black ICE's blue (it wins over covert; its kitty
-        # cache is non-empty while it's on), else covert's font, icons and colours while covert is on
+        # put covert's font, icons and colours back over the fresh Replika file while covert is on
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
           # (only once the hypr scripts are linked in: a home that isn't set up yet just keeps the fresh Replika file)
-          if [ -s "''${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf" ] && [ -x "$HOME/.config/hypr/blackice.sh" ]; then
-            run "$HOME/.config/hypr/blackice.sh" kde on || true
-          elif [ -x "$HOME/.config/hypr/covert.sh" ]; then
+          if [ -x "$HOME/.config/hypr/covert.sh" ]; then
             run "$HOME/.config/hypr/covert.sh" kde || true
           fi
         )
       '';
 
       # a real file: herdr can't include files, so hypr/herdr-theme.sh writes it from hypr/herdr/ (the shared base plus
-      # the mode in force); blackice.sh and covert.sh rewrite it on every mode change
+      # the mode in force); covert.sh rewrites it on every mode change
       home.activation.herdrConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
@@ -539,7 +534,7 @@ in
         )
       '';
 
-      # a real file: blackice.sh switches it
+      # a real file: covert.sh switches it
       home.activation.kvantumConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         kv="$HOME/.config/Kvantum/kvantum.kvconfig"
         if [ -L "$kv" ] || [ ! -e "$kv" ]; then

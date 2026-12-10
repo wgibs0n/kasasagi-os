@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds bartmoss's net map (netmap/*-iso.json, drawn by Backdrop.qml): one city district's buildings with their
+"""Builds the city backdrop's net map (netmap/*-iso.json, drawn by Backdrop.qml): one city district's buildings with their
 heights, and its streets, from OpenStreetMap data, raised into towers and drawn isometric. Replika's survey sheets
 map real terrain (tools/survey.py); this maps a real city seen from the net.
 

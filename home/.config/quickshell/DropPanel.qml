@@ -46,15 +46,12 @@ Item {
     // covert: grey words after the title, and a rule under the header
     property string subtitle: ""
     property bool rule: false
-    // the run program's checkered shadow down-right (HatchShadow.qml; Replika and bartmoss)
+    // the run program's checkered shadow down-right (HatchShadow.qml; Replika)
     property bool hatch: false
     readonly property bool plated: plate && Theme.icons
     // palette overrides for a panel with its own look
     property color frameColor: Theme.frame
     property color frameHover: Theme.frameHot
-    // bartmoss swaps the two: panels rest in the hot colour (blue) and light up in the frame colour (yellow); a window's frame is lit yellow over a blue shadow
-    readonly property color restStroke: Theme.ice ? frameHover : frameColor
-    readonly property color litStroke: Theme.ice ? frameColor : frameHover
     property color surfaceColor: "transparent"
     property color pillColor: Theme.fg
     property color pillText: Theme.bg
@@ -363,7 +360,7 @@ Item {
             height: win.height
             opacity: win.opacity
             // a window (hatched) holds its colours: the frame lit, the shadow in the frame's resting colour
-            HatchShadow { color: dp.restStroke }
+            HatchShadow { color: dp.frameColor }
         }
 
         Item {
@@ -387,17 +384,6 @@ Item {
                 onTapped: if (!Theme.icons)
                     Sound.play("click")
             }
-            // bartmoss: a line of light on the unfolding edge
-            Rectangle {
-                z: 100
-                visible: Theme.ice && dp.reveal > 0.02 && dp.reveal < 0.98
-                y: parent.height - 1
-                width: parent.width
-                height: 1
-                color: Theme.accent
-                opacity: 0.7
-            }
-
             CarbonBg {
                 visible: dp.carbon && dp.surfaceColor.a === 0
                 shards: dp.shards
@@ -414,9 +400,9 @@ Item {
                 height: win.fullHeight
                 cut: 0
                 fill: dp.surfaceColor.a > 0 ? dp.surfaceColor : dp.carbon ? "transparent" : Theme.panelBg
-                // a bar panel lights on hover (bartmoss: rests blue, lights yellow); a window (hatched) is always lit, against its shadow, in a double rule
+                // a bar panel lights on hover; a window (hatched) is always lit, against its shadow, in a double rule
                 // (WindowFrame below) instead of this line
-                stroke: Theme.icons ? "transparent" : dp.hatch || bodyHover.hovered ? dp.litStroke : dp.restStroke
+                stroke: Theme.icons ? "transparent" : dp.hatch || bodyHover.hovered ? dp.frameHover : dp.frameColor
                 strokeWidth: dp.hatch ? 0 : 2
                 Behavior on stroke {
                     ColorAnimation { duration: 140 }
@@ -427,7 +413,7 @@ Item {
                 visible: dp.hatch && !Theme.icons
                 width: parent.width
                 height: win.fullHeight
-                color: dp.litStroke
+                color: dp.frameHover
             }
 
             // the header band in the frame's colour; a window (hatched) has none, only its [ESC] in the accent
@@ -465,10 +451,10 @@ Item {
                     font.letterSpacing: 1
                 }
             }
-            // bartmoss and Replika: a bar panel's header shades into the body in the dithered edge colour (DitherShadow.qml;
-            // blue in bartmoss, grey in Replika); centred panels stay plain
+            // Replika: a bar panel's header shades into the body in the dithered edge colour (DitherShadow.qml);
+            // centred panels stay plain
             DitherShadow {
-                visible: (Theme.ice || Theme.mode === "replika") && !dp.centered
+                visible: !Theme.covert && !dp.centered
                 x: 2
                 y: dp.titleHeight
                 width: parent.width - 4

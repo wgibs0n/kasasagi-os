@@ -120,7 +120,7 @@ Item {
                             }
                             BarText {
                                 Layout.fillWidth: true
-                                text: line.copied ? (Theme.ice ? "SLOTTED" : "COPIED") : line.modelData.appName || "SYSTEM"
+                                text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
                                 color: Theme.muted
                                 font.pixelSize: Theme.fontSize - 3
                                 font.letterSpacing: 1
@@ -171,7 +171,7 @@ Item {
                     HoverHandler {
                         id: hover
                     }
-                    // Replika, bartmoss: the key line inverted, drawn inside the line so nothing hits the clip
+                    // Replika: the key line inverted, drawn inside the line so nothing hits the clip
                     readonly property bool accented: keyOn && !Theme.icons
                     Rectangle {
                         visible: line.accented
@@ -206,7 +206,7 @@ Item {
                             }
                             BarText {
                                 Layout.preferredWidth: 72
-                                text: line.copied ? (Theme.ice ? "SLOTTED" : "COPIED") : line.modelData.appName || "SYSTEM"
+                                text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
                                 color: line.accented ? Theme.selectFg : line.copied ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.fontSize - 3
                                 font.letterSpacing: 1

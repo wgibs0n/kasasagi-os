@@ -1,7 +1,6 @@
 # Sound credits
 
-Everything in this directory is synthesized by `generate.py` (covert mode's own `covert-*.wav` by `generate_covert.py`,
-bartmoss's `bartmoss-*.wav` by `generate_bartmoss.py`),
+Everything in this directory is synthesized by `generate.py` (covert mode's own `covert-*.wav` by `generate_covert.py`),
 except these recordings from Freesound:
 
 | File | Used for | Source | Licence |

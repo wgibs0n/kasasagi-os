@@ -1,5 +1,5 @@
-# Covert's and bartmoss's yazi icons: Yazi's own icon table (yazi-config/preset/theme-dark.toml, v26.9.1, MIT) with its colours
-# taken out, so every icon takes its file's colour (hypr/covert.sh and blackice.sh append this to their themes; Replika
+# Covert's yazi icons: Yazi's own icon table (yazi-config/preset/theme-dark.toml, v26.9.1, MIT) with its colours
+# taken out, so every icon takes its file's colour (hypr/covert.sh appends this to its theme; Replika
 # keeps the coloured defaults).
 [icon]
 globs = []

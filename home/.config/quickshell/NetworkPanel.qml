@@ -927,10 +927,10 @@ Item {
                 height: 22
                 sourceSize: Qt.size(60, 60)
                 opacity: Theme.icons ? lamp.ink.a : 1
-                // covert: tinted to the lamp's ink; the files are Replika red, bartmoss yellow, grey off
+                // covert: tinted to the lamp's ink; the files are Replika red, grey off
                 source: Theme.icons && wgSvg.loaded
                     ? "data:image/svg+xml;utf8," + encodeURIComponent(wgSvg.text().replace(/fill="#[0-9a-fA-F]{6}"/, 'fill="' + Qt.rgba(lamp.ink.r, lamp.ink.g, lamp.ink.b, 1) + '"'))
-                    : Qt.resolvedUrl(lamp.on ? (Theme.ice ? "icons/wireguard-ice.svg" : "icons/wireguard-red.svg") : "icons/wireguard-muted.svg")
+                    : Qt.resolvedUrl(lamp.on ? "icons/wireguard-red.svg" : "icons/wireguard-muted.svg")
                 FileView {
                     id: wgSvg
                     path: Qt.resolvedUrl("icons/wireguard-muted.svg").toString().replace("file://", "")

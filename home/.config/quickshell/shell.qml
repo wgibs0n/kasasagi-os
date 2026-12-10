@@ -51,8 +51,6 @@ ShellRoot {
 
     BatterySounds {}
 
-    BlackIce {}
-
     // bound here so the saved covert state applies at start
     Binding {
         target: Theme

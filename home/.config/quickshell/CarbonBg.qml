@@ -1,6 +1,6 @@
 import QtQuick
 
-// Panel surface. Replika / bartmoss: grain and scanlines like the backdrop. Covert: Theme.panelBg, see-through
+// Panel surface. Replika: grain and scanlines like the backdrop. Covert: Theme.panelBg, see-through
 // for Hyprland's blur, plus `shards` on menu-like windows. Repaints on resize and mode change.
 Canvas {
     id: carbon
@@ -64,7 +64,7 @@ Canvas {
                 facets(ctx, w, h);
             return;
         }
-        ctx.fillStyle = Theme.ice ? "#070b1a" : "#161616";
+        ctx.fillStyle = "#161616";
         ctx.fillRect(0, 0, w, h);
         for (let i = 0; i < w * h / 40; i++) {
             const l = Math.random() < 0.5;

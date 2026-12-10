@@ -1,10 +1,9 @@
 #!/bin/sh
-# Applies a mode's look outside Quickshell: `covert.sh covert|replika|bartmoss`, run by Covert.qml on every mode
-# change (and after a Hyprland reload).
+# Applies a mode's look outside Quickshell: `covert.sh covert|replika`, run by Covert.qml on every mode change (and
+# after a Hyprland reload).
 #   covert    Hyprland: 1 px grey focus border, shadows, narrow gaps, stronger blur, eased animations; kitty, KDE apps
 #             (kdeglobals, Kvantum, Colloid icons), the cursor, yazi and tmux in covert's colours
 #   replika   back to hyprland.lua's values (mirrored below) and Replika's colours
-#   bartmoss  the same minus borders and kitty, which blackice.sh paints
 # One `hyprctl eval` per setting (eval runs one expression).
 ev() { hyprctl eval "$1" >/dev/null; }
 
@@ -14,9 +13,8 @@ kcache="${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf"
 kitties() { for sock in /tmp/kitty-*; do [ -S "$sock" ] && kitty @ --to "unix:$sock" "$@" 2>/dev/null; done; }
 
 # Dolphin and the other KDE apps: covert's colours, Montserrat and Colloid icons in kdeglobals, and the Covert Kvantum
-# theme. Entering covert keeps the Replika kdeglobals aside (normalised to Replika's colours
-# if Black ICE had painted it) and leaving restores it, so what KDE apps saved in it survives. While covert is on,
-# blackice.sh leaves KDE alone; when Black ICE takes over from covert, this restores Replika and has it paint bartmoss.
+# theme. Entering covert keeps the Replika kdeglobals aside and leaving restores it, so what KDE apps saved in it
+# survives.
 # ~/.config on NixOS; the rice installer's session-only folder elsewhere (KASASAGI_CONFIG, from the release's session.lua)
 kconf="${KASASAGI_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}}"
 kglob="$kconf/kdeglobals"
@@ -48,7 +46,6 @@ kde_covert() {
     if ! kde_is_covert; then
         mkdir -p "${kbak%/*}"
         cp "$kglob" "$kbak"
-        "$HOME/.config/hypr/blackice.sh" kde off "$kbak"
         python3 - "$kbak" "$kglob" <<'PYEOF'
 import re, sys
 src, dst = sys.argv[1], sys.argv[2]
@@ -79,11 +76,10 @@ PYEOF
     kvantum Covert
     kde_notify
 }
-kde_leave() { # $1: replika | bartmoss
+kde_leave() {
     kde_is_covert && [ -f "$kbak" ] || return 0
     cp "$kbak" "$kglob"
     kvantum Replika
-    [ "$1" = bartmoss ] && "$HOME/.config/hypr/blackice.sh" kde on
     kde_switched
 }
 
@@ -143,9 +139,9 @@ covert)
         [ -f "$ydir/covert-icons.toml" ] && cat "$ydir/covert-icons.toml" >> "$ycache/theme.toml"
     fi
     ;;
-replika | bartmoss)
+replika)
     ev 'hl.config({ general = { border_size = 2, gaps_in = 0, gaps_out = 0 } })'
-    [ "$1" = replika ] && ev 'hl.config({ general = { col = { active_border = "rgb(D41900)", inactive_border = "rgb(2a2a2a)" } } })'
+    ev 'hl.config({ general = { col = { active_border = "rgb(D41900)", inactive_border = "rgb(2a2a2a)" } } })'
     ev 'hl.config({ decoration = { rounding = 0, rounding_power = 2, dim_inactive = false, dim_strength = 0.15, shadow = { enabled = false, range = 18, render_power = 3, color = "rgba(00000099)", color_inactive = "rgba(00000099)" }, blur = { size = 8, passes = 3, vibrancy = 0.1696, brightness = 0.9, noise = 0.02 } } })'
     ev 'hl.config({ group = { col = { border_active = "rgb(f0d22a)", border_inactive = "rgb(4d430d)", border_locked_active = "rgb(D41900)", border_locked_inactive = "rgb(4a1208)" } } })'
     ev 'hl.config({ group = { groupbar = { font_family = "monoMMM_5", font_size = 14, rounding = 0, gradient_rounding = 0, col = { active = "rgb(f0d22a)", inactive = "rgb(242424)", locked_active = "rgb(D41900)", locked_inactive = "rgb(2a1410)" }, text_color = "rgb(141414)", text_color_inactive = "rgb(8a8a86)" } } })'
@@ -160,11 +156,10 @@ replika | bartmoss)
     hyprctl setcursor Bibata-Modern-Ice 24 >/dev/null   # hyprland.lua's cursor
     : > "$kcache"
     kitties set-background-opacity --all 1
-    # Replika's colours; bartmoss' are blackice.sh's to paint
-    [ "$1" = replika ] && kitties set-colors --all --configured "$kdir/replika.conf"
-    kde_leave "$1"
+    kitties set-colors --all --configured "$kdir/replika.conf"
+    kde_leave
     ;;
-*) echo "usage: $0 covert|replika|bartmoss" >&2; exit 2 ;;
+*) echo "usage: $0 covert|replika" >&2; exit 2 ;;
 esac
 # tmux and herdr in the mode's colours (tmux-theme.sh, herdr-theme.sh)
 "$HOME/.config/hypr/tmux-theme.sh" "$1"
@@ -172,9 +167,8 @@ esac
 # helix: config.toml's theme "mode" inherits the mode's built-in theme (written here, gitignored); SIGUSR1 has running
 # editors reload it
 case "$1" in
-covert)   hxtheme=ayu_dark ;;
-bartmoss) hxtheme=material_deep_ocean ;;
-*)        hxtheme=ashen ;;
+covert) hxtheme=ayu_dark ;;
+*)      hxtheme=ashen ;;
 esac
 mkdir -p "$HOME/.config/helix/themes"
 printf 'inherits = "%s"\n' "$hxtheme" > "$HOME/.config/helix/themes/mode.toml"

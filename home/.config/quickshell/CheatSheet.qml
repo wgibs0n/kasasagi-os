@@ -153,7 +153,7 @@ Scope {
             }
 
             // a window: the frame lit, the shadow in the frame's resting colour
-            HatchShadow { color: Theme.ice ? Theme.frameHot : Theme.frame }
+            HatchShadow { color: Theme.frame }
             CarbonBg {
                 visible: Theme.icons
                 anchors.fill: parent

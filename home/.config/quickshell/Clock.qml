@@ -56,7 +56,7 @@ Item {
         }
 
         Shape {
-            visible: !Theme.ice && !Theme.icons
+            visible: !Theme.icons
             Layout.preferredWidth: 10
             Layout.preferredHeight: 9
             Layout.alignment: Qt.AlignVCenter
@@ -76,28 +76,8 @@ Item {
             }
         }
 
-        Shape {
-            visible: Theme.ice
-            Layout.preferredWidth: 9
-            Layout.preferredHeight: 11
-            Layout.alignment: Qt.AlignVCenter
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath {
-                fillColor: Theme.accentFg
-                strokeColor: "transparent"
-                startX: 3
-                startY: 0
-                PathLine { x: 9; y: 0 }
-                PathLine { x: 6; y: 11 }
-                PathLine { x: 0; y: 11 }
-                PathLine { x: 3; y: 0 }
-            }
-        }
-
         BarText {
-            text: Theme.ice ? Qt.locale("en_US").toString(clock.date, "ddd yyyy-MM-dd").toUpperCase()
-                : Theme.english ? Qt.locale("en_US").toString(clock.date, "dddd, MMM d") : Qt.locale("de_DE").toString(clock.date, "dddd, d. MMM")
+            text: Theme.english ? Qt.locale("en_US").toString(clock.date, "dddd, MMM d") : Qt.locale("de_DE").toString(clock.date, "dddd, d. MMM")
             color: Theme.clockDate
             font.family: Theme.font
             font.weight: Font.Medium

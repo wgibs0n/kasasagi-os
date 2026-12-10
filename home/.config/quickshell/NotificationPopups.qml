@@ -69,15 +69,8 @@ Scope {
                         stop();
                 }
             }
-            // bartmoss: the whole line from the start, the unread part as hex
             readonly property string text: {
                 const t = line.slice(0, typed);
-                if (Theme.ice && typed < line.length) {
-                    let rest = "";
-                    for (let i = typed; i < line.length; i++)
-                        rest += line[i] === " " ? " " : glyphs[Math.floor(Math.random() * glyphs.length)];
-                    return t + rest;
-                }
                 return typed < line.length && t.length ? t.slice(0, -1) + glyphs[Math.floor(Math.random() * glyphs.length)] : t;
             }
             // hover pauses the hold
@@ -109,13 +102,13 @@ Scope {
                 width: parent.width - 20
                 spacing: 8
                 BarText {
-                    text: Theme.say("◉ MELDUNG", "◉ MESSAGE", "◉ INTERCEPT")
+                    text: Theme.say("◉ MELDUNG", "◉ MESSAGE")
                     color: Theme.cyan
                     font.pixelSize: Theme.fontSize - 2
                     font.letterSpacing: 1
                 }
                 BarText {
-                    text: (Theme.ice ? "SRC " : "") + feed.app + "  ›"
+                    text: feed.app + "  ›"
                     color: Theme.muted
                     font.pixelSize: Theme.fontSize - 2
                     font.letterSpacing: 1
@@ -263,7 +256,7 @@ Scope {
                             anchors.rightMargin: 10
                             spacing: 10
                             BarText {
-                                text: Theme.say("▲ ACHTUNG ▲", "▲ WARNING ▲", "▲ PRIORITY TRAFFIC ▲")
+                                text: Theme.say("▲ ACHTUNG ▲", "▲ WARNING ▲")
                                 color: Theme.fg
                                 font.bold: true
                                 font.letterSpacing: 2

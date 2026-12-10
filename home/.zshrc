@@ -58,8 +58,7 @@ eval "$(direnv hook zsh)"
 autoload -Uz colors && colors
 
 # Palette and prompt: Replika by default; covert (the stealth interface) while ~/.cache/kitty-covert.conf is non-empty
-# (hypr/covert.sh writes it); bartmoss (Black ICE, the macos branch's deck prompt in ICE colours) while
-# ~/.cache/kitty-blackice.conf is (hypr/blackice.sh writes it), which wins over covert.
+# (hypr/covert.sh writes it).
 # precmd re-checks it, so open shells switch at their next prompt.
 typeset -A ZSH_HIGHLIGHT_STYLES
 # ls: folders anyone can write to (/tmp, shared mounts) as the usual bold blue, underlined, instead of GNU's blue or
@@ -73,7 +72,7 @@ zstyle ':vcs_info:git:*' stagedstr '+'
 setopt PROMPT_SUBST
 
 _ssh_tag=''
-_ice_state=''
+_palette_state=''
 # the prompt's path, shortened like fish's once it passes 40 characters: every folder but the last two cut to its first
 # letter (a dot folder keeps its dot), e.g. ~/D/d/h/.c/quickshell/fonts; % escaped so a folder name can't be read as a
 # prompt code
@@ -93,15 +92,9 @@ _shorten_pwd() {
 _apply_palette() {
   local mode=replika chev gold frame user path branch warn ok fail sshbg cmd builtin str misc dim fn
   [[ -s ${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf ]] && mode=covert
-    [[ -s ${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf ]] && mode=ice
-  [[ $mode == $_ice_state ]] && return
-  _ice_state=$mode
-  if [[ $mode == ice ]]; then
-    # kept to bartmoss's own blue steel, one ice cyan for strings and staged work, red only for failures (a muted amber
-    # for unstaged changes): calm enough to live in
-    frame='#3a4f9a' user='#a9bbe8' path='#e6f4ff' branch='#7f9bff' warn='#d9a84a' ok='#9fb3e6' fail='#ff3b5c' sshbg='#c4354f'
-    cmd='#c8d6ff' builtin='#7f9bff' str='#7fc9d6' misc='#5b7cf5' dim='#4c5a8f'
-  elif [[ $mode == covert ]]; then
+  [[ $mode == $_palette_state ]] && return
+  _palette_state=$mode
+  if [[ $mode == covert ]]; then
     # Kanagawa Dragon (kanagawa.nvim's darkest variant), in its own roles: commands as its functions (blue), the shell's
     # own as its keywords (violet), your aliases and functions as its identifiers (yellow), strings green, operators red,
     # comments ash, errors samurai red; git in its own diff colours (yellow changed, green added)
@@ -126,17 +119,7 @@ _apply_palette() {
   ZSH_HIGHLIGHT_STYLES[redirection]="fg=$misc"
   ZSH_HIGHLIGHT_STYLES[comment]="fg=$dim"
   [[ -n $SSH_CONNECTION ]] && _ssh_tag="%K{$sshbg}%F{#ffffff}%B SSH %b%f%k "
-  if [[ $mode == ice ]]; then
-    # bartmoss: the deck prompt (from the macos branch) in Black ICE colours: ┌─[user@host] path  branch ● ✚, then └─◈❯;
-    # the pointer turns red after a failed command
-    local line=$frame at=$dim host='#6f7fae' mark='#5b7cf5'
-    zstyle ':vcs_info:git:*' unstagedstr " %F{$warn}●"
-    zstyle ':vcs_info:git:*' stagedstr " %F{$str}✚"
-    zstyle ':vcs_info:git:*' formats " %F{$branch} %b%u%c%f"
-    zstyle ':vcs_info:git:*' actionformats " %F{$branch} %b%f %F{$fail}(%a)%u%c%f"
-    PROMPT="%F{$line}┌─[%f\${_ssh_tag}%F{$user}%n%F{$at}@%F{$host}%m%F{$line}]%f %F{$path}\${_short_pwd}%f\${vcs_info_msg_0_}
-%F{$line}└─%F{$mark}◈%(?.%F{$ok}.%F{$fail})❯%f "
-  elif [[ $mode == covert ]]; then
+  if [[ $mode == covert ]]; then
     # covert: a gold diamond (the bar's badge), the user in grey, the path in white, the branch in blue with
     # ● unstaged (orange) / ✚ staged (green); the chevron green, red after a failed command; the frame grey
     zstyle ':vcs_info:git:*' unstagedstr " %F{$warn}●"
@@ -157,31 +140,10 @@ _apply_palette() {
   fi
 }
 _apply_palette
-# bartmoss's deck readout on the right: how long the last command ran (past 2 s) and, when it failed, its exit code in hex;
-# the other modes keep the right side empty
-zmodload zsh/datetime
-_deck_t0=0
-_deck_start() { _deck_t0=$EPOCHREALTIME }
-_deck_readout() {
-  local st=$? parts=()
-  if [[ $_ice_state == ice ]]; then
-    if (( _deck_t0 > 0 )); then
-      local d=$(( EPOCHREALTIME - _deck_t0 ))
-      (( d >= 2 )) && parts+=("%F{#4c5a8f}Δ $(printf '%.1f' $d)s%f")
-    fi
-    (( st != 0 )) && parts+=("%F{#ff3b5c}ERR 0x$(printf '%02X' $st)%f")
-  fi
-  _deck_t0=0
-  RPROMPT="${(j: :)parts}"
-}
-preexec_functions+=(_deck_start)
-precmd_functions=(_deck_readout $precmd_functions)
-# a terminal opened in bartmoss jacks in: one dim line, then the prompt
-[[ -o interactive && $_ice_state == ice ]] && print -P "%F{#4c5a8f}◈ JACK-IN · ${(U)HOST%%.*} · ${TTY#/dev/} · $(date '+%Y-%m-%d %H:%M')%f"
-# bartmoss and covert get their own yazi themes: hypr/yazi.sh picks it (the Mod+N shortcut uses it too)
+# covert gets its own yazi theme: hypr/yazi.sh picks it (the Mod+N shortcut uses it too)
 yazi() { ~/.config/hypr/yazi.sh "$@" }
 # k9s in the mode's skin (k9s/skins/kasasagi-<mode>.yaml), read once at start; a K9S_SKIN already set wins
-k9s() { _apply_palette; K9S_SKIN=${K9S_SKIN:-kasasagi-${_ice_state/#ice/bartmoss}} command k9s "$@" }
+k9s() { _apply_palette; K9S_SKIN=${K9S_SKIN:-kasasagi-$_palette_state} command k9s "$@" }
 precmd_functions+=(_apply_palette _shorten_pwd vcs_info)
 
 # remember the last directory: every cd is saved, and a new terminal that starts in ~ (e.g. Mod+Enter)
