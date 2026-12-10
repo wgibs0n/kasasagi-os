@@ -13,12 +13,14 @@ Singleton {
     property bool range: false
     readonly property bool city: Theme.mode === "replika" && !range
 
+    // flip here first: the file watcher does not report our own write, so waiting on it left `range` stale
     function toggle(): void {
-        state.setText(range ? "0\n" : "1\n");
+        range = !range;
+        store.setText(range ? "1\n" : "0\n");
     }
 
     FileView {
-        id: state
+        id: store
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
         watchChanges: true
         printErrors: false
