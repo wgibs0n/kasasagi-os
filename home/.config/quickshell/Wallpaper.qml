@@ -5,7 +5,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 
 // Covert's wallpaper: the newest image in Wallpapers in the pictures folder (UserDirs) (drop one in to change it), else the
-// one that ships (wallpapers/deus_ex.jpg); used by CovertBackdrop and the lock screen.
+// one that ships (wallpapers/deus_ex.png); used by CovertBackdrop and the lock screen.
 Singleton {
     id: root
     property url source: ""
@@ -20,6 +20,6 @@ Singleton {
         onStatusChanged: root.pick()
     }
     function pick() {
-        source = folder.status === FolderListModel.Ready && folder.count > 0 ? folder.get(0, "fileUrl") : Qt.resolvedUrl("wallpapers/deus_ex.jpg");
+        source = folder.status === FolderListModel.Ready && folder.count > 0 ? folder.get(0, "fileUrl") : Qt.resolvedUrl("wallpapers/deus_ex.png");
     }
 }
