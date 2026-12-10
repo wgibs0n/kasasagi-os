@@ -192,8 +192,6 @@ Scope {
                     width: parent.width
                     height: 28
                     color: Theme.pick
-                    border.width: Theme.ice ? 2 : 0
-                    border.color: Theme.pickGlow
                 }
                 // covert: list rows with MenuTab
                 MenuTab {

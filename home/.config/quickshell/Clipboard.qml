@@ -173,9 +173,9 @@ Scope {
                         Rectangle {
                             anchors.fill: parent
                             color: Theme.icons && row.current ? ticketTab.highlight : "#101010"
-                            border.width: row.current && !Theme.icons ? 2 : 1
+                            border.width: row.current && !Theme.icons && !Theme.ice ? 2 : 1
                             // a command palette's cells: the accent's outline, the current one lit (covert: its own tab)
-                            border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.pickGlow) : Theme.icons ? Theme.dim : Theme.accent
+                            border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.ice ? Theme.accent : Theme.pickGlow) : Theme.icons ? Theme.dim : Theme.accent
                         }
                         Rectangle {
                             x: 1

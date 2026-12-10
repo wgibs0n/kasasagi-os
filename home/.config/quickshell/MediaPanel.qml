@@ -1312,8 +1312,8 @@ Item {
                                     opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
                                     // cursor row: selection colour; covert: gold cell, the tuned one marked mint
                                     color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
-                                    border.width: Theme.icons && !atCursor ? 1 : Theme.ice && atCursor ? 2 : 0
-                                    border.color: Theme.ice && atCursor ? Theme.pickGlow : Theme.frame
+                                    border.width: Theme.icons && !atCursor ? 1 : 0
+                                    border.color: Theme.frame
                                     Rectangle {
                                         visible: Theme.icons && st.tuned
                                         x: 10
@@ -1667,8 +1667,8 @@ Item {
                                         }
                                         opacity: (1 - Math.min(1, Math.abs(rel) / 4) * 0.7) * enter
                                         color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
-                                        border.width: Theme.icons && !atCursor ? 1 : Theme.ice && atCursor ? 2 : 0
-                                        border.color: Theme.ice && atCursor ? Theme.pickGlow : Theme.frame
+                                        border.width: Theme.icons && !atCursor ? 1 : 0
+                                        border.color: Theme.frame
                                         Rectangle {
                                             visible: Theme.icons && tr.modelData.on
                                             x: 10
