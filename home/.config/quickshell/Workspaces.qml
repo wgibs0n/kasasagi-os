@@ -1,15 +1,19 @@
 import QtQuick
 import Quickshell
 
-// Bar workspaces (Compositor.qml): numerals, the focused one in kanji; click one, or scroll over them. Switching
+// Bar workspaces (Compositor.qml): numerals, the focused one as a ZX Spectrum block graphic; click one, or scroll over them. Switching
 // wipes the fill in from the old workspace's side in four hard steps (covert fades). Urgent ones blink yellow.
 Item {
     id: root
     // empty: every workspace
     property string screenName: ""
 
-    readonly property var kanji: ({
-        "1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六", "7": "七", "8": "八", "9": "九", "10": "十"
+    // the focused workspace's mark: the block graphics printed on the ZX Spectrum's number keys, lit quadrants
+    // [TL, TR, BL, BR]: 1-8 as on its keys (▝ ▘ ▀ ▗ ▐ ▚ ▜ and 8 the empty cell), 9 and 10 two of its shifted (inverse)
+    // graphics, Shift+6 ▞ and Shift+8 █
+    readonly property var blocks: ({
+        "1": [0, 1, 0, 0], "2": [1, 0, 0, 0], "3": [1, 1, 0, 0], "4": [0, 0, 0, 1], "5": [0, 1, 0, 1],
+        "6": [1, 0, 0, 1], "7": [1, 1, 0, 1], "8": [0, 0, 0, 0], "9": [0, 1, 1, 0], "10": [1, 1, 1, 1]
     })
 
     implicitWidth: row.implicitWidth
@@ -93,10 +97,9 @@ Item {
                 // orange with black numerals; focused white; on another monitor an outline
                 ChamferFrame {
                     anchors.fill: parent
-                    cut: ws.focused ? 6 : 0
-                    cutTop: true
+                    cut: 0
                     strokeWidth: 0
-                    fill: ws.outlined || (Theme.icons && ws.focused && !ws.flash) ? "transparent" : ws.flash ? Theme.wsUrgent : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
+                    fill: ws.outlined || ws.patterned || (Theme.icons && ws.focused && !ws.flash) ? "transparent" : ws.flash ? Theme.wsUrgent : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
                 }
 
                 // covert: crossfade between old and new
@@ -142,8 +145,7 @@ Item {
                         x: -parent.x
                         width: ws.width
                         height: ws.height
-                        cut: 6
-                        cutTop: true
+                        cut: 0
                         strokeWidth: 0
                         fill: Theme.wsActive
                     }
@@ -162,19 +164,48 @@ Item {
                     PropertyAction { target: ws; property: "wiping"; value: false }
                 }
 
+                // Replika: the focused tile IS its block graphic: framed, its lit quarters filled (covert keeps numerals)
+                readonly property var block: ws.focused && !Theme.english ? root.blocks[ws.modelData] ?? null : null
+                readonly property bool patterned: block !== null && !wiping && !flash
+                Item {
+                    id: mark
+                    visible: ws.patterned
+                    anchors.fill: parent
+                    readonly property int halfW: Math.floor(width / 2)
+                    readonly property int halfH: Math.floor(height / 2)
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Theme.wsActive
+                    }
+                    Repeater {
+                        model: 4
+                        Rectangle {
+                            required property int index
+                            readonly property bool isRight: index % 2 === 1
+                            readonly property bool isBottom: index > 1
+                            visible: ws.block !== null && ws.block[index] === 1
+                            x: isRight ? mark.halfW : 0
+                            y: isBottom ? mark.halfH : 0
+                            width: isRight ? mark.width - mark.halfW : mark.halfW
+                            height: isBottom ? mark.height - mark.halfH : mark.halfH
+                            color: Theme.wsActive
+                        }
+                    }
+                }
                 BarText {
                     id: label
                     anchors.centerIn: parent
-                    text: ws.focused && !Theme.english ? (root.kanji[ws.modelData] ?? ws.modelData) : ws.modelData
+                    opacity: ws.patterned ? 0 : 1
+                    text: ws.modelData
                     color: ws.flash ? "#000000" : ws.outlined ? Theme.wsAway : ws.focused ? Theme.wsActiveFg : Theme.wsIdleFg
                     Behavior on color {
                         enabled: Theme.icons
                         ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }
                     }
-                    // kanji in Noto medium like the 監視 badge; numerals bold
-                    readonly property bool isKanji: ws.focused && !Theme.english && root.kanji[ws.modelData] !== undefined
-                    font.family: isKanji ? "Noto Sans CJK JP" : Theme.font
-                    font.weight: isKanji ? Font.Medium : Font.Bold
+                    font.family: Theme.font
+                    font.weight: Font.Bold
                 }
 
                 MouseArea {
