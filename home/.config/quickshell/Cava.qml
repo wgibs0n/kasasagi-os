@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button, in the volume box: Replika an oscilloscope trace (running on air, flat off air), covert the
+// Bar radio button, in the volume box: Replika a PTT lamp (flickering on air, dark off air), covert the
 // Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
@@ -60,52 +60,37 @@ Item {
         }
     }
 
-    // Replika: an oscilloscope trace in the volume box, unframed. On air a red sine runs across, two cycles, looping,
-    // not tied to the sound; off air a flat grey line. Grey while muted
-    Item {
+    // Replika: a transceiver's PTT lamp in the volume box, unframed: a small square lamp and its label. On air
+    // it flickers like data coming in (a random beat, mostly lit), not tied to the sound; a tape keeps it solid; off air
+    // dark. Red on air, the label grey; grey while muted
+    Row {
         id: meter
         visible: !Theme.icons
         anchors.centerIn: parent
-        width: 28
-        height: 16
+        spacing: 4
         readonly property bool onAir: Radio.playing
-        readonly property color ink: !onAir || Radio.muted ? Theme.muted : Theme.live
+        property bool blink: true
 
-        Canvas {
-            id: trace
-            anchors.fill: parent
-            // 0 .. 1 over one loop
-            property real phase: 0
-            readonly property color ink: meter.ink
-            onPhaseChanged: requestPaint()
-            onInkChanged: requestPaint()
-            onVisibleChanged: if (visible) requestPaint()
-            onPaint: {
-                const g = getContext("2d");
-                g.reset();
-                const mid = height / 2, amp = meter.onAir ? height / 2 - 3 : 0;
-                const p = trace.phase * 2 * Math.PI;
-                g.strokeStyle = String(trace.ink);
-                g.lineWidth = 1.5;
-                g.lineJoin = "round";
-                g.beginPath();
-                for (let x = 0; x <= width; x++) {
-                    const t = x / width * 2 * Math.PI;
-                    const y = mid - amp * Math.sin(2 * t - p);
-                    if (x === 0)
-                        g.moveTo(x, y);
-                    else
-                        g.lineTo(x, y);
-                }
-                g.stroke();
-            }
-            NumberAnimation on phase {
-                running: meter.onAir && meter.visible
-                loops: Animation.Infinite
-                from: 0
-                to: 1
-                duration: 1600
-            }
+        // the traffic, radio only (a tape is local, so its lamp stays solid): every 90 ms the lamp is lit or not, lit
+        // two times in three
+        Timer {
+            running: Radio.on && meter.visible
+            repeat: true
+            interval: 90
+            onTriggered: meter.blink = Math.random() < 0.66
+            onRunningChanged: meter.blink = true
+        }
+
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 6
+            height: 6
+            color: !meter.onAir ? Theme.dim : Radio.muted ? Theme.muted : meter.blink ? Theme.live : Qt.alpha(Theme.live, 0.25)
+        }
+        BarText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "PTT"
+            color: root.onAccent ? Theme.bg : Theme.muted
         }
     }
 
