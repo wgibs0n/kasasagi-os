@@ -96,19 +96,23 @@ WlSessionLockSurface {
             }
         }
 
-        CovertLock {
+        // covert's lock screen, built only while covert is in force
+        Loader {
             anchors.fill: parent
-            visible: Theme.covert
+            active: Theme.covert
             focus: Theme.covert
-            lockState: surface.lockState
-            date: clock.date
-            host: Sys.host
-            user: Quickshell.env("USER") ?? ""
-            layoutCode: Keymap.name.includes("Latin American") ? "LA" : Keymap.name.startsWith("Spanish") ? "ES"
-                : Keymap.name.startsWith("English") ? "US" : Keymap.name.slice(0, 2).toUpperCase()
-            batteryText: UPower.displayDevice?.isLaptopBattery || UPower.displayDevice?.isPresent
-                ? Math.round(UPower.displayDevice.percentage <= 1 ? UPower.displayDevice.percentage * 100 : UPower.displayDevice.percentage) + "%" : ""
-            onKeyPressed: key => Sound.key(key)
+            sourceComponent: CovertLock {
+                focus: true
+                lockState: surface.lockState
+                date: clock.date
+                host: Sys.host
+                user: Quickshell.env("USER") ?? ""
+                layoutCode: Keymap.name.includes("Latin American") ? "LA" : Keymap.name.startsWith("Spanish") ? "ES"
+                    : Keymap.name.startsWith("English") ? "US" : Keymap.name.slice(0, 2).toUpperCase()
+                batteryText: UPower.displayDevice?.isLaptopBattery || UPower.displayDevice?.isPresent
+                    ? Math.round(UPower.displayDevice.percentage <= 1 ? UPower.displayDevice.percentage * 100 : UPower.displayDevice.percentage) + "%" : ""
+                onKeyPressed: key => Sound.key(key)
+            }
         }
 
         Item {
