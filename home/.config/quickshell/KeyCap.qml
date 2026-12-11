@@ -2,7 +2,7 @@ import QtQuick
 
 // Key hint, as a command palette prints it: [ENTER] Run, in the accent. Replika draws the keys that have a keyboard
 // legend as one (KeyGlyph: ENTER the hooked return arrow, TAB the arrow to a bar, SHIFT the hollow arrow, ↑↓ and
-// H J K L as arrows); the rest stay words. Covert: gold [F], the word in its soft grey.
+// H L and H J K L as arrows); the rest stay words. Covert: gold [F], the word in its soft grey.
 Row {
     id: cap
     property string key

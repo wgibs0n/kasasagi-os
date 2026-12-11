@@ -387,12 +387,28 @@ Scope {
         border.color: hover.hovered && label !== "" ? Theme.select : shown ? root.layerInk : Theme.dim
         opacity: label === "" ? 0 : 1
 
+        // Replika prints the keys that have one with their keyboard legend (KeyGlyph), the rest with their name
+        readonly property string legend: Theme.icons ? "" : ({
+            "TAB": "tab", "CAPS": "caps", "ENTER": "return", "SHIFT": "shift",
+            "←": "left", "↑": "up", "↓": "down", "→": "right"
+        })[label] ?? ""
+        readonly property color ink: key.held ? Theme.bg : key.shown ? Theme.fg : Theme.muted
         BarText {
+            visible: !key.legend
             x: 5
             y: 3
             text: key.label
-            color: key.held ? Theme.bg : key.shown ? Theme.fg : Theme.muted
+            color: key.ink
             font.pixelSize: Theme.fontSize - (key.label.length > 2 ? 4 : 2)
+        }
+        KeyGlyph {
+            visible: !!key.legend
+            x: 5
+            y: 5
+            glyph: key.legend
+            size: 13
+            weight: 1.7
+            color: key.ink
         }
         BarText {
             visible: !!key.shown

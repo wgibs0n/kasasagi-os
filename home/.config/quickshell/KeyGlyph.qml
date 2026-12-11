@@ -3,8 +3,8 @@ import QtQuick.Shapes
 
 // A keycap legend (Replika): a thin rounded box with a mark inside, drawn like the legends on an ISO keyboard's
 // keys. `glyph`, boxed: "bang" (!), "query" (?), "delete" (X); open: "logout" (an arrow leaving its box through the
-// open right side), "return" (the hooked arrow), "tab" (an arrow to a bar), "shift" (the hollow arrow), "up", "down",
-// "left", "right".
+// open right side), "return" (the hooked arrow), "tab" (an arrow to a bar), "shift" (the hollow arrow), "caps" (the hollow
+// arrow over a bar), "up", "down", "left", "right".
 // Drawn on a 16-unit grid and scaled to `size`, so the stroke keeps its proportion at any size.
 Item {
     id: key
@@ -26,6 +26,7 @@ Item {
         "return": "M13 2.5V10H3.6M6.4 7.2L3.6 10L6.4 12.8",
         "tab": "M1.5 8H12.4M9.6 5.2L12.4 8L9.6 10.8M14.3 3.5V12.5",
         "shift": "M8 1.8L14.2 8.6H10.9V14.2H5.1V8.6H1.8Z",
+        "caps": "M8 1.2L13.6 7.4H10.6V11H5.4V7.4H2.4ZM5.4 14.2H10.6",
         "up": "M8 14V2.6M4.8 5.8L8 2.6L11.2 5.8",
         "down": "M8 2V13.4M4.8 10.2L8 13.4L11.2 10.2",
         "left": "M14 8H2.6M5.8 4.8L2.6 8L5.8 11.2",

@@ -321,13 +321,32 @@ Item {
                             model: [["H J K L", "PICK"], ["ENTER", "LIFT / DROP"], ["R", "ROTATE"], ["M N", "MODE"],
                                 ["+ -", "SCALE"], ["1-0", "WORKSPACE"], ["D", "POWER"], ["A", "APPLY"], ["ESC", "CLOSE"]]
                             Row {
+                                id: hint
                                 required property var modelData
+                                // keys with a keyboard legend drawn as one (KeyGlyph), in the phosphor
+                                readonly property var legend: ({ "H J K L": ["left", "down", "up", "right"], "ENTER": ["return"] })[modelData[0]] ?? null
                                 spacing: 8
                                 Text {
-                                    text: modelData[0]
+                                    visible: !hint.legend
+                                    text: hint.modelData[0]
                                     color: crt.ph
                                     font.family: Theme.font
                                     font.pixelSize: 15
+                                }
+                                Row {
+                                    visible: !!hint.legend
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 1
+                                    Repeater {
+                                        model: hint.legend ?? []
+                                        KeyGlyph {
+                                            required property string modelData
+                                            glyph: modelData
+                                            size: 15
+                                            weight: 1.6
+                                            color: crt.ph
+                                        }
+                                    }
                                 }
                                 Text {
                                     text: modelData[1]
