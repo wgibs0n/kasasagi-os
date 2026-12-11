@@ -1,6 +1,7 @@
 #version 440
 // Replika's point cloud under live weather (Backdrop.qml, Survey.qml). masks: red = ground that holds snow,
-// green = far crests; elev: the nearest terrain's height (the sheet's min..max as 0..1). The snow lies where red is
+// green = far crests; elev: the nearest terrain's height (the sheet's min..max as 0..1) in red, where spindrift can reach
+// in green. The snow lies where the masks' red is
 // above snowLine (same 0..1 scale, fading in over snowBand; tools/snowline.py's measured line). fresh 0..1, cloud 0..1 (overcast flattens the light), haze 0..1 toward
 // `horizon`, wind km/h (+ right) for spindrift, snowAmt and rainAmt falling through the render's camera, t in seconds.
 // Rebuild: qsb --qt6 -o pointcloud.frag.qsb pointcloud.frag  (nix-shell -p qt6.qtshadertools)
@@ -147,11 +148,15 @@ void main() {
     if (gust > 0.0) {
         float sx = wind > 0.0 ? 1.0 : -1.0;
         float plume = 0.0;
-        for (int i = 1; i <= 7; i++) {
-            float fi = float(i);
-            vec2 at = uv + vec2(-sx * fi * 9.0, -fi * 3.0) / size;
-            plume += texture(masks, at).g * snowbound(at) * (1.0 - fi / 8.0);
-        }
+        // only where a crest is within reach (elev's green, baked by tools/pointcloud.py's spindrift_reach): elsewhere
+        // all seven looks find nothing and the plume stays 0, so skipping them changes no pixel. Without elev,
+        // snowbound() is 0 and so is the plume
+        if (elevOn > 0.5 && texture(elev, uv).g > 0.0)
+            for (int i = 1; i <= 7; i++) {
+                float fi = float(i);
+                vec2 at = uv + vec2(-sx * fi * 9.0, -fi * 3.0) / size;
+                plume += texture(masks, at).g * snowbound(at) * (1.0 - fi / 8.0);
+            }
         // gusting: the plume thickening and thinning as it goes
         float flow = noise(vec2(px.x * 0.012 - sx * t * 0.9, px.y * 0.04 - t * 0.2));
         // grains carried along it
