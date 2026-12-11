@@ -175,12 +175,11 @@ Scope {
             readonly property real horizon: height > 0 ? cloud.at(0.5, root.cloudInfo?.horizon ?? 0.22).y / height : 0.22
             fragmentShader: Qt.resolvedUrl("shaders/pointcloud.frag.qsb")
 
-            // 25 fps for snow or rain falling, 12 for spindrift, only while one is there
+            // the clock steps on every frame the scene renders (FrameAnimation), so snow, rain and spindrift glide at
+            // the screen's rate; only while one of them is there
             readonly property bool falling: snowAmt > 0.01 || rainAmt > 0.01
-            Timer {
+            FrameAnimation {
                 running: cloudFx.live && (cloudFx.falling || cloudFx.maskOn > 0 && Math.abs(cloudFx.wind) > 20)
-                repeat: true
-                interval: cloudFx.falling ? 40 : 83
                 onTriggered: cloudFx.t = (Date.now() / 1000) % 3600
             }
         }
