@@ -291,10 +291,12 @@ Scope {
                                 opacity: 0.8
                                 font.pixelSize: Theme.fontSize - 2
                             }
-                            BarText {
-                                text: "✕"
+                            // the delete key's legend: an X in a box
+                            KeyGlyph {
+                                Layout.alignment: Qt.AlignVCenter
+                                glyph: "delete"
                                 color: Theme.fg
-                                font.pixelSize: Theme.fontSize
+                                size: 15
                                 MouseArea {
                                     anchors.fill: parent
                                     anchors.margins: -6
