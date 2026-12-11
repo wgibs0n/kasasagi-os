@@ -307,7 +307,7 @@ Scope {
             }
         }
 
-        // the title block: a CAD strip of cells along the bottom: system, sheet, site and weather, machine (Sys),
+        // the title block: a CAD strip of cells along the bottom: system, site and weather, machine (Sys),
         // the maker's mark
         Item {
             id: block
@@ -328,13 +328,12 @@ Scope {
                 const m = Math.floor(sec / 60), hr = Math.floor(m / 60), d = Math.floor(hr / 24);
                 return d ? d + "D " + hr % 24 + "H" : hr ? hr + "H " + m % 60 + "M" : m + "M";
             }
-            readonly property var ws: win.ws
             opacity: win.sheet
             visible: opacity > 0 && Theme.mode !== "covert"
             // [label, value]; " ▪ " in a value draws a small square dot
             readonly property var siteCells: {
                 const sh = Survey.sheet;
-                return [["STANDORT", sh ? sh.name : "--"], ["WETTER", Survey.weather], ["TEMPERATUR", Survey.temperature],
+                return [["STANDORT", sh ? sh.name : "--"], ["WETTER", Survey.weather], ["TEMP", Survey.temperature],
                     ["WIND", Survey.windSpeed], ["NEUSCHNEE", Survey.freshSnow]];
             }
             // the NixOS generation gets its own cell
@@ -345,8 +344,7 @@ Scope {
                 ["KERNEL", Sys.kernel || "--"],
                 [Theme.say("LAUFZEIT", "UPTIME"), upText]
             ])
-            readonly property var cells: [["SYSTEM", "REPLIKA"],
-                [Theme.say("BLATT", "SHEET"), block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)
+            readonly property var cells: [["SYSTEM", "REPLIKA"]].concat(siteCells, sysCells)
             readonly property int logoW: 190
             // cells sized to their text (monospace, measured once), spare room shared out, scaled down on narrow screens
             TextMetrics {
