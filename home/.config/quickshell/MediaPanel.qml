@@ -1017,34 +1017,50 @@ Item {
                                 color: Theme.border
                                 font.pixelSize: Theme.fontSize - 3
                             }
-                            // the tape machine, one Canvas: reels turning while it plays (album and artist on the labels), tape path,
-                            // nameplate, counter (mm:ss into the track), track place, PLAY / PAUSE lamps
+                            // the tape machine: two reels (TapeReel.qml, album and artist on the labels) drawn once and turned on
+                            // the GPU while it plays, under one Canvas for the tape path, nameplate, counter (mm:ss into the
+                            // track), track place and PLAY / PAUSE lamps, repainted only when those change (the counter: once a
+                            // second)
                             Item {
                                 id: deck
                                 visible: Radio.tapeView
                                 anchors.fill: parent
+                                readonly property bool live: !!Radio.tape
+                                readonly property real reelR: Math.min(height * 0.43, 40)
+                                readonly property real reelY: height / 2 - 2
+                                // a turn every 5 s (1.25 rad/s), held while paused
                                 property real turn: 0
-                                Timer {
-                                    interval: 40
-                                    repeat: true
-                                    running: deck.visible && root.open && !!Radio.tape && !Radio.tape.paused
-                                    onTriggered: {
-                                        deck.turn = (deck.turn + 0.05) % (Math.PI * 2);
-                                        machine.requestPaint();
+                                NumberAnimation on turn {
+                                    from: 0
+                                    to: 360
+                                    duration: 5027
+                                    loops: Animation.Infinite
+                                    running: deck.visible && root.open && deck.live
+                                    paused: running && Radio.tape.paused
+                                }
+                                Repeater {
+                                    model: 2
+                                    TapeReel {
+                                        required property int index
+                                        side: index
+                                        r: deck.reelR
+                                        x: (index ? deck.width - deck.reelR - 4 : deck.reelR + 4) - width / 2
+                                        y: deck.reelY - height / 2
+                                        rotation: deck.turn
+                                        words: Radio.tape ? ((index ? Radio.tape.artist : Radio.tape.album) + "  ·  ").toUpperCase() : ""
+                                        covert: Theme.icons
+                                        ink: deck.live ? (Theme.icons ? Theme.soft : Theme.signalInk) : Theme.border
+                                        fg: deck.live ? Theme.fg : Theme.border
+                                        fontFamily: Theme.font
                                     }
-                                }
-                                Connections {
-                                    target: Radio
-                                    function onTapeChanged() { machine.requestPaint(); }
-                                }
-                                // repaint in the new mode's ink
-                                Connections {
-                                    target: Theme
-                                    function onIconsChanged() { machine.requestPaint(); }
                                 }
                                 Canvas {
                                     id: machine
                                     anchors.fill: parent
+                                    readonly property int sec: deck.live ? Math.max(0, Math.floor(Radio.songPos)) : 0
+                                    readonly property string look: [deck.live, Radio.tape?.at, Radio.tape?.count, Radio.tape?.paused, Theme.icons, width, height].join("|")
+                                    onSecChanged: requestPaint()
+                                    onLookChanged: requestPaint()
                                     onPaint: {
                                         const ctx = getContext("2d");
                                         ctx.reset();
@@ -1064,66 +1080,8 @@ Item {
                                         ctx.strokeStyle = ink;
                                         ctx.fillStyle = ink;
 
-                                        const R = Math.min(h * 0.43, 40), cy = h / 2 - 2;
+                                        const R = deck.reelR, cy = deck.reelY;
                                         const reels = [R + 4, w - R - 4];
-                                        for (const [k, x] of reels.entries()) {
-                                            const turn = deck.turn * (k ? 1 : 1) + k * 0.7;
-                                            circle(x, cy, R);
-                                            ctx.globalAlpha = covert ? 0.04 : 0.07;
-                                            ctx.fill();
-                                            ctx.globalAlpha = 1;
-                                            ctx.stroke();
-                                            circle(x, cy, R * 0.62);
-                                            ctx.globalAlpha = covert ? 0.14 : 0.28;
-                                            ctx.fill();
-                                            ctx.globalAlpha = 1;
-                                            ctx.stroke();
-                                            for (let i = 0; i < 3; i++) {
-                                                const t0 = turn + i * Math.PI * 2 / 3, t1 = t0 + Math.PI * 0.42;
-                                                ctx.beginPath();
-                                                ctx.arc(x, cy, R * 0.9, t0, t1);
-                                                ctx.arc(x, cy, R * 0.7, t1, t0, true);
-                                                ctx.closePath();
-                                                ctx.stroke();
-                                            }
-                                            circle(x, cy, R * 0.5);
-                                            ctx.globalAlpha = 0.5;
-                                            ctx.fillStyle = String(Theme.bg);
-                                            ctx.fill();
-                                            ctx.globalAlpha = 1;
-                                            ctx.stroke();
-                                            if (Radio.tape) {
-                                                const words = ((k ? Radio.tape.artist : Radio.tape.album) + "  ·  ").toUpperCase();
-                                                ctx.font = "bold " + font(7);
-                                                ctx.fillStyle = String(Theme.fg);
-                                                ctx.textAlign = "center";
-                                                const rad = R * 0.37, step = 5.4 / rad;
-                                                const n = Math.min(words.length, Math.floor(Math.PI * 2 / step));
-                                                for (let c = 0; c < n; c++) {
-                                                    const t = turn - Math.PI / 2 + c * step;
-                                                    ctx.save();
-                                                    ctx.translate(x + Math.cos(t) * rad, cy + Math.sin(t) * rad);
-                                                    ctx.rotate(t + Math.PI / 2);
-                                                    ctx.fillText(words[c], 0, 2.5);
-                                                    ctx.restore();
-                                                }
-                                            }
-                                            ctx.strokeStyle = fg;
-                                            circle(x, cy, R * 0.2);
-                                            ctx.stroke();
-                                            for (let i = 0; i < 3; i++) {
-                                                const t = turn + i * Math.PI * 2 / 3 + Math.PI / 3;
-                                                ctx.beginPath();
-                                                ctx.moveTo(x + Math.cos(t) * R * 0.08, cy + Math.sin(t) * R * 0.08);
-                                                ctx.lineTo(x + Math.cos(t) * R * 0.2, cy + Math.sin(t) * R * 0.2);
-                                                ctx.stroke();
-                                            }
-                                            circle(x, cy, 1.6);
-                                            ctx.fillStyle = fg;
-                                            ctx.fill();
-                                            ctx.strokeStyle = ink;
-                                            ctx.fillStyle = ink;
-                                        }
 
                                         const ty = h - 4, gx = reels[0] + R * 0.55, cx2 = reels[1] - R * 0.55;
                                         for (const x of [gx, cx2]) {
@@ -1145,7 +1103,7 @@ Item {
                                         ctx.fillStyle = String(covert ? Theme.selectFg : Theme.bg);
                                         ctx.font = "bold " + font(14);
                                         ctx.fillText("TAPE DECK", fcx, 18.5);
-                                        const pos = live ? Math.max(0, Math.floor(Radio.songPos)) : 0;
+                                        const pos = machine.sec;
                                         const digits = String(Math.min(99, Math.floor(pos / 60))).padStart(2, "0") + String(pos % 60).padStart(2, "0");
                                         const dw = 21, dh = 33, dx = fcx - (4 * dw + 4) / 2, dy = 31;
                                         ctx.strokeStyle = ink;
