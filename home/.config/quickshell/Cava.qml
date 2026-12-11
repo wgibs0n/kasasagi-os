@@ -3,15 +3,15 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button: Replika a chamfered square with transmission bands while on air and a cross off air, covert the
+// Bar radio button, in the volume box: Replika an oscilloscope trace (running on air, flat off air), covert the
 // Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
     property bool onAccent: false
 
     readonly property bool idle: !Radio.playing
-    implicitWidth: Theme.icons ? 22 : signal.width
-    implicitHeight: Theme.icons ? 18 : signal.height
+    implicitWidth: Theme.icons ? 22 : meter.width
+    implicitHeight: Theme.icons ? 18 : meter.height
 
     HitArea {
         id: tipArea
@@ -60,78 +60,51 @@ Item {
         }
     }
 
-    // Replika: a chamfered square (top-right corner cut). On air, three bands roll out of the bottom-left corner like a
-    // transmission, looping, not tied to the sound; off air, a cross. Grey while muted
+    // Replika: an oscilloscope trace in the volume box, unframed. On air a red sine runs across, two cycles, looping,
+    // not tied to the sound; off air a flat grey line. Grey while muted
     Item {
-        id: signal
+        id: meter
         visible: !Theme.icons
         anchors.centerIn: parent
-        width: 26
-        height: 26
+        width: 28
+        height: 16
         readonly property bool onAir: Radio.playing
         readonly property color ink: !onAir || Radio.muted ? Theme.muted : Theme.live
 
-        ChamferFrame {
-            anchors.fill: parent
-            cut: 6
-            cutTop: true
-            fill: "transparent"
-            stroke: signal.ink
-        }
-
-        // the bands: quarter rings round the inner bottom-left corner, travelling out and fading before the cut corner
         Canvas {
-            id: bands
-            visible: signal.onAir
+            id: trace
             anchors.fill: parent
-            anchors.margins: 4
-            // 0 .. 1 over one band spacing; three bands, a third apart
+            // 0 .. 1 over one loop
             property real phase: 0
+            readonly property color ink: meter.ink
             onPhaseChanged: requestPaint()
+            onInkChanged: requestPaint()
             onVisibleChanged: if (visible) requestPaint()
             onPaint: {
                 const g = getContext("2d");
                 g.reset();
-                g.save();
+                const mid = height / 2, amp = meter.onAir ? height / 2 - 3 : 0;
+                const p = trace.phase * 2 * Math.PI;
+                g.strokeStyle = String(trace.ink);
+                g.lineWidth = 1.5;
+                g.lineJoin = "round";
                 g.beginPath();
-                g.rect(0, 0, width, height);
-                g.clip();
-                const reach = width * 1.15, step = reach / 3, band = 2.4;
-                g.strokeStyle = signal.ink;
-                g.lineWidth = band;
-                for (let i = 0; i < 3; i++) {
-                    const r = (i + bands.phase) * step;
-                    if (r < band)
-                        continue;
-                    // full near the corner, gone by the far edge
-                    g.globalAlpha = Math.max(0, 1 - Math.pow(r / reach, 3));
-                    g.beginPath();
-                    g.arc(0, height, r - band / 2, -Math.PI / 2, 0, false);
-                    g.stroke();
+                for (let x = 0; x <= width; x++) {
+                    const t = x / width * 2 * Math.PI;
+                    const y = mid - amp * Math.sin(2 * t - p);
+                    if (x === 0)
+                        g.moveTo(x, y);
+                    else
+                        g.lineTo(x, y);
                 }
-                g.restore();
+                g.stroke();
             }
             NumberAnimation on phase {
-                running: bands.visible
+                running: meter.onAir && meter.visible
                 loops: Animation.Infinite
                 from: 0
                 to: 1
-                duration: 700
-            }
-        }
-
-        // off air: a cross corner to corner, kept clear of the frame
-        Shape {
-            visible: !signal.onAir
-            anchors.fill: parent
-            anchors.margins: 7
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeColor: signal.ink
-                strokeWidth: 2
-                fillColor: "transparent"
-                capStyle: ShapePath.FlatCap
-                PathSvg { path: "M0 0L12 12M12 0L0 12" }
+                duration: 1600
             }
         }
     }

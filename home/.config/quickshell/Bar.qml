@@ -113,11 +113,11 @@ PanelWindow {
     Item {
         id: barScene
         anchors.fill: parent
-        // the SIGNAL button (click: the radio panel), one per bar: covert's ear in the readout box by the volume; the framed
-        // meter just before it
+        // the SIGNAL button (click: the radio panel), one per bar, in the readout box by the volume: covert's ear,
+        // Replika's scope trace
         Cava {
             id: signal
-            parent: !Theme.icons ? signalOut : signalIn
+            parent: signalIn
             anchors.centerIn: parent
         }
 
@@ -259,13 +259,6 @@ PanelWindow {
                     visible: Exposure.leak
                 }
 
-                Item {
-                    id: signalOut
-                    visible: !Theme.icons
-                    Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: signal.implicitWidth
-                    implicitHeight: signal.implicitHeight
-                }
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
                 Box {
                     id: volBox
@@ -274,12 +267,11 @@ PanelWindow {
 
                     Item {
                         id: signalIn
-                        visible: Theme.icons
+                        Layout.alignment: Qt.AlignVCenter
                         implicitWidth: signal.implicitWidth
                         implicitHeight: signal.implicitHeight
                     }
                     Rectangle {
-                        visible: Theme.icons
                         Layout.preferredWidth: 2
                         Layout.preferredHeight: 14
                         Layout.alignment: Qt.AlignVCenter
