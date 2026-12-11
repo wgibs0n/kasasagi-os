@@ -11,7 +11,7 @@ Scope {
     property string query: ""
     property var usage: ({})
 
-    readonly property string statePath: Quickshell.env("HOME") + "/.local/state/quickshell/launcher.json"
+    readonly property string statePath: UserDirs.stateDir + "/launcher.json"
 
     function toggle() {
         open = !open;

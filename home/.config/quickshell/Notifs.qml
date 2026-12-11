@@ -32,7 +32,7 @@ Singleton {
         }
     }
 
-    readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/quickshell"
+    readonly property string stateDir: UserDirs.stateDir
 
     NotificationServer {
         id: server

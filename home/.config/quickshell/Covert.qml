@@ -17,15 +17,16 @@ Singleton {
         onToggled: Sound.cloak(on)
     }
 
-    // on every mode change, and at start when saved as covert
+    // on every mode change, and at start when saved as covert: the whole look (Hyprland, kitty, KDE, tmux...)
     function applyHypr() {
-        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/covert.sh", Theme.mode]);
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/covert.sh", Theme.covert ? "covert" : "replika"]);
     }
     Connections {
         target: Theme
         function onModeChanged() { root.applyHypr(); }
     }
-    // a Hyprland reload resets live settings to hyprland.lua's: put the mode's look back
+    // a Hyprland reload (a display layout apply does one) resets only Hyprland's live settings to hyprland.lua's:
+    // put those back, not the whole look
     Connections {
         target: Hyprland
         function onRawEvent(ev): void {
@@ -36,7 +37,7 @@ Singleton {
     Timer {
         id: reapply
         interval: 400
-        onTriggered: root.applyHypr()
+        onTriggered: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/covert.sh", "hypr", Theme.covert ? "covert" : "replika"])
     }
 
     IpcHandler {

@@ -15,7 +15,7 @@ Singleton {
 
     FileView {
         id: file
-        path: Quickshell.env("HOME") + "/.local/state/quickshell/settings.json"
+        path: UserDirs.stateDir + "/settings.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
@@ -69,6 +69,16 @@ Singleton {
         running: root.nightWanted && !root.restarting
         // --pdeathsig: dies with the shell, even on SIGKILL
         command: ["setpriv", "--pdeathsig", "TERM", ...root.nightCommand]
+        // hyprsunset died on its own (not a restart of ours): bring it back after a beat
+        onExited: if (root.nightWanted && !root.restarting) gammaRetry.restart()
+    }
+    Timer {
+        id: gammaRetry
+        interval: 5000
+        onTriggered: if (root.nightWanted && !root.restarting) {
+            root.restarting = true;
+            restartLater.restart();
+        }
     }
 
     IpcHandler {
