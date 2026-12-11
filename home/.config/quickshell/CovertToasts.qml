@@ -61,7 +61,7 @@ PanelWindow {
                 property bool leaving: false
                 NumberAnimation on remaining {
                     running: toast.timeout > 0
-                    paused: hover.hovered
+                    paused: running && hover.hovered
                     from: 1
                     to: 0
                     duration: Math.max(1, toast.timeout)
@@ -86,13 +86,7 @@ PanelWindow {
                 }
                 TapHandler {
                     acceptedButtons: Qt.LeftButton
-                    onTapped: {
-                        if (toast.defaultAction)
-                            toast.defaultAction.invoke();
-                        else
-                            Panels.calendar("toggle");
-                        Notifs.close(toast.n, false);
-                    }
+                    onTapped: Notifs.act(toast.n, toast.defaultAction)
                 }
                 TapHandler {
                     acceptedButtons: Qt.RightButton
@@ -128,10 +122,7 @@ PanelWindow {
                                 delay: 80 + index * 60
                                 leaving: toast.leaving
                                 clickable: true
-                                onClicked: {
-                                    modelData.act.invoke();
-                                    Notifs.close(toast.n, false);
-                                }
+                                onClicked: Notifs.act(toast.n, modelData.act)
                             }
                         }
                     }

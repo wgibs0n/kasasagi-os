@@ -215,10 +215,11 @@ Item {
 
     // MPRIS doesn't push position: poll while visible
     Timer {
-        running: root.open && (root.player?.isPlaying ?? false)
+        running: root.open && (root.player?.isPlaying ?? false) && (root.player?.positionSupported ?? false)
         interval: 500
         repeat: true
-        onTriggered: root.player?.positionChanged()
+        // a player whose bus name has gone (a closed browser tab) is skipped until the list drops it
+        onTriggered: if (Mpris.players.values.includes(root.player)) root.player.positionChanged()
     }
 
     DropPanel {

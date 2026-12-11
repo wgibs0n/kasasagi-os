@@ -28,10 +28,11 @@ Item {
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     // MPRIS doesn't push position while playing: poll while open
     Timer {
-        running: root.open && (root.player?.isPlaying ?? false)
+        running: root.open && (root.player?.isPlaying ?? false) && (root.player?.positionSupported ?? false)
         interval: 500
         repeat: true
-        onTriggered: root.player?.positionChanged()
+        // a player whose bus name has gone (a closed browser tab) is skipped until the list drops it
+        onTriggered: if (Mpris.players.values.includes(root.player)) root.player.positionChanged()
     }
     function time(s) {
         if (!s || s < 0 || !isFinite(s))

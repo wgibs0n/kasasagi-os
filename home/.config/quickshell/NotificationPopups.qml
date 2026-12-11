@@ -156,11 +156,7 @@ Scope {
                     const n = feed.n;
                     if (!n)
                         return;
-                    if (feed.defaultAction)
-                        feed.defaultAction.invoke();
-                    else
-                        Panels.calendar("toggle");
-                    Notifs.close(n, false);
+                    Notifs.act(n, feed.defaultAction);
                 }
             }
             // right click: dismiss
@@ -356,10 +352,7 @@ Scope {
                                 color: Theme.muted
                                 TapHandler {
                                     enabled: card.defaultAction !== null
-                                    onTapped: {
-                                        card.defaultAction.invoke();
-                                        Notifs.close(card.n, false);
-                                    }
+                                    onTapped: Notifs.act(card.n, card.defaultAction)
                                 }
                             }
                             Flow {
@@ -371,10 +364,7 @@ Scope {
                                     ActionText {
                                         required property var modelData
                                         text: modelData.text
-                                        onClicked: {
-                                            modelData.invoke();
-                                            Notifs.close(card.n, false);
-                                        }
+                                        onClicked: Notifs.act(card.n, modelData)
                                     }
                                 }
                             }
