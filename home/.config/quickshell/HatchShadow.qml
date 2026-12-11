@@ -26,7 +26,7 @@ Item {
     component Strip: ShaderEffect {
         readonly property vector2d size: Qt.vector2d(width, height)
         readonly property vector2d origin: Qt.vector2d(x, y)
-        readonly property real dot: hs.dot
+        readonly property real check: hs.dot
         readonly property color color: hs.color
         readonly property color ground: hs.ground
         fragmentShader: Qt.resolvedUrl("shaders/hatch.frag.qsb")
