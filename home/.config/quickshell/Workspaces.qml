@@ -68,6 +68,8 @@ Item {
                 property bool ready: false
                 property bool wiping: false
                 readonly property bool outlined: info.visible && !focused && !flash
+                // Replika: the tile shown on another monitor (outlined) has its top-right corner cut
+                readonly property int cut: !Theme.icons && outlined ? 6 : 0
                 property real frac: 1
                 property bool fromLeft: true
                 Component.onCompleted: ready = true
@@ -97,7 +99,8 @@ Item {
                 // orange with black numerals; focused white; on another monitor an outline
                 ChamferFrame {
                     anchors.fill: parent
-                    cut: 0
+                    cut: ws.cut
+                    cutTop: true
                     strokeWidth: 0
                     fill: ws.outlined || ws.patterned || (Theme.icons && ws.focused && !ws.flash) ? "transparent" : ws.flash ? Theme.wsUrgent : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
                 }
@@ -113,17 +116,20 @@ Item {
                     }
                 }
 
-                Rectangle {
+                ChamferFrame {
                     anchors.fill: parent
                     visible: ws.outlined
-                    color: "transparent"
-                    border.width: 2
-                    border.color: Theme.wsAway
+                    cut: ws.cut
+                    cutTop: true
+                    strokeWidth: 2
+                    fill: "transparent"
+                    stroke: Theme.wsAway
                 }
 
                 ChamferFrame {
                     anchors.fill: parent
-                    cut: 0
+                    cut: ws.cut
+                    cutTop: true
                     strokeWidth: 0
                     fill: Theme.fg
                     opacity: mouse.containsMouse && !ws.focused ? 0.25 : 0
