@@ -179,10 +179,6 @@ for k in range(10):
     ticks.append((0.08 * k, boot_tick(ok, k / 9)))
 save("boot", over(*ticks, (0.95, power_on())))
 
-# incoming ssh: three hard square-wave alert beeps over a relay thunk
-beep = sweep(660, 660, 0.14, lambda t: (exp_ramp(0.0001, 0.09, t, 0.005) if t < 0.005 else exp_ramp(0.09, 0.0001, t - 0.005, 0.135)) * 3.5, "square")
-save("alert", over((0, relay_thunk(True, 0.9)), (0.12, beep), (0.34, beep), (0.56, beep)))
-
 # vpn up: an engine turning over. A stuttering starter crank, the motor catching, then a shaky idle with
 # cylinder-firing vibration (irregular amplitude jitter) that settles
 def drive(x, k=2.5):
@@ -227,7 +223,7 @@ chime_a = sweep(784, 784, 0.5, lambda t: 0.2 * exp_ramp(1.0, 0.0001, t, 0.5))
 chime_b = sweep(1047, 1047, 0.7, lambda t: 0.16 * exp_ramp(1.0, 0.0001, t, 0.7))
 save("full", over((0, chime_a), (0.14, chime_b)))
 
-# battery critical: three slow low square beeps, duller than the ssh alert
+# battery critical: three slow low square beeps
 low = sweep(330, 330, 0.22, lambda t: (exp_ramp(0.0001, 0.09, t, 0.008) if t < 0.008 else exp_ramp(0.09, 0.0001, t - 0.008, 0.212)) * 3.0, "square")
 save("lowbat", over((0, low), (0.38, low), (0.76, low)))
 

@@ -10,7 +10,7 @@ Singleton {
 
     property bool enabled: true
     // covert plays only sounds it has a covert-* take of, so moving around stays silent; cue() and cloak() are its own
-    readonly property bool quiet: Theme.mode === "covert"
+    readonly property bool quiet: Theme.covert
     readonly property real covertVolume: volume * 0.6
     readonly property var covertSounds: ({
         click: "confirm", knob: "confirm", "tape-on": "on", "tape-off": "off", full: "on",

@@ -49,16 +49,6 @@ PanelWindow {
         }
     }
 
-    // covert: the bottom hairline
-    Rectangle {
-        visible: Theme.barLine.a > 0
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: strip.bottom
-        height: 1
-        color: Theme.barLine
-    }
-
     IdleInhibitor {
         window: bar
         enabled: Lucid.on

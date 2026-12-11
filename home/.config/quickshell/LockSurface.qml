@@ -12,7 +12,7 @@ WlSessionLockSurface {
     id: surface
     required property var lockState
 
-    color: Theme.mode === "covert" ? "#0b0e12" : "#161616"
+    color: Theme.covert ? "#0b0e12" : "#161616"
 
     SystemClock {
         id: clock
@@ -50,7 +50,7 @@ WlSessionLockSurface {
 
         // keyboard layout (matters for passwords) and battery
         RowLayout {
-            visible: Theme.mode !== "covert"
+            visible: !Theme.covert
             anchors.right: parent.right
             anchors.rightMargin: 80
             anchors.bottom: parent.bottom
@@ -98,8 +98,8 @@ WlSessionLockSurface {
 
         CovertLock {
             anchors.fill: parent
-            visible: Theme.mode === "covert"
-            focus: Theme.mode === "covert"
+            visible: Theme.covert
+            focus: Theme.covert
             lockState: surface.lockState
             date: clock.date
             host: Sys.host
@@ -113,7 +113,7 @@ WlSessionLockSurface {
 
         Item {
             id: win
-            visible: Theme.mode !== "covert"
+            visible: !Theme.covert
             anchors.centerIn: parent
             width: 520
             height: body.implicitHeight + 80
@@ -213,7 +213,7 @@ WlSessionLockSurface {
                         anchors.fill: parent
                         opacity: 0
                         // covert's own input has the keyboard
-                        focus: Theme.mode !== "covert"
+                        focus: !Theme.covert
                         echoMode: TextInput.Password
                         enabled: !surface.lockState.busy
                         onTextChanged: {

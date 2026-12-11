@@ -37,7 +37,6 @@ Scope {
     property var prevId: -1
     readonly property var wins: groups[wsIdx]?.wins ?? []
     readonly property var current: level === 1 ? (wins[winIdx] ?? null) : null
-    readonly property int mapCols: 4
     // the site plan's colours
     readonly property color mapRest: Theme.border
     readonly property color mapRestText: Theme.muted

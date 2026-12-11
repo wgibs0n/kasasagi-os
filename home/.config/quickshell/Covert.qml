@@ -23,7 +23,7 @@ Singleton {
     }
     Connections {
         target: Theme
-        function onModeChanged() { root.applyHypr(); }
+        function onCovertChanged() { root.applyHypr(); }
     }
     // a Hyprland reload (a display layout apply does one) resets only Hyprland's live settings to hyprland.lua's:
     // put those back, not the whole look

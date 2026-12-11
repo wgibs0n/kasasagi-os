@@ -31,7 +31,7 @@ Scope {
         readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === root.modelData.name && w.visible)
         readonly property bool occupied: !!ws && ws.windows > 0
         // ROTFRONT on air (Replika): the sheet stays up behind windows so its snow shows
-        readonly property bool rotfront: Radio.on && Radio.stationId === "rotfront" && Theme.mode === "replika"
+        readonly property bool rotfront: Radio.on && Radio.stationId === "rotfront" && !Theme.covert
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
         // not the screen's (Qt rounds that up)
         readonly property int decodeW: Math.min(2560, Math.ceil(Math.max(width, height * 16 / 9) * devicePixelRatio))
@@ -45,18 +45,18 @@ Scope {
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "qs-backdrop"
         mask: Region {}
-        color: Theme.mode === "covert" ? "#05070a" : "#151515"
+        color: Theme.covert ? "#05070a" : "#151515"
 
         CovertBackdrop {
             anchors.fill: parent
-            visible: Theme.mode === "covert"
+            visible: Theme.covert
             dim: win.occupied
         }
 
         // canvases don't paint while hidden: repaint on mode change
         Connections {
             target: Theme
-            function onModeChanged() {
+            function onCovertChanged() {
                 surface.requestPaint();
                 scan.requestPaint();
             }
@@ -66,7 +66,7 @@ Scope {
         // (covert has its own desktop, CovertBackdrop.qml)
         Canvas {
             id: surface
-            visible: Theme.mode !== "covert" && !cloud.ready
+            visible: !Theme.covert && !cloud.ready
             anchors.fill: parent
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
@@ -88,7 +88,7 @@ Scope {
         Image {
             id: cloud
             anchors.fill: parent
-            visible: ready && Theme.mode !== "covert"
+            visible: ready && !Theme.covert
             readonly property bool ready: status === Image.Ready
             source: Survey.currentId ? Qt.resolvedUrl("pointcloud/" + Survey.currentId + ".jpg") : ""
             fillMode: Image.PreserveAspectCrop
@@ -188,7 +188,7 @@ Scope {
 
         // the six crosses: a 3 x 2 lattice between the bar and the title block
         Repeater {
-            model: Theme.mode === "replika" ? 6 : 0
+            model: !Theme.covert ? 6 : 0
             delegate: Item {
                 id: mark
                 required property int index
@@ -222,7 +222,7 @@ Scope {
 
         Canvas {
             id: scan
-            visible: Theme.mode !== "covert"   // covert has its own desktop (CovertBackdrop.qml)
+            visible: !Theme.covert   // covert has its own desktop (CovertBackdrop.qml)
             anchors.fill: parent
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
@@ -239,7 +239,7 @@ Scope {
         // has some, so it shows in the bar and gaps
         Item {
             id: weather
-            visible: Theme.mode !== "covert"   // covert has its own desktop (CovertBackdrop.qml)
+            visible: !Theme.covert   // covert has its own desktop (CovertBackdrop.qml)
             anchors.fill: parent
             // extras kept here: a sync replaces a station's entry
             readonly property var extras: ({
@@ -330,7 +330,7 @@ Scope {
                 return d ? d + "D " + hr % 24 + "H" : hr ? hr + "H " + m % 60 + "M" : m + "M";
             }
             opacity: win.sheet
-            visible: opacity > 0 && Theme.mode !== "covert"
+            visible: opacity > 0 && !Theme.covert
             // [label, value]; " ▪ " in a value draws a small square dot
             readonly property var siteCells: {
                 const sh = Survey.sheet;

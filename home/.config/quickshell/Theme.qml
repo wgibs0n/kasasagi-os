@@ -2,11 +2,9 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
 // Every colour, font and mode flag the shell uses. Components read the tokens (Theme.accent, Theme.font...),
 // never a mode's palette directly. Each mode is a full palette QtObject below; add a token to both.
-// theme.json can override Replika's base colours.
 Singleton {
     id: root
 
@@ -33,14 +31,12 @@ Singleton {
 
     // modes: replika (default, Signalis) and covert (Covert.qml, Deus Ex: see-through panels over Hyprland's blur)
     property bool covert: false     // set from Covert.qml (shell.qml binds it)
-    readonly property string mode: covert ? "covert" : "replika"
     readonly property QtObject p: covert ? stealth : replika
 
     readonly property color bg: p.bg
     readonly property color surface: p.surface
-    readonly property color island: p.island
     // covert is English only: no kanji, German or Dutch
-    readonly property bool english: p.english
+    readonly property bool english: covert
     // a label in each mode's voice: Replika German (`de`), covert English (`en`)
     function say(de, en) {
         return english ? en : de;
@@ -52,7 +48,7 @@ Singleton {
     readonly property color windowTitle: p.windowTitle
     readonly property color badge: p.badge
     readonly property color badgeFg: p.badgeFg
-    readonly property bool quietFull: p.quietFull
+    readonly property bool quietFull: covert
     readonly property color batteryOk: p.batteryOk
     // a warning that must read apart from the accent
     readonly property color caution: p.caution
@@ -78,12 +74,11 @@ Singleton {
     readonly property color chip: p.chip
     readonly property color chipDeep: p.chipDeep
     readonly property color barFill: p.barFill
-    readonly property color barLine: p.barLine
     readonly property int barShade: p.barShade
     readonly property color barShadow: p.barShadow
-    readonly property bool boxed: p.boxed
+    readonly property bool boxed: !covert
     // glitch: scrambles and steps (Replika); off: eased (covert)
-    readonly property bool glitch: p.glitch
+    readonly property bool glitch: !covert
     readonly property int motionMs: glitch ? 230 : 200
     // what scrambled text runs through
     readonly property string noise: "▓▒░█#%&*+=/<>01"
@@ -96,7 +91,6 @@ Singleton {
     readonly property color accentFg: p.accentFg
     readonly property color bad: p.bad
     readonly property color good: p.good
-    readonly property color viz: p.viz
     readonly property color edge: p.edge
     readonly property color select: p.select
     readonly property color selectFg: p.selectFg
@@ -111,9 +105,8 @@ Singleton {
     readonly property color warn: p.warn
     readonly property color danger: p.danger
     // covert's panels are see-through; hyprland.lua's qs-* layer rules blur behind them
-    readonly property real panelAlpha: p.panelAlpha
     readonly property color panelBg: Qt.alpha(p.panelTint, p.panelAlpha)
-    readonly property bool textured: p.textured
+    readonly property bool textured: !covert
     readonly property color frame: p.frame
     readonly property color frameHot: p.frameHot
     readonly property color frameLive: p.frameLive
@@ -124,9 +117,9 @@ Singleton {
     readonly property color wsAway: p.wsAway
     readonly property color wsUrgent: p.wsUrgent
     // covert: icons instead of words. Pattern: `Theme.icons ? Theme.ico(glyph, value) : "WORD value"`
-    readonly property bool icons: p.icons
+    readonly property bool icons: covert
 
-    // ------------------------------------------------------------------ replika (default; theme.json overrides)
+    // ------------------------------------------------------------------ replika (default)
     QtObject {
         id: replika
         property color bg: "#151515"
@@ -139,7 +132,6 @@ Singleton {
         property color accentFg: "#D41900"
         property color bad: "#D41900"
         property color good: "#ffffff"
-        property color viz: "#7e7f7c"
         property color edge: "#3a3a3a"
         property color select: fg
         property color selectFg: "#000000"
@@ -162,9 +154,6 @@ Singleton {
         property color wsIdleFg: "#000000"
         property color wsAway: accent
         property color wsUrgent: caution
-        property bool icons: false
-        property color island: "transparent"
-        property bool english: false
         property color live: accent
         property color tuned: accent
         property color clock: accentFg
@@ -172,13 +161,9 @@ Singleton {
         property color windowTitle: fg
         property color badge: accent
         property color badgeFg: bg
-        property bool quietFull: false
         property color barFill: "transparent"
-        property color barLine: "transparent"
         property int barShade: 0
         property color barShadow: "transparent"
-        property bool boxed: true
-        property bool glitch: true
         property color batteryOk: cyan
         property color caution: warn
         property color signalInk: accent
@@ -203,7 +188,6 @@ Singleton {
         property color chipDeep: bg
         property real panelAlpha: 1
         property color panelTint: bg
-        property bool textured: true      // grain and scanlines on the panels
     }
 
     // ------------------------------------------------------------------ covert (gold kept sparse)
@@ -220,7 +204,6 @@ Singleton {
         property color accentFg: "#e8b63a"
         property color bad: "#d8432f"
         property color good: "#4fd1a5"       // the game's mint: its health bar and switched-on toggles
-        property color viz: "#c9a03a"
         property color edge: "#1f252a"
         property color select: "#e9eaea"     // a solid white block, dark text (the menu's selected item)
         property color selectFg: "#0a0d10"
@@ -243,9 +226,6 @@ Singleton {
         property color wsIdleFg: "#e6e8ea"
         property color wsAway: "#6b737a"
         property color wsUrgent: caution
-        property bool icons: true      // the bar shows icons with values, not words
-        property color island: "transparent"
-        property bool english: true    // English only: no kanji, no German or Dutch
         property color live: "#29b6d8"
         property color tuned: "#4fd1a5"
         property color clock: "#f2f2f0"
@@ -253,13 +233,9 @@ Singleton {
         property color windowTitle: "#d8dde1"   // the focused window's title on the bar: light grey
         property color badge: "#232a30"
         property color badgeFg: "#e8b63a"
-        property bool quietFull: true
         property color barFill: "#d9050608"
-        property color barLine: "transparent"
         property int barShade: 8        // = covert.sh's top gap, so the shadow never falls on a window
         property color barShadow: "#d9050608"
-        property bool boxed: false
-        property bool glitch: false
         property color batteryOk: "#4a8fd0"
         // no second warning colour: anything not optimal is red
         property color caution: "#d8432f"
@@ -286,11 +262,10 @@ Singleton {
         // a touch under the bar's 85%: the panels are blurred behind, the bar isn't
         property real panelAlpha: 0.8
         property color panelTint: "#050608"
-        property bool textured: false     // clean surfaces: no grain, no scanlines
     }
 
-    readonly property string font: mode === "covert" ? "Montserrat" : monoLoader.name
-    readonly property string pixelFont: mode === "covert" ? orbitronLoader.name : visitorLoader.name
+    readonly property string font: covert ? "Montserrat" : monoLoader.name
+    readonly property string pixelFont: covert ? orbitronLoader.name : visitorLoader.name
     readonly property int fontSize: 14
     // the Mono Nerd variants draw the glyphs small and thin
     readonly property string iconFont: "MesloLGS Nerd Font Propo"
@@ -300,9 +275,6 @@ Singleton {
 
     // overlays (notifications, OSD, launcher) open here
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Compositor.focusedOutput) ?? Quickshell.screens[0] ?? null
-
-    readonly property string home: Quickshell.env("HOME")
-    readonly property var keys: ["bg", "surface", "border", "muted", "fg", "accent", "accentFg", "bad", "good", "viz"]
 
     function glyph(codepoint) {
         return String.fromCodePoint(codepoint);
@@ -314,21 +286,5 @@ Singleton {
         // nudged up: the Nerd Font sits low
         return "<span style=\"font-family:'" + iconFont + "'; font-size:" + (fontSize + 3) + "px\">" + String.fromCodePoint(codepoint) + "</span>"
             + (value !== undefined && value !== "" ? "&nbsp;" + esc(value) : "");
-    }
-
-    FileView {
-        path: root.home + "/.config/quickshell/theme.json"
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                const p = JSON.parse(text());
-                for (const k of root.keys)
-                    if (p[k])
-                        replika[k] = p[k];
-            } catch (e) {
-                console.warn("theme.json:", e);
-            }
-        }
     }
 }

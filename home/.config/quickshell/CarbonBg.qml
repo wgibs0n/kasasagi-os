@@ -8,7 +8,7 @@ Canvas {
     onShardsChanged: requestPaint()
     Connections {
         target: Theme
-        function onModeChanged() { carbon.requestPaint(); }
+        function onCovertChanged() { carbon.requestPaint(); }
     }
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
