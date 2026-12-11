@@ -28,7 +28,7 @@ Scope {
     function press(): void {
         if (!latched) {
             latched = true;
-            Sound.play("latch");
+            Sound.play("power-latch");
         } else {
             armed = true;
         }
