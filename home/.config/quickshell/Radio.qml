@@ -93,11 +93,15 @@ Singleton {
     property bool showCover: false
     property string cover: ""
     property real songPos: 0
+    // open radio panels (MediaPanel): the clock only ticks while one is looking, and catches up on open
+    property int viewers: 0
+    onViewersChanged: if (viewers > 0 && lyricsT0 > 0)
+        songPos = Date.now() / 1000 - lyricsT0
     Timer {
         interval: 50
         repeat: true
         // the tape's clock too; held while paused
-        running: (root.showLyrics && root.on || root.tape !== null && !root.tape.paused) && root.lyricsT0 > 0
+        running: root.viewers > 0 && (root.showLyrics && root.on || root.tape !== null && !root.tape.paused) && root.lyricsT0 > 0
         onTriggered: root.songPos = Date.now() / 1000 - root.lyricsT0
     }
     // the night haunt clip is playing (see below)

@@ -21,11 +21,13 @@ Item {
         }
         return i;
     }
+    // false while the panel holding it is closed: the cursor blink and the host typer rest
+    property bool active: true
     property bool blink: true
     Timer {
         interval: 420
         repeat: true
-        running: root.visible
+        running: root.visible && root.active
         onTriggered: root.blink = !root.blink
     }
 
@@ -251,7 +253,7 @@ Item {
         Timer {
             interval: 40
             repeat: true
-            running: hostStrip.up
+            running: hostStrip.up && root.active
             onTriggered: hostStrip.typed = Math.floor((Date.now() - hostStrip.since) / 45)
         }
         Rectangle {

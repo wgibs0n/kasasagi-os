@@ -38,6 +38,7 @@ Singleton {
             again = true;
     }
     property bool again: false
+    property string lastKey: ""
 
     Process {
         id: query
@@ -55,7 +56,12 @@ Singleton {
                         w.urgent = root.urgentNames.includes(w.name);
                         map[w.name] = w;
                     }
-                    root.workspaces = map;
+                    // reassigned only on a real change: the bar, backdrop and radio all re-evaluate on it
+                    const key = JSON.stringify(map);
+                    if (key !== root.lastKey) {
+                        root.lastKey = key;
+                        root.workspaces = map;
+                    }
                     const sorted = r.ws.slice().sort((a, b) => a.num - b.num).map(w => w.name);
                     if (JSON.stringify(sorted) !== JSON.stringify(root.names))
                         root.names = sorted;

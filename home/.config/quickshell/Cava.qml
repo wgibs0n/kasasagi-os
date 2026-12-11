@@ -74,7 +74,7 @@ Item {
         // the traffic, radio only (a tape is local, so its lamp stays solid): every 90 ms the lamp is lit or not, lit
         // two times in three
         Timer {
-            running: Radio.on && meter.visible
+            running: Radio.on && meter.visible && !Panels.locked
             repeat: true
             interval: 90
             onTriggered: meter.blink = Math.random() < 0.66

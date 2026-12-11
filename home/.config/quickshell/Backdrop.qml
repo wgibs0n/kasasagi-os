@@ -62,10 +62,11 @@ Scope {
             }
         }
 
-        // charcoal with grain, always under everything
+        // charcoal with grain, under everything; hidden once the site's render has loaded, which covers it
+        // (covert has its own desktop, CovertBackdrop.qml)
         Canvas {
             id: surface
-            visible: Theme.mode !== "covert"   // covert has its own desktop (CovertBackdrop.qml)
+            visible: Theme.mode !== "covert" && !cloud.ready
             anchors.fill: parent
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
@@ -111,7 +112,8 @@ Scope {
                 NumberAnimation { duration: 400 }
             }
             visible: cloud.visible && opacity > 0
-            readonly property bool live: visible && opacity > 0.5
+            // held while locked: the lock surface covers it
+            readonly property bool live: visible && opacity > 0.5 && !Panels.locked
             property variant source: ShaderEffectSource {
                 sourceItem: cloud
                 hideSource: true
@@ -273,7 +275,7 @@ Scope {
                 // 0: a still picture, drawn once
                 property real speed: 1
                 FrameAnimation {
-                    running: fx.visible && fx.speed > 0
+                    running: fx.visible && fx.speed > 0 && !Panels.locked
                     onTriggered: fx.time += frameTime * fx.speed
                 }
             }

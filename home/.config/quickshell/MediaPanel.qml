@@ -34,11 +34,16 @@ Item {
         else if (cursor >= Radio.presets.length)
             cursor = 0;
     }
-    onOpenChanged: if (open && onSignal) {
-        syncCursor();
-        if (Radio.tapeView)
-            openTape();
+    onOpenChanged: {
+        Radio.viewers += open ? 1 : -1;
+        if (open && onSignal) {
+            syncCursor();
+            if (Radio.tapeView)
+                openTape();
+        }
     }
+    Component.onDestruction: if (open)
+        Radio.viewers--
 
     // tape lists: by artist (artist > albums > tracks) or by album; positions kept by name for Backspace
     property string tapeSort: "artist"
@@ -718,6 +723,7 @@ Item {
                                     levels: sigScope.amp
                                 }
                                 LyricsFeed {
+                                    active: root.open
                                     visible: Radio.showLyrics && !parent.infolink && !emptySlot.visible
                                     anchors.fill: parent
                                     anchors.margins: 8
@@ -1595,7 +1601,7 @@ Item {
                                                     height: 13
                                                     color: Theme.accent
                                                     SequentialAnimation on opacity {
-                                                        running: emptyLog.typed >= emptyLog.total
+                                                        running: emptyLog.typed >= emptyLog.total && root.open
                                                         loops: Animation.Infinite
                                                         onRunningChanged: if (!running) parent.opacity = 1
                                                         PropertyAction { value: 1 }
@@ -1824,7 +1830,7 @@ Item {
                                     font.capitalization: feedText.font.capitalization
                                 }
                                 SequentialAnimation {
-                                    running: feedClip.scrolls
+                                    running: feedClip.scrolls && root.open
                                     loops: Animation.Infinite
                                     onRunningChanged: if (!running) feedText.x = Qt.binding(() => feedClip.scrolls || Theme.icons ? 0 : (feedClip.width - feedText.implicitWidth) / 2)
                                     PauseAnimation { duration: 1500 }

@@ -6,6 +6,8 @@ import Quickshell
 // first; click to unfold and copy, ✕ dismisses one still on screen. Covert: inventory cells.
 Item {
     id: root
+    // false while the panel holding it is closed: the empty-log cursor rests
+    property bool active: true
     property real maxHeight: 260
     Layout.fillWidth: true
     implicitHeight: Math.min(content.implicitHeight, maxHeight)
@@ -294,7 +296,7 @@ Item {
                     height: 13
                     color: Theme.muted
                     SequentialAnimation on opacity {
-                        running: Notifs.history.length === 0
+                        running: Notifs.history.length === 0 && root.active
                         loops: Animation.Infinite
                         NumberAnimation { to: 0; duration: 0 }
                         PauseAnimation { duration: 530 }

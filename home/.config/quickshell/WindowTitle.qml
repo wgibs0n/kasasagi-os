@@ -41,6 +41,17 @@ BarText {
             text = current;
     }
 
+    // the idle lines rest while the session is locked
+    Connections {
+        target: Panels
+        function onLockedChanged() {
+            if (Panels.locked)
+                search.stop();
+            else if (title.current.length === 0 && !title.haunt)
+                search.begin();
+        }
+    }
+
     // covert: a crossfade instead of the scramble
     function fadeTo(t) {
         swap.next = t;

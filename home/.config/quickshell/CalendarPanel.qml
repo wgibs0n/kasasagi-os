@@ -423,6 +423,7 @@ Item {
 
                 NotificationList {
                     id: inbox
+                    active: root.open
                     Layout.topMargin: 4
                     // 6 px wider each side: NotificationList insets its lines by as much
                     Layout.leftMargin: -6

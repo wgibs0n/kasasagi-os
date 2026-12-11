@@ -23,8 +23,9 @@ Scope {
         if (held === on)
             return;
         held = on;
+        Panels.locked = on;
         console.info("lock: held =", on);
-        (on ? markLocked : markUnlocked).running = true;
+        syncMarker();
     }
     signal failed
 
@@ -118,24 +119,22 @@ Scope {
         }
     }
 
-    // marker file while locked: if the shell crashes, run.sh restarts it and re-locks
-    Process {
-        id: markLocked
-        command: ["sh", "-c", "mkdir -p \"${XDG_STATE_HOME:-$HOME/.local/state}/quickshell\" && touch \"${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/locked\""]
+    // marker file while locked: if the shell crashes, run.sh restarts it and re-locks. One writer, so a quick
+    // unlock and re-lock can't race; it catches up with `held` when it ends. A stale marker is cleared at start
+    // (run.sh reads it before restarting, so nothing's lost).
+    function syncMarker() {
+        if (marker.running)
+            return;
+        marker.want = held;
+        marker.running = true;
     }
     Process {
-        id: markUnlocked
-        command: ["sh", "-c", "rm -f \"${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/locked\""]
+        id: marker
+        property bool want: false
+        command: ["sh", "-c", "d=\"${XDG_STATE_HOME:-$HOME/.local/state}/quickshell\"; if [ \"$1\" = 1 ]; then mkdir -p \"$d\" && touch \"$d/locked\"; else rm -f \"$d/locked\"; fi", "sh", want ? "1" : "0"]
+        onExited: if (want !== root.held) root.syncMarker()
     }
-
-    // stale markers cleared at start and every minute unlocked; run.sh reads it before restarting, so nothing's lost
-    Timer {
-        interval: 60000
-        repeat: true
-        triggeredOnStart: true
-        running: !root.held
-        onTriggered: if (!markUnlocked.running) markUnlocked.running = true
-    }
+    Component.onCompleted: syncMarker()
 
     WlSessionLock {
         id: sessionLock

@@ -20,6 +20,9 @@ Singleton {
     signal status(string action)
     signal calendar(string action)
 
+    // the session lock is up (Lock.qml): animations behind it pause
+    property bool locked: false
+
     // the panel opened by its keybind takes the keyboard (vim keys); DropPanel clears it on close
     property string keyed: ""
     // `qs ipc call panels key j`: a key to the open panel (scripts, testing)
