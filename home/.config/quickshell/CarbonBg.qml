@@ -1,17 +1,49 @@
 import QtQuick
 
-// Panel surface. Replika: grain and scanlines like the backdrop. Covert: Theme.panelBg, see-through
-// for Hyprland's blur, plus `shards` on menu-like windows. Repaints on resize and mode change.
-Canvas {
+// Panel surface. Replika: grain and scanlines like the backdrop, as tiled textures (textures/, made by
+// tools/grain.qml), so a resize costs nothing. Covert: Theme.panelBg, see-through for Hyprland's blur, plus `shards`
+// on menu-like windows (a Canvas, repainted on resize).
+Item {
     id: carbon
     property bool shards: false
-    onShardsChanged: requestPaint()
-    Connections {
-        target: Theme
-        function onCovertChanged() { carbon.requestPaint(); }
+
+    component Tile: Image {
+        anchors.fill: parent
+        fillMode: Image.Tile
+        // from the top-left, so the scanlines start on the first row (Tile centres by default)
+        horizontalAlignment: Image.AlignLeft
+        verticalAlignment: Image.AlignTop
     }
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
+
+    // Replika
+    Rectangle {
+        anchors.fill: parent
+        visible: Theme.textured
+        color: "#161616"
+        Tile { source: Qt.resolvedUrl("textures/grain-panel.png") }
+        Tile { source: Qt.resolvedUrl("textures/scan.png") }
+    }
+
+    // covert
+    Rectangle {
+        anchors.fill: parent
+        visible: !Theme.textured
+        color: Theme.panelBg
+    }
+    Canvas {
+        id: facetCanvas
+        anchors.fill: parent
+        visible: !Theme.textured && Theme.icons && carbon.shards
+        onWidthChanged: if (visible) requestPaint()
+        onHeightChanged: if (visible) requestPaint()
+        onVisibleChanged: if (visible) requestPaint()
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            carbon.facets(ctx, width, height);
+        }
+    }
+
     function facets(ctx, w, h) {
         // seeded (mulberry32), so a window always gets the same shards
         let seed = Math.round(w * 7919 + h);
@@ -51,28 +83,5 @@ Canvas {
                     tri(q, t, s);
                 }
             }
-    }
-    onPaint: {
-        const ctx = getContext("2d");
-        const w = width, h = height;
-        ctx.reset();
-        if (!Theme.textured) {
-            const c = Theme.panelBg;
-            ctx.fillStyle = "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + "," + Math.round(c.b * 255) + "," + c.a + ")";
-            ctx.fillRect(0, 0, w, h);
-            if (Theme.icons && carbon.shards)
-                facets(ctx, w, h);
-            return;
-        }
-        ctx.fillStyle = "#161616";
-        ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < w * h / 40; i++) {
-            const l = Math.random() < 0.5;
-            ctx.fillStyle = l ? "rgba(255,255,255," + (Math.random() * 0.05) + ")" : "rgba(0,0,0," + (Math.random() * 0.25) + ")";
-            ctx.fillRect(Math.random() * w, Math.random() * h, 1 + (Math.random() < 0.2 ? 1 : 0), 1);
-        }
-        ctx.fillStyle = "rgba(0,0,0,0.3)";
-        for (let y = 0; y < h; y += 3)
-            ctx.fillRect(0, y, w, 1);
     }
 }

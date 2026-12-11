@@ -53,35 +53,16 @@ Scope {
             dim: win.occupied
         }
 
-        // canvases don't paint while hidden: repaint on mode change
-        Connections {
-            target: Theme
-            function onCovertChanged() {
-                surface.requestPaint();
-                scan.requestPaint();
-            }
-        }
-
-        // charcoal with grain, under everything; hidden once the site's render has loaded, which covers it
-        // (covert has its own desktop, CovertBackdrop.qml)
-        Canvas {
+        // grain over the window's charcoal, under everything; hidden once the site's render has loaded, which covers
+        // it (covert has its own desktop, CovertBackdrop.qml). A tile from tools/grain.qml.
+        Image {
             id: surface
             visible: !Theme.covert && !cloud.ready
             anchors.fill: parent
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                const w = width, h = height;
-                ctx.reset();
-                ctx.fillStyle = "rgb(21,21,21)";
-                ctx.fillRect(0, 0, w, h);
-                for (let i = 0; i < w * h / 40; i++) {
-                    const l = Math.random() < 0.5;
-                    ctx.fillStyle = l ? "rgba(255,255,255," + (Math.random() * 0.04) + ")" : "rgba(0,0,0," + (Math.random() * 0.15) + ")";
-                    ctx.fillRect(Math.random() * w, Math.random() * h, 1 + (Math.random() < 0.2 ? 1 : 0), 1);
-                }
-            }
+            fillMode: Image.Tile
+            horizontalAlignment: Image.AlignLeft
+            verticalAlignment: Image.AlignTop
+            source: Qt.resolvedUrl("textures/grain-backdrop.png")
         }
 
         // Replika: the site's render (pointcloud/<id>.jpg), drawn through cloudFx
@@ -220,19 +201,15 @@ Scope {
             }
         }
 
-        Canvas {
+        // scanlines: every third row darkened, from the top (Tile centres by default)
+        Image {
             id: scan
             visible: !Theme.covert   // covert has its own desktop (CovertBackdrop.qml)
             anchors.fill: parent
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                ctx.fillStyle = "rgba(0,0,0,0.3)";
-                for (let y = 0; y < height; y += 3)
-                    ctx.fillRect(0, y, width, 1);
-            }
+            fillMode: Image.Tile
+            horizontalAlignment: Image.AlignLeft
+            verticalAlignment: Image.AlignTop
+            source: Qt.resolvedUrl("textures/scan.png")
         }
 
         // station weather (signal-stations.json "weather": rain, fog, ...) behind windows, only while the workspace
