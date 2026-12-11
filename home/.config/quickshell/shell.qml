@@ -14,14 +14,6 @@ ShellRoot {
 
         Backdrop {}
     }
-    IpcHandler {
-        target: "backdrop"
-        // Replika's backdrop: the city or the mountain range (Super+Ctrl+S)
-        function alt(): void {
-            Scenery.toggle();
-            Sound.play("click");
-        }
-    }
 
     Variants {
         model: Quickshell.screens

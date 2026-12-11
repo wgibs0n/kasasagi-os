@@ -10,8 +10,7 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under
 ## Maps
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the
-[Open Database Licence](https://opendatacommons.org/licenses/odbl/). Used for Replika's city maps (`netmap/`) and
-the covert Prague wallpaper.
+[Open Database Licence](https://opendatacommons.org/licenses/odbl/). Used for the covert Prague wallpaper.
 
 ## Snow cover
 

@@ -36,16 +36,6 @@ PanelWindow {
         color: Theme.barFill
     }
 
-    // over the city: the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml)
-    DitherShadow {
-        visible: Scenery.city
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Theme.barHeight
-        color: Theme.bg
-        from: 0.9
-    }
-
     // covert: the drop shadow
     Rectangle {
         visible: Theme.barShade > 0
@@ -108,8 +98,7 @@ PanelWindow {
         }
     }
 
-    // the bar's readouts in one item, so the easter egg (Radio.rebel) can stretch them like the backdrop's city
-    readonly property bool moshing: Scenery.city && Radio.rebel
+    // the bar's readouts
     Item {
         id: barScene
         anchors.fill: parent
@@ -367,23 +356,5 @@ PanelWindow {
                 }
             }
         }
-    }
-    ShaderEffectSource {
-        id: barTex
-        sourceItem: barScene
-        hideSource: bar.moshing
-        live: bar.moshing
-        visible: false
-    }
-    ShaderEffect {
-        anchors.fill: parent
-        visible: bar.moshing
-        readonly property vector2d size: Qt.vector2d(width, height)
-        property variant source: barTex
-        property real pulse: Radio.rebelPulse
-        property real step: Radio.rebelSeed
-        readonly property color colorA: Theme.cyan
-        readonly property color colorB: Theme.select
-        fragmentShader: Qt.resolvedUrl("shaders/mosh.frag.qsb")
     }
 }

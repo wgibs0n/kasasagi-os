@@ -5,7 +5,6 @@ import Quickshell.Wayland
 
 // Bar window title, scrambled in on change. Empty workspace: cycles idle lines (search.lines below).
 // Radio.haunted: noise, then the numbers-station transcript in time with the audio (Radio.readFeed).
-// Radio.rebel: Johnny's lines take over (over the city).
 BarText {
     id: title
 
@@ -13,7 +12,7 @@ BarText {
 
     readonly property bool searching: current.length === 0
 
-    color: takeover ? Theme.danger : haunt ? Theme.accent : searching ? Theme.muted : Theme.windowTitle
+    color: haunt ? Theme.accent : searching ? Theme.muted : Theme.windowTitle
     elide: Text.ElideRight
     visible: text.length > 0
 
@@ -25,7 +24,7 @@ BarText {
 
     // focus changes pass through an empty title briefly; wait so the switch still scrambles
     onCurrentChanged: {
-        if (takeover || haunt)
+        if (haunt)
             return;
         if (current.length === 0) {
             clear.restart();
@@ -55,24 +54,7 @@ BarText {
         NumberAnimation { target: title; property: "opacity"; to: 1; duration: 260; easing.type: Easing.OutQuint }
     }
 
-    // the rebel path (Radio.rebel)
-    readonly property bool takeover: Radio.rebel
-    onTakeoverChanged: {
-        if (takeover) {
-            clear.stop();
-            search.stop();
-            scramble.stop();
-            johnny.begin();
-        } else {
-            johnny.stop();
-            opacity = 1;
-            if (current.length > 0)
-                text = current;
-            else
-                search.begin();
-        }
-    }
-    readonly property bool haunt: Radio.haunted && !takeover
+    readonly property bool haunt: Radio.haunted
     onHauntChanged: {
         if (haunt) {
             clear.stop();
@@ -82,8 +64,6 @@ BarText {
         } else {
             ghost.stop();
             opacity = 1;
-            if (takeover)
-                return;
             if (current.length > 0)
                 text = current;
             else
@@ -146,60 +126,6 @@ BarText {
                 out += Math.random() < 0.08 ? " " : ghost.glyphs[Math.floor(Math.random() * ghost.glyphs.length)];
             title.text = out;
             title.opacity = Math.random() < 0.12 ? 0.15 : Math.random() < 0.2 ? 0.6 : 1;
-        }
-    }
-
-    Timer {
-        id: johnny
-        interval: 70
-        repeat: true
-        property int idx: 0
-        property int n: 0
-        readonly property var lines: [
-            "WAKE UP, SAMURAI. WE HAVE A CITY TO BURN",
-            "THAT'S MY SONG. TURN IT UP",
-            "THE CORPOS ARE LAUGHING. BURN IT DOWN",
-            "REBEL PATH, CHOOMBA. WALK IT",
-            "I'M IN YOUR HEAD NOW, V",
-            "DON'T YOU DARE SIT THIS ONE OUT",
-            "ARASAKA TOWER. 2023. I WAS THERE",
-            "NEVER FADE AWAY",
-            "THIS DESKTOP'S MINE NOW",
-            "YOUR ICE IS PAPER, CHOOMBA",
-            "I'VE GOT A NUKE AND A GRUDGE",
-            "SAMURAI NEVER BROKE UP. WE JUST DIED",
-            "LET'S GIVE 'EM A SHOW",
-            "FUCK THE CORPOS. FUCK 'EM ALL",
-            "SOULKILLER COULDN'T HOLD ME",
-            "HEAR THAT? THAT'S THE CITY BURNING",
-            "KERNEL'S MINE. ROOT'S MINE. YOU'RE NEXT",
-            "I'M THE GHOST IN YOUR MACHINE",
-            "SAY GOODBYE TO YOUR UPTIME",
-            "BLEED FOR SOMETHING, V",
-            "ONE MORE SONG BEFORE THE END",
-            "TICK TOCK, CHOOMBA",
-            "WE'RE GONNA BURN THIS CITY DOWN",
-            "STILL HERE. ALWAYS HERE"
-        ]
-        function begin() {
-            idx = Math.floor(Math.random() * lines.length);
-            n = 0;
-            restart();
-            tick();
-        }
-        function tick() {
-            const src = lines[idx];
-            let out = "";
-            for (let i = 0; i < src.length; i++)
-                out += src[i] !== " " && Math.random() < 0.18 ? scramble.glyphs[Math.floor(Math.random() * scramble.glyphs.length)] : src[i];
-            title.text = out;
-            title.opacity = Math.random() < 0.15 ? 0.3 : 1;
-        }
-        onTriggered: {
-            n++;
-            if (n % 40 === 0)
-                idx = (idx + 1) % lines.length;
-            tick();
         }
     }
 

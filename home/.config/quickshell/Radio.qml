@@ -291,12 +291,11 @@ Singleton {
         onTriggered: root.flash = ""
     }
 
-    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min, Replika over the mountain
-    // range (Scenery.qml); once a night.
+    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min, Replika; once a night.
     // `qs ipc call haunt trigger` forces it.
     property int hour: new Date().getHours()
     readonly property bool emptyFocus: Object.values(Compositor.workspaces).some(w => w.focused && w.windows === 0)
-    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Scenery.range && Theme.glitch
+    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Theme.glitch
     // <music folder>/signal/.haunt/haunt.*; none, no haunt
     property string hauntedOn: ""
 
@@ -336,63 +335,6 @@ Singleton {
         target: "haunt"
         function trigger(): void {
             root.haunt();
-        }
-    }
-
-    // the rebel path: Johnny takes over the title for 45 s (WindowTitle) and the city streaks. `qs ipc call rebel trigger`.
-    property bool rebel: false
-    property string rebelOn: ""
-    // "The Rebel Path" on air over the city backdrop, between midnight and 4: once a night
-    readonly property bool rebelTrack: Scenery.city && on && hour < 4 && /rebel path/i.test(title)
-    onRebelTrackChanged: {
-        const today = Qt.formatDate(new Date(), "yyyy-MM-dd");
-        if (rebelTrack && rebelOn !== today) {
-            rebelOn = today;
-            startRebel();
-        } else if (!rebelTrack) {
-            rebel = false;
-        }
-    }
-    function startRebel() {
-        rebel = true;
-        rebelHold.restart();
-    }
-    Timer {
-        id: rebelHold
-        interval: 45000
-        onTriggered: root.rebel = false
-    }
-    // the backdrop's datamosh (Backdrop.qml) works in bursts: `rebelPulse` is 1 as a burst starts and falls to 0,
-    // `rebelSeed` changes per burst so the damage moves
-    property real rebelPulse: 0
-    property int rebelSeed: 0
-    function rebelBurst() {
-        rebelSeed++;
-        rebelPulse = 1;
-        rebelFall.restart();
-        rebelBursts.interval = 700 + Math.floor(Math.random() * 1600);
-    }
-    NumberAnimation {
-        id: rebelFall
-        target: root
-        property: "rebelPulse"
-        to: 0
-        duration: 900
-        easing.type: Easing.OutQuad
-    }
-    Timer {
-        id: rebelBursts
-        running: root.rebel
-        repeat: true
-        interval: 300
-        onRunningChanged: if (!running)
-            root.rebelPulse = 0
-        onTriggered: root.rebelBurst()
-    }
-    IpcHandler {
-        target: "rebel"
-        function trigger(): void {
-            root.startRebel();
         }
     }
 
