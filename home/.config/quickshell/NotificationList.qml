@@ -196,6 +196,17 @@ Item {
                             Layout.fillWidth: true
                             spacing: 8
 
+                            // critical ones carry the ! key; the space stays so the columns line up
+                            Item {
+                                Layout.preferredWidth: 12
+                                Layout.preferredHeight: 12
+                                KeyGlyph {
+                                    visible: line.modelData.urgency === "critical"
+                                    glyph: "bang"
+                                    size: 12
+                                    color: line.accented ? Theme.selectFg : Theme.accent
+                                }
+                            }
                             BarText {
                                 Layout.preferredWidth: 40
                                 text: root.stamp(line.modelData.time)

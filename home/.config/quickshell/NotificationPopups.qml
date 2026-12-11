@@ -101,8 +101,15 @@ Scope {
                 x: 10
                 width: parent.width - 20
                 spacing: 8
+                // a square dot, like the history's marks
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: 6
+                    implicitHeight: 6
+                    color: Theme.cyan
+                }
                 BarText {
-                    text: Theme.say("◉ MELDUNG", "◉ MESSAGE")
+                    text: Theme.say("MELDUNG", "MESSAGE")
                     color: Theme.cyan
                     font.pixelSize: Theme.fontSize - 2
                     font.letterSpacing: 1
@@ -255,8 +262,15 @@ Scope {
                             anchors.leftMargin: 10
                             anchors.rightMargin: 10
                             spacing: 10
+                            // a keycap legend: ! for a warning, ? for WHISTLER's unknowns
+                            KeyGlyph {
+                                Layout.alignment: Qt.AlignVCenter
+                                glyph: !card.critical && card.n?.appName === "WHISTLER" ? "query" : "bang"
+                                color: Theme.fg
+                                size: 15
+                            }
                             BarText {
-                                text: Theme.say("▲ ACHTUNG ▲", "▲ WARNING ▲")
+                                text: Theme.say("ACHTUNG", "WARNING")
                                 color: Theme.fg
                                 font.bold: true
                                 font.letterSpacing: 2

@@ -11,11 +11,11 @@ Scope {
     id: power
     property bool open: false
 
-    // de: the label shown; danger: ends the session
+    // de: the label shown; danger: ends the session; key: a KeyGlyph legend on the Replika dial instead of the icon
     readonly property var actions: [
         { icon: 0xf033e, label: "Lock", de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
         { icon: 0xf04b2, label: "Suspend", de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
-        { icon: 0xf0343, label: "Log out", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: 0xf0343, key: "logout", label: "Log out", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
         { icon: 0xf0709, label: "Reboot", de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
         { icon: 0xf0425, label: "Shut down", de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
     ]
@@ -195,12 +195,28 @@ Scope {
                                 x: dial.angles[pos.index] < -1 ? px - width : dial.angles[pos.index] > 1 ? px : px - width / 2
                                 y: dial.cy - Math.cos(pos.a) * 92 - height / 2
                                 spacing: 2
+                                readonly property color ink: pos.chosen ? (power.latched ? Theme.accent : pos.tone) : Theme.border
                                 BarText {
+                                    visible: !pos.modelData.key
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: Theme.glyph(pos.modelData.icon)
-                                    color: pos.chosen ? (power.latched ? Theme.accent : pos.tone) : Theme.border
+                                    color: tag.ink
                                     font.family: Theme.iconFont
                                     font.pixelSize: 22
+                                }
+                                // a keycap legend instead of the icon font's glyph (`key` in the action)
+                                Item {
+                                    visible: !!pos.modelData.key
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: 22
+                                    height: 26
+                                    KeyGlyph {
+                                        anchors.centerIn: parent
+                                        glyph: pos.modelData.key ?? ""
+                                        size: 22
+                                        weight: 1.4
+                                        color: tag.ink
+                                    }
                                 }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
