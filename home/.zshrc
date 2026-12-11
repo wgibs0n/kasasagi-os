@@ -120,14 +120,16 @@ _apply_palette() {
   ZSH_HIGHLIGHT_STYLES[comment]="fg=$dim"
   [[ -n $SSH_CONNECTION ]] && _ssh_tag="%K{$sshbg}%F{#ffffff}%B SSH %b%f%k "
   if [[ $mode == covert ]]; then
-    # covert: a gold diamond (the bar's badge), the user in grey, the path in white, the branch in blue with
-    # ● unstaged (orange) / ✚ staged (green); the chevron green, red after a failed command; the frame grey
+    # covert: the deck layout (bartmoss's old prompt) in Kanagawa Dragon: ┌─[user@host] path  branch ● ✚, then └─◈❯;
+    # the frame grey, the user ash, the host blue, the path white, the branch violet with ● unstaged (orange) / ✚ staged
+    # (green); the diamond gold, the pointer green, red after a failed command
+    local host='#8ba4b0'
     zstyle ':vcs_info:git:*' unstagedstr " %F{$warn}●"
     zstyle ':vcs_info:git:*' stagedstr " %F{$ok}✚"
-    zstyle ':vcs_info:git:*' formats "  %F{$branch} %b%u%c%f"
-    zstyle ':vcs_info:git:*' actionformats "  %F{$branch} %b%f %F{$fail}(%a)%u%c%f"
-    PROMPT="%F{$frame}╭─%f \${_ssh_tag}%F{$gold}◆%f %F{$user}\${(U)USER}%f %F{$frame}·%f %F{$path}\${_short_pwd}%f\${vcs_info_msg_0_}
-%F{$frame}╰─%(?.%F{$chev}.%F{$fail})›%f "
+    zstyle ':vcs_info:git:*' formats " %F{$branch} %b%u%c%f"
+    zstyle ':vcs_info:git:*' actionformats " %F{$branch} %b%f %F{$fail}(%a)%u%c%f"
+    PROMPT="%F{$frame}┌─[%f\${_ssh_tag}%F{$user}%n%F{$dim}@%F{$host}%m%F{$frame}]%f %F{$path}\${_short_pwd}%f\${vcs_info_msg_0_}
+%F{$frame}└─%F{$gold}◈%(?.%F{$chev}.%F{$fail})❯%f "
   else
     # git branch: branch name, * unstaged / + staged
     zstyle ':vcs_info:git:*' unstagedstr '*'
