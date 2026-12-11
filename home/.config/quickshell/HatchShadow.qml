@@ -1,6 +1,6 @@
 import QtQuick
 
-// A hard drop shadow printed as a checkerboard in the mode's accent, offset down-right of its parent; Replika,
+// A hard drop shadow printed in the cyberspace.online hatch (shaders/hatch.frag), offset down-right of its parent; Replika,
 // not covert. Only the strips that show past the window are drawn, so it works under see-through frames.
 // Drawn on the GPU (shaders/hatch.frag), not a Canvas: resizing costs nothing, so a panel can unfold without
 // the main thread repainting the pattern every frame.
@@ -8,7 +8,6 @@ import QtQuick
 Item {
     id: hs
     property int offset: 14
-    property int dot: 2
     property color color: Theme.accent
     // the gaps between the checks, solid so nothing behind shows through
     property color ground: Theme.bg
@@ -19,14 +18,12 @@ Item {
     height: parent ? parent.height : 0
     z: -1
 
-    // where the window above stops covering the shadow, on whole checks
-    readonly property real inX: Math.floor((width - offset) / dot) * dot
-    readonly property real inY: Math.floor((height - offset) / dot) * dot
+    // where the window above stops covering the shadow (the pattern is anchored to the window's pixels, not here)
+    readonly property real inX: Math.max(0, width - offset)
+    readonly property real inY: Math.max(0, height - offset)
 
+    // the hatch tile (shaders/hatch.frag) is laid in the window's real pixels, the same on every monitor
     component Strip: ShaderEffect {
-        readonly property vector2d size: Qt.vector2d(width, height)
-        readonly property vector2d origin: Qt.vector2d(x, y)
-        readonly property real check: hs.dot
         readonly property color color: hs.color
         readonly property color ground: hs.ground
         fragmentShader: Qt.resolvedUrl("shaders/hatch.frag.qsb")
