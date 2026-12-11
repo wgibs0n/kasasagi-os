@@ -12,6 +12,8 @@ import Quickshell.Wayland
 // C box view, T tape; on the tape A sort, / search, Backspace back.
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
 
@@ -233,7 +235,7 @@ Item {
         subtitle: !root.onSignal ? "" : Radio.tapeView || !Radio.on && Radio.tape ? "Tape · " + (Radio.tape ? Radio.tape.album : "no tape") : (Radio.on && Radio.stations[Radio.current] ? (Radio.stations[Radio.current].freq ? Radio.stations[Radio.current].freq.toFixed(3) + " " : "") + Radio.stations[Radio.current].name : "OFF AIR")
         rule: root.onSignal
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         panelWidth: 660
         panelHeight: content.implicitHeight + 28
         onCloseRequested: root.open = false
@@ -1180,7 +1182,7 @@ Item {
                                 // the haunt: noise for as long as it plays
                                 Timer {
                                     interval: 45
-                                    running: Radio.haunted
+                                    running: Radio.haunted && root.open
                                     repeat: true
                                     onTriggered: {
                                         dial.render();

@@ -195,13 +195,15 @@ Item {
         panelX = Math.round(Math.max(margin, Math.min(cx - panelWidth / 2, screenW - panelWidth - margin)));
     }
 
-    // re-centres if the width changes while open
-    onPanelWidthChanged: if (reveal > 0) measure()
+    // re-centres if the width changes while open (also right after a first open: a panel built on demand lays out
+    // its content, and so its width, a moment after `open` is set)
+    onPanelWidthChanged: if (open || reveal > 0) measure()
+    onAnchorItemChanged: if (open || reveal > 0) measure()
 
     // follows the trigger if it moves (bar text changing width)
     Connections {
         target: dp.anchorItem
-        enabled: dp.reveal > 0
+        enabled: dp.open || dp.reveal > 0
         function onXChanged() {
             dp.measure();
         }

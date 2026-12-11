@@ -35,9 +35,13 @@ Item {
         onClicked: panel.open = !panel.open
     }
 
-    BluetoothPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: panel
-        screen: bt.QsWindow.window?.screen ?? null
+        BluetoothPanel {
+            anchor: bt
+            screen: bt.QsWindow.window?.screen ?? null
+        }
     }
 
     // `qs ipc call bluetooth toggle` (Panels.qml): opens on the focused screen, closes elsewhere

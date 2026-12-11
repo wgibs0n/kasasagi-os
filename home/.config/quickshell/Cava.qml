@@ -19,10 +19,14 @@ Item {
         onClicked: media.open = !media.open
     }
 
-    MediaPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: media
-        screen: root.QsWindow.window?.screen ?? null
-        tab: "signal"
+        MediaPanel {
+            anchor: root
+            screen: root.QsWindow.window?.screen ?? null
+            tab: "signal"
+        }
     }
 
     // `qs ipc call media toggle|playpause|next|previous` (Panels.qml). Playback goes to the focused screen's
@@ -38,10 +42,10 @@ Item {
                     media.open = false;
                 else if (!media.open) {
                     if (!Radio.tapeView)
-                        media.toggleTape();
+                        media.use(p => p.toggleTape());
                     media.open = true;
                 } else
-                    media.toggleTape();
+                    media.use(p => p.toggleTape());
             } else if (!here)
                 return;
             // with a tape in, the keys drive the tape
@@ -52,11 +56,11 @@ Item {
             else if (Radio.tape && action === "previous")
                 Radio.tapeStep(-1);
             else if (action === "playpause")
-                media.player?.togglePlaying();
+                media.use(p => p.player?.togglePlaying());
             else if (action === "next")
-                media.player?.next();
+                media.use(p => p.player?.next());
             else if (action === "previous")
-                media.player?.previous();
+                media.use(p => p.player?.previous());
         }
     }
 

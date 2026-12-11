@@ -29,9 +29,13 @@ BarText {
         onClicked: panel.open = !panel.open
     }
 
-    BatteryPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: panel
-        screen: bat.interactive ? (bat.QsWindow.window?.screen ?? null) : null
+        BatteryPanel {
+            anchor: bat
+            screen: bat.interactive ? (bat.QsWindow.window?.screen ?? null) : null
+        }
     }
 
     // `qs ipc call battery toggle` (Panels.qml): opens on the focused screen, closes elsewhere

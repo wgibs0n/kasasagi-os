@@ -11,6 +11,8 @@ import Quickshell.Wayland
 // Keys: H / L lamps, Enter flips; J into the list, Enter connects; R rescans, S settings.
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
     signal changed
@@ -171,15 +173,6 @@ Item {
             root.reload();
             if (root.status === "Scanning…")
                 root.status = "";
-        }
-    }
-
-    // `qs ipc call network toggle` (Panels.qml): opens on the focused screen, closes elsewhere
-    Connections {
-        target: Panels
-        function onNetwork(action) {
-            const here = root.QsWindow.window?.screen?.name === Theme.focusedScreen?.name;
-            root.open = here && !root.open;
         }
     }
 
@@ -368,7 +361,7 @@ Item {
         onKeyPressed: e => root.key(e)
         title: "Network"
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         // covert: slimmer
         panelWidth: Theme.icons ? 368 : 470
         panelHeight: Math.min(content.implicitHeight + 28, 620)

@@ -127,19 +127,36 @@ Item {
         }
     }
 
-    DropPanel {
-        title: "Monitoring"
-        shards: true
-        open: status.open
-        anchorItem: status
-        panelWidth: telemetry.implicitWidth + 4
-        panelHeight: telemetry.implicitHeight + 2
-        onCloseRequested: status.open = false
-        hoverOpen: false
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
+        id: monitor
+        // the panel closing itself comes back to status.open
+        onOpenChanged: if (status.open !== open) status.open = open
+        DropPanel {
+            title: "Monitoring"
+            shards: true
+            panelWidth: telemetry.implicitWidth + 4
+            panelHeight: telemetry.implicitHeight + 2
+            // its own `open`: LazyPanel passes the change back out to status.open
+            onCloseRequested: open = false
+            hoverOpen: false
 
-        Telemetry {
-            id: telemetry
+            Telemetry {
+                id: telemetry
+            }
         }
+    }
+    Binding {
+        target: monitor
+        property: "open"
+        value: status.open
+    }
+    // set from out here: inside the Loader, `status` reads as the Loader's own status (an int), not this badge
+    Binding {
+        target: monitor.item
+        property: "anchorItem"
+        value: status
+        when: monitor.ready
     }
 
     // covert: hover tooltip

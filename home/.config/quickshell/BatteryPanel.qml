@@ -10,6 +10,8 @@ import Quickshell.Services.UPower
 // No battery: the same box tracks CPU load and temperature. Covert: counters and selector tiles instead.
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
 
@@ -75,7 +77,7 @@ Item {
     DropPanel {
         title: root.battery ? "Battery" : "Power"
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         // covert: wider, for the title beside the tabs
         panelWidth: Theme.icons ? 368 : 340
         panelHeight: content.implicitHeight + 28

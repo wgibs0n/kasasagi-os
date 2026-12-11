@@ -34,10 +34,23 @@ BarText {
         }
     }
 
-    NetworkPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: panel
-        screen: net.QsWindow.window?.screen ?? null
-        onChanged: NetState.refresh()
+        NetworkPanel {
+            anchor: net
+            screen: net.QsWindow.window?.screen ?? null
+            onChanged: NetState.refresh()
+        }
+    }
+
+    // `qs ipc call network toggle` (Panels.qml): opens on the focused screen, closes elsewhere
+    Connections {
+        target: Panels
+        function onNetwork(action) {
+            const here = net.QsWindow.window?.screen?.name === Theme.focusedScreen?.name;
+            panel.open = here && !panel.open;
+        }
     }
 
     // covert: hover tooltip

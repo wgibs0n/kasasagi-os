@@ -92,9 +92,13 @@ Item {
         onClicked: calendar.open = !calendar.open
     }
 
-    CalendarPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: calendar
-        screen: root.QsWindow.window?.screen ?? null
+        CalendarPanel {
+            anchor: root
+            screen: root.QsWindow.window?.screen ?? null
+        }
     }
 
     // `qs ipc call calendar toggle` / `notifications toggle` (Panels.qml): open on the focused screen
