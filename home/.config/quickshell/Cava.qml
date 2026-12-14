@@ -3,8 +3,8 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button, in the volume box: Replika a PTT lamp (flickering on air, dark off air), covert the
-// Infolink ear. Grey while off air. Click: the radio panel.
+// Bar radio button, in the volume box: Replika a SEG lamp (Signal-Empfangsgerät, a receiver's lamp; flickering on air,
+// dark off air), covert the Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
     property bool onAccent: false
@@ -64,9 +64,9 @@ Item {
         }
     }
 
-    // Replika: a transceiver's PTT lamp in the volume box, unframed: a small square lamp and its label. On air
-    // it flickers like data coming in (a random beat, mostly lit), not tied to the sound; a tape keeps it solid; off air
-    // dark. Red on air, the label grey; grey while muted
+    // Replika: a receiver's SEG lamp (Signal-Empfangsgerät, the phone's radio's name too) in the volume box, unframed:
+    // a small square lamp and its label. On air it flickers like data coming in (a random beat, mostly lit), not tied
+    // to the sound; a tape keeps it solid; off air dark. Red on air, the label grey; grey while muted
     Row {
         id: meter
         visible: !Theme.icons
@@ -93,7 +93,7 @@ Item {
         }
         BarText {
             anchors.verticalCenter: parent.verticalCenter
-            text: "PTT"
+            text: "SEG"
             color: root.onAccent ? Theme.bg : Theme.muted
         }
     }
