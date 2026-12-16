@@ -78,8 +78,8 @@ let
   '';
 
   # shown on the boot splash and in os-release. Semantic: each small patch bumps the last number (1.0.1, 1.0.2, ...)
-  buildVersion = "1.0.2";
-  buildCodename = "STATESIDE";
+  buildVersion = "1.1.0";
+  buildCodename = "RHUBARB";
 
   # the splash's hardware readout, from the machine's /proc snapshot (kasasagi.hwspec)
   hwspec = config.kasasagi.hwspec;
@@ -114,7 +114,7 @@ let
     ]);
   splashPlain = l: lib.toUpper (lib.stringAsChars (c: if builtins.match "[A-Za-z0-9 ._+/:()-]" c != null then c else "") l);
   bannerLead = splashPlain "DICHTUNG WERKE + KASASAGI OS";
-  # V1.0.x ｢STATESIDE｣: version white, codename in red. Half-width brackets: Unscii 16 has no 「」
+  # V1.1.x ｢RHUBARB｣: version white, codename in red. Half-width brackets: Unscii 16 has no 「」
   bannerVersion = splashPlain "V${buildVersion}";
   bannerCodename = "｢${splashPlain buildCodename}｣";
   splashSpecLines = splashLines;
