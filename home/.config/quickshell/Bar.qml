@@ -232,9 +232,8 @@ PanelWindow {
                     Layout.alignment: Qt.AlignVCenter
                     kind: "danger"
                     blink: true
-                    triangle: true
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf0ecc) : "DNS LEAK"
+                    text: Theme.icons ? Theme.ico(0xf0ecc) : "LEAK"
                     visible: Exposure.leak
                 }
 
