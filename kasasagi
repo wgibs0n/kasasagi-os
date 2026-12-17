@@ -2,6 +2,7 @@
 # KASASAGI OS on Arch or Fedora 44+, as its own Hyprland session beside whatever desktop is already there.
 #   ./kasasagi install      packages, themes, fonts and configs; the existing ones are kept aside
 #     --entrench            also the login screen (SDDM) and boot splash (Plymouth); the ones in use come back on uninstall
+#   ./kasasagi update       the checkout pulled forward, and what install copied brought up to it
 #   ./kasasagi uninstall    everything it added comes back out, the kept configs go back in place
 #   ./kasasagi packages     what it installs and where each comes from (changes nothing)
 # Run as your user (it asks for sudo for packages only). Everything it does is listed in
@@ -228,18 +229,26 @@ kernel_args() {
 }
 
 # the boot splash: Plymouth in the Replika theme, filled in for this machine
-entrench_splash() {
-  local tmp
-  tmp="$(mktemp -d)"
-  python3 "$REPO/share/plymouth/build.py" "$REPO/share/plymouth/replika" "$tmp" "$SPLASH_THEME" \
-    "$(cat "$REPO/share/version")" "$(findmnt -no SOURCE / | sed 's/\[.*//')" 2>> "$LOG" ||
-    { warn "the splash theme couldn't be built (see $LOG); boot splash skipped"; rm -rf "$tmp"; return; }
-  record sysnew "$SPLASH_THEME"
-  put "$tmp/replika.plymouth" "$SPLASH_THEME/replika.plymouth"
-  put "$tmp/replika.script" "$SPLASH_THEME/replika.script"
+# splash_build <tmp>: the theme's files filled in for this machine and version; splash_put <tmp>: into place
+splash_build() {
+  python3 "$REPO/share/plymouth/build.py" "$REPO/share/plymouth/replika" "$1" "$SPLASH_THEME" \
+    "$(cat "$REPO/share/version")" "$(findmnt -no SOURCE / | sed 's/\[.*//')" 2>> "$LOG"
+}
+splash_put() {
+  put "$1/replika.plymouth" "$SPLASH_THEME/replika.plymouth"
+  put "$1/replika.script" "$SPLASH_THEME/replika.script"
   put "$REPO/home/.config/quickshell/icons/boot-logo.png" "$SPLASH_THEME/logo.png"
   put "$REPO/home/.config/quickshell/icons/boot-title.png" "$SPLASH_THEME/title.png"
   for f in "$REPO"/share/plymouth/replika/bracket-*.png; do put "$f" "$SPLASH_THEME/${f##*/}"; done
+}
+
+entrench_splash() {
+  local tmp
+  tmp="$(mktemp -d)"
+  splash_build "$tmp" ||
+    { warn "the splash theme couldn't be built (see $LOG); boot splash skipped"; rm -rf "$tmp"; return; }
+  record sysnew "$SPLASH_THEME"
+  splash_put "$tmp"
   rm -rf "$tmp"
   # the splash's pixel font, where the system (not just this user) finds it
   record sysnew "$SPLASH_FONTS"
@@ -408,6 +417,7 @@ install() {
     entrench_splash
   fi
 
+  stamp
   progress 100 "deployed"
   if [ "$ENTRENCH" = 1 ]; then
     printf "\n\n  %sDeployed.%s Reboot and pick %sHyprland%s at the new login screen.\n" "$WHITE" "$OFF" "$WHITE" "$OFF"
@@ -524,6 +534,141 @@ uninstall() {
   for ((i = ${#dirs[@]} - 1; i >= 0; i--)); do rmdir "${dirs[i]}" 2>/dev/null || true; done
 }
 
+# ---------------------------------------------------------------- update
+# what the copied pieces were last brought up to: the checkout's commit and version
+stamp() {
+  git -C "$REPO" rev-parse HEAD > "$STATE/commit" 2>/dev/null || true
+  cp "$REPO/share/version" "$STATE/version" 2>/dev/null || true
+}
+# a manifest line, exactly
+listed() { grep -qxF "$1"$'\t'"$2" "$MANIFEST"; }
+
+# ./kasasagi update: pull (fast-forward only, nothing of the user's is ever merged or overwritten), then run the
+# pulled script's own refresh, so a new version's steps come with it
+update() {
+  detect
+  [ -e "$MANIFEST" ] || die "KASASAGI OS isn't installed here (./kasasagi install first)"
+  git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1 ||
+    die "this copy has no git history, so it can't update itself: clone the repo again (see the README)"
+  local branch
+  branch="$(git -C "$REPO" symbolic-ref --short -q HEAD || true)"
+  [ "$branch" = release ] ||
+    die "the checkout is on '${branch:-a detached commit}'; updates come from release (git -C $REPO switch release)"
+  [ -z "$(git -C "$REPO" status --porcelain --untracked-files=no)" ] ||
+    die "the checkout has changes of yours (git -C $REPO status): commit or stash them, then update again"
+  banner
+  echo "--- update $(date)" >> "$LOG"
+  say SIGNAL "asking HQ for orders"
+  git -C "$REPO" pull --ff-only >> "$LOG" 2>&1 ||
+    die "the pull didn't go through (see $LOG): no network, or this checkout has left release's history"
+  exec "$REPO/kasasagi" _refresh
+}
+
+# what install copied rather than linked, brought up to the checkout: packages that are new, the icon themes it
+# unpacked, the session's KDE colours, links into the checkout that lead nowhere now, and with --entrench the login
+# screen and boot splash. Linked configs follow the checkout by themselves. A refresh that stops is finished by the
+# next ./kasasagi update.
+refresh() {
+  detect
+  [ -e "$MANIFEST" ] || die "KASASAGI OS isn't installed here (./kasasagi install first)"
+  local now was
+  now="$(git -C "$REPO" rev-parse HEAD)"
+  was="$(cat "$STATE/version" 2>/dev/null || echo "an older version")"
+  if [ "$(cat "$STATE/commit" 2>/dev/null)" = "$now" ]; then
+    printf "\n  Already current: %s.\n\n" "$(cat "$REPO/share/version")"
+    return 0
+  fi
+  local entrenched=0
+  grep -q $'^splash\t' "$MANIFEST" && entrenched=1
+  set -E
+  trap 'die "the update stopped (line $LINENO; see $LOG). Run ./kasasagi update again to finish it"' ERR
+
+  # packages a new version needs
+  read_deps
+  [ "$entrenched" = 0 ] || read_deps "$REPO/share/deps-entrench"
+  if [ "${#MISSING[@]}" -gt 0 ]; then
+    say REQUISITION "new: ${MISSING[*]}"
+    sudo -v || die "sudo was refused. Noted"
+    case "$DISTRO" in
+      fedora) pkgmgr 0 40 dnf install -y "${MISSING[@]}" || die "the packages never arrived (see $LOG)" ;;
+      arch) pkgmgr 0 40 pacman -S --needed --noconfirm "${MISSING[@]}" ||
+        die "the packages never arrived (see $LOG; a full 'sudo pacman -Syu' first usually clears it)" ;;
+    esac
+    for p in "${MISSING[@]}"; do installed "$p" && record pkg "$p"; done
+    echo
+  fi
+
+  # the icon themes unpacked from the checkout go (only the ones install put there, a dropped theme's too) and are
+  # unpacked again as this version ships them
+  say SUPPLIES "icons, themes and fonts"
+  local t d
+  while IFS=$'\t' read -r t d; do
+    [ "$t" = path ] || continue
+    case "$d" in "$DATA"/icons/Pixelitos-* | "$DATA"/icons/Colloid-Grey* | "$DATA"/icons/Papirus-Replika) ;; *) continue ;; esac
+    chmod -R u+w "$d" 2>/dev/null || true
+    rm -rf "$d"
+  done < "$MANIFEST"
+  "$REPO/share/assets.sh" 2>> "$LOG" | while read -r d; do listed path "$d" || record path "$d"; done
+
+  # links into the checkout whose target a new version dropped (a removed theme's folder)
+  while IFS=$'\t' read -r t d; do
+    [ "$t" = path ] && [ -L "$d" ] && [ ! -e "$d" ] || continue
+    case "$(readlink "$d")" in "$REPO"/*) rm -f "$d" ;; esac
+  done < "$MANIFEST"
+
+  # configs and commands a new version adds; one of the user's own already there is left alone
+  say CONFIGS "linked from $REPO"
+  mkdir -p "$BIN" "$CONF/systemd/user"
+  local c
+  for c in "${CONFIGS[@]}"; do
+    if [ ! -e "$CONF/$c" ] && [ ! -L "$CONF/$c" ]; then
+      ln -s "$REPO/home/.config/$c" "$CONF/$c"
+      listed path "$CONF/$c" || record path "$CONF/$c"
+    elif [ "$(readlink "$CONF/$c")" != "$REPO/home/.config/$c" ]; then
+      warn "$CONF/$c is your own, so this version's $c config isn't linked"
+    fi
+  done
+  for c in "${COMMANDS[@]}"; do
+    [ -e "$BIN/${c##*/}" ] || [ -L "$BIN/${c##*/}" ] && continue
+    ln -s "$REPO/$c" "$BIN/${c##*/}"
+    record path "$BIN/${c##*/}"
+  done
+  mkdir -p "$RICE"
+  cat "$REPO/share/color-schemes/Replika.colors" "$REPO/share/kde/kdeglobals" > "$RICE/kdeglobals"
+  systemctl --user daemon-reload 2>/dev/null || true
+
+  # --entrench: the login screen and boot splash as this version draws them
+  if [ "$entrenched" = 1 ]; then
+    say BOOT "login screen and boot splash"
+    sudo -v || die "sudo was refused. Noted"
+    if listed sysnew "$SDDM_THEME"; then
+      sudo -n rm -rf "$SDDM_THEME"
+      sudo -n cp -r "$REPO/share/sddm/replika" "$SDDM_THEME"
+    fi
+    if listed sysnew "$SPLASH_THEME"; then
+      local tmp
+      tmp="$(mktemp -d)"
+      if splash_build "$tmp"; then
+        splash_put "$tmp"
+        initramfs || warn "the boot image didn't rebuild (see $LOG): run 'sudo mkinitcpio -P' (Arch) or 'sudo dracut -f' (Fedora)"
+      else
+        warn "the new splash couldn't be built (see $LOG); the old one stays"
+      fi
+      rm -rf "$tmp"
+    fi
+  fi
+
+  stamp
+  trap - ERR
+  local new
+  new="$(cat "$REPO/share/version")"
+  if [ "$was" = "$new" ]; then printf "\n  %sUpdated.%s %s, resupplied\n" "$WHITE" "$OFF" "$new"
+  else printf "\n  %sUpdated.%s %s -> %s\n" "$WHITE" "$OFF" "$was" "$new"; fi
+  printf "  Log out and back in to pick it all up."
+  [ "$entrenched" = 0 ] || printf " The new boot splash shows from the next boot."
+  printf "\n\n"
+}
+
 # ---------------------------------------------------------------- packages
 packages() {
   detect
@@ -562,6 +707,7 @@ usage() {
   printf "\n %sKASASAGI OS%s field kit · %sDICHTUNG WERKE%s\n\n" "$RED" "$OFF" "$BLUE" "$OFF"
   printf "  ./kasasagi install      deploy: packages, themes, fonts, configs (yours go into storage)\n"
   printf "    --entrench            dig in deeper: the login screen and boot splash too (yours come back on recall)\n"
+  printf "  ./kasasagi update       resupply: the newest release pulled in and put in place\n"
   printf "  ./kasasagi uninstall    recall: all of it back out, your configs back in place\n"
   printf "  ./kasasagi packages     the requisition list and its suppliers (changes nothing)\n\n"
   printf "  Run it as your user. Every move is logged in ~/.local/state/kasasagi/manifest.\n\n"
@@ -572,6 +718,8 @@ case "${1:-}" in
     case "${2:-}" in "") ;; --entrench) ENTRENCH=1 ;; *) usage; exit 1 ;; esac
     install ;;
   packages) packages ;;
+  update) update ;;
+  _refresh) refresh ;;   # run by update, from the script it just pulled
   uninstall) uninstall ;;
   *) usage; exit 1 ;;
 esac
