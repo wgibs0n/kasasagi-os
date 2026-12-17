@@ -4,8 +4,10 @@ import Quickshell
 import Quickshell.Io
 
 // EINGRIFF (Super+Q, `qs ipc call eingriff toggle`): quick actions on the focused window (close, kill, mute, float,
-// fullscreen, stash), a technician's intervention panel. J / K or the number picks, Enter runs. Add one in `actions`
-// (`icon` is a Material Design glyph from the icon font, `danger` paints the row in the danger colour).
+// fullscreen, stash), a technician's intervention panel; covert titles it AUGMENTATIONS and draws the actions in Deus
+// Ex's angular HUD shapes (octagon, scan, the triangle, corner brackets). J / K or the number picks, Enter runs. Add one to
+// both lists, at the same place (`fire` goes by position): `icon` is a Material Design glyph from the icon font,
+// `danger` paints the row in the danger colour.
 Scope {
     id: root
     property bool open: false
@@ -16,13 +18,22 @@ Scope {
     property real progress: 0
     property int running: -1
 
-    readonly property var actions: [
+    readonly property var actions: Theme.covert ? augs : tools
+    readonly property var tools: [
         { name: "CLOSE", icon: 0xf05ad, note: "Close the window" },
         { name: "KILL PROCESS", icon: 0xf068c, danger: true, note: "Kill its process outright (SIGKILL)" },
         { name: "MUTE AUDIO", icon: 0xf0581, note: "Mute / unmute what it plays" },
         { name: "FLOAT", icon: 0xf0e59, note: "Float / tile it" },
         { name: "FULLSCREEN", icon: 0xf0293, note: "Fullscreen / back" },
         { name: "STASH", icon: 0xf0120, note: "Send it to the scratchpad" }
+    ]
+    readonly property var augs: [
+        { name: "CLOSE", icon: 0xf015d, note: "Close the window" },
+        { name: "KILL PROCESS", icon: 0xf14c8, danger: true, note: "Kill its process outright (SIGKILL)" },
+        { name: "MUTE AUDIO", icon: 0xf0a45, note: "Mute / unmute what it plays" },
+        { name: "FLOAT", icon: 0xf0563, note: "Float / tile it" },
+        { name: "FULLSCREEN", icon: 0xf019f, note: "Fullscreen / back" },
+        { name: "STASH", icon: 0xf06d1, note: "Send it to the scratchpad" }
     ]
 
     IpcHandler {
@@ -162,7 +173,7 @@ Scope {
                 spacing: 6
 
                 BarText {
-                    text: Theme.say("EINGRIFF", "INTERVENTION")
+                    text: Theme.covert ? "AUGMENTATIONS" : "EINGRIFF"
                     font.family: Theme.pixelFont
                     color: Theme.accent
                     font.letterSpacing: 2
@@ -230,7 +241,9 @@ Scope {
                             anchors.leftMargin: 8
                             anchors.rightMargin: 8
                             spacing: 10
+                            // a fixed column, so the names line up in covert's proportional face too
                             BarText {
+                                Layout.preferredWidth: 22
                                 text: String(row.index + 1).padStart(2, "0")
                                 color: row.chosen ? row.ink : Theme.muted
                             }
