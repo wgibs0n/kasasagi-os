@@ -4,7 +4,8 @@ import Quickshell
 import Quickshell.Io
 
 // EINGRIFF (Super+Q, `qs ipc call eingriff toggle`): quick actions on the focused window (close, kill, mute, float,
-// fullscreen, stash), a technician's intervention panel. J / K or the number picks, Enter runs. Add one in `actions`.
+// fullscreen, stash), a technician's intervention panel. J / K or the number picks, Enter runs. Add one in `actions`
+// (`icon` is a Material Design glyph from the icon font, `danger` paints the row in the danger colour).
 Scope {
     id: root
     property bool open: false
@@ -16,12 +17,12 @@ Scope {
     property int running: -1
 
     readonly property var actions: [
-        { name: Theme.say("SCHLIESSEN", "CLOSE"), note: Theme.say("Fenster schließen", "Close the window") },
-        { name: Theme.say("PROZESS BEENDEN", "KILL PROCESS"), note: Theme.say("Prozess sofort beenden (SIGKILL)", "Kill its process outright (SIGKILL)") },
-        { name: Theme.say("TON AUS", "MUTE AUDIO"), note: Theme.say("Ton stumm / an", "Mute / unmute what it plays") },
-        { name: Theme.say("LÖSEN", "FLOAT"), note: Theme.say("Frei schwebend / gekachelt", "Float / tile it") },
-        { name: Theme.say("VOLLBILD", "FULLSCREEN"), note: Theme.say("Vollbild / zurück", "Fullscreen / back") },
-        { name: Theme.say("ABLEGEN", "STASH"), note: Theme.say("Ins Ablagefach schieben (Scratchpad)", "Send it to the scratchpad") }
+        { name: "CLOSE", icon: 0xf05ad, note: "Close the window" },
+        { name: "KILL PROCESS", icon: 0xf068c, danger: true, note: "Kill its process outright (SIGKILL)" },
+        { name: "MUTE AUDIO", icon: 0xf0581, note: "Mute / unmute what it plays" },
+        { name: "FLOAT", icon: 0xf0e59, note: "Float / tile it" },
+        { name: "FULLSCREEN", icon: 0xf0293, note: "Fullscreen / back" },
+        { name: "STASH", icon: 0xf0120, note: "Send it to the scratchpad" }
     ]
 
     IpcHandler {
@@ -166,12 +167,41 @@ Scope {
                     color: Theme.accent
                     font.letterSpacing: 2
                 }
-                BarText {
+                // the target: crosshairs, the window's class in a solid block, its title, its PID
+                RowLayout {
                     Layout.fillWidth: true
-                    text: root.target ? Theme.say("ZIEL", "TARGET") + " · " + root.target.cls + (root.target.title ? " · " + root.target.title : "") : ""
-                    color: Theme.muted
-                    font.pixelSize: Theme.fontSize - 2
-                    elide: Text.ElideRight
+                    spacing: 8
+                    BarText {
+                        text: Theme.glyph(0xf01a3)
+                        font.family: Theme.iconFont
+                        font.pixelSize: Theme.fontSize + 3
+                        color: Theme.accent
+                    }
+                    Rectangle {
+                        implicitWidth: cls.implicitWidth + 10
+                        implicitHeight: cls.implicitHeight + 2
+                        color: Theme.accent
+                        BarText {
+                            id: cls
+                            anchors.centerIn: parent
+                            text: root.target ? root.target.cls : ""
+                            color: Theme.bg
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                    }
+                    BarText {
+                        Layout.fillWidth: true
+                        text: root.target ? root.target.title : ""
+                        color: Theme.muted
+                        font.pixelSize: Theme.fontSize - 2
+                        font.capitalization: Font.MixedCase
+                        elide: Text.ElideRight
+                    }
+                    BarText {
+                        text: root.target && root.target.pid ? "PID " + root.target.pid : ""
+                        color: Theme.muted
+                        font.pixelSize: Theme.fontSize - 2
+                    }
                 }
                 Rectangle {
                     Layout.fillWidth: true
@@ -187,10 +217,14 @@ Scope {
                         required property var modelData
                         required property int index
                         readonly property bool chosen: root.sel === index
+                        readonly property bool danger: !!modelData.danger
+                        // the row's ink: on the selection block, or its own (the danger rows in the danger colour)
+                        readonly property color ink: chosen ? (danger ? Theme.fg : Theme.pickInk) : danger ? Theme.bad : Theme.fg
                         Layout.fillWidth: true
-                        implicitHeight: 30
-                        // the chosen row lit like the launcher's: a solid selection block
-                        color: chosen ? Theme.pick : "transparent"
+                        implicitHeight: 32
+                        // the chosen row lit like the launcher's: a solid selection block, the danger colour's for a
+                        // destructive one
+                        color: chosen ? (danger ? Theme.danger : Theme.pick) : "transparent"
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 8
@@ -198,20 +232,36 @@ Scope {
                             spacing: 10
                             BarText {
                                 text: String(row.index + 1).padStart(2, "0")
-                                color: row.chosen ? Theme.pickInk : Theme.muted
+                                color: row.chosen ? row.ink : Theme.muted
+                            }
+                            BarText {
+                                Layout.preferredWidth: 22
+                                horizontalAlignment: Text.AlignHCenter
+                                text: Theme.glyph(row.modelData.icon)
+                                font.family: Theme.iconFont
+                                font.pixelSize: Theme.fontSize + 5
+                                color: row.ink
                             }
                             BarText {
                                 Layout.fillWidth: true
                                 text: row.modelData.name
-                                color: row.chosen ? Theme.pickInk : Theme.fg
+                                color: row.ink
+                            }
+                            // the chosen row's key
+                            BarText {
+                                visible: row.chosen && root.running < 0
+                                text: "ENTER"
+                                color: row.ink
+                                opacity: 0.7
+                                font.pixelSize: Theme.fontSize - 3
                             }
                         }
                         Rectangle {
                             visible: root.running === row.index
                             anchors.bottom: parent.bottom
-                            height: 2
+                            height: 3
                             width: parent.width * root.progress
-                            color: Theme.accent
+                            color: row.chosen ? row.ink : Theme.accent
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -223,10 +273,17 @@ Scope {
                 BarText {
                     Layout.fillWidth: true
                     Layout.topMargin: 2
-                    text: root.running >= 0 ? Theme.say("AUSFÜHRUNG…", "EXECUTING…") : root.actions[root.sel].note
+                    text: root.running >= 0 ? "EXECUTING…" : root.actions[root.sel].note
                     color: Theme.muted
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.fontSize - 2
+                }
+                BarText {
+                    Layout.fillWidth: true
+                    text: "J / K SELECT · 1-" + root.actions.length + " RUN · ESC CLOSE"
+                    color: Theme.muted
+                    opacity: 0.7
+                    font.pixelSize: Theme.fontSize - 3
                 }
             }
         }
