@@ -1,12 +1,13 @@
 import QtQuick
 
-// A hard drop shadow printed as a checkerboard in the mode's accent, offset down-right of its parent; Replika and
-// bartmoss, not covert. Only the strips that show past the window are drawn, so it works under see-through frames.
+// A hard drop shadow printed in the cyberspace.online hatch (shaders/hatch.frag), offset down-right of its parent; Replika,
+// not covert. Only the strips that show past the window are drawn, so it works under see-through frames.
+// Drawn on the GPU (shaders/hatch.frag), not a Canvas: resizing costs nothing, so a panel can unfold without
+// the main thread repainting the pattern every frame.
 //   HatchShadow {}   (a child of the window's container; it follows its fade and scale)
-Canvas {
+Item {
     id: hs
     property int offset: 14
-    property int dot: 2
     property color color: Theme.accent
     // the gaps between the checks, solid so nothing behind shows through
     property color ground: Theme.bg
@@ -16,25 +17,29 @@ Canvas {
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
     z: -1
-    renderStrategy: Canvas.Cooperative
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
-    onColorChanged: requestPaint()
-    onGroundChanged: requestPaint()
-    onVisibleChanged: if (visible) requestPaint()
-    onPaint: {
-        const g = getContext("2d");
-        g.reset();
-        g.fillStyle = hs.ground;
-        g.fillRect(width - offset, 0, offset, height);
-        g.fillRect(0, height - offset, width - offset, offset);
-        g.fillStyle = hs.color;
-        const cols = Math.ceil(width / dot), rows = Math.ceil(height / dot);
-        // cells under the window itself stay empty
-        const inX = Math.floor((width - offset) / dot), inY = Math.floor((height - offset) / dot);
-        for (let r = 0; r < rows; r++)
-            for (let c = (r < inY ? inX : 0); c < cols; c++)
-                if ((r + c) % 2 === 0)
-                    g.fillRect(c * dot, r * dot, dot, dot);
+
+    // where the window above stops covering the shadow (the pattern is anchored to the window's pixels, not here)
+    readonly property real inX: Math.max(0, width - offset)
+    readonly property real inY: Math.max(0, height - offset)
+
+    // the hatch tile (shaders/hatch.frag) is laid in the window's real pixels, the same on every monitor
+    component Strip: ShaderEffect {
+        readonly property color color: hs.color
+        readonly property color ground: hs.ground
+        fragmentShader: Qt.resolvedUrl("shaders/hatch.frag.qsb")
+    }
+    // right of the window, down to its bottom edge
+    Strip {
+        x: hs.inX
+        y: 0
+        width: Math.max(0, hs.width - hs.inX)
+        height: Math.max(0, hs.inY)
+    }
+    // below the window, the full width
+    Strip {
+        x: 0
+        y: hs.inY
+        width: hs.width
+        height: Math.max(0, hs.height - hs.inY)
     }
 }

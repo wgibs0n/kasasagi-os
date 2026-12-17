@@ -10,8 +10,7 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under
 ## Maps
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the
-[Open Database Licence](https://opendatacommons.org/licenses/odbl/). Used for Bartmoss's city maps (`netmap/`) and
-the covert Prague wallpaper.
+[Open Database Licence](https://opendatacommons.org/licenses/odbl/). Used for the covert Prague wallpaper.
 
 ## Snow cover
 
@@ -41,3 +40,10 @@ elevation datasets. Their providers ask for this credit, from
 ## Lyrics
 
 Synced lyrics come from [LRCLIB](https://lrclib.net/), on request into your own music library. None are shipped here.
+
+## Fonts
+
+IBM Plex Mono and IBM Plex Sans Condensed, © 2017 IBM Corp., under the SIL Open Font License 1.1, used from the system
+`ibm-plex` package (not bundled).
+Orbitron (The Orbitron Project Authors) and Rubik Mono One (The Rubik Project Authors) are under the same licence, texts
+beside the fonts in `home/.config/quickshell/fonts/`.

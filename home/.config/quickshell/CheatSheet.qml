@@ -52,17 +52,15 @@ Scope {
         "TAB": { s: ["SWITCH", "Window switcher: the site plan (H J K L, Enter, / filter, X, M, ' marks)"], ss: ["PREV", "Flip to the previous window"] },
         "-": { s: ["VOL −", "Volume down"], ss: ["BRT −", "Brightness down"] },
         "+": { s: ["VOL +", "Volume up (to 150%)"], ss: ["BRT +", "Brightness up"] },
-        "Q": { s: ["HACKS", "Quickhacks on the focused window (bartmoss only)"], ss: ["CLOSE", "Close the window"] },
+        "Q": { s: ["EINGRIFF", "Quick actions on the focused window: close, kill, mute, float, fullscreen, stash"], ss: ["CLOSE", "Close the window"] },
         "E": { s: ["SPLIT", "Toggle the split direction"], ss: ["POWER", "Power menu (hold Enter to run)"] },
         "R": { s: ["RESIZE", "Resize mode: H J K L or arrows, Enter / Esc to leave"], ss: ["REC", "Start / stop a screen recording"] },
         "I": { s: ["MONITOR", "Monitoring: the instrument rack"] },
-        "S": { s: ["TAB →", "Next tab in the group"], ss: ["SHOT", "Screenshot an area (copied and saved)"],
-            sc: ["LOGO", "The layer's logo on a plain ground, on / off: Replika's Penrose, bartmoss's Ono-Sendai"] },
+        "S": { s: ["TAB →", "Next tab in the group"], ss: ["SHOT", "Screenshot an area (copied and saved)"] },
         "D": { s: ["LAUNCH", "App launcher"],
             ss: ["DISPLAYS", "Display organizer: H J K L pick a monitor, Enter lifts it (H J K L a cell of 320 px, Shift 10 px, R rotate, M / N resolution, + / - scale, Enter puts it down); A applies, Enter keeps"] },
         "F": { s: ["FULL", "Fullscreen"] },
-        "H": { s: ["FOCUS ←", "Focus the window to the left"], ss: ["MOVE ←", "Move the window left"],
-            sc: ["BARE", "The desktop's title block and OS stamp away / back (they switch off like an old tube)"] },
+        "H": { s: ["FOCUS ←", "Focus the window to the left"], ss: ["MOVE ←", "Move the window left"] },
         "J": { s: ["FOCUS ↓", "Focus the window below"], ss: ["MOVE ↓", "Move the window down"] },
         "K": { s: ["FOCUS ↑", "Focus the window above"], ss: ["MOVE ↑", "Move the window up"] },
         "ENTER": { s: ["TERM", "Terminal (kitty)"] },
@@ -388,12 +386,28 @@ Scope {
         border.color: hover.hovered && label !== "" ? Theme.select : shown ? root.layerInk : Theme.dim
         opacity: label === "" ? 0 : 1
 
+        // Replika prints the keys that have one with their keyboard legend (KeyGlyph), the rest with their name
+        readonly property string legend: Theme.icons ? "" : ({
+            "TAB": "tab", "CAPS": "caps", "ENTER": "return", "SHIFT": "shift",
+            "←": "left", "↑": "up", "↓": "down", "→": "right"
+        })[label] ?? ""
+        readonly property color ink: key.held ? Theme.bg : key.shown ? Theme.fg : Theme.muted
         BarText {
+            visible: !key.legend
             x: 5
             y: 3
             text: key.label
-            color: key.held ? Theme.bg : key.shown ? Theme.fg : Theme.muted
+            color: key.ink
             font.pixelSize: Theme.fontSize - (key.label.length > 2 ? 4 : 2)
+        }
+        KeyGlyph {
+            visible: !!key.legend
+            x: 5
+            y: 5
+            glyph: key.legend
+            size: 13
+            weight: 1.7
+            color: key.ink
         }
         BarText {
             visible: !!key.shown

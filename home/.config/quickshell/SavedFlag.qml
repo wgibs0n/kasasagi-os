@@ -13,7 +13,7 @@ Scope {
 
     FileView {
         id: store
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/" + flag.name
+        path: UserDirs.stateDir + "/" + flag.name
         blockLoading: true
         printErrors: false
     }

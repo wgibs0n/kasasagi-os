@@ -93,11 +93,15 @@ Singleton {
     property bool showCover: false
     property string cover: ""
     property real songPos: 0
+    // open radio panels (MediaPanel): the clock only ticks while one is looking, and catches up on open
+    property int viewers: 0
+    onViewersChanged: if (viewers > 0 && lyricsT0 > 0)
+        songPos = Date.now() / 1000 - lyricsT0
     Timer {
         interval: 50
         repeat: true
         // the tape's clock too; held while paused
-        running: (root.showLyrics && root.on || root.tape !== null && !root.tape.paused) && root.lyricsT0 > 0
+        running: root.viewers > 0 && (root.showLyrics && root.on || root.tape !== null && !root.tape.paused) && root.lyricsT0 > 0
         onTriggered: root.songPos = Date.now() / 1000 - root.lyricsT0
     }
     // the night haunt clip is playing (see below)
@@ -291,11 +295,11 @@ Singleton {
         onTriggered: root.flash = ""
     }
 
-    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min; once a night.
+    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min, Replika; once a night.
     // `qs ipc call haunt trigger` forces it.
     property int hour: new Date().getHours()
     readonly property bool emptyFocus: Object.values(Compositor.workspaces).some(w => w.focused && w.windows === 0)
-    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && !Theme.ice && Theme.glitch
+    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Theme.glitch
     // <music folder>/signal/.haunt/haunt.*; none, no haunt
     property string hauntedOn: ""
 
@@ -335,37 +339,6 @@ Singleton {
         target: "haunt"
         function trigger(): void {
             root.haunt();
-        }
-    }
-
-    // bartmoss easter egg: Johnny takes over the title for 45 s (WindowTitle). `qs ipc call rebel trigger`.
-    property bool rebel: false
-    property string rebelOn: ""
-    // "The Rebel Path" on air in bartmoss, between midnight and 4: once a night
-    readonly property bool rebelTrack: Theme.ice && on && hour < 4 && /rebel path/i.test(title)
-    onRebelTrackChanged: {
-        const today = Qt.formatDate(new Date(), "yyyy-MM-dd");
-        if (rebelTrack && rebelOn !== today) {
-            rebelOn = today;
-            startRebel();
-        } else if (!rebelTrack) {
-            rebel = false;
-        }
-    }
-    function startRebel() {
-        rebel = true;
-        rebelHold.restart();
-        Sound.play("blackice");
-    }
-    Timer {
-        id: rebelHold
-        interval: 45000
-        onTriggered: root.rebel = false
-    }
-    IpcHandler {
-        target: "rebel"
-        function trigger(): void {
-            root.startRebel();
         }
     }
 

@@ -1,6 +1,6 @@
 -- Loaded by hyprland.lua from ~/.config/kasasagi/session.lua (the installer links it there). The session's own KDE,
 -- Kvantum and GTK settings live in ~/.config/kasasagi, read after the user's ~/.config, so a desktop of theirs alongside
--- keeps its look; covert.sh and blackice.sh switch modes there. Returns the variables it set, for the activation
+-- keeps its look; covert.sh switches modes there. Returns the variables it set, for the activation
 -- environment (D-Bus activated apps and portals see them too).
 local rice = os.getenv("HOME") .. "/.config/kasasagi"
 local dirs = os.getenv("XDG_CONFIG_DIRS") or "/etc/xdg"

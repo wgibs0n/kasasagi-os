@@ -22,7 +22,7 @@ COMMANDS=(bin/grimblast bin/snow bin/place home/.local/bin/qs-restart)
 # made while the desktop runs; removed on uninstall unless they were there before
 RUNTIME=("${XDG_STATE_HOME:-$HOME/.local/state}/quickshell" "${XDG_STATE_HOME:-$HOME/.local/state}/hypr"
   "${XDG_CACHE_HOME:-$HOME/.cache}/quickshell" "${XDG_CACHE_HOME:-$HOME/.cache}/kasasagi"
-  "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf" "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-blackice.conf"
+  "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf"
   "${XDG_CACHE_HOME:-$HOME/.cache}/kdeglobals-replika" "${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig")
 # parent folders, outermost first: the ones made here go again on uninstall if nothing else moved in
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -85,7 +85,7 @@ o8ob'     .P  8 `Yooo.    .P  8 `Yooo.    .P  8 8      8   8    8 `Yooo.
 BANNER
   printf "%s%s%72s%s\n\n" "$OFF" "$BLUE" "MADE BY DICHTUNG WERKE" "$OFF"
   printf " %sThe KASASAGI OS Installation Program%s\n" "$WHITE" "$OFF"
-  printf " Version %s  %s%sSTATESIDE%s%s\n\n" "${version:-?}" "$RED" "$LQ" "$RQ" "$OFF"
+  printf " Version %s  %s%sRHUBARB%s%s\n\n" "${version:-?}" "$RED" "$LQ" "$RQ" "$OFF"
 }
 
 # progress <percent> <label>: one line, redrawn in place

@@ -10,8 +10,9 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    readonly property var nodes: Pipewire.nodes.values
-    readonly property bool sharing: nodes.some(n => n.isStream && n.properties?.["media.class"] === "Stream/Output/Video")
-    readonly property bool portal: nodes.some(n => String(n.name ?? "").startsWith("xdpw-stream")
-        || Object.values(n.properties ?? {}).some(v => String(v).startsWith("xdpw-stream")))
+    // nodes can be briefly missing at startup, before PipeWire is bound
+    readonly property var nodes: Pipewire.nodes?.values ?? []
+    readonly property bool sharing: !!nodes.some(n => n?.isStream && n.properties?.["media.class"] === "Stream/Output/Video")
+    readonly property bool portal: !!nodes.some(n => String(n?.name ?? "").startsWith("xdpw-stream")
+        || Object.values(n?.properties ?? {}).some(v => String(v).startsWith("xdpw-stream")))
 }

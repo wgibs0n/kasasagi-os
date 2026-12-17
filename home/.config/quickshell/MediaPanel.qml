@@ -12,6 +12,8 @@ import Quickshell.Wayland
 // C box view, T tape; on the tape A sort, / search, Backspace back.
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
 
@@ -34,11 +36,16 @@ Item {
         else if (cursor >= Radio.presets.length)
             cursor = 0;
     }
-    onOpenChanged: if (open && onSignal) {
-        syncCursor();
-        if (Radio.tapeView)
-            openTape();
+    onOpenChanged: {
+        Radio.viewers += open ? 1 : -1;
+        if (open && onSignal) {
+            syncCursor();
+            if (Radio.tapeView)
+                openTape();
+        }
     }
+    Component.onDestruction: if (open)
+        Radio.viewers--
 
     // tape lists: by artist (artist > albums > tracks) or by album; positions kept by name for Backspace
     property string tapeSort: "artist"
@@ -215,19 +222,20 @@ Item {
 
     // MPRIS doesn't push position: poll while visible
     Timer {
-        running: root.open && (root.player?.isPlaying ?? false)
+        running: root.open && (root.player?.isPlaying ?? false) && (root.player?.positionSupported ?? false)
         interval: 500
         repeat: true
-        onTriggered: root.player?.positionChanged()
+        // a player whose bus name has gone (a closed browser tab) is skipped until the list drops it
+        onTriggered: if (Mpris.players.values.includes(root.player)) root.player.positionChanged()
     }
 
     DropPanel {
         title: "Signal"
         // covert: what's tuned after the title
-        subtitle: !root.onSignal ? "" : Radio.tapeView || !Radio.on && Radio.tape ? "Tape · " + (Radio.tape ? Radio.tape.album : "no tape") : (Radio.on && Radio.stations[Radio.current] ? (Radio.stations[Radio.current].freq ? Radio.stations[Radio.current].freq.toFixed(3) + " " : "") + Radio.stations[Radio.current].name : Theme.ice ? "NO CARRIER" : "OFF AIR")
+        subtitle: !root.onSignal ? "" : Radio.tapeView || !Radio.on && Radio.tape ? "Tape · " + (Radio.tape ? Radio.tape.album : "no tape") : (Radio.on && Radio.stations[Radio.current] ? (Radio.stations[Radio.current].freq ? Radio.stations[Radio.current].freq.toFixed(3) + " " : "") + Radio.stations[Radio.current].name : "OFF AIR")
         rule: root.onSignal
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         panelWidth: 660
         panelHeight: content.implicitHeight + 28
         onCloseRequested: root.open = false
@@ -579,7 +587,7 @@ Item {
                                     levels: sigScope.amp
                                 }
                                 readonly property bool coverUp: Radio.showCover && !infolink
-                                // Replika, bartmoss: off air with no tape, the box is an empty module slot
+                                // Replika: off air with no tape, the box is an empty module slot
                                 readonly property bool slotEmpty: !Theme.icons && !Radio.on && !Radio.tape
                                 // cover art dithered in blocks (shaders/dither.frag), like Signalis's pictures
                                 Image {
@@ -692,7 +700,7 @@ Item {
                                 BarText {
                                     visible: parent.coverUp && coverArt.status !== Image.Ready && !emptySlot.visible
                                     anchors.centerIn: parent
-                                    text: Radio.tapeView ? (Radio.tape ? "NO COVER" : Theme.ice ? "SLOT EMPTY" : "NO TAPE") : Radio.on ? "NO COVER" : Theme.ice ? "NO CARRIER" : "OFF AIR"
+                                    text: Radio.tapeView ? (Radio.tape ? "NO COVER" : "NO TAPE") : Radio.on ? "NO COVER" : "OFF AIR"
                                     color: Theme.border
                                     font.letterSpacing: 2
                                 }
@@ -715,6 +723,7 @@ Item {
                                     levels: sigScope.amp
                                 }
                                 LyricsFeed {
+                                    active: root.open
                                     visible: Radio.showLyrics && !parent.infolink && !emptySlot.visible
                                     anchors.fill: parent
                                     anchors.margins: 8
@@ -796,7 +805,7 @@ Item {
                                         BarText {
                                             id: slotWord
                                             anchors.centerIn: parent
-                                            text: Radio.tapeView ? (Theme.ice ? "SLOT EMPTY" : "NO TAPE") : Theme.ice ? "NO CARRIER" : "OFF AIR"
+                                            text: Radio.tapeView ? "NO TAPE" : "OFF AIR"
                                             color: Theme.bg
                                             font.letterSpacing: 2
                                         }
@@ -829,8 +838,8 @@ Item {
                             Repeater {
                                 model: [
                                     // lit while SIGNAL makes sound, radio or tape; with a tape in (radio off) it pauses / plays the tape
-                                    { label: Theme.say("EIN", "ON", "ON"), on: Radio.playing, act: () => Radio.tape && !Radio.on ? Radio.tapePause() : Radio.power() },
-                                    { label: Theme.say("STUMM", "MUTE", "MUTE"), on: Radio.muted, act: () => Radio.toggleMute() },
+                                    { label: Theme.say("EIN", "ON"), on: Radio.playing, act: () => Radio.tape && !Radio.on ? Radio.tapePause() : Radio.power() },
+                                    { label: Theme.say("STUMM", "MUTE"), on: Radio.muted, act: () => Radio.toggleMute() },
                                     { label: "YM", on: Radio.band === "ym", act: () => { if (Radio.band !== "ym") Radio.nextBand(); } },
                                     { label: "ZM", on: Radio.band === "zm", act: () => { if (Radio.band !== "zm") Radio.nextBand(); } },
                                     // no tag for the tape's sort: the list shows it
@@ -870,7 +879,7 @@ Item {
 
                             BarText {
                                 Layout.preferredWidth: 48
-                                text: Theme.say("PEGEL", "LEVEL", "GAIN")
+                                text: Theme.say("PEGEL", "LEVEL")
                                 color: Theme.muted
                                 font.letterSpacing: 1
                             }
@@ -1008,34 +1017,50 @@ Item {
                                 color: Theme.border
                                 font.pixelSize: Theme.fontSize - 3
                             }
-                            // the tape machine, one Canvas: reels turning while it plays (album and artist on the labels), tape path,
-                            // nameplate, counter (mm:ss into the track), track place, PLAY / PAUSE lamps
+                            // the tape machine: two reels (TapeReel.qml, album and artist on the labels) drawn once and turned on
+                            // the GPU while it plays, under one Canvas for the tape path, nameplate, counter (mm:ss into the
+                            // track), track place and PLAY / PAUSE lamps, repainted only when those change (the counter: once a
+                            // second)
                             Item {
                                 id: deck
                                 visible: Radio.tapeView
                                 anchors.fill: parent
+                                readonly property bool live: !!Radio.tape
+                                readonly property real reelR: Math.min(height * 0.43, 40)
+                                readonly property real reelY: height / 2 - 2
+                                // a turn every 5 s (1.25 rad/s), held while paused
                                 property real turn: 0
-                                Timer {
-                                    interval: 40
-                                    repeat: true
-                                    running: deck.visible && root.open && !!Radio.tape && !Radio.tape.paused
-                                    onTriggered: {
-                                        deck.turn = (deck.turn + 0.05) % (Math.PI * 2);
-                                        machine.requestPaint();
+                                NumberAnimation on turn {
+                                    from: 0
+                                    to: 360
+                                    duration: 5027
+                                    loops: Animation.Infinite
+                                    running: deck.visible && root.open && deck.live
+                                    paused: running && Radio.tape.paused
+                                }
+                                Repeater {
+                                    model: 2
+                                    TapeReel {
+                                        required property int index
+                                        side: index
+                                        r: deck.reelR
+                                        x: (index ? deck.width - deck.reelR - 4 : deck.reelR + 4) - width / 2
+                                        y: deck.reelY - height / 2
+                                        rotation: deck.turn
+                                        words: Radio.tape ? ((index ? Radio.tape.artist : Radio.tape.album) + "  ·  ").toUpperCase() : ""
+                                        covert: Theme.icons
+                                        ink: deck.live ? (Theme.icons ? Theme.soft : Theme.signalInk) : Theme.border
+                                        fg: deck.live ? Theme.fg : Theme.border
+                                        fontFamily: Theme.font
                                     }
-                                }
-                                Connections {
-                                    target: Radio
-                                    function onTapeChanged() { machine.requestPaint(); }
-                                }
-                                // repaint in the new mode's ink
-                                Connections {
-                                    target: Theme
-                                    function onIconsChanged() { machine.requestPaint(); }
                                 }
                                 Canvas {
                                     id: machine
                                     anchors.fill: parent
+                                    readonly property int sec: deck.live ? Math.max(0, Math.floor(Radio.songPos)) : 0
+                                    readonly property string look: [deck.live, Radio.tape?.at, Radio.tape?.count, Radio.tape?.paused, Theme.icons, width, height].join("|")
+                                    onSecChanged: requestPaint()
+                                    onLookChanged: requestPaint()
                                     onPaint: {
                                         const ctx = getContext("2d");
                                         ctx.reset();
@@ -1055,66 +1080,8 @@ Item {
                                         ctx.strokeStyle = ink;
                                         ctx.fillStyle = ink;
 
-                                        const R = Math.min(h * 0.43, 40), cy = h / 2 - 2;
+                                        const R = deck.reelR, cy = deck.reelY;
                                         const reels = [R + 4, w - R - 4];
-                                        for (const [k, x] of reels.entries()) {
-                                            const turn = deck.turn * (k ? 1 : 1) + k * 0.7;
-                                            circle(x, cy, R);
-                                            ctx.globalAlpha = covert ? 0.04 : 0.07;
-                                            ctx.fill();
-                                            ctx.globalAlpha = 1;
-                                            ctx.stroke();
-                                            circle(x, cy, R * 0.62);
-                                            ctx.globalAlpha = covert ? 0.14 : 0.28;
-                                            ctx.fill();
-                                            ctx.globalAlpha = 1;
-                                            ctx.stroke();
-                                            for (let i = 0; i < 3; i++) {
-                                                const t0 = turn + i * Math.PI * 2 / 3, t1 = t0 + Math.PI * 0.42;
-                                                ctx.beginPath();
-                                                ctx.arc(x, cy, R * 0.9, t0, t1);
-                                                ctx.arc(x, cy, R * 0.7, t1, t0, true);
-                                                ctx.closePath();
-                                                ctx.stroke();
-                                            }
-                                            circle(x, cy, R * 0.5);
-                                            ctx.globalAlpha = 0.5;
-                                            ctx.fillStyle = String(Theme.bg);
-                                            ctx.fill();
-                                            ctx.globalAlpha = 1;
-                                            ctx.stroke();
-                                            if (Radio.tape) {
-                                                const words = ((k ? Radio.tape.artist : Radio.tape.album) + "  ·  ").toUpperCase();
-                                                ctx.font = "bold " + font(7);
-                                                ctx.fillStyle = String(Theme.fg);
-                                                ctx.textAlign = "center";
-                                                const rad = R * 0.37, step = 5.4 / rad;
-                                                const n = Math.min(words.length, Math.floor(Math.PI * 2 / step));
-                                                for (let c = 0; c < n; c++) {
-                                                    const t = turn - Math.PI / 2 + c * step;
-                                                    ctx.save();
-                                                    ctx.translate(x + Math.cos(t) * rad, cy + Math.sin(t) * rad);
-                                                    ctx.rotate(t + Math.PI / 2);
-                                                    ctx.fillText(words[c], 0, 2.5);
-                                                    ctx.restore();
-                                                }
-                                            }
-                                            ctx.strokeStyle = fg;
-                                            circle(x, cy, R * 0.2);
-                                            ctx.stroke();
-                                            for (let i = 0; i < 3; i++) {
-                                                const t = turn + i * Math.PI * 2 / 3 + Math.PI / 3;
-                                                ctx.beginPath();
-                                                ctx.moveTo(x + Math.cos(t) * R * 0.08, cy + Math.sin(t) * R * 0.08);
-                                                ctx.lineTo(x + Math.cos(t) * R * 0.2, cy + Math.sin(t) * R * 0.2);
-                                                ctx.stroke();
-                                            }
-                                            circle(x, cy, 1.6);
-                                            ctx.fillStyle = fg;
-                                            ctx.fill();
-                                            ctx.strokeStyle = ink;
-                                            ctx.fillStyle = ink;
-                                        }
 
                                         const ty = h - 4, gx = reels[0] + R * 0.55, cx2 = reels[1] - R * 0.55;
                                         for (const x of [gx, cx2]) {
@@ -1136,7 +1103,7 @@ Item {
                                         ctx.fillStyle = String(covert ? Theme.selectFg : Theme.bg);
                                         ctx.font = "bold " + font(14);
                                         ctx.fillText("TAPE DECK", fcx, 18.5);
-                                        const pos = live ? Math.max(0, Math.floor(Radio.songPos)) : 0;
+                                        const pos = machine.sec;
                                         const digits = String(Math.min(99, Math.floor(pos / 60))).padStart(2, "0") + String(pos % 60).padStart(2, "0");
                                         const dw = 21, dh = 33, dx = fcx - (4 * dw + 4) / 2, dy = 31;
                                         ctx.strokeStyle = ink;
@@ -1213,7 +1180,7 @@ Item {
                                 // the haunt: noise for as long as it plays
                                 Timer {
                                     interval: 45
-                                    running: Radio.haunted
+                                    running: Radio.haunted && root.open
                                     repeat: true
                                     onTriggered: {
                                         dial.render();
@@ -1309,7 +1276,7 @@ Item {
                                     // the cursor row lit, the rest fading with distance: readable at a glance, you never lose your place
                                     opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
                                     // cursor row: selection colour; covert: gold cell, the tuned one marked mint
-                                    color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.select : Theme.dim
+                                    color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
                                     border.width: Theme.icons && !atCursor ? 1 : 0
                                     border.color: Theme.frame
                                     Rectangle {
@@ -1327,7 +1294,7 @@ Item {
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.tuned ? Theme.tuned : st.atCursor ? (Theme.ice ? Theme.selectFg : Theme.bg) : Theme.fg
+                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.atCursor ? (st.tuned ? Theme.pickTuned : Theme.pickInk) : st.tuned ? Theme.tuned : Theme.fg
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }
@@ -1353,7 +1320,7 @@ Item {
                             // dial height minus what the deck's receiver adds (112 vs 92), so the panel keeps its size
                             Layout.preferredHeight: stationDial.implicitHeight - 20
                             spacing: 3
-                            // the search line: Replika / bartmoss a prompt slab with a counter; covert one quiet line
+                            // the search line: Replika a prompt slab with a counter; covert one quiet line
                             Item {
                                 id: searchLine
                                 visible: Theme.icons && (root.tapeSearching || root.tapeQuery.length > 0)
@@ -1481,7 +1448,7 @@ Item {
                                     anchors.right: parent.right
                                     anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + Theme.say(" TREFFER", " HITS", " MATCHES")
+                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + Theme.say(" TREFFER", " HITS")
                                     color: root.tapeRows.length ? (root.tapeSearching ? Theme.fg : Theme.muted) : Theme.danger
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
@@ -1504,7 +1471,7 @@ Item {
                                     text: Radio.albums.length ? "" : "NO ALBUMS"
                                     color: Theme.border
                                 }
-                                // Replika, bartmoss: no hits types out an error log (after a beat, so it doesn't stutter mid-typing)
+                                // Replika: no hits types out an error log (after a beat, so it doesn't stutter mid-typing)
                                 Item {
                                     id: emptyLog
                                     visible: !Theme.icons && !root.tapeRows.length && root.tapeQuery.length > 0
@@ -1514,12 +1481,7 @@ Item {
                                     readonly property string q: "\u201C" + root.tapeQuery.toUpperCase() + "\u201D"
                                     readonly property int reels: Radio.albums.length
                                     // [label, text, tone]: 0 plain, 1 error, 2 the deck speaking
-                                    readonly property var lines: Theme.ice ? [
-                                        ["PING", q, 0],
-                                        ["SWEEP", reels + " REELS ........ COLD", 0],
-                                        ["NULL", "NOTHING ANSWERS", 1],
-                                        ["", "THE ARCHIVE HAS NOTHING FOR YOU", 2]
-                                    ] : [
+                                    readonly property var lines: [
                                         ["ANFRAGE", q, 0],
                                         ["ARCHIV", reels + " BÄNDER ...... GEPRÜFT", 0],
                                         ["FEHLER", "DATEI NICHT GEFUNDEN", 1],
@@ -1597,7 +1559,7 @@ Item {
                                                     height: 13
                                                     color: Theme.accent
                                                     SequentialAnimation on opacity {
-                                                        running: emptyLog.typed >= emptyLog.total
+                                                        running: emptyLog.typed >= emptyLog.total && root.open
                                                         loops: Animation.Infinite
                                                         onRunningChanged: if (!running) parent.opacity = 1
                                                         PropertyAction { value: 1 }
@@ -1618,7 +1580,7 @@ Item {
                                         required property int index
                                         readonly property int rel: index - root.tapeCursor
                                         readonly property bool atCursor: rel === 0
-                                        // Replika, bartmoss: each key scrambles the row ~120 ms
+                                        // Replika: each key scrambles the row ~120 ms
                                         property int scramble: 0
                                         readonly property string shownLabel: {
                                             if (!scramble)
@@ -1664,7 +1626,7 @@ Item {
                                             NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                         }
                                         opacity: (1 - Math.min(1, Math.abs(rel) / 4) * 0.7) * enter
-                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.select : Theme.dim
+                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
                                         border.width: Theme.icons && !atCursor ? 1 : 0
                                         border.color: Theme.frame
                                         Rectangle {
@@ -1696,11 +1658,11 @@ Item {
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
                                             font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
-                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.modelData.on ? Theme.tuned : tr.atCursor ? (Theme.ice ? Theme.selectFg : Theme.bg) : Theme.fg
+                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.atCursor ? (tr.modelData.on ? Theme.pickTuned : Theme.pickInk) : tr.modelData.on ? Theme.tuned : Theme.fg
                                             elide: Text.ElideRight
                                             width: Math.min(implicitWidth, parent.width - 24)
                                         }
-                                        // Replika, bartmoss: the match inverted
+                                        // Replika: the match inverted
                                         Item {
                                             id: matchMark
                                             readonly property int at: !Theme.icons && root.tapeLevel === 0 && root.tapeQuery.length
@@ -1723,14 +1685,14 @@ Item {
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: tr.atCursor ? Theme.bg : Theme.accent
+                                                color: tr.atCursor ? Theme.pickInk : Theme.accent
                                             }
                                             BarText {
                                                 x: rowLabel.x - matchMark.x
                                                 y: rowLabel.y - matchMark.y
                                                 text: rowLabel.text
                                                 font: rowLabel.font
-                                                color: tr.atCursor ? Theme.select : Theme.bg
+                                                color: tr.atCursor ? Theme.pick : Theme.bg
                                             }
                                         }
                                         MouseArea {
@@ -1769,7 +1731,7 @@ Item {
                                     color: (Radio.tapeView ? Radio.tape && !Radio.tape.paused : radioBox.cur) && !Radio.muted ? Theme.live : Theme.border
                                 }
                                 Text {
-                                    text: Radio.muted ? "MUTED" : Radio.tapeView ? (!Radio.tape ? (Theme.ice ? "SLOT EMPTY" : "NO TAPE") : Radio.tape.paused ? "PAUSED" : "NOW PLAYING") : radioBox.cur ? "NOW PLAYING" : Theme.ice ? "NO CARRIER" : "OFF AIR"
+                                    text: Radio.muted ? "MUTED" : Radio.tapeView ? (!Radio.tape ? "NO TAPE" : Radio.tape.paused ? "PAUSED" : "NOW PLAYING") : radioBox.cur ? "NOW PLAYING" : "OFF AIR"
                                     color: Theme.muted
                                     font.family: Theme.font
                                     font.pixelSize: 10
@@ -1803,7 +1765,7 @@ Item {
                                 readonly property string speaking: Radio.hostSpeaking && radioBox.cur?.host && !Theme.icons ? "HOST SPEAKING - " + radioBox.cur.host : ""
                                 readonly property string lq: Theme.icons ? "" : "「"
                                 readonly property string rq: Theme.icons ? "" : "」"
-                                readonly property string msg: Radio.tapeView ? lq + (Radio.tape ? Radio.nowPlaying || Radio.tape.album + " — " + Radio.tape.artist : (Theme.icons ? "No tape in the deck" : Theme.ice ? "NO SHARD IN THE SLOT" : "NO TAPE IN THE DECK")) + rq
+                                readonly property string msg: Radio.tapeView ? lq + (Radio.tape ? Radio.nowPlaying || Radio.tape.album + " — " + Radio.tape.artist : (Theme.icons ? "No tape in the deck" : "NO TAPE IN THE DECK")) + rq
                                     : radioBox.cur ? lq + (Radio.haunted ? (Radio.feed || Radio.noise) : speaking || Radio.flash || Radio.nowPlaying || radioBox.cur.tagline) + rq : lq + (Theme.icons ? "No data feed" : "NO DATA FEED") + rq
                                 // the haunt's line (the word or digit group being spoken, glitching) is typed in place, so it never scrolls
                                 readonly property bool scrolls: !Radio.haunted && feedText.implicitWidth > width
@@ -1826,7 +1788,7 @@ Item {
                                     font.capitalization: feedText.font.capitalization
                                 }
                                 SequentialAnimation {
-                                    running: feedClip.scrolls
+                                    running: feedClip.scrolls && root.open
                                     loops: Animation.Infinite
                                     onRunningChanged: if (!running) feedText.x = Qt.binding(() => feedClip.scrolls || Theme.icons ? 0 : (feedClip.width - feedText.implicitWidth) / 2)
                                     PauseAnimation { duration: 1500 }

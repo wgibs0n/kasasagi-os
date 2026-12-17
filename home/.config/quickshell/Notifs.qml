@@ -32,7 +32,7 @@ Singleton {
         }
     }
 
-    readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/quickshell"
+    readonly property string stateDir: UserDirs.stateDir
 
     NotificationServer {
         id: server
@@ -78,15 +78,28 @@ Singleton {
         save();
     }
 
-    // expired: timed out; otherwise dismissed
+    // expired: timed out; otherwise dismissed. A notification the server already let go (an action on a
+    // non-resident one closes it) is only dropped from the popups.
     function close(n, expired) {
         if (!n)
             return;
         popups = popups.filter(p => p !== n);
+        if (!n.tracked)
+            return;
         if (expired)
             n.expire();
         else
             n.dismiss();
+    }
+
+    // run an action (or open the history when there is none), then close: the notification is held first,
+    // since invoking can destroy the delegate that asked
+    function act(n, action) {
+        if (action)
+            action.invoke();
+        else
+            Panels.calendar("toggle");
+        close(n, false);
     }
 
     function dismissAll() {

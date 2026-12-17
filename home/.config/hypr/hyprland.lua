@@ -1,5 +1,5 @@
 -- Hyprland config (Lua, 0.55+). Quickshell draws the bar, lock, notifications and OSD; mode looks are applied
--- live by covert.sh and blackice.sh over the Replika defaults here. Keys at the bottom; CheatSheet.qml mirrors
+-- live by covert.sh over the Replika defaults here. Keys at the bottom; CheatSheet.qml mirrors
 -- them by hand.
 
 local mod = "SUPER"
@@ -72,10 +72,10 @@ end)
 hl.config({
     general = {
         border_size = 2,
-        -- windows edge to edge in Replika and bartmoss (covert.sh gives covert its gaps)
+        -- windows edge to edge in Replika (covert.sh gives covert its gaps)
         gaps_in = 0,
         gaps_out = 0,
-        -- blackice.sh mirrors these
+        -- covert.sh mirrors these
         col = {
             active_border = "rgb(D41900)",
             inactive_border = "rgb(2a2a2a)",
@@ -155,19 +155,32 @@ hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "snap" })
 hl.animation({ leaf = "layers", enabled = true, speed = 4, bezier = "out", style = "slide" })
 -- overlays fade instead of sliding. covert's see-through panels: blurred only where translucent (ignore_alpha)
 hl.layer_rule({ name = "blur-panels", match = { namespace = "^qs-(switcher|clipboard|cheatsheet|displays|panel|launcher|notifications)$" }, blur = true, ignore_alpha = 0.3 })
--- screenshot layers fade; the bartmoss transition, OSD, save screen and SSH alert animate themselves, so no
--- Hyprland animation on them
-hl.layer_rule({ name = "blackice-instant", match = { namespace = "^qs-(blackice|osd|hotcorner|ssh-alert)$" }, no_anim = true })
+-- screenshot layers fade; the OSD, save screen and SSH alert animate themselves, so no Hyprland animation on them
+hl.layer_rule({ name = "instant", match = { namespace = "^qs-(osd|hotcorner|ssh-alert)$" }, no_anim = true })
 hl.layer_rule({ name = "fade-selection", match = { namespace = "^(selection|hyprpicker)$" }, animation = "fade" })
-hl.layer_rule({ name = "fade-switcher", match = { namespace = "^qs-(switcher|cheatsheet|displays|organizer|panel)$" }, animation = "fade" })
+hl.layer_rule({ name = "fade-switcher", match = { namespace = "^qs-(switcher|cheatsheet|displays|panel)$" }, animation = "fade" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "out", style = "slidefade 8%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "out", style = "slidevert" })
 
 -- ---------------------------------------------------------------- input
+-- the layouts, comma-separated with the default first, from ~/.config/kasasagi/keyboard (the NixOS option
+-- kasasagi.keyboard writes it; elsewhere it is a one-line file); US when there is none
+local kb_layout = "us"
+do
+    local f = io.open(os.getenv("HOME") .. "/.config/kasasagi/keyboard")
+    if f then
+        local line = (f:read("l") or ""):gsub("%s", "")
+        f:close()
+        if line:match("^[%w_,()-]+$") then
+            kb_layout = line
+        end
+    end
+end
+
 hl.config({
     input = {
         -- Super+Space switches via the shell's Keymap (every keyboard, remembered)
-        kb_layout = "latam,us",
+        kb_layout = kb_layout,
         numlock_by_default = true,
         follow_mouse = 1,
         natural_scroll = true,
@@ -223,8 +236,6 @@ run(mod .. " + SHIFT + V", "qs ipc call clipboard toggle")
 run(mod .. " + M", "qs ipc call media toggle")
 run(mod .. " + SPACE", "qs ipc call layout next || hyprctl switchxkblayout all next", { locked = true })
 run(mod .. " + I", "qs ipc call status toggle")
-run(mod .. " + CTRL + H", "qs ipc call backdrop toggle")  -- the desktop's title block and OS stamp away / back
-run(mod .. " + CTRL + S", "qs ipc call backdrop alt")  -- the layer's logo on a plain ground: Replika's Penrose, bartmoss's Ono-Sendai
 -- the bar's panels, one key each: opened this way they take the keyboard (J / K, Enter, H / L, Esc)
 run(mod .. " + CTRL + C", "qs ipc call calendar toggle")
 run(mod .. " + CTRL + A", "qs ipc call audio toggle")
@@ -252,7 +263,7 @@ hl.bind(mod .. " + SHIFT + Q", hl.dsp.window.close())
 -- reload Hyprland and restart the shell (live reload crashes it; run.sh brings it back)
 run(mod .. " + SHIFT + C", "hyprctl reload; qs kill")
 run(mod .. " + SHIFT + E", "qs ipc call power toggle")
-run(mod .. " + Q", "qs ipc call quickhack toggle")  -- bartmoss: the focused window's quickhacks (nothing in the other modes)
+run(mod .. " + Q", "qs ipc call eingriff toggle")  -- EINGRIFF: quick actions on the focused window
 
 -- focus / move windows
 local dirs = { h = "left", j = "down", k = "up", l = "right", Left = "left", Down = "down", Up = "up", Right = "right" }

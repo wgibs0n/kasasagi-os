@@ -47,7 +47,7 @@ specs = [
     'if (tag_k > 8) tag_k = 8;',
     'tag_x = mx + banner.GetWidth() + version.GetWidth() + 16 * k;',
     'bracket_l = put_img(Image("bracket-l-" + tag_k + ".png"), tag_x, spec_y);',
-    'tag = put("STATESIDE", 0.831, 0.098, 0.0, tag_x + bracket_l.GetWidth(), spec_y);',
+    'tag = put("RHUBARB", 0.831, 0.098, 0.0, tag_x + bracket_l.GetWidth(), spec_y);',
     'put_img(Image("bracket-r-" + tag_k + ".png"), tag_x + bracket_l.GetWidth() + tag.GetWidth(), spec_y);',
 ] + [f'put("{l}", 0.7, 0.7, 0.7, mx, spec_y + pitch * {i});' for i, l in enumerate(lines, 1)]
 

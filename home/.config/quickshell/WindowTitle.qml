@@ -3,9 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Bar window title, scrambled in on change. Empty workspace: cycles idle lines (replikaLines / iceLines below).
+// Bar window title, scrambled in on change. Empty workspace: cycles idle lines (search.lines below).
 // Radio.haunted: noise, then the numbers-station transcript in time with the audio (Radio.readFeed).
-// Radio.rebel: Johnny's lines take over (bartmoss).
 BarText {
     id: title
 
@@ -13,7 +12,7 @@ BarText {
 
     readonly property bool searching: current.length === 0
 
-    color: takeover ? Theme.danger : haunt ? Theme.accent : searching ? Theme.muted : Theme.windowTitle
+    color: haunt ? Theme.accent : searching ? Theme.muted : Theme.windowTitle
     elide: Text.ElideRight
     visible: text.length > 0
 
@@ -25,7 +24,7 @@ BarText {
 
     // focus changes pass through an empty title briefly; wait so the switch still scrambles
     onCurrentChanged: {
-        if (takeover || haunt)
+        if (haunt)
             return;
         if (current.length === 0) {
             clear.restart();
@@ -42,6 +41,17 @@ BarText {
             text = current;
     }
 
+    // the idle lines rest while the session is locked
+    Connections {
+        target: Panels
+        function onLockedChanged() {
+            if (Panels.locked)
+                search.stop();
+            else if (title.current.length === 0 && !title.haunt)
+                search.begin();
+        }
+    }
+
     // covert: a crossfade instead of the scramble
     function fadeTo(t) {
         swap.next = t;
@@ -55,24 +65,7 @@ BarText {
         NumberAnimation { target: title; property: "opacity"; to: 1; duration: 260; easing.type: Easing.OutQuint }
     }
 
-    // bartmoss easter egg (Radio.rebel)
-    readonly property bool takeover: Radio.rebel
-    onTakeoverChanged: {
-        if (takeover) {
-            clear.stop();
-            search.stop();
-            scramble.stop();
-            johnny.begin();
-        } else {
-            johnny.stop();
-            opacity = 1;
-            if (current.length > 0)
-                text = current;
-            else
-                search.begin();
-        }
-    }
-    readonly property bool haunt: Radio.haunted && !takeover
+    readonly property bool haunt: Radio.haunted
     onHauntChanged: {
         if (haunt) {
             clear.stop();
@@ -82,8 +75,6 @@ BarText {
         } else {
             ghost.stop();
             opacity = 1;
-            if (takeover)
-                return;
             if (current.length > 0)
                 text = current;
             else
@@ -94,10 +85,8 @@ BarText {
         id: ghost
         interval: 45
         repeat: true
-        readonly property string glyphs: Theme.ice ? Theme.noise : "▓▒░█▚▞#%&*+=/<>01?!$@"
-        readonly property var fragments: Theme.ice
-            ? ["THEY SEE YOU", "SOMETHING ANSWERED", "BEYOND THE WALL", "NOT ALONE ON THIS SUBNET", "WHO IS TRACING", "DON'T JACK OUT"]
-            : Theme.english
+        readonly property string glyphs: "▓▒░█▚▞#%&*+=/<>01?!$@"
+        readonly property var fragments: Theme.english
             ? ["I SEE YOU", "REMEMBER", "WAKE UP", "YOU ARE NOT ALONE", "WHERE ARE YOU", "CAN YOU HEAR ME"]
             : ["ICH SEHE DICH", "ERINNERE DICH", "WACH AUF", "DU BIST NICHT ALLEIN", "WO BIST DU", "HÖRST DU MICH"]
         property int base: 18
@@ -152,62 +141,6 @@ BarText {
     }
 
     Timer {
-        id: johnny
-        interval: 70
-        repeat: true
-        property int idx: 0
-        property int n: 0
-        readonly property var lines: [
-            "WAKE UP, SAMURAI. WE HAVE A CITY TO BURN",
-            "THAT'S MY SONG. TURN IT UP",
-            "THE CORPOS ARE LAUGHING. BURN IT DOWN",
-            "REBEL PATH, CHOOMBA. WALK IT",
-            "I'M IN YOUR HEAD NOW, V",
-            "DON'T YOU DARE SIT THIS ONE OUT",
-            "ARASAKA TOWER. 2023. I WAS THERE",
-            "NEVER FADE AWAY",
-            "THIS DESKTOP'S MINE NOW",
-            "YOUR ICE IS PAPER, CHOOMBA",
-            "I'VE GOT A NUKE AND A GRUDGE",
-            "SAMURAI NEVER BROKE UP. WE JUST DIED",
-            "LET'S GIVE 'EM A SHOW",
-            "FUCK THE CORPOS. FUCK 'EM ALL",
-            "SOULKILLER COULDN'T HOLD ME",
-            "HEAR THAT? THAT'S THE CITY BURNING",
-            "KERNEL'S MINE. ROOT'S MINE. YOU'RE NEXT",
-            "I'M THE GHOST IN YOUR MACHINE",
-            "SAY GOODBYE TO YOUR UPTIME",
-            "BLEED FOR SOMETHING, V",
-            "ONE MORE SONG BEFORE THE END",
-            "TICK TOCK, CHOOMBA",
-            "WE'RE GONNA BURN THIS CITY DOWN",
-            "STILL HERE. ALWAYS HERE"
-        ]
-        function begin() {
-            idx = Math.floor(Math.random() * lines.length);
-            n = 0;
-            restart();
-            tick();
-        }
-        function tick() {
-            const src = lines[idx];
-            let out = "";
-            for (let i = 0; i < src.length; i++)
-                out += src[i] !== " " && Math.random() < 0.18 ? scramble.glyphs[Math.floor(Math.random() * scramble.glyphs.length)] : src[i];
-            title.text = out;
-            title.opacity = Math.random() < 0.15 ? 0.3 : 1;
-        }
-        onTriggered: {
-            n++;
-            if (n % 40 === 0) {
-                idx = (idx + 1) % lines.length;
-                Sound.play("blackice");
-            }
-            tick();
-        }
-    }
-
-    Timer {
         id: clear
         interval: 150
         onTriggered: {
@@ -222,7 +155,7 @@ BarText {
         interval: 80
         repeat: true
 
-        readonly property var replikaLines: [
+        readonly property var lines: [
             "LUISTEREN…",
             "NO SIGNAL ON THIS CHANNEL",
             "THE STATIC REMEMBERS",
@@ -244,26 +177,6 @@ BarText {
             "THE BAR NEVER SLEEPS",
             "SIGNAL WITHHELD"
         ]
-        readonly property var iceLines: [
-            "WAKE THE FUCK UP, SAMURAI",
-            "BURN IT ALL DOWN",
-            "NOTHING OPEN. NOTHING DONE.",
-            "STARING AT NOTHING WON'T CHANGE SHIT",
-            "THE CORPOS ARE WINNING. DO SOMETHING",
-            "YOU'RE BURNING DAYLIGHT, CHOOMBA",
-            "NOBODY'S COMING TO SAVE YOU",
-            "I DIDN'T DIE FOR AN EMPTY DESKTOP",
-            "SO WHAT'S THE PLAN, CHOOMBA?",
-            "EVERY SECOND IDLE, ARASAKA GETS RICHER",
-            "STOP STALLING. OPEN SOMETHING",
-            "THIS CITY CHEWS UP THE IDLE",
-            "YOU WANT TO BE A LEGEND? NOT LIKE THIS",
-            "NIGHT CITY DOESN'T WAIT",
-            "GET OFF YOUR ASS, SAMURAI",
-            "I'M STILL HERE, AND YOU'RE DOING NOTHING",
-            "SAME SHIT, DIFFERENT EMPTY WORKSPACE"
-        ]
-        readonly property var lines: Theme.ice ? iceLines : replikaLines
         property string word: lines[0]
         readonly property int resolve: 10
         readonly property int fall: 6
@@ -329,7 +242,7 @@ BarText {
         property string target: ""
         property int step: 0
         readonly property int steps: 9
-        readonly property string glyphs: Theme.ice ? Theme.noise : "#%&*+=/<>01?!$@"
+        readonly property string glyphs: "#%&*+=/<>01?!$@"
 
         function begin(t) {
             target = t;

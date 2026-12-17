@@ -14,31 +14,6 @@ ShellRoot {
 
         Backdrop {}
     }
-    // Super+Ctrl+H hides the title block on every Backdrop
-    FileView {
-        id: backdropBare
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-bare"
-        blockLoading: true
-        printErrors: false
-    }
-    FileView {
-        id: backdropAlt
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/backdrop-alt"
-        blockLoading: true
-        printErrors: false
-    }
-    IpcHandler {
-        target: "backdrop"
-        function toggle(): void {
-            backdropBare.setText(backdropBare.text().trim() === "1" ? "0\n" : "1\n");
-            Sound.play("click");
-        }
-        // the layer's alternate wallpaper (Replika: Penrose, bartmoss: Ono-Sendai) on / off
-        function alt(): void {
-            backdropAlt.setText(backdropAlt.text().trim() === "1" ? "0\n" : "1\n");
-            Sound.play("click");
-        }
-    }
 
     Variants {
         model: Quickshell.screens
@@ -68,33 +43,11 @@ ShellRoot {
 
     BatterySounds {}
 
-    BlackIce {}
-
     // bound here so the saved covert state applies at start
     Binding {
         target: Theme
         property: "covert"
         value: Covert.on
-    }
-
-    // parchment: day-mode toggle, saved in state dir
-    FileView {
-        id: parchmentState
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/parchment"
-        blockLoading: true
-        printErrors: false
-    }
-    Binding {
-        target: Theme
-        property: "parchment"
-        value: parchmentState.text().trim() === "on"
-    }
-    IpcHandler {
-        target: "parchment"
-        function toggle(): void {
-            parchmentState.setText(parchmentState.text().trim() === "on" ? "off\n" : "on\n");
-            Sound.play("click");
-        }
     }
 
     Lock {}
@@ -114,7 +67,7 @@ ShellRoot {
     Clipboard {}
 
     CheatSheet {}
-    Quickhack {}
+    Eingriff {}
     Displays {}
 
     SshAlert {}

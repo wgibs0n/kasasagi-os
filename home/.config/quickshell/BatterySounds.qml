@@ -39,8 +39,8 @@ Scope {
             Sound.play("lowbat");
             // critical at 5%, so it stays until dismissed
             Quickshell.execDetached(level === 5
-                ? ["notify-send", "-a", "WHISTLER", "-u", "critical", Theme.ice ? "POWER CRITICAL" : "BATTERY CRITICAL", Math.round(pct) + "% left. Plug the charger in now."]
-                : ["notify-send", "-a", "WHISTLER", "-u", "normal", Theme.ice ? "POWER LOW" : "LOW BATTERY", Math.round(pct) + "% left. Plug the charger in."]);
+                ? ["notify-send", "-a", "WHISTLER", "-u", "critical", "BATTERY CRITICAL", Math.round(pct) + "% left. Plug the charger in now."]
+                : ["notify-send", "-a", "WHISTLER", "-u", "normal", "LOW BATTERY", Math.round(pct) + "% left. Plug the charger in."]);
         }
     }
     onOnBatteryChanged: if (!onBattery) warned = 100

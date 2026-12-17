@@ -11,13 +11,13 @@ Scope {
     id: power
     property bool open: false
 
-    // de: the label shown (net: bartmoss's); danger: ends the session
+    // de: the label shown; danger: ends the session; key: a KeyGlyph legend on the Replika dial instead of the icon
     readonly property var actions: [
-        { icon: 0xf033e, label: "Lock", de: "SPERREN", net: "LOCK DECK", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
-        { icon: 0xf04b2, label: "Suspend", de: "RUHEZUSTAND", net: "DOWNTIME", danger: false, cmd: ["systemctl", "suspend"] },
-        { icon: 0xf0343, label: "Log out", de: "ABMELDEN", net: "DELTA", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
-        { icon: 0xf0709, label: "Reboot", de: "NEUSTART", net: "REBOOT DECK", danger: true, cmd: ["systemctl", "reboot"] },
-        { icon: 0xf0425, label: "Shut down", de: "ABSCHALTEN", net: "FLATLINE", danger: true, cmd: ["systemctl", "poweroff"] }
+        { icon: 0xf033e, label: "Lock", de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
+        { icon: 0xf04b2, label: "Suspend", de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
+        { icon: 0xf0343, key: "logout", label: "Log out", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: 0xf0709, label: "Reboot", de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
+        { icon: 0xf0425, label: "Shut down", de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
     ]
 
     property int sel: 0
@@ -28,7 +28,7 @@ Scope {
     function press(): void {
         if (!latched) {
             latched = true;
-            Sound.play("latch");
+            Sound.play("power-latch");
         } else {
             armed = true;
         }
@@ -195,16 +195,32 @@ Scope {
                                 x: dial.angles[pos.index] < -1 ? px - width : dial.angles[pos.index] > 1 ? px : px - width / 2
                                 y: dial.cy - Math.cos(pos.a) * 92 - height / 2
                                 spacing: 2
+                                readonly property color ink: pos.chosen ? (power.latched ? Theme.accent : pos.tone) : Theme.border
                                 BarText {
+                                    visible: !pos.modelData.key
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: Theme.glyph(pos.modelData.icon)
-                                    color: pos.chosen ? (power.latched ? Theme.accent : pos.tone) : Theme.border
+                                    color: tag.ink
                                     font.family: Theme.iconFont
                                     font.pixelSize: 22
                                 }
+                                // a keycap legend instead of the icon font's glyph (`key` in the action)
+                                Item {
+                                    visible: !!pos.modelData.key
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: 22
+                                    height: 26
+                                    KeyGlyph {
+                                        anchors.centerIn: parent
+                                        glyph: pos.modelData.key ?? ""
+                                        size: 22
+                                        weight: 1.4
+                                        color: tag.ink
+                                    }
+                                }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: Theme.say(pos.modelData.de, pos.modelData.label.toUpperCase(), pos.modelData.net)
+                                    text: Theme.say(pos.modelData.de, pos.modelData.label.toUpperCase())
                                     color: pos.chosen ? Theme.fg : Theme.muted
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
@@ -354,7 +370,7 @@ Scope {
                         }
                         BarText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Theme.english || Theme.ice ? (power.latched ? "ARMED" : "SAFE") : power.latched ? "SCHARF" : "SICHER"
+                            text: Theme.english ? (power.latched ? "ARMED" : "SAFE") : power.latched ? "SCHARF" : "SICHER"
                             color: power.latched ? Theme.accent : Theme.cyan
                             font.pixelSize: Theme.fontSize - 4
                             font.letterSpacing: 1
@@ -384,7 +400,7 @@ Scope {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Theme.say(power.actions[power.sel].de, power.actions[power.sel].label.toUpperCase(), power.actions[power.sel].net)
+                    text: Theme.say(power.actions[power.sel].de, power.actions[power.sel].label.toUpperCase())
                     color: Theme.fg
                     font.pixelSize: Theme.fontSize
                     font.letterSpacing: 1

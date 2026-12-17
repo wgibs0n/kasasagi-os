@@ -6,7 +6,7 @@ data.location=~/.local/share/task
 news.version=3.5.0
 
 # --- colours ----------------------------------------------------------------------------------------------------------
-# Named ANSI colours only, so the theme follows kitty's palette in every shell mode (Replika, bartmoss, covert), with
+# Named ANSI colours only, so the theme follows kitty's palette in every shell mode (Replika, covert), with
 # the shell's roles: red critical, yellow warning, cyan information; bright black for what's done or out of the way.
 color=on
 color.header=bold

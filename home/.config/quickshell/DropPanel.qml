@@ -46,7 +46,7 @@ Item {
     // covert: grey words after the title, and a rule under the header
     property string subtitle: ""
     property bool rule: false
-    // the run program's checkered shadow down-right (HatchShadow.qml; Replika and bartmoss)
+    // the run program's checkered shadow down-right (HatchShadow.qml; Replika)
     property bool hatch: false
     readonly property bool plated: plate && Theme.icons
     // palette overrides for a panel with its own look
@@ -195,13 +195,15 @@ Item {
         panelX = Math.round(Math.max(margin, Math.min(cx - panelWidth / 2, screenW - panelWidth - margin)));
     }
 
-    // re-centres if the width changes while open
-    onPanelWidthChanged: if (reveal > 0) measure()
+    // re-centres if the width changes while open (also right after a first open: a panel built on demand lays out
+    // its content, and so its width, a moment after `open` is set)
+    onPanelWidthChanged: if (open || reveal > 0) measure()
+    onAnchorItemChanged: if (open || reveal > 0) measure()
 
     // follows the trigger if it moves (bar text changing width)
     Connections {
         target: dp.anchorItem
-        enabled: dp.reveal > 0
+        enabled: dp.open || dp.reveal > 0
         function onXChanged() {
             dp.measure();
         }
@@ -384,17 +386,6 @@ Item {
                 onTapped: if (!Theme.icons)
                     Sound.play("click")
             }
-            // bartmoss: a line of light on the unfolding edge
-            Rectangle {
-                z: 100
-                visible: Theme.ice && dp.reveal > 0.02 && dp.reveal < 0.98
-                y: parent.height - 1
-                width: parent.width
-                height: 1
-                color: Theme.accent
-                opacity: 0.7
-            }
-
             CarbonBg {
                 visible: dp.carbon && dp.surfaceColor.a === 0
                 shards: dp.shards
@@ -462,10 +453,10 @@ Item {
                     font.letterSpacing: 1
                 }
             }
-            // bartmoss: a bar panel's header shades into the body in dithered edge blue (DitherShadow.qml); centred
-            // panels stay plain
+            // Replika: a bar panel's header shades into the body in the dithered edge colour (DitherShadow.qml);
+            // centred panels stay plain
             DitherShadow {
-                visible: Theme.ice && !dp.centered
+                visible: !Theme.covert && !dp.centered
                 x: 2
                 y: dp.titleHeight
                 width: parent.width - 4

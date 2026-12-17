@@ -31,26 +31,6 @@ Singleton {
         onTriggered: root.day = root.today()
     }
 
-    function unbase64(t: string): var {
-        const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        const map = {};
-        for (let i = 0; i < 64; i++)
-            map[abc[i]] = i;
-        const n = t.replace(/=+$/, "").length;
-        const out = new Uint8Array(Math.floor(n * 3 / 4));
-        let o = 0;
-        for (let i = 0; i < n; i += 4) {
-            const a = map[t[i]], b = map[t[i + 1]], c = map[t[i + 2]] ?? 0, d = map[t[i + 3]] ?? 0;
-            const v = (a << 18) | (b << 12) | (c << 6) | d;
-            out[o++] = v >> 16 & 255;
-            if (o < out.length)
-                out[o++] = v >> 8 & 255;
-            if (o < out.length)
-                out[o++] = v & 255;
-        }
-        return out;
-    }
-
     FileView {
         path: root.dir + "index.json"
         printErrors: false
@@ -65,14 +45,8 @@ Singleton {
         printErrors: false
         onLoaded: {
             try {
+                // the height grid itself isn't read here (the shader samples *-elev.png): name, bounds, min/max only
                 const s = JSON.parse(text());
-                const raw = root.unbase64(s.heights);
-                const z = new Int16Array(raw.length >> 1);
-                for (let i = 0; i < z.length; i++) {
-                    const v = raw[2 * i] | (raw[2 * i + 1] << 8);
-                    z[i] = v > 32767 ? v - 65536 : v;
-                }
-                s.z = z;
                 delete s.heights;
                 root.sheet = s;
             } catch (e) {

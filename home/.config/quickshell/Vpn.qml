@@ -18,7 +18,7 @@ Singleton {
     // active, else chosen, else first
     readonly property string selected: activeTunnel?.name ?? (tunnels.some(t => t.name === preferred) ? preferred : tunnels[0]?.name ?? "")
 
-    readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/wireguard"
+    readonly property string stateFile: UserDirs.stateDir + "/wireguard"
     FileView {
         id: store
         path: root.stateFile

@@ -3,15 +3,15 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button: Replika and bartmoss a framed four-bar level from CavaLevels (frozen at the last level off
-// air), covert the Infolink ear. Grey while off air. Click: the radio panel.
+// Bar radio button, in the volume box: Replika a HAM lamp (an operator's on-air lamp; flickering on air,
+// dark off air), covert the Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
     property bool onAccent: false
 
     readonly property bool idle: !Radio.playing
-    implicitWidth: Theme.icons ? 22 : meter.width + 10
-    implicitHeight: Theme.icons ? 18 : meter.height + 6
+    implicitWidth: Theme.icons ? 22 : meter.width
+    implicitHeight: Theme.icons ? 18 : meter.height
 
     HitArea {
         id: tipArea
@@ -19,10 +19,14 @@ Item {
         onClicked: media.open = !media.open
     }
 
-    MediaPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: media
-        screen: root.QsWindow.window?.screen ?? null
-        tab: "signal"
+        MediaPanel {
+            anchor: root
+            screen: root.QsWindow.window?.screen ?? null
+            tab: "signal"
+        }
     }
 
     // `qs ipc call media toggle|playpause|next|previous` (Panels.qml). Playback goes to the focused screen's
@@ -38,10 +42,10 @@ Item {
                     media.open = false;
                 else if (!media.open) {
                     if (!Radio.tapeView)
-                        media.toggleTape();
+                        media.use(p => p.toggleTape());
                     media.open = true;
                 } else
-                    media.toggleTape();
+                    media.use(p => p.toggleTape());
             } else if (!here)
                 return;
             // with a tape in, the keys drive the tape
@@ -52,51 +56,45 @@ Item {
             else if (Radio.tape && action === "previous")
                 Radio.tapeStep(-1);
             else if (action === "playpause")
-                media.player?.togglePlaying();
+                media.use(p => p.player?.togglePlaying());
             else if (action === "next")
-                media.player?.next();
+                media.use(p => p.player?.next());
             else if (action === "previous")
-                media.player?.previous();
+                media.use(p => p.player?.previous());
         }
     }
 
-    // an outline round the meter, top-right corner cut, in the meter's colour
-    ChamferFrame {
-        visible: meter.visible
-        anchors.fill: meter
-        anchors.leftMargin: -5
-        anchors.rightMargin: -5
-        anchors.topMargin: -3
-        anchors.bottomMargin: -3
-        cut: 6
-        cutTop: true
-        fill: "transparent"
-        stroke: meter.ink
-    }
-
-    // cava's 12 bands in 4 groups (loudest of each), stepped in 2 px, as tall as the readout boxes with its frame
+    // Replika: an operator's HAM lamp (the phone's radio's name too) in the volume box, unframed:
+    // a small square lamp and its label. On air it flickers like data coming in (a random beat, mostly lit), not tied
+    // to the sound; a tape keeps it solid; off air dark. Red on air, the label grey; grey while muted
     Row {
         id: meter
         visible: !Theme.icons
         anchors.centerIn: parent
-        height: 20
-        spacing: 2
-        readonly property color ink: root.idle ? Theme.muted : Theme.live
-        Repeater {
-            model: 4
-            delegate: Rectangle {
-                required property int index
-                readonly property var lv: CavaLevels.levels
-                readonly property real v: lv.length < 12 ? 0 : Math.max(lv[index * 3], lv[index * 3 + 1], lv[index * 3 + 2]) / 16
-                readonly property int live: 2 + Math.round(Math.min(1, v) * 9) * 2
-                // off air it keeps the last frame it showed
-                property int held: [16, 20, 16, 12][index]
-                onLiveChanged: if (!root.idle) held = live
-                anchors.bottom: parent.bottom
-                width: 4
-                height: root.idle ? held : live
-                color: meter.ink
-            }
+        spacing: 4
+        readonly property bool onAir: Radio.playing
+        property bool blink: true
+
+        // the traffic, radio only (a tape is local, so its lamp stays solid): every 90 ms the lamp is lit or not, lit
+        // two times in three
+        Timer {
+            running: Radio.on && meter.visible && !Panels.locked
+            repeat: true
+            interval: 90
+            onTriggered: meter.blink = Math.random() < 0.66
+            onRunningChanged: meter.blink = true
+        }
+
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 6
+            height: 6
+            color: !meter.onAir ? Theme.dim : Radio.muted ? Theme.muted : meter.blink ? Theme.live : Qt.alpha(Theme.live, 0.25)
+        }
+        BarText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "HAM"
+            color: root.onAccent ? Theme.bg : Theme.muted
         }
     }
 
@@ -149,7 +147,7 @@ Item {
     HoverTip {
         suppress: media.open
         target: tipArea
-        text: Radio.on ? "SIGNAL · " + (Radio.title || Radio.label(Radio.stations[Radio.current])) : Radio.tape ? "SIGNAL · TAPE · " + (Radio.title || Radio.tape.album) : (Theme.ice ? "SIGNAL · NO CARRIER" : "SIGNAL · OFF AIR")
+        text: Radio.on ? "SIGNAL · " + (Radio.title || Radio.label(Radio.stations[Radio.current])) : Radio.tape ? "SIGNAL · TAPE · " + (Radio.title || Radio.tape.album) : "SIGNAL · OFF AIR"
         hints: [["CLICK", "Radio"]]
     }
 }

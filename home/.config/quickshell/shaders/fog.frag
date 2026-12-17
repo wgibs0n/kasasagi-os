@@ -17,7 +17,11 @@ layout(std140, binding = 0) uniform buf {
 };
 
 float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+    // Dave Hoskins' hash: no sin(), so it holds up for the large cell numbers falling snow and long uptimes reach
+    // (the sin() hash collapses into flat diagonal bands there on GPUs with a short sin range)
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
 }
 float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);

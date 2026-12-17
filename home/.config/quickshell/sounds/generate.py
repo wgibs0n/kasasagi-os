@@ -179,10 +179,6 @@ for k in range(10):
     ticks.append((0.08 * k, boot_tick(ok, k / 9)))
 save("boot", over(*ticks, (0.95, power_on())))
 
-# incoming ssh: three hard square-wave alert beeps over a relay thunk
-beep = sweep(660, 660, 0.14, lambda t: (exp_ramp(0.0001, 0.09, t, 0.005) if t < 0.005 else exp_ramp(0.09, 0.0001, t - 0.005, 0.135)) * 3.5, "square")
-save("alert", over((0, relay_thunk(True, 0.9)), (0.12, beep), (0.34, beep), (0.56, beep)))
-
 # vpn up: an engine turning over. A stuttering starter crank, the motor catching, then a shaky idle with
 # cylinder-firing vibration (irregular amplitude jitter) that settles
 def drive(x, k=2.5):
@@ -214,20 +210,6 @@ wind = sweep(70, 25, 0.45, lambda t: exp_ramp(0.4, 0.0001, t, 0.45), "square")
 shudder = [w * (0.55 + 0.45 * math.sin(2 * math.pi * 19 * i / RATE)) for i, w in enumerate(wind)]
 save("jackout", scale(drive(over((0, shudder), (0.0, [s * 0.35 for s in biquad(noise_burst(0.35), "lowpass", 250, 0.9)]), (0.38, relay_thunk(False, 0.5)))), 0.5))
 
-# black ice: the HUD boots. A stuttering digital glitch (bit-gated chirps and static), a sub thump,
-# then a clean rising shimmer that settles on a held fifth
-def gated(samples, rate_hz, duty=0.5):
-    return [s if (i / RATE * rate_hz) % 1.0 < duty else 0.0 for i, s in enumerate(samples)]
-
-
-glitch = gated(sweep(900, 3200, 0.3, lambda t: 0.3 * exp_ramp(1.0, 0.1, t, 0.3), "square"), 28, 0.55)
-static = [s * 0.35 * exp_ramp(1.0, 0.01, i / RATE, 0.3) for i, s in enumerate(gated(biquad(noise_burst(0.3), "highpass", 3000), 40, 0.4))]
-thump = sweep(95, 38, 0.35, lambda t: 0.9 * exp_ramp(1.0, 0.0001, t, 0.35), "sine")
-rise = sweep(320, 1280, 0.5, lambda t: 0.22 * (exp_ramp(0.01, 1.0, t, 0.35) if t < 0.35 else exp_ramp(1.0, 0.0001, t - 0.35, 0.15)), "triangle")
-hold_a = sweep(659, 659, 0.7, lambda t: 0.16 * exp_ramp(1.0, 0.0001, t, 0.7), "sine")
-hold_b = sweep(988, 988, 0.7, lambda t: 0.12 * exp_ramp(1.0, 0.0001, t, 0.7), "sine")
-save("blackice", scale(over((0, glitch), (0, static), (0.28, thump), (0.34, rise), (0.7, hold_a), (0.7, hold_b)), 0.8))
-
 # battery: charger in (relay engages, two rising blips), charger out (relay drops, two falling blips)
 def blip(freq, dur=0.07, amp=0.18):
     return sweep(freq, freq, dur, lambda t: amp * (exp_ramp(0.0001, 1.0, t, 0.006) if t < 0.006 else exp_ramp(1.0, 0.0001, t - 0.006, dur - 0.006)), "triangle")
@@ -241,7 +223,7 @@ chime_a = sweep(784, 784, 0.5, lambda t: 0.2 * exp_ramp(1.0, 0.0001, t, 0.5))
 chime_b = sweep(1047, 1047, 0.7, lambda t: 0.16 * exp_ramp(1.0, 0.0001, t, 0.7))
 save("full", over((0, chime_a), (0.14, chime_b)))
 
-# battery critical: three slow low square beeps, duller than the ssh alert
+# battery critical: three slow low square beeps
 low = sweep(330, 330, 0.22, lambda t: (exp_ramp(0.0001, 0.09, t, 0.008) if t < 0.008 else exp_ramp(0.09, 0.0001, t - 0.008, 0.212)) * 3.0, "square")
 save("lowbat", over((0, low), (0.38, low), (0.76, low)))
 

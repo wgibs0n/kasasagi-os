@@ -57,7 +57,7 @@ every client.
   (sent again if it slips), dur its length.
 
 The stations and their clips are mirrored into the library (LIBRARY/.station/: signal-stations.json, sounds/), so the
-phone app gets them with the music.
+phone app (KASASAGI HAM) gets them with the music.
 
 From a shell:  radiod.py ctl <command>   radiod.py schedule <station id> [YYYY-MM-DD]
 RADIOD_NULL=1 sends all audio to the null device; SIGNAL_LIBRARY points at another library (both for tests).

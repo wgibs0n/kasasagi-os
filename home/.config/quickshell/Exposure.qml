@@ -8,7 +8,7 @@ import Quickshell.Io
 //   - a new port listening beyond loopback (ports open when it arms count as known)
 //   - a device new to this network, from the neighbour table (no scan); known ones per gateway MAC in
 //     ~/.local/state/quickshell/known-devices.json
-//   - always while a full tunnel is up: DNS going around the VPN (the bar shows DNS LEAK)
+//   - always while a full tunnel is up: DNS going around the VPN (the bar shows LEAK)
 // Alerts come as WHISTLER notifications.
 Singleton {
     id: root
@@ -27,7 +27,7 @@ Singleton {
             Privacy.warn("PORT OPEN", what + " is listening beyond this machine.");
         }
         function device(what: string): void {
-            Privacy.warn(Theme.ice ? "UNKNOWN NODE" : "NEW DEVICE", what + " is new on this network.");
+            Privacy.warn("NEW DEVICE", what + " is new on this network.");
         }
     }
 
@@ -105,7 +105,7 @@ Singleton {
             seen[f[2]] = true;
             changed = true;
             if (!first)
-                Privacy.warn(Theme.ice ? "UNKNOWN NODE" : "NEW DEVICE", f[0] + " (" + f[2] + ") is new on this network.");
+                Privacy.warn("NEW DEVICE", f[0] + " (" + f[2] + ") is new on this network.");
         }
         if (changed) {
             const k = Object.assign({}, known);
@@ -142,7 +142,7 @@ Singleton {
 
     FileView {
         id: store
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/known-devices.json"
+        path: UserDirs.stateDir + "/known-devices.json"
         blockLoading: true
         printErrors: false
     }

@@ -8,6 +8,8 @@ import Quickshell.Wayland
 // C clears).
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
 
@@ -15,7 +17,7 @@ Item {
     property int year: today.getFullYear()
     property int month: today.getMonth()
 
-    readonly property var monthNames: Theme.english || Theme.ice
+    readonly property var monthNames: Theme.english
         ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
         : ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
     readonly property var dayNames: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -154,7 +156,7 @@ Item {
         onKeyPressed: e => root.key(e)
         title: "Calendar"
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         // covert: wider, for the title beside the tabs
         panelWidth: Theme.icons ? 384 : 340
         panelHeight: content.implicitHeight + 28
@@ -353,7 +355,7 @@ Item {
                     Row {
                         spacing: parent.gap
                         Repeater {
-                            model: Theme.english || Theme.ice ? ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] : ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
+                            model: Theme.english ? ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] : ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
                             BarText {
                                 required property string modelData
                                 required property int index
@@ -385,7 +387,7 @@ Item {
                                     : modelData.isToday ? Theme.accent : "transparent"
                                 border.width: Theme.icons && !modelData.inMonth ? 0 : 1
                                 border.color: Theme.icons ? (modelData.isToday || picked ? Theme.fg : Qt.alpha(Theme.fg, 0.12)) : Theme.dim
-                                // Replika, bartmoss: the key box inside the cell
+                                // Replika: the key box inside the cell
                                 Rectangle {
                                     visible: dayCell.picked && !Theme.icons
                                     anchors.fill: parent
@@ -423,6 +425,7 @@ Item {
 
                 NotificationList {
                     id: inbox
+                    active: root.open
                     Layout.topMargin: 4
                     // 6 px wider each side: NotificationList insets its lines by as much
                     Layout.leftMargin: -6

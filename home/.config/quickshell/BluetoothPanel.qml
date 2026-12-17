@@ -10,6 +10,8 @@ import Quickshell.Wayland
 // Keys: H J K L move, Enter connects or pairs, X forgets, O adapter on / off.
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
 
@@ -174,9 +176,9 @@ Item {
         id: btPanel
         onKeyPressed: e => root.key(e)
         shards: true
-        title: Theme.ice ? "Chrome" : "Bluetooth"
+        title: "Bluetooth"
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         // 3 slots + gaps + insets, so nothing clips
         panelWidth: 3 * 112 + 2 * 10 + 48
         panelHeight: Math.min(content.implicitHeight + 28, 600)

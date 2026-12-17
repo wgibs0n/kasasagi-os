@@ -42,16 +42,16 @@ take() {
 }
 
 # Kvantum themes (Qt apps) and the KDE colour scheme
-for t in Replika Bartmoss Covert; do link "$here/kvantum/$t" "$conf/Kvantum/$t"; done
+for t in Replika Covert; do link "$here/kvantum/$t" "$conf/Kvantum/$t"; done
 link "$here/color-schemes/Replika.colors" "$data/color-schemes/Replika.colors"
 
-# icons: Pixelitos (Replika, Bartmoss), Colloid grey (covert)
+# icons: Pixelitos (Replika), Colloid grey (covert)
 mkdir -p "$tmp/icons"
 tar -C "$tmp/icons" --zstd -xf "$here/icons/pixelitos.tar.zst"
 tar -C "$tmp/icons" --zstd -xf "$here/icons/colloid-grey.tar.zst"
 chmod -R u+w "$tmp/icons"   # packed from the Nix store, read-only
 for t in Colloid-Grey Colloid-Grey-Dark Colloid-Grey-Light; do cp "$tmp/icons/COPYING" "$tmp/icons/$t/"; done
-for t in Pixelitos-Replika Pixelitos-Bartmoss Colloid-Grey Colloid-Grey-Dark Colloid-Grey-Light; do
+for t in Pixelitos-Replika Colloid-Grey Colloid-Grey-Dark Colloid-Grey-Light; do
   take "$tmp/icons/$t" "$data/icons/$t"
 done
 

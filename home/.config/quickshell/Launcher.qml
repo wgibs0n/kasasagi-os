@@ -11,7 +11,7 @@ Scope {
     property string query: ""
     property var usage: ({})
 
-    readonly property string statePath: Quickshell.env("HOME") + "/.local/state/quickshell/launcher.json"
+    readonly property string statePath: UserDirs.stateDir + "/launcher.json"
 
     function toggle() {
         open = !open;
@@ -191,7 +191,7 @@ Scope {
                     visible: row.current && !Theme.icons
                     width: parent.width
                     height: 28
-                    color: Theme.fg
+                    color: Theme.pick
                 }
                 // covert: list rows with MenuTab
                 MenuTab {
@@ -221,13 +221,13 @@ Scope {
                         Layout.leftMargin: Theme.icons ? 26 : 8
                         Layout.preferredWidth: 22
                         text: String(row.index + 1).padStart(2, "0")
-                        color: row.current && !Theme.icons ? Theme.bg : row.current ? Theme.soft : Theme.border
+                        color: row.current && !Theme.icons ? Theme.pickInk : row.current ? Theme.soft : Theme.border
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize - 2
                     }
                     BarText {
                         text: row.modelData.name
-                        color: row.current && !Theme.icons ? Theme.bg : Theme.fg
+                        color: row.current && !Theme.icons ? Theme.pickInk : Theme.fg
                         font.pixelSize: Theme.fontSize + 1
                         font.letterSpacing: 1
                     }
@@ -235,14 +235,14 @@ Scope {
                         Layout.fillWidth: true
                         text: ". ".repeat(60)
                         clip: true
-                        color: row.current && !Theme.icons ? Theme.bg : Theme.dim
+                        color: row.current && !Theme.icons ? Theme.pickInk : Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize - 2
                     }
                     BarText {
                         Layout.rightMargin: 8
                         text: root.category(row.modelData)
-                        color: row.current && !Theme.icons ? Theme.bg : row.current ? Theme.soft : Theme.muted
+                        color: row.current && !Theme.icons ? Theme.pickInk : row.current ? Theme.soft : Theme.muted
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 1
                     }

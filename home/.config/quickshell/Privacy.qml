@@ -110,10 +110,13 @@ Singleton {
     }
 
     // new top-level USB devices only, hubs skipped
+    // both watchers die with the shell (--pdeathsig, even on SIGKILL) and come back if they end (udev or journald
+    // restarted), so the alerts never go quiet
     Process {
         id: usb
         running: true
-        command: ["udevadm", "monitor", "--udev", "--property", "--subsystem-match=usb/usb_device"]
+        command: ["setpriv", "--pdeathsig", "TERM", "udevadm", "monitor", "--udev", "--property", "--subsystem-match=usb/usb_device"]
+        onExited: usbRewatch.restart()
         stdout: SplitParser {
             splitMarker: "\n\n"
             onRead: data => {
@@ -166,10 +169,22 @@ Singleton {
     }
 
     Process {
+        id: kernelLog
         running: true
-        command: ["journalctl", "-k", "-f", "-n", "0", "-o", "cat", "--grep", "^(ping|refused connection): "]
+        command: ["setpriv", "--pdeathsig", "TERM", "journalctl", "-k", "-f", "-n", "0", "-o", "cat", "--grep", "^(ping|refused connection): "]
         stdout: SplitParser {
             onRead: line => root.firewall(line)
         }
+        onExited: logRewatch.restart()
+    }
+    Timer {
+        id: usbRewatch
+        interval: 5000
+        onTriggered: usb.running = true
+    }
+    Timer {
+        id: logRewatch
+        interval: 5000
+        onTriggered: kernelLog.running = true
     }
 }

@@ -10,6 +10,8 @@ import Quickshell.Services.UPower
 // No battery: the same box tracks CPU load and temperature. Covert: counters and selector tiles instead.
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
 
@@ -75,7 +77,7 @@ Item {
     DropPanel {
         title: root.battery ? "Battery" : "Power"
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         // covert: wider, for the title beside the tabs
         panelWidth: Theme.icons ? 368 : 340
         panelHeight: content.implicitHeight + 28
@@ -120,48 +122,15 @@ Item {
                         fill: root.statusColor
                     }
 
-                    Canvas {
-                        id: ecg
+                    EcgTrace {
                         anchors.fill: parent
                         anchors.margins: 3
-                        property real phase: 0
+                        cut: vitals.cut - 2
                         // px between beats: faster as it wears
-                        readonly property real beat: root.status === "CRITICAL" ? 46 : root.status === "DEGRADED" ? 70 : 104
-                        onPhaseChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            const w = width, h = height, mid = h * 0.66, c = vitals.cut - 2;  // the beat between the top and bottom text
-                            ctx.reset();
-                            ctx.beginPath();
-                            ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h - c); ctx.lineTo(w - c, h); ctx.lineTo(0, h);
-                            ctx.closePath();
-                            ctx.clip();
-                            ctx.strokeStyle = "rgba(0,0,0,0.14)";
-                            ctx.lineWidth = 1;
-                            for (let x = 0; x < w; x += 12) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke(); }
-                            for (let y = 0; y < h; y += 12) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
-                            // white, except black on yellow
-                            ctx.strokeStyle = root.pct > 70 || root.low ? "#ffffff" : String(Theme.bg);
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            for (let x = 0; x <= w; x += 2) {
-                                const t = ((x + phase) % beat + beat) % beat;
-                                let y = mid;
-                                if (t > 8 && t < 14) y = mid - 4;
-                                else if (t >= 18 && t < 21) y = mid + 6;
-                                else if (t >= 21 && t < 25) y = mid - 34;
-                                else if (t >= 25 && t < 28) y = mid + 10;
-                                else if (t >= 36 && t < 44) y = mid - 6;
-                                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                            }
-                            ctx.stroke();
-                        }
-                        Timer {
-                            running: root.open
-                            interval: 50
-                            repeat: true
-                            onTriggered: ecg.phase += 3
-                        }
+                        beat: root.status === "CRITICAL" ? 46 : root.status === "DEGRADED" ? 70 : 104
+                        // white, except black on yellow
+                        color: root.pct > 70 || root.low ? "#ffffff" : Theme.bg
+                        running: root.open && vitals.visible
                     }
                     Column {
                         anchors.left: parent.left
@@ -253,45 +222,13 @@ Item {
                         stroke: Theme.fg
                         fill: Theme.cyan
                     }
-                    Canvas {
-                        id: sine
+                    EcgTrace {
                         anchors.fill: parent
                         anchors.margins: 3
-                        property real phase: 0
-                        onPhaseChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            const w = width, h = height, mid = h * 0.66, c = mains.cut - 2, beat = mains.beat, k = mains.lift;
-                            ctx.reset();
-                            ctx.beginPath();
-                            ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h - c); ctx.lineTo(w - c, h); ctx.lineTo(0, h);
-                            ctx.closePath();
-                            ctx.clip();
-                            ctx.strokeStyle = "rgba(0,0,0,0.14)";
-                            ctx.lineWidth = 1;
-                            for (let x = 0; x < w; x += 12) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke(); }
-                            for (let y = 0; y < h; y += 12) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
-                            ctx.strokeStyle = "#ffffff";
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            for (let x = 0; x <= w; x += 2) {
-                                const t = ((x + phase) % beat + beat) % beat;
-                                let y = mid;
-                                if (t > 8 && t < 14) y = mid - 4;
-                                else if (t >= 18 && t < 21) y = mid + 6;
-                                else if (t >= 21 && t < 25) y = mid - 34 * k;
-                                else if (t >= 25 && t < 28) y = mid + 10;
-                                else if (t >= 36 && t < 44) y = mid - 6;
-                                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                            }
-                            ctx.stroke();
-                        }
-                        Timer {
-                            running: root.open && mains.visible
-                            interval: 50
-                            repeat: true
-                            onTriggered: sine.phase += 3
-                        }
+                        cut: mains.cut - 2
+                        beat: mains.beat
+                        lift: mains.lift
+                        running: root.open && mains.visible
                     }
                     Column {
                         anchors.left: parent.left

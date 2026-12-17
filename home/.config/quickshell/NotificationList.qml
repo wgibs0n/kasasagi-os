@@ -6,6 +6,8 @@ import Quickshell
 // first; click to unfold and copy, ✕ dismisses one still on screen. Covert: inventory cells.
 Item {
     id: root
+    // false while the panel holding it is closed: the empty-log cursor rests
+    property bool active: true
     property real maxHeight: 260
     Layout.fillWidth: true
     implicitHeight: Math.min(content.implicitHeight, maxHeight)
@@ -120,7 +122,7 @@ Item {
                             }
                             BarText {
                                 Layout.fillWidth: true
-                                text: line.copied ? (Theme.ice ? "SLOTTED" : "COPIED") : line.modelData.appName || "SYSTEM"
+                                text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
                                 color: Theme.muted
                                 font.pixelSize: Theme.fontSize - 3
                                 font.letterSpacing: 1
@@ -171,7 +173,7 @@ Item {
                     HoverHandler {
                         id: hover
                     }
-                    // Replika, bartmoss: the key line inverted, drawn inside the line so nothing hits the clip
+                    // Replika: the key line inverted, drawn inside the line so nothing hits the clip
                     readonly property bool accented: keyOn && !Theme.icons
                     Rectangle {
                         visible: line.accented
@@ -196,6 +198,17 @@ Item {
                             Layout.fillWidth: true
                             spacing: 8
 
+                            // critical ones carry the ! key; the space stays so the columns line up
+                            Item {
+                                Layout.preferredWidth: 12
+                                Layout.preferredHeight: 12
+                                KeyGlyph {
+                                    visible: line.modelData.urgency === "critical"
+                                    glyph: "bang"
+                                    size: 12
+                                    color: line.accented ? Theme.selectFg : Theme.accent
+                                }
+                            }
                             BarText {
                                 Layout.preferredWidth: 40
                                 text: root.stamp(line.modelData.time)
@@ -206,7 +219,7 @@ Item {
                             }
                             BarText {
                                 Layout.preferredWidth: 72
-                                text: line.copied ? (Theme.ice ? "SLOTTED" : "COPIED") : line.modelData.appName || "SYSTEM"
+                                text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
                                 color: line.accented ? Theme.selectFg : line.copied ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.fontSize - 3
                                 font.letterSpacing: 1
@@ -283,7 +296,7 @@ Item {
                     height: 13
                     color: Theme.muted
                     SequentialAnimation on opacity {
-                        running: Notifs.history.length === 0
+                        running: Notifs.history.length === 0 && root.active
                         loops: Animation.Infinite
                         NumberAnimation { to: 0; duration: 0 }
                         PauseAnimation { duration: 530 }

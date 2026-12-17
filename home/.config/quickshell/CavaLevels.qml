@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// One cava for the bar's radio bars and the mixer's OUT meter; runs while either shows it, stops 5 s after.
+// One cava for the mixer's OUT meter; runs while it shows, stops 5 s after.
 Singleton {
     id: root
     property var levels: []
@@ -12,7 +12,7 @@ Singleton {
 
     // AudioPanel counts itself in and out
     property int watchers: 0
-    readonly property bool audible: Radio.playing || watchers > 0
+    readonly property bool audible: watchers > 0
     onAudibleChanged: {
         if (audible) {
             quiet.stop();

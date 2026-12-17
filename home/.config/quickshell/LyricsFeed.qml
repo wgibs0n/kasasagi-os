@@ -21,11 +21,13 @@ Item {
         }
         return i;
     }
+    // false while the panel holding it is closed: the cursor blink and the host typer rest
+    property bool active: true
     property bool blink: true
     Timer {
         interval: 420
         repeat: true
-        running: root.visible
+        running: root.visible && root.active
         onTriggered: root.blink = !root.blink
     }
 
@@ -135,7 +137,7 @@ Item {
             // typed fast, done well before the next line
             readonly property real next: index + 1 < root.lines.length ? root.lines[index + 1][0] : modelData[0] + 6
             readonly property real perChar: Math.min(0.035, Math.max(0.008, (next - modelData[0]) * 0.55 / Math.max(1, words.length)))
-            readonly property int shown: live && !root.page ? Math.min(words.length, Math.floor((root.pos - modelData[0]) / perChar) + 1) : words.length
+            readonly property int shown: live && !root.page ? Math.max(0, Math.min(words.length, Math.floor((root.pos - modelData[0]) / perChar) + 1)) : words.length
             width: list.width
             // the whole line is laid out from the start and the cursor drawn over it, so wrapping never changes mid-type
             height: line.implicitHeight
@@ -251,7 +253,7 @@ Item {
         Timer {
             interval: 40
             repeat: true
-            running: hostStrip.up
+            running: hostStrip.up && root.active
             onTriggered: hostStrip.typed = Math.floor((Date.now() - hostStrip.since) / 45)
         }
         Rectangle {

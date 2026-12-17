@@ -11,6 +11,8 @@ import Quickshell.Wayland
 // Keys: Tab picks a strip, J / K volume, H / L device, M mute, P play/pause, , / . tracks.
 Item {
     id: root
+    // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
+    property Item anchor: parent
     property bool open: false
     property var screen: null
 
@@ -28,10 +30,11 @@ Item {
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     // MPRIS doesn't push position while playing: poll while open
     Timer {
-        running: root.open && (root.player?.isPlaying ?? false)
+        running: root.open && (root.player?.isPlaying ?? false) && (root.player?.positionSupported ?? false)
         interval: 500
         repeat: true
-        onTriggered: root.player?.positionChanged()
+        // a player whose bus name has gone (a closed browser tab) is skipped until the list drops it
+        onTriggered: if (Mpris.players.values.includes(root.player)) root.player.positionChanged()
     }
     function time(s) {
         if (!s || s < 0 || !isFinite(s))
@@ -192,7 +195,7 @@ Item {
         title: "Mixer"
         onKeyPressed: e => root.key(e)
         open: root.open
-        anchorItem: root.parent
+        anchorItem: root.anchor
         panelWidth: Theme.icons ? 368 : Math.max(desk.implicitWidth, 320) + 32
         // covert's boxed button needs 14 more
         panelHeight: (Theme.icons ? cdesk.implicitHeight : desk.implicitHeight) + 46 + (Theme.icons ? 14 : 0) + (nowPlaying.visible ? nowPlaying.implicitHeight + 10 : 0)

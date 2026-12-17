@@ -10,7 +10,7 @@ import Quickshell.Bluetooth
 Singleton {
     id: root
     readonly property var adapter: Bluetooth.defaultAdapter
-    readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/bluetooth"
+    readonly property string stateFile: UserDirs.stateDir + "/bluetooth"
     property bool applied: false
 
     FileView {

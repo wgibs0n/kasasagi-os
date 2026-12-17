@@ -20,7 +20,7 @@ Item {
     }
 
     // fill by alarm: red default, cyan own SSH out, yellow failed logins / mic or camera in use, flashing for an
-    // incoming SSH session or a critical CPU temperature
+    // incoming SSH session or a critical CPU temperature (white)
     readonly property string alarm: Ssh.incoming.length > 0 || Sys.critical ? "critical"
         : Ssh.failed > 0 || (Paranoid.on && (Privacy.mic || Privacy.cam)) ? "warn"
         : Ssh.outgoing.length > 0 ? "info" : ""
@@ -73,8 +73,8 @@ Item {
         BarText {
             Layout.alignment: Qt.AlignHCenter
             visible: status.mode === "idle" && !Theme.icons
-            text: Theme.ice ? "BIOMON" : Theme.english ? "MONITOR" : "監視"
-            font.family: Theme.english || Theme.ice ? Theme.font : "Noto Sans CJK JP"
+            text: Theme.english ? "MONITOR" : "監視"
+            font.family: Theme.english ? Theme.font : "Noto Sans CJK JP"
             font.weight: Font.Medium
             font.letterSpacing: 2
             // dark on an alarm's or the open panel's fill
@@ -127,26 +127,43 @@ Item {
         }
     }
 
-    DropPanel {
-        title: Theme.ice ? "Biomon" : "Monitoring"
-        shards: true
-        open: status.open
-        anchorItem: status
-        panelWidth: telemetry.implicitWidth + 4
-        panelHeight: telemetry.implicitHeight + 2
-        onCloseRequested: status.open = false
-        hoverOpen: false
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
+        id: monitor
+        // the panel closing itself comes back to status.open
+        onOpenChanged: if (status.open !== open) status.open = open
+        DropPanel {
+            title: "Monitoring"
+            shards: true
+            panelWidth: telemetry.implicitWidth + 4
+            panelHeight: telemetry.implicitHeight + 2
+            // its own `open`: LazyPanel passes the change back out to status.open
+            onCloseRequested: open = false
+            hoverOpen: false
 
-        Telemetry {
-            id: telemetry
+            Telemetry {
+                id: telemetry
+            }
         }
+    }
+    Binding {
+        target: monitor
+        property: "open"
+        value: status.open
+    }
+    // set from out here: inside the Loader, `status` reads as the Loader's own status (an int), not this badge
+    Binding {
+        target: monitor.item
+        property: "anchorItem"
+        value: status
+        when: monitor.ready
     }
 
     // covert: hover tooltip
     HoverTip {
         suppress: status.open
         target: tipArea
-        text: status.mode === "rec" ? "Recording" : Theme.ice ? "Biomon" : "Monitoring"
+        text: status.mode === "rec" ? "Recording" : "Monitoring"
         hints: status.mode === "rec" ? [["CLICK", "Stop"]] : [["CLICK", "System and security"]]
     }
 }

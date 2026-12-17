@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 
 // Display organizer (Super+Shift+D, `qs ipc call displays toggle`). Logic only; the looks are
-// DisplaysCovert / DisplaysReplika / DisplaysBartmoss.qml (each gets this as `org`), the board DisplayBoard.qml.
+// DisplaysCovert / DisplaysReplika.qml (each gets this as `org`), the board DisplayBoard.qml.
 // Keys in onKey(): H J K L pick, Enter lifts / drops, R rotates, M / N mode, + / - scale, 1-0 assign a
 // workspace, D power, A apply (reverts after 15 s unless kept).
 // Kept layouts go to ~/.local/state/hypr/layouts.json, one per set of connected monitors (hypr/layouts.py, so home and
@@ -561,9 +561,8 @@ Scope {
     Overlay {
         screen: root.home
         visible: root.open
-        // bartmoss: outside hyprland.lua's blur rule (which matches qs-displays)
-        layerName: Theme.ice ? "qs-organizer" : "qs-displays"
-        color: Theme.ice ? Qt.rgba(0, 0, 0, 0.92) : Qt.rgba(0, 0, 0, 0.72)
+        layerName: "qs-displays"
+        color: Qt.rgba(0, 0, 0, 0.72)
 
         Item {
             id: keyCatcher
@@ -590,13 +589,8 @@ Scope {
         }
         Loader {
             anchors.fill: parent
-            active: root.open && !Theme.icons && !Theme.ice
+            active: root.open && !Theme.icons
             sourceComponent: Component { DisplaysReplika { org: root } }
-        }
-        Loader {
-            anchors.fill: parent
-            active: root.open && Theme.ice
-            sourceComponent: Component { DisplaysBartmoss { org: root } }
         }
 
         // ---------------------------------------------------------------- keep it?
@@ -607,7 +601,7 @@ Scope {
             height: 110
             color: Theme.icons ? Qt.alpha(Theme.bg, 0.92) : Theme.bg
             border.width: 2
-            border.color: Theme.icons || Theme.ice ? Theme.accent : Theme.warn
+            border.color: Theme.icons ? Theme.accent : Theme.warn
             Column {
                 anchors.centerIn: parent
                 spacing: 8

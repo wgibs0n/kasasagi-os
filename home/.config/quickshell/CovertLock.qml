@@ -1,7 +1,8 @@
 import QtQuick
+import QtQuick.Effects
 
-// Covert's lock screen (a Deus Ex login terminal), driven by the same lock state as LockSurface.qml; what it
-// can't know itself comes in as properties.
+// Covert's lock screen (a Deus Ex login terminal) over the blurred wallpaper, driven by the same lock state as
+// LockSurface.qml; what it can't know itself comes in as properties.
 FocusScope {
     id: cl
     required property var lockState
@@ -57,13 +58,24 @@ FocusScope {
         onClicked: input.forceActiveFocus()
     }
 
-    Rectangle {
+    // covert's wallpaper (Wallpaper.qml), blurred: decoded small, since the blur throws the detail away anyway
+    Image {
+        id: backdrop
         anchors.fill: parent
-        opacity: 0.85
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#2c5a6b" }
-            GradientStop { position: 1; color: "#173440" }
-        }
+        source: Wallpaper.source
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        sourceSize.width: 960
+        visible: false
+    }
+    MultiEffect {
+        anchors.fill: parent
+        source: backdrop
+        blurEnabled: true
+        blur: 1.0
+        blurMax: 48
+        opacity: backdrop.status === Image.Ready ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
     }
 
     // ---------------------------------------------------------------- the padlock and the box

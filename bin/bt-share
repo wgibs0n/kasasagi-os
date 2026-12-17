@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# bt-share: play the same audio on every connected Bluetooth output at once. Finds the bluez_output sinks, builds a
+# combined sink over them (PipeWire's module-combine-sink) and makes it the default output. Run it again after a
+# device connects or drops to rebuild it with the current set.
+#
+#   bt-share        combine every connected Bluetooth output (needs at least two)
+#   bt-share off    remove the combined sink; the default goes back to one Bluetooth device
+#
+# Devices still won't be perfectly in sync: each buffers differently. Line them up with a latency offset in pavucontrol
+# (Configuration tab).
+set -euo pipefail
+
+name="bt-share"
+
+drop() {
+    pactl list short modules | awk -v n="sink_name=$name" '$2 == "module-combine-sink" && index($0, n) { print $1 }' |
+        while read -r id; do pactl unload-module "$id"; done
+}
+
+if [[ "${1:-}" == "off" ]]; then
+    drop
+    # left alone, PipeWire falls back to whatever it ranks highest (often a wired card): keep it on Bluetooth
+    bt=$(pactl list short sinks | awk '$2 ~ /^bluez_output\./ { print $2; exit }')
+    [[ -n "$bt" ]] && pactl set-default-sink "$bt"
+    echo "bt-share: off${bt:+, default $bt}"
+    exit 0
+fi
+
+mapfile -t sinks < <(pactl list short sinks | awk '$2 ~ /^bluez_output\./ { print $2 }')
+if (( ${#sinks[@]} < 2 )); then
+    echo "bt-share: ${#sinks[@]} Bluetooth output(s) connected, need at least two" >&2
+    exit 1
+fi
+
+drop
+list=$(IFS=,; echo "${sinks[*]}")
+pactl load-module module-combine-sink sink_name="$name" slaves="$list" >/dev/null
+pactl set-default-sink "$name"
+echo "bt-share: ${#sinks[@]} outputs"
+printf '  %s\n' "${sinks[@]}"

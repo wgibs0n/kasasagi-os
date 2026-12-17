@@ -26,7 +26,7 @@ Item {
             color: bt.tone
             text: Theme.icons
                 ? Theme.ico(!bt.adapter?.enabled ? 0xf00b2 : bt.connected.length ? 0xf00b1 : 0xf00af, bt.connected.length ? String(bt.connected.length) : "")
-                : !bt.adapter?.enabled ? "BT OFF" : bt.connected.length ? "BT " + bt.connected.length : "BT ON"
+                : "BT " + (!bt.adapter?.enabled ? "OFF" : bt.connected.length ? bt.connected.length : "ON")
         }
     }
 
@@ -35,9 +35,13 @@ Item {
         onClicked: panel.open = !panel.open
     }
 
-    BluetoothPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: panel
-        screen: bt.QsWindow.window?.screen ?? null
+        BluetoothPanel {
+            anchor: bt
+            screen: bt.QsWindow.window?.screen ?? null
+        }
     }
 
     // `qs ipc call bluetooth toggle` (Panels.qml): opens on the focused screen, closes elsewhere

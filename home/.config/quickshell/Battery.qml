@@ -17,6 +17,11 @@ BarText {
     property bool interactive: true
 
     readonly property color levelColor: pct > 70 ? Theme.cyan : pct >= 30 ? Theme.warn : Theme.danger
+    // the state's colour (the bar block's fill): cyan on mains, white charging, yellow full, else the health colour
+    readonly property color tone: !present ? Theme.cyan
+        : charging ? Theme.fg
+        : full ? Theme.accent
+        : levelColor
 
     HitArea {
         id: tipArea
@@ -24,9 +29,13 @@ BarText {
         onClicked: panel.open = !panel.open
     }
 
-    BatteryPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: panel
-        screen: bat.interactive ? (bat.QsWindow.window?.screen ?? null) : null
+        BatteryPanel {
+            anchor: bat
+            screen: bat.interactive ? (bat.QsWindow.window?.screen ?? null) : null
+        }
     }
 
     // `qs ipc call battery toggle` (Panels.qml): opens on the focused screen, closes elsewhere

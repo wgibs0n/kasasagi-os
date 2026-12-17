@@ -4,11 +4,13 @@ the terrain as light grey scan dots on charcoal, with dropouts where the scan fa
 no labels. Beside each render goes OUT.json for the backdrop (Backdrop.qml): the horizon's height (a fraction of the
 picture); OUT-masks.png: the ground snow can hold (red: gentle slopes and crests), the far crests the wind strips
 (green) and how far the terrain is on each pixel (blue); and OUT-elev.png: the real height of the nearest terrain on
-each pixel, the sheet's min .. max as 0 .. 255. The snow itself isn't baked in: the backdrop's shader lays it above
+each pixel, the sheet's min .. max as 0 .. 255, in red; green marks where spindrift can reach (see spindrift_reach). The
+snow itself isn't baked in: the backdrop's shader lays it above
 the live snowline (tools/snowline.py); only the deep-snow rounding follows the climatic one. --meta writes only OUT.json. Needs numpy and Pillow.
 
     python3 tools/pointcloud.py [ID] [OUT.png] [--size 2560x1440] [--seed N] [--meta] [--see-through]
     python3 tools/pointcloud.py --all pointcloud --size 2560x1440   # every sheet, for the backdrop (Backdrop.qml)
+    python3 tools/pointcloud.py --reach pointcloud   # only (re)bake the spindrift reach into the existing *-elev.png
 """
 import argparse
 import base64
@@ -200,13 +202,49 @@ def render(sid, W, H, seed):
 
     return out, {"horizon": round(horizon / H, 5)}, masks, elev
 
+# the shader's spindrift (pointcloud.frag) looks upwind from each pixel, 7 steps of (9, 3) px on a screen this small
+# or larger (logical px, 16:9): smaller screens reach further across the picture
+SPIN_STEPS, SPIN_DX, SPIN_DY, SPIN_MIN_W = 7, 9.0, 3.0, 1024
+
+
+def spindrift_reach(green):
+    """Where the spindrift loop can find a far crest, for either wind: the crests (green > 0), grown by a pixel for
+    the texture's filtering, smeared along every look-back the shader makes, then grown by two more pixels. Pixels
+    outside it would sum a plume of 0, so the shader skips them; over-covering only costs speed, never looks."""
+    h, w = green.shape
+    g = green > 0
+    grow = lambda m, n: np.asarray(Image.fromarray(m.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(2 * n + 1))) > 0
+    g = grow(g, 1)
+    # in mask pixels: the longest look-back, at the smallest screen
+    reach_x = SPIN_STEPS * SPIN_DX * w / SPIN_MIN_W
+    reach_y = SPIN_STEPS * SPIN_DY * h / (SPIN_MIN_W * 9 / 16)
+    out = np.zeros_like(g)
+    n = int(np.ceil(max(reach_x, reach_y))) + 1
+    # a look-back past the picture's edge reads the edge (the texture clamps): pad with it
+    pad = n + 2
+    gp = np.pad(g, pad, mode="edge")
+    for i in range(n + 1):
+        ox, oy = int(round(reach_x * i / n)), int(round(reach_y * i / n))
+        for sx in (1, -1):
+            # the pixel at p reads the crest at p - (sx * ox, oy)
+            out |= gp[pad - oy:pad - oy + h, pad - sx * ox:pad - sx * ox + w]
+    return grow(out, 2)
+
+
+def with_reach(elev, masks):
+    """The elevation picture (L) as RGB: red the height, green the spindrift reach from the masks' crests."""
+    e = np.asarray(elev.convert("L"))
+    r = spindrift_reach(np.asarray(masks.convert("RGB"))[..., 1])
+    return Image.fromarray(np.dstack([e, r.astype(np.uint8) * 255, np.zeros_like(e)]))
+
+
 META_ONLY = False
 
 def save(img, meta, masks, elev, path, **kw):
     if not META_ONLY:
         img.save(path, **kw)
         masks.save(os.path.splitext(path)[0] + "-masks.png", optimize=True)
-        elev.save(os.path.splitext(path)[0] + "-elev.png", optimize=True)
+        with_reach(elev, masks).save(os.path.splitext(path)[0] + "-elev.png", optimize=True)
     with open(os.path.splitext(path)[0] + ".json", "w") as f:
         json.dump(meta, f)
 
@@ -219,7 +257,16 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--meta", action="store_true", help="write only the .json beside the picture, not the picture")
     ap.add_argument("--see-through", action="store_true", help="see-through: every return shows, nothing hidden")
+    ap.add_argument("--reach", metavar="DIR", help="only bake the spindrift reach into DIR's existing *-elev.png")
     a = ap.parse_args()
+    if a.reach:
+        for f in sorted(os.listdir(a.reach)):
+            if f.endswith("-masks.png"):
+                base = os.path.join(a.reach, f[: -len("-masks.png")])
+                out = with_reach(Image.open(base + "-elev.png"), Image.open(base + "-masks.png"))
+                out.save(base + "-elev.png", optimize=True)
+                print("reach", os.path.basename(base), "%.1f%% of the picture" % (np.asarray(out)[..., 1].mean() / 2.55))
+        sys.exit(0)
     w, h = map(int, a.size.split("x"))
     META_ONLY = a.meta
     if a.see_through:

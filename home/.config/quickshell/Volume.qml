@@ -59,9 +59,13 @@ BarText {
         }
     }
 
-    AudioPanel {
+    // built on first open (LazyPanel.qml)
+    LazyPanel {
         id: panel
-        screen: vol.QsWindow.window?.screen ?? null
+        AudioPanel {
+            anchor: vol
+            screen: vol.QsWindow.window?.screen ?? null
+        }
     }
 
     // `qs ipc call audio toggle` (Panels.qml): opens on the focused screen, closes elsewhere

@@ -16,7 +16,7 @@ Singleton {
     property int want: -1
     property int count: 2
 
-    readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/layout-index"
+    readonly property string stateFile: UserDirs.stateDir + "/layout-index"
 
     function next(): void {
         want = (Math.max(0, want) + 1) % count;
