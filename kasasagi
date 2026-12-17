@@ -237,8 +237,8 @@ splash_build() {
 splash_put() {
   put "$1/replika.plymouth" "$SPLASH_THEME/replika.plymouth"
   put "$1/replika.script" "$SPLASH_THEME/replika.script"
-  put "$REPO/home/.config/quickshell/icons/boot-logo.png" "$SPLASH_THEME/logo.png"
-  put "$REPO/home/.config/quickshell/icons/boot-title.png" "$SPLASH_THEME/title.png"
+  put "$REPO/share/plymouth/replika/logo.png" "$SPLASH_THEME/logo.png"
+  put "$REPO/share/plymouth/replika/title.png" "$SPLASH_THEME/title.png"
   for f in "$REPO"/share/plymouth/replika/bracket-*.png; do put "$f" "$SPLASH_THEME/${f##*/}"; done
 }
 
