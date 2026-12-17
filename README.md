@@ -1,4 +1,4 @@
-<img width="994" height="902" alt="ninsei-banner" src="https://github.com/user-attachments/assets/179e76b5-4e4d-4e80-a333-5213f3e08310" />
+<img width="994" height="902" alt="ninsei-banner" src="https://github.com/user-attachments/assets/40b88636-d4a2-4f88-a3ef-f7919a23cb34" />
 
 On any other distro, use the [`release`](https://github.com/wgibs0n/kasasagi-os) branch. Its README covers the features, the themes and the shortcuts.
 
