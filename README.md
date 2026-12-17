@@ -81,6 +81,19 @@ It never writes over an existing theme folder, and your previous login manager, 
 
 <br>
 
+### Update
+
+```
+cd ~/kasasagi-os
+./kasasagi update
+```
+
+It pulls the newest release and puts in place what the installer copied: new packages, the icon themes, and with `--entrench` the login screen and boot splash. Your own changes in the checkout are never overwritten, and if it stops partway, run it again to finish. Log out and back in afterwards.
+
+Coming from 1.0.x? That installer has no `update` yet: run `git pull` once, then `./kasasagi update`.
+
+<br>
+
 ### Uninstall
 
 From another desktop or a TTY (not from inside KASASAGI):
