@@ -1,6 +1,4 @@
-<p align="center">
-  <img width="994" height="320" alt="KASASAGI OS" src="https://github.com/user-attachments/assets/2e331505-3bc3-426f-b2c0-2d36b34110b4" />
-</p>
+<img width="994" height="320" alt="banner" src="https://github.com/user-attachments/assets/08a3711a-9f03-40e4-b971-2c6616433f30" />
 
 <p align="center">
 YOUR TERMINAL TO A WORLD THAT NEVER WAS.<br>
@@ -10,7 +8,7 @@ An immersive computing experience. Heavily inspired by SIGNALIS, Neuromancer and
 https://github.com/user-attachments/assets/81b0e2af-aaca-4a96-8c26-717842b0f2d9
 
 +++ FEATURES +++
-- [MAGPIE INTERFACE WITH REPLIKA AND BARTMOSS SKINS](#themes-replika-and-bartmoss)
+- [MAGPIE INTERFACE WITH REPLIKA SKIN](#themes-replika)
 - [SIGNAL RADIO AND TAPES](#signal-radio-and-tapes), ZERO LATENCY MEDIA INTERACTION
 - [COVERT MODE](#covert-mode) FOR OPERATORS IN CUTTHROAT CORPO ENVIRONMENTS
 - [BAR PANELS](#bar-panels-launcher-clipboard), EMBEDDED INTERACTIONS FOR YOUR CYBERDECK
@@ -98,16 +96,14 @@ Everything it added comes out, and your old configs go back in place.
 
 ## Features
 
-### Themes (Replika and bartmoss)
+### Themes (Replika)
 
 https://github.com/user-attachments/assets/57c71147-f60b-40ca-8df3-114a181a74d0
 
 The Magpie interface is the layer that sits on top of Hyprland: bar, panels, launcher, lock screen, notifications and OSD, all drawn by Quickshell. It comes in two flavours:
 
 - **Replika**: the default. A mysterious, but calming, red-on-white SIGNALIS terminal.
-- **bartmoss**: an overwhelmingly busy netrunner deck. Navy, acid yellow and cyan.
-
-Switch between them with the layer glyph on the display organizer (<kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd>). Terminals, window borders and file manager themes follow the active layer.
+- **bartmoss**: an overwhelmingly busy netrunner deck. (COMING SOON).
 
 #### Display organizer
 
@@ -122,10 +118,9 @@ Managing your monitors works like opening the inventory in Resident Evil 4. <kbd
 
 #### Backdrops
 
-Replika and bartmoss draw their own desktop, live. Neither is a wallpaper image.
+Replika draws its own desktop, live.
 
 - **Replika** shows a survey sheet: a real mountain range built from elevation data, a different one each day (Khumbu, Baltoro, Khan Tengri, Denali, Mount Saint Elias, Cerro Fitz Roy, Klyuchevskaya Sopka, Aletschgletscher, Elbrus and Chaparrastique), drawn as a point cloud with six survey crosses and a title block. The weather is live: snowfall, rain, overcast, whiteout and spindrift fall through the picture, and the snow lies above a snowline measured from NASA's satellite snow cover for that range.
-- **bartmoss** shows a net map: one district of a real city a day, built from OpenStreetMap buildings and streets, raised into towers and drawn isometric (Mong Kok in Kowloon, Shinjuku, Namba in Osaka, Silom in Bangkok and Raffles Place in Singapore). Mist drifts between the towers and traffic runs through the streets: the lanes light up with your network throughput, headlights for download and taillights for upload.
 
 A workspace with windows fades the sheet to bare charcoal, so it never gets in the way. <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>H</kbd> hides the title block, and brings it back.
 
@@ -133,13 +128,6 @@ A workspace with windows fades the sheet to bare charcoal, so it never gets in t
 <summary><b>Replika's survey sheet</b></summary>
 
 <img width="1920" height="1080" alt="replika" src="https://github.com/user-attachments/assets/54ffd5d1-f3b3-4e52-8fe2-cfa29b33f3e7" />
-
-</details>
-
-<details>
-<summary><b>bartmoss's net map</b></summary>
-
-<img width="1920" height="1080" alt="bartmoss" src="https://github.com/user-attachments/assets/cd4f0014-e3de-4c87-bb79-7d4c9060f6ac" />
 
 </details>
 
@@ -345,8 +333,9 @@ WireGuard, OpenVPN and Tailscale in one place. The network panel has built-in in
 
 ### Future plans
 
-- Warhammer 40k theme (in the works)
 - SIGNAL Radio Classic mode with yt-dlp
+- Bartmoss theme rework
+- Netbird lamp on network
 - ClockworkPi uConsole port (when I get the damn thing)
 - House/Detroit Techno and Emo stations.
 
