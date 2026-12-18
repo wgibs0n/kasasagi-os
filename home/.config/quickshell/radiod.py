@@ -132,8 +132,10 @@ ARTIST_GAP = 3  # songs between two by the same artist, at least
 # last pattern that matches decides, as in .gitignore: "*" then "!.singles/" plays a station's singles and nothing else.
 IGNORE_FILE = ".signalignore"
 # A station's YouTube songs: a list of {"id", "title", "artist", "length"} ("length" in seconds or "m:ss"; "id" the
-# video's id), from its playlist shipped here (STREAMS_DIR/<station id>.json) and its own <station folder>/
-# .signal-streams.json (yours; an id in both takes yours). Each is a song of the station's programme like a file there
+# video's id), from its playlist shipped here (STREAMS_DIR/<station id>.json: the station as it plays on this radio, so
+# a new install has music at once; delete or edit it to change that) and its own <station folder>/.signal-streams.json
+# (yours; an id in both takes yours). A shipped song you have on disk in that station (same title and artist) plays
+# from disk only. Each is a song of the station's programme like a file there
 # (track "yt:<id>"), fetched when it's next on. Read again whenever either changes. This machine only: the phone has
 # no yt-dlp, so these stay out of the shared index, a station with streams plays a different programme there, and a
 # station marked "streamed" (all YouTube) is left off the phone's station list.
@@ -186,7 +188,7 @@ class Library:
             self.index = {}
         self.version = {}  # per station, bumped when its index changes (the schedule cache keys on it)
         self.locks = {}
-        self.streams = {}  # per station: (the file's mtime, {track: {"dur", "artist", "title", "credit"}})
+        self.streams = {}  # per station: (the files' mtimes, shipped {track: {...}}, own {track: {"dur", "artist", "title", "credit"}})
 
     def load_streams(self, sid):
         """Reads the station's playlist and STREAMS_FILE again if either changed (a stat otherwise); bad entries are
@@ -201,14 +203,19 @@ class Library:
         mtime = tuple(mtime)
         if self.streams.get(sid, (None,))[0] == mtime:
             return
-        out = {}
-        items = []
+        lists = []
         for f, m in zip(files, mtime):
             try:
                 got = json.loads(f.read_text(encoding="utf-8")) if m is not None else []
-                items += got if isinstance(got, list) else []
             except (OSError, ValueError) as e:
                 log("streams not read:", f, e)
+                got = []
+            lists.append(self.read_streams(sid, got if isinstance(got, list) else []))
+        self.streams[sid] = (mtime, *lists)
+        self.version[sid] = self.version.get(sid, 0) + 1
+
+    def read_streams(self, sid, items):
+        out = {}
         for it in items:
             try:
                 vid, dur = str(it["id"]).strip(), parse_length(it["length"])
@@ -220,14 +227,24 @@ class Library:
                 continue
             title, artist = str(it.get("title") or vid), str(it.get("artist") or "")
             out[YT_TRACK + vid] = {"dur": dur, "artist": artist_key(artist, ""), "title": title, "credit": artist}
-        self.streams[sid] = (mtime, out)
-        self.version[sid] = self.version.get(sid, 0) + 1
-        if out:
-            log(f"{sid}: {len(out)} streamed song(s)")
+        return out
+
+    def streamed(self, sid):
+        """The station's YouTube songs in play: the shipped playlist and its own, less the shipped songs it has on disk
+        (any file in the folder, on the air or not: one left off on purpose stays off)."""
+        _, shipped, own = self.streams.get(sid, (None, {}, {}))
+        have = set()
+        for rel, m in self.index.get(sid, {}).items():
+            title, artist = m.get("title") or "", m.get("artist") or ""
+            if "\ufffd" in title + artist:  # tags in an encoding nobody declared: the file name says it
+                title, artist = "", artist_key("", rel)
+            have.add((same_title(title or self_title(rel)), artist))
+            have.add((same_title(self_title(rel)), artist_key("", rel) or artist))  # the file's name, as a second say
+        return {**{t: m for t, m in shipped.items() if (same_title(m["title"]), m["artist"]) not in have}, **own}
 
     def stream(self, sid, track):
-        """The STREAMS_FILE entry behind a track, or None (a file)."""
-        return self.streams.get(sid, (None, {}))[1].get(track)
+        """The YouTube entry behind a track, or None (a file)."""
+        return self.streamed(sid).get(track)
 
     def scan(self, sid):
         root = LIBRARY / sid
@@ -338,7 +355,7 @@ class Library:
         files = ((rel, m["dur"], m.get("artist") or "") for rel, m in self.index.get(sid, {}).items()
                  if not m.get("off")
                  if isinstance(m.get("dur"), (int, float)) and m["dur"] >= MIN_SONG)
-        streams = ((t, m["dur"], m["artist"]) for t, m in self.streams.get(sid, (None, {}))[1].items())
+        streams = ((t, m["dur"], m["artist"]) for t, m in self.streamed(sid).items())
         return sorted([*files, *streams])
 
 def self_title(rel):
@@ -445,6 +462,13 @@ async def play_path(sid, track, wait, left):
 def static_for(seconds):
     """STATIC that ends after seconds."""
     return f"{STATIC}:duration={max(seconds, 1):.2f}"
+
+def same_title(title):
+    """A title as two copies of one song share it: lower-cased, letters and digits only, without what's in brackets
+    or a " - 2009 Remaster" style tail."""
+    t = re.sub(r"[\(\[].*?[\)\]]", "", title.casefold())
+    t = re.sub(r"\s-\s.*(remaster|version|edit|mix|mono|stereo|live).*$", "", t)
+    return re.sub(r"[\W_]", "", t)
 
 def track_of(sid, path):
     """song_path backwards: the track behind a path mpv reports (it normalises file paths, not addresses)."""
