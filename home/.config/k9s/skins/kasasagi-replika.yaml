@@ -81,7 +81,9 @@ k9s:
     xray:
       fgColor: *fg
       bgColor: *bg
-      cursorColor: *sel
+      # k9s prints every xray name in hard-coded white ([white::b]) over the cursor colour and ignores cursorTextColor,
+      # so a white cursor block blanks the selected row: the red block, white letters instead
+      cursorColor: *frame
       cursorTextColor: *selfg
       graphicColor: *frame
     charts:
