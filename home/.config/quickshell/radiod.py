@@ -6,6 +6,7 @@ Stations (signal-stations.json) are always on air: each has a programme worked o
 tuning in lands partway through whatever is on. Music: <music folder>/signal/<station id>/ (XDG), any audio files in any subfolders;
 title and artist from tags, else "Artist - Title" filenames. Hidden files, ".~" partials and .nextcloud placeholders
 are skipped; an empty folder is static. .signalignore (see IGNORE_FILE) takes songs off the air.
+YouTube songs join a station through its STREAMS_FILE (see there): fetched ahead with yt-dlp, they play like files.
 THE TAPE plays one album whole (`tape <track> <album key>`, `tape-pause`, `tape-step ±1`, `tape-eject`, `albums`);
 a tape takes the radio off the air and tuning takes the tape out.
 Tuning plays static and the station's motif (sounds/radio/tune-<id>.wav), then its ID; liners duck the music. The
@@ -130,6 +131,14 @@ ARTIST_GAP = 3  # songs between two by the same artist, at least
 # (* ? [...]); a literal [ is written [[]. A pattern starting with "!" takes back what the ones above it ignored, and the
 # last pattern that matches decides, as in .gitignore: "*" then "!.singles/" plays a station's singles and nothing else.
 IGNORE_FILE = ".signalignore"
+# A station's YouTube songs: <station folder>/.signal-streams.json, a list of {"id", "title", "artist", "length"}
+# ("length" in seconds or "m:ss"; "id" the video's id). Each is a song of the station's programme like a file there
+# (track "yt:<id>"), streamed when it comes on. Read again whenever it changes. This machine only: the phone has no
+# yt-dlp, so these stay out of the shared index, and a station with streams plays a different programme there.
+# tools/signal-streams.py fills it from a list of links.
+STREAMS_FILE = ".signal-streams.json"
+YT_TRACK = "yt:"
+YT_URL = "https://www.youtube.com/watch?v="
 # the one dot folder a station plays from: radio-only singles, hidden from normal players
 SINGLES = ".singles"
 # dead frequency: mpv's own pink noise
@@ -174,6 +183,47 @@ class Library:
             self.index = {}
         self.version = {}  # per station, bumped when its index changes (the schedule cache keys on it)
         self.locks = {}
+        self.streams = {}  # per station: (the file's mtime, {track: {"dur", "artist", "title", "credit"}})
+        self.prefetch = False  # the daemon: new streamed songs are fetched into the cache as they're listed
+
+    def load_streams(self, sid):
+        """Reads the station's STREAMS_FILE again if it changed (a stat otherwise); bad entries are skipped."""
+        f = LIBRARY / sid / STREAMS_FILE
+        try:
+            mtime = f.stat().st_mtime
+        except OSError:
+            mtime = None
+        if self.streams.get(sid, (None,))[0] == mtime:
+            return
+        out = {}
+        try:
+            items = json.loads(f.read_text(encoding="utf-8")) if mtime is not None else []
+        except (OSError, ValueError) as e:
+            log("streams not read:", sid, e)
+            items = []
+        for it in items if isinstance(items, list) else []:
+            try:
+                vid, dur = str(it["id"]).strip(), parse_length(it["length"])
+            except (KeyError, TypeError, ValueError):
+                log("stream skipped:", sid, it)
+                continue
+            if not re.fullmatch(r"[\w-]{6,20}", vid) or dur < MIN_SONG:
+                log("stream skipped:", sid, it)
+                continue
+            title, artist = str(it.get("title") or vid), str(it.get("artist") or "")
+            out[YT_TRACK + vid] = {"dur": dur, "artist": artist_key(artist, ""), "title": title, "credit": artist}
+        self.streams[sid] = (mtime, out)
+        self.version[sid] = self.version.get(sid, 0) + 1
+        if self.prefetch:
+            for track in out:
+                if not cached(track):
+                    asyncio.ensure_future(fetch(track))
+        if out:
+            log(f"{sid}: {len(out)} streamed song(s)")
+
+    def stream(self, sid, track):
+        """The STREAMS_FILE entry behind a track, or None (a file)."""
+        return self.streams.get(sid, (None, {}))[1].get(track)
 
     def scan(self, sid):
         root = LIBRARY / sid
@@ -207,6 +257,7 @@ class Library:
         """Brings the station's index up to date with its folder (only new or changed files are probed)."""
         lock = self.locks.setdefault(sid, asyncio.Lock())
         async with lock:
+            self.load_streams(sid)
             found = await asyncio.to_thread(self.scan, sid)
             known = self.index.get(sid, {})
             changed = {rel: meta for rel, meta in found.items()
@@ -280,9 +331,11 @@ class Library:
 
     def songs(self, sid):
         """[(path, seconds, artist key)] sorted by path: what the programme is made from."""
-        return sorted((rel, m["dur"], m.get("artist") or "") for rel, m in self.index.get(sid, {}).items()
-                      if not m.get("off")
-                      if isinstance(m.get("dur"), (int, float)) and m["dur"] >= MIN_SONG)
+        files = ((rel, m["dur"], m.get("artist") or "") for rel, m in self.index.get(sid, {}).items()
+                 if not m.get("off")
+                 if isinstance(m.get("dur"), (int, float)) and m["dur"] >= MIN_SONG)
+        streams = ((t, m["dur"], m["artist"]) for t, m in self.streams.get(sid, (None, {}))[1].items())
+        return sorted([*files, *streams])
 
 def self_title(rel):
     """A song's title from its file name, when its tags have none ("Artist - Title", the track number dropped)."""
@@ -320,8 +373,90 @@ def ignored(rel, rules):
     return out
 
 def song_path(sid, track):
-    """Where a station's song is: its folder plus the track."""
+    """Where a station's song is: its folder plus the track, or its YouTube address."""
+    if track.startswith(YT_TRACK):
+        return YT_URL + track[len(YT_TRACK):]
     return os.path.normpath(LIBRARY / sid / track)
+
+# streamed songs, fetched ahead into a cache so they play like files (no wait, no gap, seekable); one not fetched yet
+# plays straight off YouTube through mpv's yt-dlp hook while it downloads. The cache keeps them: delete it any time.
+STREAM_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "signal-streams"
+FETCHING = {}  # video id -> its download task
+FAILED = {}  # track -> when it last couldn't be had: static in its slot, tried again after FAILED_FOR
+FAILED_FOR = 600
+FETCH_AT_ONCE = asyncio.Semaphore(2)
+CACHED_TRACK = {}  # a cached file's path -> its track
+
+def cached(track):
+    """The cached file of a streamed song, or None."""
+    vid = track[len(YT_TRACK):]
+    hit = next((f for f in STREAM_CACHE.glob(f"{vid}.*") if f.suffix not in (".part", ".ytdl")), None)
+    if hit:
+        CACHED_TRACK[str(hit)] = track
+        return str(hit)
+    return None
+
+async def fetch(track):
+    """Downloads a streamed song's audio into the cache (once, however many ask) and returns the file, or None."""
+    if (hit := cached(track)):
+        return hit
+    vid = track[len(YT_TRACK):]
+    if vid not in FETCHING:
+        async def run():
+            STREAM_CACHE.mkdir(parents=True, exist_ok=True)
+            async with FETCH_AT_ONCE:
+                p = await asyncio.create_subprocess_exec(
+                    "yt-dlp", "-q", "--no-warnings", "--no-playlist", "-f", "bestaudio/best", "-P", str(STREAM_CACHE),
+                    "-o", "%(id)s.%(ext)s", song_path("", track),
+                    stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+                _, err = await p.communicate()
+            if p.returncode:
+                FAILED[track] = time.time()
+                log("stream not fetched:", track, err.decode(errors="replace").strip()[-200:])
+            return cached(track)
+        FETCHING[vid] = asyncio.create_task(run())
+        FETCHING[vid].add_done_callback(lambda _: FETCHING.pop(vid, None))
+    try:
+        return await asyncio.wait_for(asyncio.shield(FETCHING[vid]), 180)
+    except (asyncio.TimeoutError, KeyError):
+        return None
+
+async def play_path(sid, track, wait, left):
+    """What mpv loads for a song: song_path, or a streamed song's cached file. One not cached yet is waited for
+    (wait), or else plays off YouTube while it downloads. One that can't be had (gone, or no connection) is a dead
+    frequency for the rest of its slot (left seconds): static, then the next song."""
+    if track.startswith(YT_TRACK):
+        hit = cached(track)
+        if not hit and time.time() - FAILED.get(track, 0) < FAILED_FOR:
+            return static_for(left)
+        if not hit and wait:
+            hit = await fetch(track) or (static_for(left) if track in FAILED else None)
+        elif not hit:
+            asyncio.ensure_future(fetch(track))
+        if hit:
+            return hit
+    return song_path(sid, track)
+
+def static_for(seconds):
+    """STATIC that ends after seconds."""
+    return f"{STATIC}:duration={max(seconds, 1):.2f}"
+
+def track_of(sid, path):
+    """song_path backwards: the track behind a path mpv reports (it normalises file paths, not addresses)."""
+    if path in CACHED_TRACK:
+        return CACHED_TRACK[path]
+    if path.startswith(YT_URL):
+        return YT_TRACK + path[len(YT_URL):]
+    return os.path.relpath(os.path.normpath(path), LIBRARY / sid)
+
+def parse_length(v):
+    """Seconds from a number or "m:ss" / "h:mm:ss"."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    secs = 0.0
+    for part in str(v).strip().split(":"):
+        secs = secs * 60 + float(part)
+    return secs
 
 # bump to re-probe every entry's album fields
 TAGS_VERSION = 1
@@ -429,13 +564,16 @@ def find_cover(path):
                 return os.path.join(folder, name)
     except OSError:
         pass
+    src = path
+    if path.startswith(YT_URL):  # a streamed song: its video's thumbnail
+        src = f"https://i.ytimg.com/vi/{path[len(YT_URL):]}/hqdefault.jpg"
     out = COVER_CACHE / (hashlib.sha1(path.encode()).hexdigest() + ".jpg")
     if out.exists():
         return str(out) if out.stat().st_size else ""
     COVER_CACHE.mkdir(parents=True, exist_ok=True)
     try:
         import subprocess
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-an", "-map", "0:v:0", "-frames:v", "1", str(out)],
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-map", "0:v:0", "-frames:v", "1", str(out)],
                        capture_output=True, timeout=10)
     except Exception:
         pass
@@ -680,7 +818,8 @@ class Mpv:
     async def start(self):
         MPV_SOCK.unlink(missing_ok=True)
         args = ["setpriv", "--pdeathsig", "TERM", "mpv", "--idle=yes", "--no-video", "--audio-client-name=signal-radio", "--no-config", "--no-terminal",
-                f"--input-ipc-server={MPV_SOCK}", "--volume=0", "--prefetch-playlist=yes", "--gapless-audio=weak", "--ytdl=no"]
+                f"--input-ipc-server={MPV_SOCK}", "--volume=0", "--prefetch-playlist=yes", "--gapless-audio=weak",
+                "--ytdl=yes", "--ytdl-format=bestaudio/best"]  # yt-dlp only for addresses (streamed songs)
         if NULL:
             args.append("--ao=null")
         self.proc = await asyncio.create_subprocess_exec(*args, stdin=asyncio.subprocess.DEVNULL)
@@ -747,6 +886,7 @@ class Radio:
         _enabled = set(json.loads(ENABLED_FILE.read_text())) if ENABLED_FILE.exists() else None
         self.stations = {s["id"]: s for s in json.loads(STATIONS_FILE.read_text()) if _enabled is None or s["id"] in _enabled}
         self.library = Library()
+        self.library.prefetch = True
         self.programme = Programme(self.stations, self.library)
         self.mpv = Mpv(self.on_mpv_event, self.on_mpv_started)
         self.clients = set()
@@ -925,8 +1065,12 @@ class Radio:
             await self.mpv.command("loadfile", STATIC, "replace")
             return
         self.cur, offset = on
-        path = song_path(self.station, self.cur["track"])
-        if offset > 0.5:
+        serial = self.serial
+        path = await play_path(self.station, self.cur["track"], False, self.cur["start"] + self.cur["dur"] - time.time())
+        if serial != self.serial:
+            return
+        offset = time.time() - self.cur["start"]
+        if offset > 0.5 and not path.startswith("av://"):
             await self.mpv.command("loadfile", path, "replace", -1, f"start={offset:.2f}")
         else:
             await self.mpv.command("loadfile", path, "replace")
@@ -1053,6 +1197,8 @@ class Radio:
                         await self.catch_up()  # music arrived on a dead frequency
                     continue
                 pos = await self.mpv.command("get_property", "time-pos")
+                if self.cur["track"].startswith(YT_TRACK) and (pos is None or self.cur["track"] in FAILED):
+                    continue  # a streamed song still coming up, or static in its place
                 behind = (time.time() - self.cur["start"]) - (pos if isinstance(pos, (int, float)) else 0)
                 if isinstance(pos, (int, float)) and self.lyrics["kind"] and abs(time.time() - pos - self.lyrics["t0"]) > 0.3:
                     self.set_lyrics(self.lyrics["kind"], self.lyrics["lines"], time.time() - pos, self.lyrics["dur"])
@@ -1085,6 +1231,8 @@ class Radio:
             await self.on_loaded(self.serial)
         elif name == "end-file" and ev.get("reason") == "error" and self.station:
             log("song failed:", ev.get("file_error"))
+            if self.cur and self.cur["track"].startswith(YT_TRACK) and not cached(self.cur["track"]):
+                FAILED[self.cur["track"]] = time.time()  # off YouTube and it didn't come: static in its slot
         elif name == "property-change" and ev.get("name") == "idle-active" and ev.get("data") and self.station and not self.tuning:
             await asyncio.sleep(1)
             if self.station and await self.mpv.command("get_property", "idle-active"):
@@ -1100,46 +1248,55 @@ class Radio:
         if serial != self.serial:
             return
         if path.startswith("av://"):
+            if self.queued:  # a streamed song that couldn't be had, queued as static: its slot is on
+                self.cur, self.queued = self.queued, None
             self.title, self.artist, self.egg = "", "", ""  # static
             self.emit()
             self.set_lyrics()
             return
-        # mpv reports the path normalised: compare the same way
-        track = os.path.relpath(os.path.normpath(path), LIBRARY / sid)
+        track = track_of(sid, path)
         if self.queued and self.queued["track"] == track:
             self.cur, self.queued = self.queued, None
         elif not self.cur or self.cur["track"] != track:
             await self.catch_up()
             return
         cur = self.cur
-        self.title, self.artist = self.credit(track, tags)
+        st = self.library.stream(sid, track)
+        self.title, self.artist = (st["title"], st["credit"]) if st else self.credit(track, tags)
         self.egg = "sun" if sid == "y2k" and SUN_ARTIST.search(self.artist) else ""
         self.emit()
         kind, lines = await asyncio.to_thread(find_lyrics, path, tags, cur["dur"])
         try:
             pos = await self.mpv.command("get_property", "time-pos")
+            # a streamed song comes up seconds late (yt-dlp looks it up first): on to where the broadcast is
+            late = time.time() - cur["start"] - (pos if isinstance(pos, (int, float)) else 0.0)
+            if st and late > 1.5 and time.time() - cur["start"] < cur["dur"] - 5:
+                await self.mpv.command("seek", round(time.time() - cur["start"], 2), "absolute")
+                pos = await self.mpv.command("get_property", "time-pos")
         except Exception:
             pos = None
         if serial != self.serial:
             return
         self.set_lyrics(kind, lines, time.time() - (pos if isinstance(pos, (int, float)) else 0.0), cur["dur"])
-        await self.show_cover(path, lambda: serial == self.serial and self.cur is cur)
-        # queue the next one now so there's no gap
-        nxt = self.programme.at(sid, cur["start"] + cur["dur"] + 0.01)
-        await self.mpv.command("playlist-clear")
-        if nxt:
-            self.queued = nxt[0]
-            await self.mpv.command("loadfile", song_path(sid, self.queued["track"]), "append")
+        await self.show_cover(song_path(sid, track) if st else path, lambda: serial == self.serial and self.cur is cur)
         voice = cur["voice"]
         if self.egg == "sun":
             voice = "liner-y2k-sun"
         if self.first_song:
             self.first_song = False  # the tuning ID is what plays over the first song
-            return
-        if voice:
+        elif voice:
             if self.liner_task and not self.liner_task.done():
                 self.liner_task.cancel()
             self.liner_task = asyncio.create_task(self.voice_at(voice, path, serial, "liner"))
+        # queue the next one now so there's no gap (a streamed one looked up first, while this one plays)
+        nxt = self.programme.at(sid, cur["start"] + cur["dur"] + 0.01)
+        await self.mpv.command("playlist-clear")
+        if nxt:
+            self.queued = nxt[0]
+            nxt_path = await play_path(sid, self.queued["track"], True, self.queued["dur"])
+            if serial != self.serial or self.cur is not cur:
+                return
+            await self.mpv.command("loadfile", nxt_path, "append")
 
     async def voice_at(self, clip, path, serial, why):
         """The voice LINER_DELAY seconds into the song as it actually plays (not as the programme has it, which a
