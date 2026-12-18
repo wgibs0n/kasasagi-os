@@ -131,12 +131,15 @@ ARTIST_GAP = 3  # songs between two by the same artist, at least
 # (* ? [...]); a literal [ is written [[]. A pattern starting with "!" takes back what the ones above it ignored, and the
 # last pattern that matches decides, as in .gitignore: "*" then "!.singles/" plays a station's singles and nothing else.
 IGNORE_FILE = ".signalignore"
-# A station's YouTube songs: <station folder>/.signal-streams.json, a list of {"id", "title", "artist", "length"}
-# ("length" in seconds or "m:ss"; "id" the video's id). Each is a song of the station's programme like a file there
-# (track "yt:<id>"), streamed when it comes on. Read again whenever it changes. This machine only: the phone has no
-# yt-dlp, so these stay out of the shared index, and a station with streams plays a different programme there.
-# tools/signal-streams.py fills it from a list of links.
+# A station's YouTube songs: a list of {"id", "title", "artist", "length"} ("length" in seconds or "m:ss"; "id" the
+# video's id), from its playlist shipped here (STREAMS_DIR/<station id>.json) and its own <station folder>/
+# .signal-streams.json (yours; an id in both takes yours). Each is a song of the station's programme like a file there
+# (track "yt:<id>"), fetched when it's next on. Read again whenever either changes. This machine only: the phone has
+# no yt-dlp, so these stay out of the shared index, a station with streams plays a different programme there, and a
+# station marked "streamed" (all YouTube) is left off the phone's station list.
+# tools/signal-streams.py fills a station's own file from a list of links.
 STREAMS_FILE = ".signal-streams.json"
+STREAMS_DIR = HERE / "signal-streams"
 YT_TRACK = "yt:"
 YT_URL = "https://www.youtube.com/watch?v="
 # the one dot folder a station plays from: radio-only singles, hidden from normal players
@@ -184,24 +187,29 @@ class Library:
         self.version = {}  # per station, bumped when its index changes (the schedule cache keys on it)
         self.locks = {}
         self.streams = {}  # per station: (the file's mtime, {track: {"dur", "artist", "title", "credit"}})
-        self.prefetch = False  # the daemon: new streamed songs are fetched into the cache as they're listed
 
     def load_streams(self, sid):
-        """Reads the station's STREAMS_FILE again if it changed (a stat otherwise); bad entries are skipped."""
-        f = LIBRARY / sid / STREAMS_FILE
-        try:
-            mtime = f.stat().st_mtime
-        except OSError:
-            mtime = None
+        """Reads the station's playlist and STREAMS_FILE again if either changed (a stat otherwise); bad entries are
+        skipped."""
+        files = (STREAMS_DIR / f"{sid}.json", LIBRARY / sid / STREAMS_FILE)
+        mtime = []
+        for f in files:
+            try:
+                mtime.append(f.stat().st_mtime)
+            except OSError:
+                mtime.append(None)
+        mtime = tuple(mtime)
         if self.streams.get(sid, (None,))[0] == mtime:
             return
         out = {}
-        try:
-            items = json.loads(f.read_text(encoding="utf-8")) if mtime is not None else []
-        except (OSError, ValueError) as e:
-            log("streams not read:", sid, e)
-            items = []
-        for it in items if isinstance(items, list) else []:
+        items = []
+        for f, m in zip(files, mtime):
+            try:
+                got = json.loads(f.read_text(encoding="utf-8")) if m is not None else []
+                items += got if isinstance(got, list) else []
+            except (OSError, ValueError) as e:
+                log("streams not read:", f, e)
+        for it in items:
             try:
                 vid, dur = str(it["id"]).strip(), parse_length(it["length"])
             except (KeyError, TypeError, ValueError):
@@ -214,10 +222,6 @@ class Library:
             out[YT_TRACK + vid] = {"dur": dur, "artist": artist_key(artist, ""), "title": title, "credit": artist}
         self.streams[sid] = (mtime, out)
         self.version[sid] = self.version.get(sid, 0) + 1
-        if self.prefetch:
-            for track in out:
-                if not cached(track):
-                    asyncio.ensure_future(fetch(track))
         if out:
             log(f"{sid}: {len(out)} streamed song(s)")
 
@@ -378,8 +382,9 @@ def song_path(sid, track):
         return YT_URL + track[len(YT_TRACK):]
     return os.path.normpath(LIBRARY / sid / track)
 
-# streamed songs, fetched ahead into a cache so they play like files (no wait, no gap, seekable); one not fetched yet
-# plays straight off YouTube through mpv's yt-dlp hook while it downloads. The cache keeps them: delete it any time.
+# streamed songs, fetched into a cache while the song before them plays, so they play like files (no wait, no gap,
+# seekable); one tuned into before it's fetched plays straight off YouTube through mpv's yt-dlp hook while it
+# downloads. The cache fills as you listen and keeps what it has: delete it any time.
 STREAM_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "signal-streams"
 FETCHING = {}  # video id -> its download task
 FAILED = {}  # track -> when it last couldn't be had: static in its slot, tried again after FAILED_FOR
@@ -886,7 +891,6 @@ class Radio:
         _enabled = set(json.loads(ENABLED_FILE.read_text())) if ENABLED_FILE.exists() else None
         self.stations = {s["id"]: s for s in json.loads(STATIONS_FILE.read_text()) if _enabled is None or s["id"] in _enabled}
         self.library = Library()
-        self.library.prefetch = True
         self.programme = Programme(self.stations, self.library)
         self.mpv = Mpv(self.on_mpv_event, self.on_mpv_started)
         self.clients = set()
@@ -1506,7 +1510,7 @@ class Radio:
         (the SIGNAL SIMSTIM app) has the same stations, IDs, liners and tuning sounds, and the words of the clips
         (clip-words.json, for its transcript). Only what changed is copied; clips that are gone here are removed there."""
         dest = LIBRARY / ".station"
-        want = {"signal-stations.json": STATIONS_FILE, "sounds/tune.wav": TUNE_SFX,
+        want = {"sounds/tune.wav": TUNE_SFX,
                 "sounds/radio-off.wav": HERE / "sounds" / "radio-off.wav"}
         for f in CLIPS.iterdir():
             if f.suffix in (".mp3", ".wav"):
@@ -1527,15 +1531,18 @@ class Radio:
             if f"sounds/radio/{f.name}" not in want:
                 f.unlink(missing_ok=True)
                 changed += 1
-        # {clip: words}, for the phone's transcript
-        words = json.dumps(clip_words(), ensure_ascii=False, indent=0, sort_keys=True)
-        wf = dest / "clip-words.json"
-        try:
-            if not wf.exists() or wf.read_text(encoding="utf-8") != words:
-                wf.write_text(words, encoding="utf-8")
-                changed += 1
-        except OSError as e:
-            log("mirror: clip-words.json", e)
+        # the stations, less the ones that are all YouTube ("streamed"); {clip: words}, for the phone's transcript
+        stations = [s for s in json.loads(STATIONS_FILE.read_text()) if not s.get("streamed")]
+        for name, text in (("signal-stations.json", json.dumps(stations, ensure_ascii=False, indent=2) + "\n"),
+                           ("clip-words.json", json.dumps(clip_words(), ensure_ascii=False, indent=0, sort_keys=True))):
+            wf = dest / name
+            try:
+                if not wf.exists() or wf.read_text(encoding="utf-8") != text:
+                    wf.parent.mkdir(parents=True, exist_ok=True)
+                    wf.write_text(text, encoding="utf-8")
+                    changed += 1
+            except OSError as e:
+                log("mirror:", name, e)
         if changed:
             log(f"mirrored {changed} station file(s) into {dest}")
 

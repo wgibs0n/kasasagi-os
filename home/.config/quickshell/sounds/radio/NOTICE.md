@@ -1,5 +1,5 @@
-The spoken station IDs and liners here, and the station lists in `../../signal-stations.json`, come from
-SIGNAL (https://github.com/hyphen8d/signal), MIT, Copyright (c) 2026 Matthew Arevalo.
+The spoken station IDs and liners here, the station lists in `../../signal-stations.json` and the playlists in
+`../../signal-streams/`, come from SIGNAL (https://github.com/hyphen8d/signal), MIT, Copyright (c) 2026 Matthew Arevalo.
 
 The MIT licence, which requires this notice to travel with copies:
 
