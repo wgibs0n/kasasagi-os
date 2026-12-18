@@ -239,12 +239,12 @@
       "mouth": 128
     },
     "post": "highpass=f=120,lowpass=f=7500,aecho=0.6:0.3:45:0.15",
-    "id": "Flatline. One. Zero. Nine. Two.",
+    "id": "Flatline. One. Zero. Eight. Nine.",
     "liners": [
       "Fact. This track has a face in it. Look closer.",
       "Your brain is dancing now. This can not be undone.",
       "Time signature unknown. Do not try to count.",
-      "Flatline. One. Zero. Nine. Two. Please remain calm. Keep listening.",
+      "Flatline. One. Zero. Eight. Nine. Please remain calm. Keep listening.",
       "Fact. Bass frequencies are heard by your teeth first.",
       "This song is longer on the inside.",
       "Remain seated. The floor is optional."
@@ -324,7 +324,7 @@
     "model": "eleven_v3",
     "post": "highpass=f=140,aecho=0.8:0.5:70:0.12,equalizer=f=250:t=q:w=1.0:g=-4,equalizer=f=400:t=q:w=1.5:g=-2,equalizer=f=3000:t=q:w=1.0:g=3,lowpass=f=8500",
     "loudness": -14,
-    "id": "Underpass. Six one three.",
+    "id": "Underpass. Four five point one.",
     "liners": [
       "Don't call me sweetheart. Don't call me at all.",
       "My landlord wrote me a letter. Now it holds up the table.",
