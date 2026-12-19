@@ -93,7 +93,7 @@ PanelWindow {
         id: barScene
         anchors.fill: parent
         // the SIGNAL button (click: the radio panel), one per bar, in the readout box by the volume: covert's ear,
-        // Replika's HAM lamp
+        // Replika's RX lamp
         Cava {
             id: signal
             parent: signalIn

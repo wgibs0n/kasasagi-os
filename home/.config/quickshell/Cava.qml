@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button, in the volume box: Replika a HAM lamp (an operator's on-air lamp; flickering on air,
+// Bar radio button, in the volume box: Replika an RX lamp (an operator's receive lamp; flickering on air,
 // dark off air), covert the Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
@@ -64,7 +64,7 @@ Item {
         }
     }
 
-    // Replika: an operator's HAM lamp (the phone's radio's name too) in the volume box, unframed:
+    // Replika: an operator's RX lamp in the volume box, unframed:
     // a small square lamp and its label. On air it flickers like data coming in (a random beat, mostly lit), not tied
     // to the sound; a tape keeps it solid; off air dark. Red on air, the label grey; grey while muted
     Row {
@@ -93,7 +93,7 @@ Item {
         }
         BarText {
             anchors.verticalCenter: parent.verticalCenter
-            text: "HAM"
+            text: "RX"
             color: root.onAccent ? Theme.bg : Theme.muted
         }
     }
