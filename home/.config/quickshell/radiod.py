@@ -52,8 +52,10 @@ every client.
   has them ("" otherwise).
   {"type": "cover", path} when a song comes on (and on connect): its cover art as an image file, "" for none (find_cover)
   {"type": "lyrics", kind, lines, t0, dur} when a song comes on (and on connect): the song's words for the transcript,
-  read from disk only (an .lrc beside the song, else its tags; tools/lyrics.py fetches the .lrc files, once, ahead of
-  time). kind is "timed", "plain", "instrumental", "none" (a song without) or "" (nothing playing); lines are
+  read from disk (an .lrc beside the song, a YouTube song's in LIBRARY/.signal-lyrics/<id>.lrc, else its tags;
+  tools/lyrics.py fetches the .lrc files ahead of time). A song without any is looked up on LRCLIB when the transcript
+  is opened on it ("lyrics-fetch"; that song only, once a session); see LRCLIB below. kind is "timed", "plain", "instrumental", "none" (a song without),
+  "search" (being looked up) or "" (nothing playing); "asked" is true once LRCLIB had nothing for it; lines are
   [[seconds into the song, text]], plain lyrics spread evenly over the song; t0 is the epoch time the song was at 0 s
   (sent again if it slips), dur its length.
 
@@ -559,7 +561,104 @@ def lyrics_out(song, words):
     except OSError as e:
         log("lyrics not copied out:", lrc, e)
 
-# --- lyrics: from disk only ---------------------------------------------------------------------------------------
+# --- lyrics: LRCLIB ---------------------------------------------------------------------------------------------
+# A song's words from LRCLIB (lrclib.net: open source, no account, no key), asked only for the song on air, when the
+# transcript is opened on it and it has none (and by tools/lyrics.py for the whole library, which shares this):
+# LRCLIB sees the song, not who. What's found is written where the radio reads it (lrc_path), so it's never asked
+# again and it syncs to the phone; a song LRCLIB has nothing for isn't asked about again until the radio restarts.
+
+LRCLIB = "https://lrclib.net/api"
+LRCLIB_AGENT = "signal-radio/1"  # what LRCLIB asks for: the app, nothing about the person
+LRCLIB_SLACK = 3.0  # seconds a match's length may be off by
+LRCLIB_INSTRUMENTAL = "[00:00.00]♪ instrumental ♪\n"
+# what a title often carries that LRCLIB's doesn't: "(feat. X)", "[Remastered 2011]", "- 2011 Remaster", "(Live)"...
+TITLE_NOISE = re.compile(r"\s*([(\[][^)\]]*(feat|ft\.|remaster|version|edit|mix|live|mono|stereo|bonus|explicit|deluxe)"
+                         r"[^)\]]*[)\]]|\s-\s.*(remaster|version|edit|mix|live|mono|stereo).*$)", re.I)
+LYRICS_DIR = LIBRARY / ".signal-lyrics"  # YouTube songs' .lrc files, by video id
+
+def lrc_path(path):
+    """Where a song's .lrc is: beside its file, or for a YouTube song (its watch address, or its file in the stream
+    cache) LYRICS_DIR/<id>.lrc."""
+    path = str(path)
+    if path.startswith(YT_URL):
+        return LYRICS_DIR / (path[len(YT_URL):] + ".lrc")
+    p = Path(path)
+    if STREAM_CACHE in p.parents:
+        return LYRICS_DIR / (p.name.split(".")[0] + ".lrc")
+    return p.with_suffix(".lrc")
+
+def lrclib_ask(endpoint, tries=3, timeout=30, **q):
+    """An LRCLIB answer (parsed JSON), None for not found; raises if LRCLIB doesn't answer."""
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    url = f"{LRCLIB}/{endpoint}?" + urllib.parse.urlencode({k: v for k, v in q.items() if v not in (None, "")})
+    req = urllib.request.Request(url, headers={"User-Agent": LRCLIB_AGENT})
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 404):
+                return None
+            if attempt + 1 < tries and (e.code == 429 or e.code >= 500):
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt + 1 < tries:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError("LRCLIB isn't answering")
+
+def lrclib_usable(f):
+    return bool(f and (f.get("syncedLyrics") or f.get("plainLyrics") or f.get("instrumental")))
+
+def lrclib_rank(found, dur, slack):
+    """What's usable within slack seconds of the song's length, best first: timed lyrics, then the closest length."""
+    ok = [f for f in found if lrclib_usable(f)]
+    if dur:
+        ok = [f for f in ok if f.get("duration") is None or abs(f["duration"] - dur) <= slack]
+    return sorted(ok, key=lambda f: (not f.get("syncedLyrics"), abs((f.get("duration") or dur or 0) - (dur or 0))))
+
+def lrclib_best(found, dur):
+    ranked = lrclib_rank(found or [], dur, LRCLIB_SLACK)
+    return ranked[0] if ranked else None
+
+def lrclib_lookup(title, artist, album, dur, **ask):
+    """The best LRCLIB entry for a song, or None (tools/lyrics.py's way: the exact one, else a search)."""
+    if artist and album and dur:
+        hit = lrclib_ask("get", track_name=title, artist_name=artist, album_name=album, duration=round(dur), **ask)
+        if lrclib_usable(hit):
+            return hit
+    hit = lrclib_best(lrclib_ask("search", track_name=title, artist_name=artist, **ask), dur)
+    bare = TITLE_NOISE.sub("", title).strip()
+    if not hit and bare and bare != title:
+        hit = lrclib_best(lrclib_ask("search", track_name=bare, artist_name=artist, **ask), dur)
+    return hit
+
+def lrclib_text(hit):
+    """An LRCLIB entry as an .lrc."""
+    if hit.get("syncedLyrics"):
+        return hit["syncedLyrics"].strip() + "\n"
+    if hit.get("plainLyrics"):
+        return hit["plainLyrics"].strip() + "\n"
+    return LRCLIB_INSTRUMENTAL
+
+def lrclib_write(lrc, text):
+    """Writes an .lrc, never over one already there and never outside the library; False if it didn't."""
+    lrc = Path(os.path.normpath(lrc))
+    if LIBRARY not in lrc.parents or lrc.exists():
+        return False
+    lrc.parent.mkdir(parents=True, exist_ok=True)
+    tmp = lrc.with_name(lrc.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, lrc)
+    return True
+
+# --- lyrics: from disk ----------------------------------------------------------------------------------------------
 
 LRC_STAMP = re.compile(r"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]")
 LRC_META = re.compile(r"^\[[a-z#]+:.*\]$", re.I)  # [ar:...], [ti:...], [offset:...]
@@ -687,9 +786,10 @@ def art_crop(src):
     return None
 
 def find_lyrics(path, tags, dur):
-    """The song's words: its .lrc, else its tags (Vorbis LYRICS / UNSYNCEDLYRICS, ID3 USLT as mpv names them)."""
+    """The song's words: its .lrc (lrc_path), else its tags (Vorbis LYRICS / UNSYNCEDLYRICS, ID3 USLT as mpv names
+    them)."""
     try:
-        text = Path(path).with_suffix(".lrc").read_text(encoding="utf-8", errors="replace")
+        text = lrc_path(path).read_text(encoding="utf-8", errors="replace")
         return parse_lyrics(text, dur)
     except OSError:
         pass
@@ -1007,7 +1107,10 @@ class Radio:
         self.announcing = self.tuning = False
         self.clip = ""
         self.words = clip_words()
-        self.lyrics = {"type": "lyrics", "kind": "", "lines": [], "t0": 0, "dur": 0}
+        self.lyrics = {"type": "lyrics", "kind": "", "lines": [], "t0": 0, "dur": 0, "asked": False}
+        # the song the lyrics are of, for looking them up: {"lrc", "title", "artist", "album", "dur"}; None with none
+        self.song = None
+        self.lyrics_missed = set()  # .lrc paths LRCLIB had nothing for, this session
         self.cover = {"type": "cover", "path": ""}
         self.haunting, self.haunt_return = False, None
         # {"key", "artist", "title", "year", "tracks"} and the track it's on; None: no tape
@@ -1057,11 +1160,51 @@ class Radio:
     def emit(self):
         self.broadcast(self.state())
 
-    def set_lyrics(self, kind="", lines=(), t0=0.0, dur=0.0):
-        self.lyrics = {"type": "lyrics", "kind": kind, "lines": list(lines), "t0": round(t0, 3), "dur": round(dur or 0, 2)}
+    def set_lyrics(self, kind="", lines=(), t0=0.0, dur=0.0, asked=None, song=False):
+        """Sends the transcript; asked None keeps the last one's (a resync), song (when given) is what it's of."""
+        if song is not False:
+            self.song = song
+        if not kind:
+            self.song = None
+        if asked is None:
+            asked = self.lyrics.get("asked", False) and kind == self.lyrics["kind"]
+        self.lyrics = {"type": "lyrics", "kind": kind, "lines": list(lines), "t0": round(t0, 3), "dur": round(dur or 0, 2),
+                       "asked": bool(asked)}
         self.broadcast(self.lyrics)
         if not kind:
             self.set_cover("")
+
+    def song_of(self, path, tags, title, artist, dur):
+        return {"lrc": str(lrc_path(path)), "title": title, "artist": artist, "dur": dur,
+                "album": (tags or {}).get("album", "") if isinstance(tags, dict) else ""}
+
+    async def lyrics_lookup(self):
+        """The transcript open on the song on air, which has no words: LRCLIB is asked for that song (once a session),
+        and what it has is written to the song's .lrc and shown."""
+        song, lyr = self.song, self.lyrics
+        if not song or lyr["kind"] != "none" or lyr["asked"]:
+            return
+        lrc = Path(song["lrc"])
+        if lrc.exists() or song["lrc"] in self.lyrics_missed:
+            self.set_lyrics(lyr["kind"], lyr["lines"], lyr["t0"], lyr["dur"], asked=True)
+            return
+        self.set_lyrics("search", [], lyr["t0"], lyr["dur"], asked=False)
+        text = None
+        try:
+            hit = await asyncio.to_thread(lrclib_lookup, song["title"], song["artist"], song["album"], song["dur"],
+                                          tries=1, timeout=10)
+            if hit:
+                text = lrclib_text(hit)
+                await asyncio.to_thread(lrclib_write, lrc, text)
+            else:
+                self.lyrics_missed.add(song["lrc"])
+        except Exception as e:
+            log("lyrics lookup failed:", song["artist"], "-", song["title"], e)
+        if self.song is not song:
+            return  # another song's on now
+        kind, lines = parse_lyrics(text, song["dur"]) if text else ("none", [])
+        log(f"lyrics: {song['artist']} - {song['title']}: {kind}")
+        self.set_lyrics(kind, lines, self.lyrics["t0"], self.lyrics["dur"], asked=kind == "none")
 
     def set_cover(self, path):
         self.cover = {"type": "cover", "path": path}
@@ -1282,7 +1425,8 @@ class Radio:
         self.emit()
         kind, lines = await asyncio.to_thread(find_lyrics, path, tags, track["dur"])
         if self.tape is tape and self.tape_at == at:
-            self.set_lyrics(kind, lines, time.time(), track["dur"])
+            self.set_lyrics(kind, lines, time.time(), track["dur"], asked=False,
+                            song=self.song_of(path, tags, self.title, self.artist, track["dur"]))
             await self.show_cover(path, lambda: self.tape is tape and self.tape_at == at)
 
     async def clock(self):
@@ -1385,7 +1529,9 @@ class Radio:
             pos = None
         if serial != self.serial:
             return
-        self.set_lyrics(kind, lines, time.time() - (pos if isinstance(pos, (int, float)) else 0.0), cur["dur"])
+        self.set_lyrics(kind, lines, time.time() - (pos if isinstance(pos, (int, float)) else 0.0), cur["dur"], asked=False,
+                        song=self.song_of(YT_URL + track[len(YT_TRACK):] if st else path, tags, self.title, self.artist,
+                                          cur["dur"]))
         await self.show_cover(song_path(sid, track) if st else path, lambda: serial == self.serial and self.cur is cur)
         voice = cur["voice"]
         if self.egg == "sun":
@@ -1552,6 +1698,8 @@ class Radio:
                 self.set_lyrics()
                 self.mpv.send("stop")
                 self.emit()
+        elif cmd == "lyrics-fetch":
+            asyncio.create_task(self.lyrics_lookup())
         elif cmd == "state":
             self.emit()
         elif cmd == "quit":

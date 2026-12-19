@@ -98,6 +98,7 @@ Item {
                 "plain": ["FREE ROLL", Theme.warn],
                 "instrumental": ["CARRIER ONLY", Theme.cyan],
                 "none": ["NO TRANSCRIPT", Theme.warn],
+                "search": ["SCANNING", Theme.cyan],
                 "": [Radio.on || Radio.tape ? "ACQUIRING" : "NO CARRIER", Theme.border]
             })[Radio.haunted ? "" : root.kind] ?? ["", Theme.border]
             text: Radio.haunted ? "INTERCEPT" : status[0]
@@ -217,17 +218,17 @@ Item {
         BarText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !hauntRows.visible
-            readonly property string msg: Radio.haunted ? (Radio.feed || Radio.noise) : root.kind === "instrumental" ? (root.page ? "Instrumental" : "♪ INSTRUMENTAL ♪") : root.kind === "none" ? (root.page ? "No words on file" : "NO TRANSCRIPT ON FILE") : Radio.on || Radio.tape ? (root.page ? "Acquiring…" : "ACQUIRING") : (root.page ? "No carrier" : "NO CARRIER")
+            readonly property string msg: Radio.haunted ? (Radio.feed || Radio.noise) : root.kind === "instrumental" ? (root.page ? "Instrumental" : "♪ INSTRUMENTAL ♪") : root.kind === "none" ? (root.page ? "No words on file" : "NO TRANSCRIPT ON FILE") : root.kind === "search" ? (root.page ? "Searching LRCLIB…" : "SCANNING LRCLIB") : Radio.on || Radio.tape ? (root.page ? "Acquiring…" : "ACQUIRING") : (root.page ? "No carrier" : "NO CARRIER")
             text: msg
             font.capitalization: root.page && !Radio.haunted ? Font.MixedCase : Font.AllUppercase
-            color: Radio.haunted ? Theme.bad : root.page ? Theme.muted : root.kind === "none" ? Theme.warn : root.kind === "instrumental" ? Theme.cyan : Theme.border
+            color: Radio.haunted ? Theme.bad : root.page ? Theme.muted : root.kind === "none" ? Theme.warn : root.kind === "instrumental" || root.kind === "search" ? Theme.cyan : Theme.border
             font.pixelSize: Theme.fontSize
             font.letterSpacing: 1
         }
         BarText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !Radio.haunted && !root.page && (root.kind === "instrumental" || root.kind === "none")
-            text: (root.kind === "instrumental" ? "NO VOICE ON THIS CARRIER" : "TOOLS/LYRICS.PY TO FETCH") + (root.blink ? " █" : "  ")
+            text: (root.kind === "instrumental" ? "NO VOICE ON THIS CARRIER" : Radio.lyricsAsked ? "NOTHING ON LRCLIB" : "SCANNING LRCLIB") + (root.blink ? " █" : "  ")
             color: Theme.muted
             font.pixelSize: Theme.fontSize - 4
             font.letterSpacing: 1

@@ -82,9 +82,11 @@ Singleton {
     // from tools/announcers.json
     property string say: ""
 
-    // radiod reads them from disk (.lrc, else tags; tools/lyrics.py fetches ahead). kind: timed, plain,
-    // instrumental, none, "". lines: [[seconds, text]]
+    // radiod reads them from disk (.lrc, else tags; tools/lyrics.py fetches ahead), and looks the song on air up on
+    // LRCLIB when the transcript is open on it without any. kind: timed, plain, instrumental, none, search (being
+    // looked up), "". lines: [[seconds, text]]. asked: LRCLIB had nothing for it
     property string lyricsKind: ""
+    property bool lyricsAsked: false
     property var lyricLines: []
     property double lyricsT0: 0
     property real lyricsDur: 0
@@ -342,6 +344,10 @@ Singleton {
         }
     }
 
+    // the transcript open on a song without words: radiod looks it up (once; it says so with asked)
+    readonly property bool wantsLyrics: viewers > 0 && showLyrics && lyricsKind === "none" && !lyricsAsked && !haunted
+    onWantsLyricsChanged: if (wantsLyrics)
+        send("lyrics-fetch")
     function send(line) {
         if (!daemon.connected)
             return;
@@ -412,6 +418,7 @@ Singleton {
                     root.lyricLines = m.lines ?? [];
                     root.lyricsT0 = m.t0 ?? 0;
                     root.lyricsDur = m.dur ?? 0;
+                    root.lyricsAsked = m.asked ?? false;
                     root.songPos = root.lyricsT0 > 0 ? Date.now() / 1000 - root.lyricsT0 : 0;
                 }
             }
