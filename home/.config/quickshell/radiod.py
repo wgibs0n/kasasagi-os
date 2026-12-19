@@ -613,22 +613,78 @@ def find_cover(path):
                 return os.path.join(folder, name)
     except OSError:
         pass
-    src = path
-    if path.startswith(YT_URL):  # a streamed song: its video's thumbnail
-        src = f"https://i.ytimg.com/vi/{path[len(YT_URL):]}/hqdefault.jpg"
-    out = COVER_CACHE / (hashlib.sha1(path.encode()).hexdigest() + ".jpg")
+    streamed = path.startswith(YT_URL)
+    out = COVER_CACHE / (hashlib.sha1(path.encode()).hexdigest() + ("-art" if streamed else "") + ".jpg")
     if out.exists():
         return str(out) if out.stat().st_size else ""
     COVER_CACHE.mkdir(parents=True, exist_ok=True)
-    try:
-        import subprocess
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-map", "0:v:0", "-frames:v", "1", str(out)],
-                       capture_output=True, timeout=10)
-    except Exception:
-        pass
+    import subprocess
+    # a streamed song: its video's thumbnail (the largest there is), less the bars around the art in it
+    srcs = [f"https://i.ytimg.com/vi/{path[len(YT_URL):]}/{q}.jpg" for q in ("maxresdefault", "hqdefault")] if streamed else [path]
+    for src in srcs:
+        crop = art_crop(src) if streamed else None
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-map", "0:v:0", "-frames:v", "1",
+                            *(["-vf", crop] if crop else []), "-q:v", "2", str(out)], capture_output=True, timeout=10)
+        except Exception:
+            pass
+        if out.exists() and out.stat().st_size:
+            break
     if not out.exists():
         out.touch()   # none: remembered as an empty file, so it isn't tried again
     return str(out) if out.stat().st_size else ""
+
+ART_SCAN = (160, 90)  # the size a thumbnail is looked over at for its bars
+ART_TOLERANCE = 18   # how far (0-255, per channel) a bar's pixels stray from its colour
+
+def art_crop(src):
+    """The ffmpeg crop that takes a video thumbnail down to the art in it, or None: YouTube letterboxes and pillarboxes
+    an album's square art (a "- Topic" upload) in bars of one colour (black, or a shade of the art), and a widescreen
+    video's 4:3 thumbnail in black above and below. Rows / columns all of the edge's own colour are bars."""
+    import subprocess
+    w, h = ART_SCAN
+    try:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-frames:v", "1", "-vf", f"scale={w}:{h}",
+                            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=10)
+    except Exception:
+        return None
+    px = r.stdout
+    if len(px) != w * h * 3:
+        return None
+
+    def at(x, y):
+        i = (y * w + x) * 3
+        return px[i:i + 3]
+
+    def plain(cells, ref):
+        return all(max(abs(a - b) for a, b in zip(c, ref)) <= ART_TOLERANCE for c in cells)
+
+    def edge(n, line, ref=None):  # how many lines in from an edge are bars: of one colour, the edge's own (so a
+        first = list(line(0))      # border the art has in a colour of its own stays), or ref's
+        ref = ref or first[len(first) // 2]
+        k = 0
+        while k < n // 2 and plain(line(k), ref):
+            k += 1
+        return k
+
+    # the letterbox first: black rows right across (a 4:3 thumbnail of a 16:9 video)
+    black = bytes(3)
+    top = edge(h, lambda y: (at(x, y) for x in range(w)), black)
+    bottom = edge(h, lambda y: (at(x, h - 1 - y) for x in range(w)), black)
+    if h - top - bottom < h * 0.3:
+        return None  # one colour nearly all over: a plain picture, not bars
+    rows = range(top, h - bottom)
+    left = edge(w, lambda x: (at(x, y) for y in rows))
+    right = edge(w, lambda x: (at(w - 1 - x, y) for y in rows))
+    frame, y0 = f"ih*{h - top - bottom}/{h}", f"ih*{top}/{h}"
+    if left and right:
+        # bars both sides: an album's square art, as tall as the frame and in its middle (measured off the frame, not
+        # off where the bars end: art whose edge is the bars' colour would be cut into), a hair in from its edges
+        side = f"{frame}*0.985"
+        return f"crop={side}:{side}:(iw-{side})/2:{y0}+({frame}-{side})/2"
+    if top or bottom:
+        return f"crop=iw:{frame}:0:{y0}"  # a widescreen video's frame
+    return None
 
 def find_lyrics(path, tags, dur):
     """The song's words: its .lrc, else its tags (Vorbis LYRICS / UNSYNCEDLYRICS, ID3 USLT as mpv names them)."""
