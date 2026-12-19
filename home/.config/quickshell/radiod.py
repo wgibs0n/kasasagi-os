@@ -136,9 +136,9 @@ IGNORE_FILE = ".signalignore"
 # a new install has music at once; delete or edit it to change that) and its own <station folder>/.signal-streams.json
 # (yours; an id in both takes yours). A shipped song you have on disk in that station (same title and artist) plays
 # from disk only. Each is a song of the station's programme like a file there
-# (track "yt:<id>"), fetched when it's next on. Read again whenever either changes. This machine only: the phone has
-# no yt-dlp, so these stay out of the shared index, a station with streams plays a different programme there, and a
-# station marked "streamed" (all YouTube) is left off the phone's station list.
+# (track "yt:<id>"), fetched when it's next on. Read again whenever either changes. What each station streams is
+# published for the phone (LIBRARY/.station/streams.json, {station: {track: {"dur", "artist", "title", "credit"}}}),
+# which fetches them with its own yt-dlp, so both play the same programme.
 # tools/signal-streams.py fills a station's own file from a list of links.
 STREAMS_FILE = ".signal-streams.json"
 STREAMS_DIR = HERE / "signal-streams"
@@ -188,6 +188,7 @@ class Library:
             self.index = {}
         self.version = {}  # per station, bumped when its index changes (the schedule cache keys on it)
         self.locks = {}
+        self.published = None  # the last .station/streams.json written
         self.streams = {}  # per station: (the files' mtimes, shipped {track: {...}}, own {track: {"dur", "artist", "title", "credit"}})
 
     def load_streams(self, sid):
@@ -313,6 +314,25 @@ class Library:
             self.index[sid] = entry
             self.version[sid] = self.version.get(sid, 0) + 1
             self.save()
+
+    def publish_streams(self):
+        """Writes what every station streams, as the programme has it, for the phone (.station/streams.json); only
+        when it changed."""
+        out = {sid: self.streamed(sid) for sid in sorted(self.streams)}
+        text = json.dumps({sid: t for sid, t in out.items() if t}, ensure_ascii=False, separators=(",", ":"),
+                          sort_keys=True)
+        if text == self.published:
+            return
+        f = LIBRARY / ".station" / "streams.json"
+        try:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile("w", dir=f.parent, prefix=".streams.", delete=False, encoding="utf-8") as t:
+                t.write(text)
+            os.chmod(t.name, 0o644)
+            os.replace(t.name, f)
+            self.published = text
+        except OSError as e:
+            log("streams not published:", e)
 
     def save(self):
         try:
@@ -1213,6 +1233,10 @@ class Radio:
         """Every CHECK_EVERY seconds: is the radio still where the broadcast is? (and new music in the folder)"""
         while True:
             await asyncio.sleep(CHECK_EVERY)
+            if self.library.published is not None:  # the whole library indexed once: playlists edited since, for the phone
+                for sid in self.stations:
+                    self.library.load_streams(sid)
+                self.library.publish_streams()
             if not self.station or self.haunting or self.tuning:
                 self.wall = time.time() - time.monotonic()
                 continue
@@ -1555,8 +1579,8 @@ class Radio:
             if f"sounds/radio/{f.name}" not in want:
                 f.unlink(missing_ok=True)
                 changed += 1
-        # the stations, less the ones that are all YouTube ("streamed"); {clip: words}, for the phone's transcript
-        stations = [s for s in json.loads(STATIONS_FILE.read_text()) if not s.get("streamed")]
+        # the stations; {clip: words}, for the phone's transcript
+        stations = json.loads(STATIONS_FILE.read_text())
         for name, text in (("signal-stations.json", json.dumps(stations, ensure_ascii=False, indent=2) + "\n"),
                            ("clip-words.json", json.dumps(clip_words(), ensure_ascii=False, indent=0, sort_keys=True))):
             wf = dest / name
@@ -1585,6 +1609,7 @@ class Radio:
                 await self.library.refresh(sid)
             except Exception as e:
                 log("indexing failed:", sid, e)
+        self.library.publish_streams()
 
     async def shutdown(self):
         # saved state kept so the radio comes back on. Clients are hung up first: the server waits for them and the
