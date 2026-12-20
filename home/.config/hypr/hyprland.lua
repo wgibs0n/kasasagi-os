@@ -61,7 +61,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     -- password prompts (Arch and Fedora ship the agent as a user unit) and the user folders
     hl.exec_cmd("sh -c 'systemctl --user start hyprpolkitagent 2>/dev/null; command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update'")
-    -- NixOS adds its own (polkit agent by store path, kwallet): desktop.nix
+    -- NixOS adds its own (polkit agent by store path): desktop.nix
     local extra = loadfile("/etc/hypr/autostart.lua")
     if extra then
         extra()

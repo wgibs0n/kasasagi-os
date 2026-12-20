@@ -154,8 +154,7 @@ let
     imv
     zathura
 
-    # the secret store; SVG, WebP and AVIF for Qt apps
-    kde.kwallet
+    # SVG, WebP and AVIF for Qt apps; secret-tool for the keyring
     libsecret
     kde.qtsvg
     kde.qtimageformats
@@ -284,8 +283,6 @@ in
   # started by hyprland.lua
   environment.etc."hypr/autostart.lua".text = ''
     hl.exec_cmd("${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent")
-    -- unlocks KWallet with the login password (SDDM's PAM hands it over)
-    hl.exec_cmd("${kde.kwallet-pam}/libexec/pam_kwallet_init")
   '';
 
   # the folders xdg-user-dirs-update creates in a new home (no Desktop, Public or Templates); scripts use these names
@@ -306,6 +303,7 @@ in
     config.hyprland = {
       default = lib.mkForce [ "hyprland" "gtk" ];
       "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
       "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];
       "org.freedesktop.impl.portal.Screenshot" = [ "hyprland" ];
       "org.freedesktop.impl.portal.Inhibit" = [ "none" ];
@@ -336,19 +334,11 @@ in
   services.udev.packages = [ pkgs.brightnessctl ];
   users.users.${user}.extraGroups = [ "video" ];
 
-  # KWallet as the Secret Service (no Plasma to start it)
-  services.dbus.packages = [
-    (pkgs.writeTextDir "share/dbus-1/services/org.freedesktop.secrets.service" ''
-      [D-BUS Service]
-      Name=org.freedesktop.secrets
-      Exec=${kde.kwallet}/bin/ksecretd
-    '')
-  ];
-  # unlocked at login; on "login", since SDDM's PAM is a substack of it
-  security.pam.services.login.kwallet = {
-    enable = true;
-    package = kde.kwallet-pam;
-  };
+  # the Secret Service: gnome-keyring, its login keyring unlocked by the login password (PAM on "login", which SDDM's
+  # is a substack of). Moving secrets over from another keyring: bin/keyring-move
+  services.gnome.gnome-keyring.enable = true;
+  # gpg-agent is the SSH agent
+  services.gnome.gcr-ssh-agent.enable = false;
   # security key on the lock screens
   security.pam.services.hyprlock.u2f.enable = true;
 
