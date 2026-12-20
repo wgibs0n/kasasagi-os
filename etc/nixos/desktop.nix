@@ -10,33 +10,6 @@ let
 
   kde = pkgs.kdePackages;
 
-  # fallback icons: stock Papirus-Dark (cached) with blue-grey folders. Stock already ships those; this theme only
-  # re-points the folder links at them (what papirus-folders does), instead of rebuilding all of Papirus
-  papirusStock = pkgs.papirus-icon-theme;
-  papirusReplika = pkgs.runCommand "papirus-replika" { nativeBuildInputs = [ pkgs.gtk3 ]; } ''
-    src=${papirusStock}/share/icons/Papirus
-    d=$out/share/icons/Papirus-Replika
-    mkdir -p $d
-    for places in $src/*/places; do
-      size=$(basename $(dirname $places))
-      [ -L $src/$size ] && continue
-      for f in $places/*.svg; do
-        [ -L "$f" ] || continue
-        t=$(basename "$(readlink -f "$f")")
-        case "$t" in
-          folder-blue.svg|folder-blue-*.svg|user-blue-*.svg) ;;
-          *) continue ;;
-        esac
-        mkdir -p $d/$size/places
-        ln -s "$places/$(echo "$t" | sed 's/-blue/-bluegrey/')" "$d/$size/places/$(basename "$f")"
-      done
-    done
-    for l in $src/*@2x; do [ -d $d/$(readlink $l) ] && ln -s "$(readlink $l)" $d/$(basename $l); done
-    sed -e 's/^Name=.*/Name=Papirus-Replika/' -e 's/^Inherits=.*/Inherits=Papirus-Dark,hicolor/' \
-      $src/index.theme > $d/index.theme
-    gtk-update-icon-cache -q $d
-  '';
-
   # Departure Mono (OFL): not in nixpkgs
   departure-mono = pkgs.stdenvNoCC.mkDerivation {
     pname = "departure-mono";
@@ -244,7 +217,7 @@ in
     };
   };
   systemd.services.display-manager.environment.XCURSOR_PATH = "/run/current-system/sw/share/icons";
-  environment.systemPackages = [ papirusStock papirusReplika sddmReplika ] ++ desktopPackages;
+  environment.systemPackages = [ sddmReplika ] ++ desktopPackages;
 
   # ---------------------------------------------------------------- boot splash
   boot.plymouth = {
@@ -379,7 +352,7 @@ in
   # security key on the lock screens
   security.pam.services.hyprlock.u2f.enable = true;
 
-  # Qt apps follow GTK (Qt's own gtk3 theme): adw-gtk3-dark, Papirus-Replika and the GTK font, in both modes
+  # Qt apps follow GTK (Qt's own gtk3 theme): adw-gtk3-dark, Adwaita icons and the GTK font, in both modes
   environment.sessionVariables.QT_QPA_PLATFORMTHEME = "gtk3";
 
   # ---------------------------------------------------------------- fonts
@@ -472,7 +445,7 @@ in
       gtk = {
         enable = true;
         theme = { name = "adw-gtk3-dark"; package = pkgs.adw-gtk3; };
-        iconTheme = { name = "Papirus-Replika"; package = papirusReplika; };
+        iconTheme = { name = "Adwaita"; package = pkgs.adwaita-icon-theme; };   # GTK's own: only apps' buttons use icons
         font = { name = "Adwaita Sans"; size = 10; };
       };
       home.pointerCursor = {

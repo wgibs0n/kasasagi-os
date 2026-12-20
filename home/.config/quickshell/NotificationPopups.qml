@@ -223,10 +223,6 @@ Scope {
                         readonly property var defaultAction: (n?.actions ?? []).find(a => a.identifier === "default") ?? null
                         readonly property string body: (n?.body ?? "").replace(/<[^>]*>/g, "")
                         readonly property string stamp: Qt.formatTime(new Date(), "hh:mm")
-                        readonly property string icon: {
-                            const i = n?.appIcon ?? "";
-                            return i.startsWith("/") || i.startsWith("file:") ? i : i ? Quickshell.iconPath(i, true) : "";
-                        }
 
                         width: ListView.view.width
                         implicitHeight: box.implicitHeight
@@ -322,7 +318,8 @@ Scope {
                                     Layout.preferredHeight: 40
                                     Layout.alignment: Qt.AlignTop
                                     visible: status === Image.Ready
-                                    source: (card.n?.image ?? "") || card.icon
+                                    // only a picture the app sends (a screenshot, a cover); app icons stay out: letters only
+                                    source: card.n?.image ?? ""
                                     sourceSize: Qt.size(20, 20)
                                     smooth: false
                                     fillMode: Image.PreserveAspectFit

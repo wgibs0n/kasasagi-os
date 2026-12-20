@@ -1,4 +1,3 @@
-//@ pragma IconTheme Papirus-Replika
 import QtQuick
 import Quickshell
 import Quickshell.Io
