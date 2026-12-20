@@ -375,12 +375,14 @@ in
     VIDEOS=Videos
   '';
 
-  # ---------------------------------------------------------------- portals: Hyprland (screen), KDE (files), GTK (rest)
+  # ---------------------------------------------------------------- portals: Hyprland (screen), yazi (Open/Save
+  # dialogs, through termfilechooser: home/.config/xdg-desktop-portal-termfilechooser), KDE and GTK (rest)
   xdg.portal = {
     enable = true;
-    extraPortals = [ kde.xdg-desktop-portal-kde pkgs.xdg-desktop-portal-gtk ];
+    extraPortals = [ kde.xdg-desktop-portal-kde pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-termfilechooser ];
     config.hyprland = {
       default = lib.mkForce [ "hyprland" "kde" "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
       "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];
       "org.freedesktop.impl.portal.Screenshot" = [ "hyprland" ];
       "org.freedesktop.impl.portal.Inhibit" = [ "none" ];
@@ -462,6 +464,7 @@ in
     {
       xdg.configFile = lib.genAttrs [
         "hypr" "quickshell" "kitty" "helix" "cava" "k9s" "satty" "yazi" "fish" "fastfetch"
+        "xdg-desktop-portal-termfilechooser"
       ] (name: { source = link ".config/${name}"; }) // {
         "nom/config.yml".source = link ".config/nom/config.yml";
         "kasasagi/keyboard".text = keyboard + "\n";
