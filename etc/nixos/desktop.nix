@@ -32,7 +32,7 @@ let
       done
     done
     for l in $src/*@2x; do [ -d $d/$(readlink $l) ] && ln -s "$(readlink $l)" $d/$(basename $l); done
-    sed -e 's/^Name=.*/Name=Papirus-Replika/' -e 's/^Inherits=.*/Inherits=Papirus-Dark,breeze-dark,hicolor/' \
+    sed -e 's/^Name=.*/Name=Papirus-Replika/' -e 's/^Inherits=.*/Inherits=Papirus-Dark,hicolor/' \
       $src/index.theme > $d/index.theme
     gtk-update-icon-cache -q $d
   '';
@@ -220,20 +220,14 @@ let
     playerctl
     hyprsunset
 
-    # KDE apps (no Plasma)
-    kde.dolphin
-    kde.kio-extras
-    kde.kio-fuse
-    kde.ffmpegthumbs
-    kde.kdegraphics-thumbnailers
-    kde.ark
-    kde.gwenview
-    kde.okular
-    kde.kcalc
+    # viewers, in the mode's colours (hypr/viewer-theme.sh); folders and archives open in yazi
+    imv
+    zathura
+
+    # the secret store, and Qt apps themed outside Plasma (kdeglobals, Kvantum)
     kde.kwallet
     libsecret
     kde.plasma-integration    # applies kdeglobals outside Plasma
-    kde.breeze-icons
     kde.qtsvg
     kde.qtimageformats
     bibata-cursors
@@ -431,7 +425,7 @@ in
 
   environment.sessionVariables.QT_QPA_PLATFORMTHEME = "kde";
 
-  # an applications menu, for Dolphin's "Open with"
+  # an applications menu, for the "Open with" lists of Qt apps and the KDE portal
   environment.etc."xdg/menus/applications.menu".text = ''
     <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
      "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
@@ -507,11 +501,6 @@ in
       };
 
       # these run after linkGeneration: they need the links (ordered only after writeBoundary, they ran first)
-      # Dolphin's menu bar on
-      home.activation.dolphinMenubar = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file dolphinrc --group MainWindow --key MenuBar Enabled
-      '';
-
       # a real file: KDE apps write to it
       home.activation.kdeglobals = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         run install -Dm644 ${kdeglobals} "$HOME/.config/kdeglobals"
@@ -533,6 +522,18 @@ in
           # (only once the hypr scripts are linked in)
           if [ -x "$HOME/.config/hypr/herdr-theme.sh" ]; then
             run "$HOME/.config/hypr/herdr-theme.sh" || true
+          fi
+        )
+      '';
+
+      # real files: zathura and imv can't include a mode's colours, so hypr/viewer-theme.sh writes their configs from
+      # hypr/viewers/ (the shared base plus the mode in force); covert.sh rewrites them on every mode change
+      home.activation.viewerConfigs = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        (
+          export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
+          # (only once the hypr scripts are linked in)
+          if [ -x "$HOME/.config/hypr/viewer-theme.sh" ]; then
+            run "$HOME/.config/hypr/viewer-theme.sh" || true
           fi
         )
       '';
@@ -567,6 +568,16 @@ in
         monospace-font-name = "MesloLGS Nerd Font 10";
       };
 
+      # folders (and archives, picked in their folder: Enter extracts) open in yazi, in the mode's theme
+      xdg.desktopEntries.files = {
+        name = "Files";
+        genericName = "File manager";
+        exec = "kitty --class files ${config.home.homeDirectory}/.config/hypr/yazi.sh %f";
+        terminal = false;
+        categories = [ "System" "FileManager" ];
+        mimeType = [ "inode/directory" ];
+      };
+
       # default apps
       xdg.mimeApps = {
         enable = true;
@@ -574,13 +585,13 @@ in
           let
             all = app: types: lib.genAttrs types (_: app);
           in
-          all "org.kde.dolphin.desktop" [ "inode/directory" ]
-          // all "org.kde.gwenview.desktop" [
+          all "files.desktop" [ "inode/directory" ]
+          // all "imv.desktop" [
             "image/jpeg" "image/png" "image/gif" "image/webp" "image/bmp" "image/tiff"
             "image/svg+xml" "image/avif" "image/heif"
           ]
-          // all "org.kde.okular.desktop" [ "application/pdf" "application/epub+zip" ]
-          // all "org.kde.ark.desktop" [
+          // all "org.pwmt.zathura.desktop" [ "application/pdf" "application/epub+zip" ]
+          // all "files.desktop" [
             "application/zip" "application/x-tar" "application/x-compressed-tar"
             "application/gzip" "application/x-bzip2-compressed-tar" "application/x-xz-compressed-tar"
             "application/zstd" "application/x-7z-compressed" "application/vnd.rar" "application/x-rar"

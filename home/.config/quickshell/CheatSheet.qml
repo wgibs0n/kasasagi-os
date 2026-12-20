@@ -37,7 +37,7 @@ Scope {
         "A": { s: ["PSEUDO", "Pseudotile the window"], ss: ["MARK UP", "Screenshot an area and annotate it"],
             sc: ["MIXER", "Audio mixer. Tab / Shift+Tab a slider, J K its volume, H L its device, M mute; P play / pause, , and . previous / next"] },
         "T": { sc: ["BLUETOOTH", "Bluetooth. H J K L through the devices, Enter connects / disconnects (pairs a nearby one), X forgets, O the adapter on / off"] },
-        "N": { s: ["FILES", "File manager (Yazi)"], ss: ["DOLPHIN", "GUI file manager (Dolphin)"],
+        "N": { s: ["FILES", "File manager (Yazi)"],
             sc: ["NETWORK", "Network. H L the link lamps (Enter flips one), J K down the Wi-Fi list (Enter connects or disconnects), R rescans, S settings"] },
         "B": { s: ["SPLIT →", "Next window opens to the right"],
             sc: ["BATTERY", "Battery and display. J K through the controls (corner brackets), Enter uses one, H L adjusts it"] },

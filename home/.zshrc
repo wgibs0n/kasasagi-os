@@ -149,7 +149,7 @@ k9s() { _apply_palette; K9S_SKIN=${K9S_SKIN:-kasasagi-$_palette_state} command k
 precmd_functions+=(_apply_palette _shorten_pwd vcs_info)
 
 # remember the last directory: every cd is saved, and a new terminal that starts in ~ (e.g. Mod+Enter)
-# jumps there. Terminals opened somewhere specific (Dolphin's "open terminal here") stay put.
+# jumps there. Terminals opened somewhere specific (a folder handed to kitty, yazi's shell) stay put.
 _lastdir_file="${XDG_CACHE_HOME:-$HOME/.cache}/zsh-lastdir"
 _save_lastdir() { print -r -- "$PWD" >| "$_lastdir_file" }
 chpwd_functions+=(_save_lastdir)

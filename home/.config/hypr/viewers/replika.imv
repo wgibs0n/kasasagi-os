@@ -1,0 +1,5 @@
+background = 101010
+overlay_font = IBM Plex Mono:11
+overlay_text_color = d8d8d0
+overlay_background_color = 161616
+overlay_background_alpha = e6

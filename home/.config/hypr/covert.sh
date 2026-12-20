@@ -1,8 +1,8 @@
 #!/bin/sh
 # Applies a mode's look outside Quickshell: `covert.sh covert|replika`, run by Covert.qml on every mode change;
 # `covert.sh hypr covert|replika` only redoes Hyprland's settings (after a Hyprland reload).
-#   covert    Hyprland: 1 px grey focus border, shadows, narrow gaps, stronger blur, eased animations; kitty, KDE apps
-#             (kdeglobals, Kvantum, Colloid icons), the cursor, yazi and tmux in covert's colours
+#   covert    Hyprland: 1 px grey focus border, shadows, narrow gaps, stronger blur, eased animations; kitty, Qt apps
+#             (kdeglobals, Kvantum, Colloid icons), the cursor, yazi, tmux, zathura and imv in covert's colours
 #   replika   back to hyprland.lua's values (mirrored below) and Replika's colours
 # One `hyprctl eval` per setting (eval runs one expression).
 ev() { hyprctl eval "$1" >/dev/null; }
@@ -17,7 +17,7 @@ kdir="$HOME/.config/kitty"
 kcache="${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf"
 kitties() { for sock in /tmp/kitty-*; do [ -S "$sock" ] && kitty @ --to "unix:$sock" "$@" 2>/dev/null; done; }
 
-# Dolphin and the other KDE apps: covert's colours, Montserrat and Colloid icons in kdeglobals, and the Covert Kvantum
+# Qt and KDE apps: covert's colours, Montserrat and Colloid icons in kdeglobals, and the Covert Kvantum
 # theme. Entering covert keeps the Replika kdeglobals aside and leaving restores it, so what KDE apps saved in it
 # survives.
 # ~/.config on NixOS; the rice installer's session-only folder elsewhere (KASASAGI_CONFIG, from the release's session.lua)
@@ -183,9 +183,10 @@ replika)
     ;;
 *) echo "usage: $0 covert|replika|hypr <mode>|kde" >&2; exit 2 ;;
 esac
-# tmux and herdr in the mode's colours (tmux-theme.sh, herdr-theme.sh)
+# tmux, herdr, zathura and imv in the mode's colours (tmux-theme.sh, herdr-theme.sh, viewer-theme.sh)
 "$HOME/.config/hypr/tmux-theme.sh" "$1"
 "$HOME/.config/hypr/herdr-theme.sh" "$1"
+"$HOME/.config/hypr/viewer-theme.sh" "$1"
 # helix: config.toml's theme "mode" inherits the mode's built-in theme (written here, gitignored); SIGUSR1 has running
 # editors reload it
 case "$1" in

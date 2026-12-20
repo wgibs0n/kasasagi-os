@@ -204,7 +204,6 @@ hl.window_rule({ name = "no-maximize", match = { class = ".*" }, suppress_event 
 hl.window_rule({ name = "browsers-inhibit-idle", match = { class = "^(zen|zen-beta|firefox|librewolf|helium)$" }, idle_inhibit = "fullscreen" })
 hl.window_rule({ name = "pavucontrol", match = { class = "^org.pulseaudio.pavucontrol$" }, float = true, center = true })
 hl.window_rule({ name = "polkit", match = { class = "^(org.kde.polkit-kde-authentication-agent-1|hyprpolkitagent)$" }, float = true, center = true })
-hl.window_rule({ name = "ark-extract", match = { class = "^org.kde.ark$", title = "^Extract" }, float = true })
 -- Open/Save dialogs: yazi in kitty, through the termfilechooser portal (xdg-desktop-portal-termfilechooser/)
 hl.window_rule({
     name = "filepicker",
@@ -255,7 +254,6 @@ run(mod .. " + CTRL + W", "qs ipc call vpn toggle")
 run(mod .. " + P", "qs ipc call paranoid toggle")  -- ICE: arm / disarm paranoid mode (intrusion countermeasures)
 run(mod .. " + Return", term)
 run(mod .. " + N", term .. " -e " .. hypr_dir .. "/yazi.sh")  -- in the mode's yazi theme
-run(mod .. " + SHIFT + N", "dolphin")
 run(mod .. " + D", "qs ipc call launcher toggle")
 run(mod .. " + SHIFT + D", "qs ipc call displays toggle")
 

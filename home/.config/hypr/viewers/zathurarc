@@ -1,0 +1,8 @@
+# zathura (PDF, EPUB, comics): what both modes share. viewer-theme.sh writes ~/.config/zathura/zathurarc from this
+# plus <mode>.zathurarc. Ctrl+R turns the page into the mode's colours (recolor), and back.
+set selection-clipboard clipboard
+set adjust-open "best-fit"
+set scroll-step 80
+set recolor-keephue true
+set window-title-basename true
+set statusbar-home-tilde true
