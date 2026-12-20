@@ -35,14 +35,9 @@ in
         nativeBuildInputs = [ makeWrapper ];
         postBuild = "wrapProgram $out/bin/localsend_app --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ zlib ]}";
       })
-      #nextcloud-client
       obsidian
       yubioath-flutter
-      clairvoyant
       eyedropper
-      calligraphy
-      blanket
-      drawio
       nom
       # adb / fastboot
       android-tools
@@ -113,8 +108,6 @@ in
       ffmpeg   # cliamp
       yt-dlp   # cliamp
       skaffold
-      kew
-      kid3-cli
       crispy-doom
       quakespasm
       rtorrent
