@@ -36,14 +36,6 @@ let
       $src/index.theme > $d/index.theme
     gtk-update-icon-cache -q $d
   '';
-  # covert's icons: Colloid's grey variant (GPL-3.0, vinceliuice/Colloid-icon-theme 2026-08-10), prebuilt in
-  # colloid-grey.tar.zst (4 MB) since only the blue default is in the cache. Regenerate from
-  # colloid-icon-theme.override { colorVariants = [ "grey" ]; }: its Colloid-Grey{,-Dark,-Light} plus COPYING
-  colloidGrey = pkgs.runCommand "colloid-grey-icon-theme" { nativeBuildInputs = [ pkgs.zstd ]; } ''
-    mkdir -p $out/share/icons $out/share/licenses/colloid-grey
-    tar -C $out/share/icons --zstd -xf ${./colloid-grey.tar.zst}
-    mv $out/share/icons/COPYING $out/share/licenses/colloid-grey/
-  '';
 
   # Departure Mono (OFL): not in nixpkgs
   departure-mono = pkgs.stdenvNoCC.mkDerivation {
@@ -60,16 +52,6 @@ let
     '';
     meta.license = lib.licenses.ofl;
   };
-  # Replika's icons: Pixelitos by ItsZariep (MIT, github.com/ItsZariep/pixelitos-icon-theme; the licence is in the
-  # theme), prebuilt in pixelitos.tar.zst. Built from the 16px art once kept in pixelitos-replika/ (in git history up
-  # to its removal), plus a 128px set scaled with hard pixels (mogrify -filter point -resize 128x128!)
-  pixelitos = pkgs.runCommand "pixelitos-icon-themes" { nativeBuildInputs = [ pkgs.zstd ]; } ''
-    mkdir -p $out/share/icons
-    tar -C $out/share/icons --zstd -xf ${./pixelitos.tar.zst}
-  '';
-  replikaColors = pkgs.runCommand "replika-colors" { } ''
-    install -Dm644 ${./replika-colors/Replika.colors} $out/share/color-schemes/Replika.colors
-  '';
 
   # login screen theme
   sddmReplika = pkgs.runCommand "sddm-replika" { } ''
@@ -169,31 +151,6 @@ let
       --subst-var-by CODE "${lib.replaceStrings [ "." ] [ "-" ] config.boot.kernelPackages.kernel.version}-ARS-SYS-AN"
   '';
 
-  # ~/.config/kdeglobals for KDE apps outside Plasma
-  kdeglobals = pkgs.runCommand "kdeglobals" { } ''
-    cat ${replikaColors}/share/color-schemes/Replika.colors > $out
-    cat >> $out <<'EOF'
-
-    [General]
-    ColorScheme=Replika
-    AccentColor=2,185,236
-    TerminalApplication=kitty
-    TerminalService=kitty.desktop
-    font=MesloLGS Nerd Font Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-    menuFont=MesloLGS Nerd Font Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-    toolBarFont=MesloLGS Nerd Font Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-    smallestReadableFont=MesloLGS Nerd Font Mono,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-    fixed=MesloLGS Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-
-    [Icons]
-    Theme=Pixelitos-Replika
-
-    [KDE]
-    widgetStyle=kvantum
-    SingleClick=false
-    EOF
-  '';
-
   desktopPackages = with pkgs; [
     # the shell
     quickshell
@@ -224,10 +181,9 @@ let
     imv
     zathura
 
-    # the secret store, and Qt apps themed outside Plasma (kdeglobals, Kvantum)
+    # the secret store; SVG, WebP and AVIF for Qt apps
     kde.kwallet
     libsecret
-    kde.plasma-integration    # applies kdeglobals outside Plasma
     kde.qtsvg
     kde.qtimageformats
     bibata-cursors
@@ -288,7 +244,7 @@ in
     };
   };
   systemd.services.display-manager.environment.XCURSOR_PATH = "/run/current-system/sw/share/icons";
-  environment.systemPackages = [ replikaColors papirusStock papirusReplika colloidGrey pixelitos pkgs.qt6Packages.qtstyleplugin-kvantum sddmReplika ] ++ desktopPackages;
+  environment.systemPackages = [ papirusStock papirusReplika sddmReplika ] ++ desktopPackages;
 
   # ---------------------------------------------------------------- boot splash
   boot.plymouth = {
@@ -370,12 +326,12 @@ in
   '';
 
   # ---------------------------------------------------------------- portals: Hyprland (screen), yazi (Open/Save
-  # dialogs, through termfilechooser: home/.config/xdg-desktop-portal-termfilechooser), KDE and GTK (rest)
+  # dialogs, through termfilechooser: home/.config/xdg-desktop-portal-termfilechooser), GTK (rest)
   xdg.portal = {
     enable = true;
-    extraPortals = [ kde.xdg-desktop-portal-kde pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-termfilechooser ];
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-termfilechooser ];
     config.hyprland = {
-      default = lib.mkForce [ "hyprland" "kde" "gtk" ];
+      default = lib.mkForce [ "hyprland" "gtk" ];
       "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
       "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];
       "org.freedesktop.impl.portal.Screenshot" = [ "hyprland" ];
@@ -423,19 +379,8 @@ in
   # security key on the lock screens
   security.pam.services.hyprlock.u2f.enable = true;
 
-  environment.sessionVariables.QT_QPA_PLATFORMTHEME = "kde";
-
-  # an applications menu, for the "Open with" lists of Qt apps and the KDE portal
-  environment.etc."xdg/menus/applications.menu".text = ''
-    <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
-     "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
-    <Menu>
-      <Name>Applications</Name>
-      <DefaultAppDirs/>
-      <DefaultDirectoryDirs/>
-      <Include><All/></Include>
-    </Menu>
-  '';
+  # Qt apps follow GTK (Qt's own gtk3 theme): adw-gtk3-dark, Papirus-Replika and the GTK font, in both modes
+  environment.sessionVariables.QT_QPA_PLATFORMTHEME = "gtk3";
 
   # ---------------------------------------------------------------- fonts
   fonts.packages = with pkgs; [
@@ -463,9 +408,6 @@ in
         "nom/config.yml".source = link ".config/nom/config.yml";
         "kasasagi/keyboard".text = keyboard + "\n";
         # (herdr's config.toml is a real file: see home.activation.herdrConfig)
-        # Kvantum themes, one per mode
-        "Kvantum/Replika".source = ./kvantum-replika;
-        "Kvantum/Covert".source = ./kvantum-covert;
       };
 
       home.file = {
@@ -501,18 +443,6 @@ in
       };
 
       # these run after linkGeneration: they need the links (ordered only after writeBoundary, they ran first)
-      # a real file: KDE apps write to it
-      home.activation.kdeglobals = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        run install -Dm644 ${kdeglobals} "$HOME/.config/kdeglobals"
-        # put covert's font, icons and colours back over the fresh Replika file while covert is on
-        (
-          export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
-          # (only once the hypr scripts are linked in: a home that isn't set up yet just keeps the fresh Replika file)
-          if [ -x "$HOME/.config/hypr/covert.sh" ]; then
-            run "$HOME/.config/hypr/covert.sh" kde || true
-          fi
-        )
-      '';
 
       # a real file: herdr can't include files, so hypr/herdr-theme.sh writes it from hypr/herdr/ (the shared base plus
       # the mode in force); covert.sh rewrites it on every mode change
@@ -536,17 +466,6 @@ in
             run "$HOME/.config/hypr/viewer-theme.sh" || true
           fi
         )
-      '';
-
-      # a real file: covert.sh switches it
-      home.activation.kvantumConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        kv="$HOME/.config/Kvantum/kvantum.kvconfig"
-        if [ -L "$kv" ] || [ ! -e "$kv" ]; then
-          # a fresh home has no ~/.config/Kvantum yet: without it the write fails and fails the whole activation
-          run mkdir -p "$(dirname "$kv")"
-          run rm -f "$kv"
-          run sh -c 'printf "[General]\ntheme=Replika\n" > "$1"' sh "$kv"
-        fi
       '';
 
       # GTK apps: dark, same icons, cursor and font

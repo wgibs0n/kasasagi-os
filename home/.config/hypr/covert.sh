@@ -1,14 +1,14 @@
 #!/bin/sh
 # Applies a mode's look outside Quickshell: `covert.sh covert|replika`, run by Covert.qml on every mode change;
 # `covert.sh hypr covert|replika` only redoes Hyprland's settings (after a Hyprland reload).
-#   covert    Hyprland: 1 px grey focus border, shadows, narrow gaps, stronger blur, eased animations; kitty, Qt apps
-#             (kdeglobals, Kvantum, Colloid icons), the cursor, yazi, tmux, zathura and imv in covert's colours
+#   covert    Hyprland: 1 px grey focus border, shadows, narrow gaps, stronger blur, eased animations; kitty, the
+#             cursor, yazi, tmux, herdr, helix, zathura and imv in covert's colours (GTK and Qt apps keep one look)
 #   replika   back to hyprland.lua's values (mirrored below) and Replika's colours
 # One `hyprctl eval` per setting (eval runs one expression).
 ev() { hyprctl eval "$1" >/dev/null; }
 
-# one run at a time: a quick double toggle (or a toggle and a reload's reapply) must not interleave, or the second run
-# can copy covert's kdeglobals over the saved Replika one
+# one run at a time: a quick double toggle (or a toggle and a reload's reapply) must not interleave, or the two runs
+# write the same theme files at once
 exec 7>"${XDG_RUNTIME_DIR:-/tmp}/kasasagi-covert.lock"
 command -v flock >/dev/null && flock 7
 
@@ -16,77 +16,6 @@ command -v flock >/dev/null && flock 7
 kdir="$HOME/.config/kitty"
 kcache="${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf"
 kitties() { for sock in /tmp/kitty-*; do [ -S "$sock" ] && kitty @ --to "unix:$sock" "$@" 2>/dev/null; done; }
-
-# Qt and KDE apps: covert's colours, Montserrat and Colloid icons in kdeglobals, and the Covert Kvantum
-# theme. Entering covert keeps the Replika kdeglobals aside and leaving restores it, so what KDE apps saved in it
-# survives.
-# ~/.config on NixOS; the rice installer's session-only folder elsewhere (KASASAGI_CONFIG, from the release's session.lua)
-kconf="${KASASAGI_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}}"
-kglob="$kconf/kdeglobals"
-kbak="${XDG_CACHE_HOME:-$HOME/.cache}/kdeglobals-replika"
-kvconf="$kconf/Kvantum/kvantum.kvconfig"
-kvantum() {
-    [ -L "$kvconf" ] && rm -f "$kvconf"
-    mkdir -p "${kvconf%/*}"
-    printf '[General]\ntheme=%s\n' "$1" > "$kvconf"
-}
-kde_notify() { # palette and fonts, for the KDE windows already open
-    busctl --user emit /KGlobalSettings org.kde.KGlobalSettings notifyChange ii 0 0 2>/dev/null
-    busctl --user emit /KGlobalSettings org.kde.KGlobalSettings notifyChange ii 1 0 2>/dev/null
-}
-kde_switched() { # after kdeglobals really changed: also the style and the icons, and a fresh file-dialog service
-    kde_notify
-    busctl --user emit /KGlobalSettings org.kde.KGlobalSettings notifyChange ii 2 0 2>/dev/null
-    busctl --user emit /KIconLoader org.kde.KIconLoader iconChanged i 0 2>/dev/null
-    # the KDE portal keeps the icons and fonts it started with; it's D-Bus activated, so stopping it reloads it on
-    # the next dialog. Not while a dialog is open
-    hyprctl clients -j 2>/dev/null | grep -q '"class": "org.freedesktop.impl.portal.desktop.kde"' ||
-        pkill -f 'libexec/xdg-desktop-portal-kde$' 2>/dev/null
-    return 0
-}
-kde_is_covert() { grep -q '^Name=Covert$' "$kglob" 2>/dev/null; }
-kde_covert() {
-    # not before the rebuild that installs the Covert theme and the Colloid icons (KDE would fall back to defaults)
-    [ -f "$kglob" ] && [ -d "$HOME/.config/Kvantum/Covert" ] || return 0
-    if ! kde_is_covert; then
-        mkdir -p "${kbak%/*}"
-        cp "$kglob" "$kbak"
-        python3 - "$kbak" "$kglob" <<'PYEOF'
-import re, sys
-src, dst = sys.argv[1], sys.argv[2]
-t = open(src).read()
-# Replika's colours -> covert's
-tmap = {
-    "255,255,255": "230,232,234", "2,185,236": "154,161,167", "126,127,124": "138,146,152", "70,200,240": "41,182,216",
-    "232,161,90": "240,138,44", "212,25,0": "216,67,47", "200,200,200": "63,209,138", "22,22,22": "23,29,35",
-    "33,33,32": "31,38,44", "29,29,28": "26,32,38", "16,16,16": "19,24,29", "74,74,74": "84,92,99",
-    "38,38,37": "35,42,48", "24,24,24": "22,28,34", "200,225,235": "185,191,196", "0,85,110": "78,88,98",
-    "0,110,140": "90,100,110",
-}
-t = re.sub(r"(?m)(?<==)(\d{1,3},\d{1,3},\d{1,3})\s*$", lambda m: tmap.get(m.group(1), m.group(1)), t)
-# Montserrat for the interface (the fixed-width font stays)
-for key, size in (("font", 10), ("menuFont", 10), ("toolBarFont", 10), ("smallestReadableFont", 8)):
-    t = re.sub(rf"(?m)^{key}=.*$", f"{key}=Montserrat,{size},-1,5,400,0,0,0,0,0,0,0,0,0,0,1", t)
-# Colloid icons, grey on the dark scheme
-# (line by line: a dot that crosses lines would eat every group after [Icons], [KDE] widgetStyle=kvantum with them)
-t = re.sub(r"(?m)(^\[Icons\][^\n]*\n(?:(?!\[)[^\n]*\n)*?)^Theme=[^\n]*$", r"\1Theme=Colloid-Grey-Dark", t)
-t = re.sub(r"(?m)^ColorScheme=.*$", "ColorScheme=Covert", t)
-t = re.sub(r"(?m)^Name=.*$", "Name=Covert", t)
-open(dst, "w").write(t)
-PYEOF
-        kvantum Covert
-        kde_switched
-        return 0
-    fi
-    kvantum Covert
-    kde_notify
-}
-kde_leave() {
-    kde_is_covert && [ -f "$kbak" ] || return 0
-    cp "$kbak" "$kglob"
-    kvantum Replika
-    kde_switched
-}
 
 # Hyprland's live settings per mode; a Hyprland reload resets them to hyprland.lua's, so `covert.sh hypr <mode>`
 # redoes only these (Covert.qml, after a reload)
@@ -133,18 +62,11 @@ hypr)
     esac
     exit 0
     ;;
-kde)
-    # KDE only: Home Manager reinstalls Replika's kdeglobals on every rebuild, so its activation calls this while
-    # covert is on
-    [ "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/covert" 2>/dev/null)" = on ] && kde_covert
-    exit 0
-    ;;
 covert)
     hypr_covert
     { cat "$kdir/covert.conf"; echo "background_opacity 0.88"; } > "$kcache"
     kitties set-colors --all --configured "$kdir/covert.conf"
     kitties set-background-opacity --all 0.88
-    kde_covert
     # yazi reads its theme once and ~/.config/yazi is read-only: a recoloured theme.toml copy in the cache (zsh's
     # yazi function points YAZI_CONFIG_HOME at it), the rest linked
     ydir="$HOME/.config/yazi"
@@ -179,9 +101,8 @@ replika)
     : > "$kcache"
     kitties set-background-opacity --all 1
     kitties set-colors --all --configured "$kdir/replika.conf"
-    kde_leave
     ;;
-*) echo "usage: $0 covert|replika|hypr <mode>|kde" >&2; exit 2 ;;
+*) echo "usage: $0 covert|replika|hypr <mode>" >&2; exit 2 ;;
 esac
 # tmux, herdr, zathura and imv in the mode's colours (tmux-theme.sh, herdr-theme.sh, viewer-theme.sh)
 "$HOME/.config/hypr/tmux-theme.sh" "$1"

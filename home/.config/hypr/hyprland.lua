@@ -203,7 +203,7 @@ hl.gesture({ fingers = 3, direction = "down", action = function() hl.dispatch(hl
 hl.window_rule({ name = "no-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 hl.window_rule({ name = "browsers-inhibit-idle", match = { class = "^(zen|zen-beta|firefox|librewolf|helium)$" }, idle_inhibit = "fullscreen" })
 hl.window_rule({ name = "pavucontrol", match = { class = "^org.pulseaudio.pavucontrol$" }, float = true, center = true })
-hl.window_rule({ name = "polkit", match = { class = "^(org.kde.polkit-kde-authentication-agent-1|hyprpolkitagent)$" }, float = true, center = true })
+hl.window_rule({ name = "polkit", match = { class = "^hyprpolkitagent$" }, float = true, center = true })
 -- Open/Save dialogs: yazi in kitty, through the termfilechooser portal (xdg-desktop-portal-termfilechooser/)
 hl.window_rule({
     name = "filepicker",
