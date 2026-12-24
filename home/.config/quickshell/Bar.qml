@@ -36,6 +36,16 @@ PanelWindow {
         color: Theme.barFill
     }
 
+    // over the city: the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml)
+    DitherShadow {
+        visible: Scenery.city
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Theme.barHeight
+        color: Theme.bg
+        from: 0.9
+    }
+
     // covert: the drop shadow
     Rectangle {
         visible: Theme.barShade > 0

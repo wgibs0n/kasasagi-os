@@ -297,11 +297,12 @@ Singleton {
         onTriggered: root.flash = ""
     }
 
-    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min, Replika; once a night.
+    // haunt easter egg: paranoid on, 00:00-04:00, radio on, focused workspace empty 5 min, Replika over the mountain
+    // range (Scenery.qml); once a night.
     // `qs ipc call haunt trigger` forces it.
     property int hour: new Date().getHours()
     readonly property bool emptyFocus: Object.values(Compositor.workspaces).some(w => w.focused && w.windows === 0)
-    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Theme.glitch
+    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Scenery.range && Theme.glitch
     // <music folder>/signal/.haunt/haunt.*; none, no haunt
     property string hauntedOn: ""
 
