@@ -16,6 +16,9 @@ BarText {
 
     property bool interactive: true
 
+    // Replika's LCD readout (Bar.qml): colour only when it needs attention, like the display's other readouts: grey
+    // full or on mains, white discharging or charging, orange at 20% and below
+    readonly property color lcdTone: !present || full ? Theme.muted : !charging && pct <= 20 ? Theme.accent : Theme.fg
     readonly property color levelColor: pct > 70 ? Theme.cyan : pct >= 30 ? Theme.warn : Theme.danger
     // the state's colour (the bar block's fill): cyan on mains, white charging, yellow full, else the health colour
     readonly property color tone: !present ? Theme.cyan
