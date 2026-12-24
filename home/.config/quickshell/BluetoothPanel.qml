@@ -198,8 +198,9 @@ Item {
                 width: parent.width
                 spacing: 10
 
+                // the adapter switch rides the inventory's caption in Replika; covert keeps its own Adapter row
                 PanelHeading {
-                    text: "Adapter"
+                    text: Theme.icons ? "Adapter" : root.enabled ? "Inventory  " + root.paired.filter(d => d.connected).length + "/" + root.paired.length : "Inventory"
                     tag: root.enabled ? "ON" : "OFF"
                     tagOn: root.enabled
                     onTagClicked: {
@@ -230,10 +231,6 @@ Item {
                     visible: !root.enabled
                 }
 
-                SlotLabel {
-                    visible: root.enabled && !Theme.icons
-                    text: "Inventory  " + root.paired.filter(d => d.connected).length + "/" + root.paired.length
-                }
                 SummaryBar {
                     visible: Theme.icons && root.enabled
                     label: "INVENTORY"
@@ -442,10 +439,9 @@ Item {
         }
     }
 
-    component SlotLabel: BarText {
-        color: Theme.muted
-        font.pixelSize: Theme.fontSize - 3
-        font.letterSpacing: 2
+    // (Replika only) a group caption over the slots
+    component SlotLabel: GroupRule {
+        Layout.fillWidth: true
         Layout.topMargin: 2
     }
 

@@ -593,11 +593,18 @@ Item {
                     Layout.topMargin: 2
                     visible: root.wifiOn
                     BarText {
+                        visible: Theme.icons
                         Layout.fillWidth: true
                         text: "Survey  " + root.networks.length
                         color: Theme.muted
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 2
+                    }
+                    GroupRule {
+                        visible: !Theme.icons
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        text: "Survey  " + root.networks.length
                     }
                     ActionText {
                         text: "Rescan"
