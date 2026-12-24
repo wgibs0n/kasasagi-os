@@ -16,8 +16,9 @@ PanelWindow {
         left: true
         right: true
     }
-    // taller than the bar by covert's shadow; only the bar takes space and clicks
-    implicitHeight: Theme.barHeight + Theme.barShade
+    // taller than the bar by covert's shadow, or over the city by the dither's tail; only the bar takes space and clicks
+    readonly property int ditherTail: Scenery.city ? 32 : 0
+    implicitHeight: Theme.barHeight + Math.max(Theme.barShade, ditherTail)
     exclusiveZone: Theme.barHeight
     mask: Region {
         item: strip
@@ -36,12 +37,15 @@ PanelWindow {
         color: Theme.barFill
     }
 
-    // over the city: the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml)
+    // over the city: the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml), running on past the
+    // bar's edge so it is still thick behind the islands; only to the bar's edge once windows cover the city
+    readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === bar.screen?.name && w.visible)
+    readonly property bool occupied: !!ws && ws.windows > 0
     DitherShadow {
         visible: Scenery.city
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Theme.barHeight
+        height: Theme.barHeight + (bar.occupied ? 0 : bar.ditherTail)
         color: Theme.bg
         from: 0.9
     }
@@ -102,7 +106,10 @@ PanelWindow {
     readonly property bool smearing: Scenery.city && Wintermute.active
     Item {
         id: barScene
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: Theme.barHeight
         // the SIGNAL button (click: the radio panel), one per bar, in the readout box by the volume: covert's ear,
         // Replika's RX lamp
         Cava {
@@ -366,7 +373,7 @@ PanelWindow {
     }
     ShaderEffect {
         id: barSmear
-        anchors.fill: parent
+        anchors.fill: barScene
         visible: bar.smearing
         readonly property vector2d size: Qt.vector2d(width, height)
         property variant source: barTex
