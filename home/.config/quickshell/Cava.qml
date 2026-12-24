@@ -3,8 +3,8 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button, in the volume box: Replika an RX lamp (an operator's receive lamp; flickering on air,
-// dark off air), covert the Infolink ear. Grey while off air. Click: the radio panel.
+// Bar radio button, in the volume box: Replika a receiver's display (band cell, frequency or track),
+// covert the Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
     property bool onAccent: false
@@ -64,37 +64,29 @@ Item {
         }
     }
 
-    // Replika: an operator's RX lamp in the volume box, unframed:
-    // a small square lamp and its label. On air it flickers like data coming in (a random beat, mostly lit), not tied
-    // to the sound; a tape keeps it solid; off air dark. Red on air, the label grey; grey while muted
+    // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the band cell (YM / ZM on
+    // air, TP for a tape, RX off air; lit while playing), then the frequency or the tape's track in digits. White on
+    // air, orange for a tape, grey muted; off air it ghosts (888)
     Row {
         id: meter
         visible: !Theme.icons
         anchors.centerIn: parent
-        spacing: 4
+        spacing: 6
         readonly property bool onAir: Radio.playing
-        property bool blink: true
-
-        // the traffic, radio only (a tape is local, so its lamp stays solid): every 90 ms the lamp is lit or not, lit
-        // two times in three
-        Timer {
-            running: Radio.on && meter.visible && !Panels.locked
-            repeat: true
-            interval: 90
-            onTriggered: meter.blink = Math.random() < 0.66
-            onRunningChanged: meter.blink = true
-        }
-
-        Rectangle {
+        readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
+        // off air (or a paused tape) ghosts like unlit LCD segments; muted on air goes grey
+        readonly property color tone: !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Radio.on ? Theme.fg : Theme.accent
+        LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            width: 6
-            height: 6
-            color: !meter.onAir ? Theme.dim : Radio.muted ? Theme.muted : meter.blink ? Theme.live : Qt.alpha(Theme.live, 0.25)
+            code: meter.st ? (meter.st.band || "rx").toUpperCase() : Radio.tape ? "TP" : "RX"
+            lit: meter.onAir
+            tone: meter.tone
         }
         BarText {
             anchors.verticalCenter: parent.verticalCenter
-            text: "RX"
-            color: root.onAccent ? Theme.bg : Theme.muted
+            text: meter.st ? (meter.st.freq ? String(meter.st.freq) : "---") : Radio.tape ? String(Radio.tape.no || Radio.tape.at + 1).padStart(2, "0") : "888"
+            color: meter.tone
+            font.features: { "tnum": 1 }
         }
     }
 

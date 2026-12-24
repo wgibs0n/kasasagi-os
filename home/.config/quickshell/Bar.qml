@@ -217,7 +217,8 @@ PanelWindow {
                     kind: "white"
                     icon: true
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf0208) : Theme.glyph(0xf0208)
+                    text: Theme.icons ? Theme.ico(0xf0208) : ""
+                    code: Theme.icons ? 0 : 0xf0208
                     visible: Lucid.on
                 }
                 StatusPill {
@@ -256,10 +257,14 @@ PanelWindow {
                 }
 
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
+                // Replika: the readouts in a display window (Box `sunken`: dark glass, grey surround), no dividers: each
+                // opens on its own LCD cell, so space alone parts them
                 Box {
                     id: volBox
                     cut: 6
                     outline: Theme.border
+                    spacing: Theme.icons ? 8 : 14
+                    sunken: !Theme.icons
 
                     Item {
                         id: signalIn
@@ -268,6 +273,7 @@ PanelWindow {
                         implicitHeight: signal.implicitHeight
                     }
                     Rectangle {
+                        visible: Theme.icons
                         Layout.preferredWidth: 2
                         Layout.preferredHeight: 14
                         Layout.alignment: Qt.AlignVCenter
@@ -276,8 +282,9 @@ PanelWindow {
                     Volume {
                         id: volItem
                         property bool lit: false
-                        // lit while in use: covert gold, Replika green
-                        color: lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
+                        // lit while in use: covert gold, Replika white
+                        // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
+                        color: !Theme.icons && muted ? "#3a3a3a" : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.fg) : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }
@@ -298,13 +305,16 @@ PanelWindow {
                         }
                     }
                     Rectangle {
+                        visible: Theme.icons
                         Layout.preferredWidth: 2
                         Layout.preferredHeight: 14
                         Layout.alignment: Qt.AlignVCenter
                         color: Theme.border
                     }
+                    // covert: the layout readout; Replika shows it as an annunciator at the row's end (below)
                     Language {
                         id: langItem
+                        visible: Theme.icons
                         property bool lit: false
                         color: lit || langHover.hovered ? (Theme.icons ? Theme.accent : Theme.amber) : Theme.muted
                         Behavior on color {
@@ -326,7 +336,7 @@ PanelWindow {
                     }
                     Rectangle {
                         // no adapter, no readout or divider
-                        visible: btInd.visible
+                        visible: btInd.visible && Theme.icons
                         Layout.preferredWidth: 2
                         Layout.preferredHeight: 14
                         Layout.alignment: Qt.AlignVCenter
@@ -337,6 +347,7 @@ PanelWindow {
                         Layout.alignment: Qt.AlignVCenter
                     }
                     Rectangle {
+                        visible: Theme.icons
                         Layout.preferredWidth: 2
                         Layout.preferredHeight: 14
                         Layout.alignment: Qt.AlignVCenter
@@ -347,9 +358,27 @@ PanelWindow {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.maximumWidth: 130
                     }
+                    // Replika: the battery as the display's last readout, its Carbon icon and figure in the state's colour
+                    // (cyan on mains, white charging, orange full, else the charge's health)
+                    Battery {
+                        id: lcdBat
+                        visible: !Theme.icons
+                        interactive: !Theme.icons
+                        Layout.alignment: Qt.AlignVCenter
+                        color: tone
+                    }
+                    // Replika: the keyboard layout as a calculator's annunciator, blank on the main (first) layout and
+                    // lit amber only while another one is on
+                    Language {
+                        visible: !Theme.icons && Keymap.want > 0
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.amber
+                    }
                 }
 
+                // covert's battery box; Replika reads the battery in the display window (above)
                 Box {
+                    visible: Theme.icons
                     // outlined while discharging, or on mains with no battery
                     ring: (!batItem.present || !batItem.full) && !Theme.quietFull
                     cutTopLeft: true
@@ -359,6 +388,7 @@ PanelWindow {
                     Battery {
                         id: batItem
                         onAccent: true
+                        interactive: Theme.icons
                     }
                 }
             }

@@ -1,11 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 
 // Bar clock and date. Click: CalendarPanel (notifications are under the calendar). Replika dates it like a Casio /
-// Seiko LCD: the weekday as two letters in a lit cell, then the day and month, and the watch's tiny alarm bell
-// beside the time while unread notifications wait.
+// Seiko LCD: the weekday as two letters in a lit cell, then the day and month, then the watch's tiny alarm bell, lit
+// while unread notifications wait.
 Item {
     id: root
     implicitWidth: row.implicitWidth
@@ -57,40 +56,6 @@ Item {
             }
         }
 
-        Shape {
-            visible: !Theme.icons
-            Layout.preferredWidth: 10
-            Layout.preferredHeight: 9
-            Layout.alignment: Qt.AlignVCenter
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath {
-                fillColor: Theme.accentFg
-                strokeColor: "transparent"
-                startX: 2.5
-                startY: 0
-                PathLine { x: 7.5; y: 0 }
-                PathLine { x: 10; y: 4.5 }
-                PathLine { x: 7.5; y: 9 }
-                PathLine { x: 2.5; y: 9 }
-                PathLine { x: 0; y: 4.5 }
-                PathLine { x: 2.5; y: 0 }
-            }
-        }
-
-        // the alarm bell: dome, rim and clapper in pixels
-        Item {
-            visible: !Theme.icons && Notifs.unseen > 0
-            Layout.preferredWidth: 9
-            Layout.preferredHeight: 10
-            Layout.alignment: Qt.AlignVCenter
-            Rectangle { x: 3; y: 0; width: 3; height: 1; color: Theme.clockDate }
-            Rectangle { x: 2; y: 1; width: 5; height: 2; color: Theme.clockDate }
-            Rectangle { x: 1; y: 3; width: 7; height: 4; color: Theme.clockDate }
-            Rectangle { x: 0; y: 7; width: 9; height: 1; color: Theme.clockDate }
-            Rectangle { x: 4; y: 8; width: 1; height: 2; color: Theme.clockDate }
-        }
-
         Row {
             visible: !Theme.icons
             Layout.alignment: Qt.AlignVCenter
@@ -121,6 +86,22 @@ Item {
                 font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering
             }
+        }
+
+        // the alarm bell after the date: dome, rim and clapper in pixels, lit while unread notifications wait, a ghost
+        // (an LCD's unlit segment) otherwise
+        Item {
+            id: bell
+            visible: !Theme.icons
+            readonly property color ink: Notifs.unseen > 0 ? Theme.clockDate : "#3a3a3a"
+            Layout.preferredWidth: 9
+            Layout.preferredHeight: 10
+            Layout.alignment: Qt.AlignVCenter
+            Rectangle { x: 3; y: 0; width: 3; height: 1; color: bell.ink }
+            Rectangle { x: 2; y: 1; width: 5; height: 2; color: bell.ink }
+            Rectangle { x: 1; y: 3; width: 7; height: 4; color: bell.ink }
+            Rectangle { x: 0; y: 7; width: 9; height: 1; color: bell.ink }
+            Rectangle { x: 4; y: 8; width: 1; height: 2; color: bell.ink }
         }
 
         BarText {

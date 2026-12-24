@@ -15,6 +15,8 @@ Singleton {
     property bool radioOn: true
     // "limited": linked, no internet
     property bool error: false
+    // a wired or Wi-Fi link coming up
+    property bool connecting: false
 
     function refresh(): void {
         if (!poll.running)
@@ -23,13 +25,14 @@ Singleton {
 
     Process {
         id: poll
-        command: ["sh", "-c", "nmcli -t -f TYPE,STATE,CONNECTION device | grep -m1 -E '^(wifi|ethernet):connected:'; nmcli -t -f ACTIVE,SIGNAL device wifi list --rescan no | grep -m1 '^yes:'; echo CONN:$(nmcli networking connectivity); echo RADIO:$(nmcli radio wifi)"]
+        command: ["sh", "-c", "nmcli -t -f TYPE,STATE,CONNECTION device | grep -m1 -E '^(wifi|ethernet):connected:'; nmcli -t -f ACTIVE,SIGNAL device wifi list --rescan no | grep -m1 '^yes:'; echo CONN:$(nmcli networking connectivity); echo RADIO:$(nmcli radio wifi); nmcli -t -f TYPE,STATE device | grep -m1 -E '^(wifi|ethernet):connecting' | sed 's/^/ING:/'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.trim().split("\n").filter(l => l.length);
                 const conn = lines.find(l => l.startsWith("CONN:"));
                 net.error = !!conn && /limited|portal/.test(conn);
                 net.radioOn = lines.includes("RADIO:enabled");
+                net.connecting = lines.some(l => l.startsWith("ING:"));
                 const dev = lines.find(l => /^(wifi|ethernet):connected:/.test(l));
                 if (!dev) {
                     net.kind = "none";

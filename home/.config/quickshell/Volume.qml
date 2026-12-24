@@ -5,7 +5,7 @@ import Quickshell.Services.Pipewire
 
 // Bar volume readout. Click: AudioPanel · middle: mute · right: pavucontrol · scroll: volume. Shows MIC OFF
 // while the mic is muted; headset icon from AudioRoute. Replika reads like a hi-fi display: a lit VL cell (LcdCell,
-// unlit while muted) and the level in three digits.
+// ghosted while muted, digits too) and the level in three digits.
 BarText {
     id: vol
     property bool onAccent: false
@@ -20,7 +20,7 @@ BarText {
     text: Theme.icons
         ? Theme.ico(muted ? 0xf0581 : headphones ? 0xf02cb : level < 0.34 ? 0xf057f : level < 0.67 ? 0xf0580 : 0xf057e, muted ? "" : Math.round(level * 100) + "%")
             + (micMuted ? "&nbsp;&nbsp;" + Theme.ico(0xf036d) : "")
-        : (muted ? "---" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
+        : (muted ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
     font.features: { "tnum": 1 }
     leftPadding: Theme.icons ? 0 : volCell.width + 6
     LcdCell {

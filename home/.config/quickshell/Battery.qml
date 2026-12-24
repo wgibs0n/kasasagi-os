@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 
-// Bar battery readout: five level blocks + percent (covert: its own icon). Click: BatteryPanel.
+// Bar battery readout: a Carbon battery icon by the charge + percent (covert: its own icon). Click: BatteryPanel.
 // No battery (desktop, VM) shows a plug on cyan. Colours and thresholds are the properties below.
 BarText {
     id: bat
@@ -49,14 +49,18 @@ BarText {
         }
     }
 
-    // Font Awesome battery, empty .. full
-    readonly property var levels: [0xf244, 0xf243, 0xf242, 0xf241, 0xf240]
-
-    readonly property int segments: 5
-    readonly property int lit: full ? segments : Math.ceil(pct / 100 * segments)
-    leftPadding: !present ? (Theme.quietFull ? 20 : 0) : Theme.quietFull ? 32 : segments * 7 + 6
-    text: !present ? (Theme.quietFull ? "" : Theme.glyph(0xf06a5) + " AC") : (full ? "full"
-        : (charging ? Theme.glyph(0xf0e7) + " " : "") + Math.round(pct) + "%")
+    // Replika: a Carbon battery (charging, or filled by the charge) or plug ahead of the figure
+    readonly property string carbon: !present ? "plug" : charging ? "battery--charging" : full || pct >= 80 ? "battery--full"
+        : pct >= 50 ? "battery--half" : pct >= 25 ? "battery--quarter" : pct >= 12 ? "battery--low" : "battery--empty"
+    // Replika: Carbon draws on a 32-unit grid with room round the art: a battery's body spans x 4 to 29 (16 tall), the
+    // plug's x 8 to 24 (28 tall). Drawn so the body is about 14 px tall, shifted left to sit flush, with the LCD
+    // readouts' 6 px gap before the figure
+    readonly property int carbonSize: present ? 28 : 16
+    readonly property int carbonLeft: Math.round(carbonSize * (present ? 4 : 8) / 32)
+    readonly property int carbonSpan: Math.round(carbonSize * (present ? 25 : 16) / 32)
+    leftPadding: Theme.quietFull ? (present ? 32 : 20) : carbonSpan + 6
+    text: !present ? (Theme.quietFull ? "" : "AC") : (full ? "full"
+        : (charging && Theme.quietFull ? Theme.glyph(0xf0e7) + " " : "") + Math.round(pct) + "%")
     // text on a block: black on light fills, white on dark; covert: grey full, white charging, then by charge
     readonly property color covertColor: full ? Theme.muted : charging ? Theme.fg : pct <= 15 ? Theme.bad : pct < 30 ? Theme.caution : Theme.batteryOk
     color: !present ? (Theme.quietFull ? Theme.muted : onAccent ? Theme.bg : Theme.fg)
@@ -105,20 +109,13 @@ BarText {
         }
     }
 
-    Row {
-        visible: !Theme.quietFull && bat.present
+    CarbonIcon {
+        visible: !Theme.quietFull
+        x: -bat.carbonLeft
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
-        Repeater {
-            model: bat.segments
-            delegate: Rectangle {
-                required property int index
-                width: 5
-                height: 12
-                color: bat.color
-                opacity: index < bat.lit ? 1 : 0.25
-            }
-        }
+        name: bat.carbon
+        size: bat.carbonSize
+        color: bat.color
     }
 
     // blinks below 15% while discharging

@@ -6,6 +6,7 @@ import QtQuick.Layouts
 Item {
     default property alias content: inner.data
     property int padding: 8
+    property int spacing: 8
     // transparent: outline only
     property color fill: "transparent"
     property color outline: Theme.frame
@@ -17,12 +18,15 @@ Item {
     property int cut: 6
     // white border along the chamfer
     property bool ring: false
+    // a device's display window instead of the outline: dark glass in a 2 px grey surround
+    property bool sunken: false
 
     implicitWidth: inner.implicitWidth + padding * 2 + 4
     implicitHeight: 26
     Layout.alignment: Qt.AlignVCenter
 
     ChamferFrame {
+        visible: !parent.sunken
         anchors.fill: parent
         cut: parent.cut
         cutLeft: parent.cutLeft && parent.cut > 0
@@ -33,11 +37,27 @@ Item {
         stroke: parent.ring ? Theme.fg : parent.fill.a > 0 ? parent.fill : Theme.boxed ? parent.outline : "transparent"
     }
 
+    Item {
+        id: glass
+        visible: parent.sunken
+        anchors.fill: parent
+        Rectangle {
+            anchors.fill: parent
+            color: "#0b0b0b"
+        }
+        Rectangle {
+            anchors.fill: parent
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.border
+        }
+    }
+
     RowLayout {
         id: inner
         anchors.fill: parent
         anchors.leftMargin: parent.padding + 2
         anchors.rightMargin: parent.padding + 2
-        spacing: 8
+        spacing: parent.spacing
     }
 }
