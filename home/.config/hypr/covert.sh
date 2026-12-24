@@ -104,10 +104,12 @@ replika)
     ;;
 *) echo "usage: $0 covert|replika|hypr <mode>" >&2; exit 2 ;;
 esac
-# tmux, herdr, zathura and imv in the mode's colours (tmux-theme.sh, herdr-theme.sh, viewer-theme.sh)
+# tmux, herdr, zathura, imv and the GTK accent in the mode's colours (tmux-theme.sh, herdr-theme.sh,
+# viewer-theme.sh, gtk-theme.sh)
 "$HOME/.config/hypr/tmux-theme.sh" "$1"
 "$HOME/.config/hypr/herdr-theme.sh" "$1"
 "$HOME/.config/hypr/viewer-theme.sh" "$1"
+"$HOME/.config/hypr/gtk-theme.sh" "$1"
 # helix: config.toml's theme "mode" inherits the mode's built-in theme (written here, gitignored); SIGUSR1 has running
 # editors reload it
 case "$1" in

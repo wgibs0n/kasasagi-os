@@ -432,6 +432,18 @@ in
         )
       '';
 
+      # real files: the GTK accent follows the mode (Replika's orange, covert GTK's own), so hypr/gtk-theme.sh writes
+      # gtk-3.0/gtk.css and gtk-4.0/gtk.css from hypr/gtk/; covert.sh rewrites them on every mode change
+      home.activation.gtkAccent = lib.hm.dag.entryAfter [ "linkGeneration" "dconfSettings" ] ''
+        (
+          export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
+          # (only once the hypr scripts are linked in)
+          if [ -x "$HOME/.config/hypr/gtk-theme.sh" ]; then
+            run "$HOME/.config/hypr/gtk-theme.sh" || true
+          fi
+        )
+      '';
+
       # GTK apps: dark, same icons, cursor and font
       gtk = {
         enable = true;

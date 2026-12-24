@@ -1,0 +1,10 @@
+/* Replika's accent in GTK 4 and libadwaita apps: the selection and highlight colour is the desktop's orange, with
+   black text on it. libadwaita reads the variables, older GTK 4 themes the named colours. */
+:root {
+  --accent-bg-color: #F34320;
+  --accent-fg-color: #000000;
+  --accent-color: #F34320;
+}
+@define-color accent_bg_color #F34320;
+@define-color accent_fg_color #000000;
+@define-color accent_color #F34320;

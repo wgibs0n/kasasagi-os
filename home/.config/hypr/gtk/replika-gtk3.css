@@ -1,0 +1,7 @@
+/* Replika's accent in GTK 3 apps (adw-gtk3), Qt apps through the gtk3 platform theme, and Firefox-based browsers:
+   the selection and highlight colour is the desktop's orange, with black text on it. */
+@define-color accent_bg_color #F34320;
+@define-color accent_fg_color #000000;
+@define-color accent_color #F34320;
+@define-color theme_selected_bg_color #F34320;
+@define-color theme_selected_fg_color #000000;
