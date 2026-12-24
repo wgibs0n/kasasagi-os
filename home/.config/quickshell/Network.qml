@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 
 // Bar network readout (state in NetState). Click: NetworkPanel (Wi-Fi, WireGuard, OpenVPN, Tailscale); right
-// click: nm-connection-editor.
+// click: nm-connection-editor. Replika reads like a device display: a WF or ET cell (LcdCell, unlit while offline),
+// then the signal in dBm, LAN on ethernet, ERR without internet, --- or OFF while offline.
 BarText {
     id: net
     property bool onAccent: false
@@ -21,7 +22,17 @@ BarText {
     text: Theme.icons
         ? Theme.ico(kind === "none" ? (radioOn ? 0xf092f : 0xf092d) : error ? 0xf092b : kind === "ethernet" ? 0xf0200
             : dbm > -55 ? 0xf0928 : dbm > -67 ? 0xf0925 : dbm > -75 ? 0xf0922 : 0xf091f)
-        : kind === "ethernet" && !error ? "ETH" : "NET " + (kind === "none" ? (radioOn ? "ON" : "OFF") : error ? "ERR" : dbm + "dBm")
+        : kind === "none" ? (radioOn ? "---" : "OFF") : error ? "ERR" : kind === "ethernet" ? "LAN" : String(dbm)
+    font.features: { "tnum": 1 }
+    leftPadding: Theme.icons ? 0 : netCell.width + 6
+    LcdCell {
+        id: netCell
+        visible: !Theme.icons
+        anchors.verticalCenter: parent.verticalCenter
+        code: net.kind === "ethernet" ? "ET" : "WF"
+        lit: net.kind !== "none"
+        tone: net.tone
+    }
 
     HitArea {
         id: area

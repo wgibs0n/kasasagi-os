@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 
-// Bar Bluetooth readout: BT OFF / ON / n connected. Click: BluetoothPanel; hover lists the devices.
+// Bar Bluetooth readout: BT OFF / ON / n connected; Replika as a device display, a BT cell (LcdCell, unlit while
+// off) and the connected count in two digits. Click: BluetoothPanel; hover lists the devices.
 Item {
     id: bt
     property bool onAccent: false
@@ -22,11 +23,19 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
 
+        LcdCell {
+            visible: !Theme.icons
+            Layout.alignment: Qt.AlignVCenter
+            code: "BT"
+            lit: bt.adapter?.enabled ?? false
+            tone: bt.tone
+        }
         BarText {
             color: bt.tone
+            font.features: { "tnum": 1 }
             text: Theme.icons
                 ? Theme.ico(!bt.adapter?.enabled ? 0xf00b2 : bt.connected.length ? 0xf00b1 : 0xf00af, bt.connected.length ? String(bt.connected.length) : "")
-                : "BT " + (!bt.adapter?.enabled ? "OFF" : bt.connected.length ? bt.connected.length : "ON")
+                : !bt.adapter?.enabled ? "--" : String(Math.min(99, bt.connected.length)).padStart(2, "0")
         }
     }
 
