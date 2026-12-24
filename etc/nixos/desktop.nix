@@ -68,7 +68,7 @@ let
       "VIRT ${virtVendor} / KVM ${if lib.any (lib.hasPrefix "kvm") config.boot.kernelModules then "READY" else "OFF"}"
     ]);
   splashPlain = l: lib.toUpper (lib.stringAsChars (c: if builtins.match "[A-Za-z0-9 ._+/:()-]" c != null then c else "") l);
-  bannerLead = splashPlain "DICHTUNG WERKE + KASASAGI OS";
+  bannerLead = splashPlain "KESTREL SEIMITSU + KASASAGI OS";
   # V1.1.x ｢RHUBARB｣: version white, codename in red. Half-width brackets: Unscii 16 has no 「」
   bannerVersion = splashPlain "V${buildVersion}";
   bannerCodename = "｢${splashPlain buildCodename}｣";
@@ -165,7 +165,7 @@ in
   # ---------------------------------------------------------------- identity (os-release; ID stays "nixos")
   system.nixos = {
     distroName = "Kasasagi OS";
-    vendorName = "Dichtung Werke";
+    vendorName = "Kestrel Seimitsu";
     extraOSReleaseArgs = {
       VERSION = "${buildVersion} (${buildCodename})";
       VERSION_ID = buildVersion;

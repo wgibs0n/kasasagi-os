@@ -1,4 +1,4 @@
-// Kasasagi OS by Dichtung Werke: its mark as the logo, seven downward triangles on a triangle grid (kasasagi.txt, 14 rows;
+// Kasasagi OS by Kestrel Research (Kestrel Seimitsu's software division): its mark as the logo, seven downward triangles on a triangle grid (kasasagi.txt, 14 rows;
 // kasasagi-small.txt, 9 rows), each a ▼ smaller than its cell so the gaps between them stay, in the shell's red (keys
 // in its cyan). The OS name and version come from /etc/os-release (desktop.nix).
 {
@@ -17,8 +17,8 @@
     "title",
     "separator",
     "os",
-    // the machine as Dichtung Werke ships it, the real model in brackets
-    { "type": "host", "format": "Dichtung Werke Cyberdeck ({name})" },
+    // the machine as Kestrel Radionics (the hardware division) ships it, the real model in brackets
+    { "type": "host", "format": "Kestrel Radionics Cyberdeck ({name})" },
     "kernel",
     "uptime",
     "packages",

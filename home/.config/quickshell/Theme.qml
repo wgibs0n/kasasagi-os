@@ -143,7 +143,7 @@ Singleton {
         property color amber: accent
         property color teal: "#02b9ec"
         property color cyan: "#02b9ec"
-        property color warn: "#f0d22a"     // Dichtung Werke's danger yellow (the game's NEED KEY plates)
+        property color warn: "#f0d22a"     // Kestrel Seimitsu's danger yellow (the game's NEED KEY plates)
         property color danger: "#8E020F"
         property color frame: accent
         property color frameHot: select

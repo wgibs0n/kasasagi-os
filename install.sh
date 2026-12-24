@@ -43,10 +43,10 @@ o8ob'     .P  8 `Yooo.    .P  8 `Yooo.    .P  8 8      8   8    8 `Yooo.
 :::::::::::::::::::::::::::::::::::::::::::::::::::::8 ::::::::::::::::::
 :::::::::::::::::::::::::::::::::::::::::::::::::::::..::::::::::::::::::
 BANNER
-printf "%s%s%72s%s\n\n" "$OFF" "$BLUE" "MADE BY DICHTUNG WERKE" "$OFF"
+printf "%s%s%72s%s\n\n" "$OFF" "$BLUE" "MADE BY KESTREL RESEARCH" "$OFF"
 printf " %sThe KASASAGI OS Installation Program%s\n" "$WHITE" "$OFF"
 printf " Version %s  %s%s%s%s%s\n" "${VERSION:-?}" "$RED" "$LQ" "${CODENAME:-?}" "$RQ" "$OFF"
-printf " Built to Werksnorm DW-23. Issued for field use, not for resale.\n"
+printf " Built to Werksnorm KR-23. Issued for field use, not for resale.\n"
 printf " %sThis unit remains in service until recalled.%s\n\n" "$DIM" "$OFF"
 printf " Setup installs KASASAGI OS on one disk: encrypted, with the whole desktop.\n"
 printf " %sEverything on the disk you choose will be erased.%s\n\n" "$WHITE" "$OFF"
