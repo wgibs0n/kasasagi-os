@@ -849,8 +849,8 @@ Scope {
             }
         }
 
-        // the title block: a CAD strip of cells along the bottom: system, site and weather, machine (Sys),
-        // the maker's mark
+        // the title block: a CAD strip of cells along the bottom: sheet (the workspace's number), site and weather,
+        // machine (Sys), the maker's mark
         Item {
             id: block
             // the logo cell's version and name, from /etc/os-release (desktop.nix sets them)
@@ -889,7 +889,8 @@ Scope {
                 ["KERNEL", Sys.kernel || "--"],
                 [Theme.say("LAUFZEIT", "UPTIME"), upText]
             ])
-            readonly property var cells: [["SYSTEM", "REPLIKA"]].concat(siteCells, sysCells)
+            readonly property var ws: win.ws
+            readonly property var cells: [[Theme.say("BLATT", "SHEET"), block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)
             readonly property int logoW: 190
             // cells sized to their text (monospace, measured once), spare room shared out, scaled down on narrow screens
             TextMetrics {
@@ -909,15 +910,15 @@ Scope {
             function natural(c) {
                 const parts = String(c[1]).split(" ▪ ");
                 const value = parts.reduce((t, p) => t + p.length, 0) * valueM.advanceWidth / 10 + (parts.length - 1) * 20;
-                // the SYSTEM cell leads with Replika's mark
-                return Math.ceil(Math.max(value + (c[0] === "SYSTEM" ? 19 : 0), c[0].length * labelM.advanceWidth / 10)) + 22;
+                return Math.ceil(Math.max(value, c[0].length * labelM.advanceWidth / 10)) + 22;
             }
             readonly property var naturals: cells.map(c => natural(c))
             readonly property real naturalSum: naturals.reduce((t, w) => t + w, 0)
             readonly property real room: width - logoW
             readonly property real share: Math.max(0, (room - naturalSum) / Math.max(1, cells.length))
             readonly property real fit: Math.min(1, room / Math.max(1, naturalSum))
-            readonly property color heading: "#8a1c0c"
+            // the operating system and its mark in Replika's orange, every cell grey
+            readonly property color heading: Theme.accent
             readonly property color rule: "#3a3a38"
             readonly property color label: "#4a4a48"
             readonly property color value: "#7e7f7c"
@@ -976,13 +977,6 @@ Scope {
                                     required property string modelData
                                     required property int index
                                     spacing: 8
-                                    PixelIcon {
-                                        visible: cell.index === 0
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        px: 1
-                                        art: ["xxxxxxxxxxx", ".xxxxxxxxx.", ".xxxxxxxxx.", "..xxxxxxx..", "..xxxxxxx..", "...xxxxx...", "...xxxxx...", "....xxx....", "....xxx....", ".....x.....", "..........."]
-                                        color: "#f34320"
-                                    }
                                     Rectangle {
                                         visible: index > 0
                                         anchors.verticalCenter: parent.verticalCenter
@@ -992,7 +986,7 @@ Scope {
                                     }
                                     Text {
                                         text: modelData
-                                        color: cell.index === 0 ? block.heading : block.value
+                                        color: block.value
                                         font.family: Theme.font
                                         font.pixelSize: 16
                                         font.letterSpacing: 1
@@ -1036,7 +1030,7 @@ Scope {
                         }
                         Text {
                             text: block.osField("NAME").toUpperCase()
-                            color: block.value
+                            color: block.heading
                             font.family: Theme.font
                             font.pixelSize: 14
                             font.letterSpacing: 1
