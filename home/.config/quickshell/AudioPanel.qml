@@ -197,8 +197,8 @@ Item {
         open: root.open
         anchorItem: root.anchor
         panelWidth: Theme.icons ? 368 : Math.max(desk.implicitWidth, 320) + 32
-        // covert's boxed button needs 14 more
-        panelHeight: (Theme.icons ? cdesk.implicitHeight : desk.implicitHeight) + 46 + (Theme.icons ? 14 : 0) + (nowPlaying.visible ? nowPlaying.implicitHeight + 10 : 0)
+        // the boxed button (covert's box, Replika's bevel) needs 14 more than a word
+        panelHeight: (Theme.icons ? cdesk.implicitHeight : desk.implicitHeight) + 46 + 14 + (nowPlaying.visible ? nowPlaying.implicitHeight + 10 : 0)
         onCloseRequested: root.open = false
         hoverOpen: false
 

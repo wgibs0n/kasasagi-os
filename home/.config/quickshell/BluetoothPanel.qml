@@ -428,7 +428,8 @@ Item {
 
                 ActionText {
                     Layout.alignment: Qt.AlignRight
-                    text: "Settings"
+                    // the tool it opens (bluetoothctl where bluetui is missing)
+                    text: "Bluetui"
                     boxed: true
                     onClicked: {
                         root.open = false;

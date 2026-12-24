@@ -816,7 +816,7 @@ Item {
                 ActionText {
                     Layout.alignment: Qt.AlignRight
                     Layout.topMargin: 2
-                    text: "Settings"
+                    text: "Nmtui"
                     boxed: true
                     onClicked: {
                         root.open = false;
