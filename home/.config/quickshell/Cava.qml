@@ -78,7 +78,7 @@ Item {
         readonly property color tone: !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            code: meter.st ? (meter.st.band || "rx").toUpperCase() : Radio.tape ? "TP" : "RX"
+            icon: !meter.st && Radio.tape ? "music" : "radio"
             lit: meter.onAir
             tone: meter.tone
         }

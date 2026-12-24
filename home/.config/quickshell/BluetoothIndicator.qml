@@ -28,7 +28,7 @@ Item {
         LcdCell {
             visible: !Theme.icons
             Layout.alignment: Qt.AlignVCenter
-            code: "BT"
+            icon: bt.adapter?.enabled ? "bluetooth" : "bluetooth--off"
             lit: bt.adapter?.enabled ?? false
             tone: bt.tone
         }

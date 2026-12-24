@@ -29,7 +29,7 @@ BarText {
         id: netCell
         visible: !Theme.icons
         anchors.verticalCenter: parent.verticalCenter
-        code: net.kind === "ethernet" ? "ET" : "WF"
+        icon: net.kind === "ethernet" ? "network--3" : net.kind === "none" ? "wifi--off" : "wifi"
         lit: net.kind !== "none"
         tone: net.tone
     }

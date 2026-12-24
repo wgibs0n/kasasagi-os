@@ -27,7 +27,7 @@ BarText {
         id: volCell
         visible: !Theme.icons
         anchors.verticalCenter: parent.verticalCenter
-        code: "VL"
+        icon: vol.muted ? "volume--mute" : "volume--up"
         lit: !vol.muted
         tone: vol.color
     }

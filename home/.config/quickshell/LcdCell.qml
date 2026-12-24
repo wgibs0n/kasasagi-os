@@ -3,10 +3,12 @@ import QtQuick
 // A device display's status cell (the Casio date's weekday cell, Clock.qml): a two-letter code, lit (filled, the code
 // in the ground colour) while its thing is on. Off, it ghosts like an LCD's unlit segments: still there, a shade above
 // the glass. Readouts ghost their digits to match with `ghostInk` (as 88 / 888). Replika's bar readouts put one ahead
-// of their digits.
+// of their digits. With an `icon` (a Carbon name) the cell is that icon instead, in `tone` lit and `ghostInk` off.
 Rectangle {
     id: cell
     property string code: ""
+    // a Carbon icon in place of the code (icons/carbon)
+    property string icon: ""
     property bool lit: true
     property color tone: Theme.fg
 
@@ -14,12 +16,13 @@ Rectangle {
     readonly property color ghost: "#202020"
     readonly property color ghostInk: "#3a3a3a"
 
-    implicitWidth: label.implicitWidth + 8
+    implicitWidth: icon ? 16 : label.implicitWidth + 8
     implicitHeight: 16
-    color: lit ? tone : ghost
+    color: icon ? "transparent" : lit ? tone : ghost
 
     BarText {
         id: label
+        visible: !cell.icon
         anchors.centerIn: parent
         text: cell.code
         color: cell.lit ? Theme.bg : cell.ghostInk
@@ -27,5 +30,13 @@ Rectangle {
         font.weight: Font.Bold
         font.pixelSize: Theme.fontSize - 2
         font.letterSpacing: 1
+    }
+    // Carbon draws inside its 32 grid with a 2-unit margin, so 18 px puts the art in the cell's 16
+    CarbonIcon {
+        visible: cell.icon !== ""
+        anchors.centerIn: parent
+        name: cell.icon
+        size: 18
+        color: cell.lit ? cell.tone : cell.ghostInk
     }
 }
