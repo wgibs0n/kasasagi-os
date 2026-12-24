@@ -4,8 +4,7 @@ import Quickshell
 
 // Bar network readout (state in NetState). Click: NetworkPanel (Wi-Fi, WireGuard, OpenVPN, Tailscale); right
 // click: nm-connection-editor. Replika reads like a device display: a WF or ET cell (LcdCell, unlit while offline),
-// then the signal in dBm, LAN on ethernet, ERR without internet; white connected, orange while a link comes up,
-// offline it ghosts like unlit LCD segments (888).
+// then the signal in dBm, LAN on ethernet, ERR without internet; offline it ghosts like unlit LCD segments (888).
 BarText {
     id: net
     property bool onAccent: false
@@ -15,16 +14,15 @@ BarText {
     readonly property int dbm: NetState.dbm
     readonly property bool radioOn: NetState.radioOn
     readonly property bool error: NetState.error
-    readonly property bool connecting: NetState.connecting
     readonly property color tone: Theme.icons ? (kind === "none" ? Theme.muted : error ? Theme.bad : Theme.good)
-        : connecting ? Theme.accent : kind === "none" ? "#3a3a3a" : Theme.fg
+        : kind === "none" ? "#3a3a3a" : error ? Theme.fg : Theme.accent
     textFormat: Theme.icons ? Text.RichText : Text.PlainText
     color: tone
     // covert: wifi bars by dBm, ethernet, off, or the alert icon when there's no internet
     text: Theme.icons
         ? Theme.ico(kind === "none" ? (radioOn ? 0xf092f : 0xf092d) : error ? 0xf092b : kind === "ethernet" ? 0xf0200
             : dbm > -55 ? 0xf0928 : dbm > -67 ? 0xf0925 : dbm > -75 ? 0xf0922 : 0xf091f)
-        : kind === "none" ? (connecting ? "---" : "888") : error ? "ERR" : kind === "ethernet" ? "LAN" : String(dbm)
+        : kind === "none" ? "888" : error ? "ERR" : kind === "ethernet" ? "LAN" : String(dbm)
     font.features: { "tnum": 1 }
     leftPadding: Theme.icons ? 0 : netCell.width + 6
     LcdCell {
@@ -32,7 +30,7 @@ BarText {
         visible: !Theme.icons
         anchors.verticalCenter: parent.verticalCenter
         code: net.kind === "ethernet" ? "ET" : "WF"
-        lit: net.kind !== "none" || net.connecting
+        lit: net.kind !== "none"
         tone: net.tone
     }
 

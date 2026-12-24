@@ -18,8 +18,11 @@ Item {
     property int cut: 6
     // white border along the chamfer
     property bool ring: false
-    // a device's display window instead of the outline: dark glass in a 2 px grey surround
+    // a device's display window instead of the outline: dark glass sunk by a 2 px bevel (black top and left, light
+    // bottom and right; the CDE buttons' bevel inverted: controls stand out, displays sit in)
     property bool sunken: false
+    // a filled box that keeps its outline (the fill otherwise paints the border too)
+    property bool keepOutline: false
 
     implicitWidth: inner.implicitWidth + padding * 2 + 4
     implicitHeight: 26
@@ -34,7 +37,7 @@ Item {
         cutTopLeft: parent.cutTopLeft && parent.cut > 0
         fill: parent.fill
         // outline-only boxes disappear where the mode draws none (covert)
-        stroke: parent.ring ? Theme.fg : parent.fill.a > 0 ? parent.fill : Theme.boxed ? parent.outline : "transparent"
+        stroke: parent.ring ? Theme.fg : parent.fill.a > 0 && !parent.keepOutline ? parent.fill : Theme.boxed ? parent.outline : "transparent"
     }
 
     Item {
@@ -46,10 +49,39 @@ Item {
             color: "#0b0b0b"
         }
         Rectangle {
-            anchors.fill: parent
-            color: "transparent"
-            border.width: 2
-            border.color: Theme.border
+            width: glass.width
+            height: 2
+            color: "#000000"
+        }
+        Rectangle {
+            width: 2
+            height: glass.height
+            color: "#000000"
+        }
+        Rectangle {
+            y: glass.height - 2
+            width: glass.width
+            height: 2
+            color: Theme.border
+        }
+        Rectangle {
+            x: glass.width - 2
+            width: 2
+            height: glass.height
+            color: Theme.border
+        }
+        // where the edges meet (bottom-left, top-right) they split on the diagonal, as on Motif
+        Rectangle {
+            y: glass.height - 2
+            width: 1
+            height: 1
+            color: "#000000"
+        }
+        Rectangle {
+            x: glass.width - 2
+            width: 1
+            height: 1
+            color: "#000000"
         }
     }
 

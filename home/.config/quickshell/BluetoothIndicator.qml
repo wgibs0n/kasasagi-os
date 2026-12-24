@@ -13,9 +13,8 @@ Item {
     readonly property var connected: adapter ? [...adapter.devices.values].filter(d => d.connected) : []
 
     // Replika: off ghosts like unlit LCD segments (LcdCell)
-    // Replika: orange while scanning, white otherwise
-    readonly property color tone: !adapter?.enabled ? (Theme.icons ? Theme.muted : "#3a3a3a") : Theme.icons ? (connected.length ? Theme.green : Theme.fg)
-        : adapter.discovering ? Theme.accent : Theme.fg
+    // Replika: off ghosts like unlit LCD segments (LcdCell)
+    readonly property color tone: !adapter?.enabled ? (Theme.icons ? Theme.muted : "#3a3a3a") : connected.length ? Theme.green : Theme.fg
 
     visible: adapter !== null
     implicitWidth: row.implicitWidth

@@ -65,8 +65,8 @@ Item {
     }
 
     // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the band cell (YM / ZM on
-    // air, TP for a tape, RX off air; lit while playing), then the frequency or the tape's track in digits. White on
-    // air, orange for a tape, grey muted; off air it ghosts (888)
+    // air, TP for a tape, RX off air; lit while playing), then the frequency or the tape's track in digits. Live colour
+    // on air, grey muted; off air it ghosts (888)
     Row {
         id: meter
         visible: !Theme.icons
@@ -75,7 +75,7 @@ Item {
         readonly property bool onAir: Radio.playing
         readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
         // off air (or a paused tape) ghosts like unlit LCD segments; muted on air goes grey
-        readonly property color tone: !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Radio.on ? Theme.fg : Theme.accent
+        readonly property color tone: !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
             code: meter.st ? (meter.st.band || "rx").toUpperCase() : Radio.tape ? "TP" : "RX"

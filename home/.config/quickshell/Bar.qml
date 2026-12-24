@@ -161,9 +161,12 @@ PanelWindow {
             anchors.top: parent.top
             x: Math.round(Math.min((bar.width - width) / 2, right.x - width - 8))
 
+            // Replika: the clock on the display window's dark glass, its chamfered border kept
             Box {
                 cutLeft: true
                 cutRight: false
+                fill: Theme.icons ? "transparent" : "#0b0b0b"
+                keepOutline: true
                 Clock {}
                 // covert: the unseen-notifications badge by the date (9+)
                 Item {
@@ -257,8 +260,8 @@ PanelWindow {
                 }
 
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
-                // Replika: the readouts in a display window (Box `sunken`: dark glass, grey surround), no dividers: each
-                // opens on its own LCD cell, so space alone parts them
+                // Replika: the readouts behind a display window (Box `sunken`: dark glass set into the bar, its lower and
+                // right edges catching the light), no dividers: each opens on its own LCD cell, so space alone parts them
                 Box {
                     id: volBox
                     cut: 6
@@ -282,9 +285,9 @@ PanelWindow {
                     Volume {
                         id: volItem
                         property bool lit: false
-                        // lit while in use: covert gold, Replika white
+                        // lit while in use: covert gold, Replika green
                         // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                        color: !Theme.icons && muted ? "#3a3a3a" : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.fg) : Theme.muted
+                        color: !Theme.icons && muted ? "#3a3a3a" : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }
