@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Claude through the local Claude Code login (provider "claude-agent").
+  // Needs `claude` on PATH and `claude auth login` done once; connect with
+  // `opencode auth login claude-agent`. Effort is a variant: claude-agent/opus#high.
+  "model": "claude-agent/opus",
+
+  // Web search runs through Claude Code's WebSearch and counts against the plan.
+  "websearch": { "provider": "claude-agent" },
+
+  // opencode comes from Nix; updates arrive with a rebuild.
+  "update": "disable",
+
+  "share": "disabled",
+}

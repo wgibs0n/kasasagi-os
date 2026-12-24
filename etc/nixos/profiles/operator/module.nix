@@ -113,6 +113,7 @@ in
       rtorrent
       vlc
       tabiew
+      opencode
     ];
 
     # npm globals in ~/.npm-global
@@ -133,6 +134,8 @@ in
         || echo "installSelfUpdating: couldn't install herdr (offline?); the next switch retries"; }
       [ -x "$HOME/.hermes/hermes-agent/.hermes/bin/hermes" ] || { $DRY_RUN_CMD sh -c 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive' \
         || echo "installSelfUpdating: couldn't install Hermes (offline?); the next switch retries"; }
+      [ -x "$HOME/.local/bin/claude" ] || { $DRY_RUN_CMD sh -c 'curl -fsSL https://claude.ai/install.sh | bash' \
+        || echo "installSelfUpdating: couldn't install Claude Code (offline?); the next switch retries"; }
     '';
   };
 

@@ -369,6 +369,7 @@ in
         "xdg-desktop-portal-termfilechooser"
       ] (name: { source = link ".config/${name}"; }) // {
         "nom/config.yml".source = link ".config/nom/config.yml";
+        "opencode/opencode.jsonc".source = link ".config/opencode/opencode.jsonc";
         "kasasagi/keyboard".text = keyboard + "\n";
         # (herdr's config.toml is a real file: see home.activation.herdrConfig)
       };
