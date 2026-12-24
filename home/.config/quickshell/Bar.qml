@@ -161,12 +161,9 @@ PanelWindow {
             anchors.top: parent.top
             x: Math.round(Math.min((bar.width - width) / 2, right.x - width - 8))
 
-            // Replika: the clock on the display window's dark glass, its chamfered border kept
             Box {
                 cutLeft: true
                 cutRight: false
-                fill: Theme.icons ? "transparent" : "#0b0b0b"
-                keepOutline: true
                 Clock {}
                 // covert: the unseen-notifications badge by the date (9+)
                 Item {
@@ -260,14 +257,13 @@ PanelWindow {
                 }
 
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
-                // Replika: the readouts behind a display window (Box `sunken`: dark glass set into the bar, its lower and
-                // right edges catching the light), no dividers: each opens on its own LCD cell, so space alone parts them
+                // Replika: no dividers, each readout opens on its own LCD cell, so space alone parts them
                 Box {
                     id: volBox
                     cut: 6
-                    outline: Theme.border
+                    // Replika: no frame, the readouts sit straight on the bar
+                    outline: Theme.icons ? Theme.border : "transparent"
                     spacing: Theme.icons ? 8 : 14
-                    sunken: !Theme.icons
 
                     Item {
                         id: signalIn
@@ -361,17 +357,17 @@ PanelWindow {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.maximumWidth: 130
                     }
-                    // Replika: the battery as the display's last readout, its Carbon icon and figure in the state's colour
-                    // (cyan on mains, white charging, orange full, else the charge's health)
+                    // Replika: the battery as the display's last readout, its Carbon icon and figure in `lcdTone` (grey full
+                    // or on mains, white otherwise, orange when low)
                     Battery {
                         id: lcdBat
                         visible: !Theme.icons
                         interactive: !Theme.icons
                         Layout.alignment: Qt.AlignVCenter
-                        color: tone
+                        color: lcdTone
                     }
                     // Replika: the keyboard layout as a calculator's annunciator, blank on the main (first) layout and
-                    // lit amber only while another one is on
+                    // lit only while another one is on
                     Language {
                         visible: !Theme.icons && Keymap.want > 0
                         Layout.alignment: Qt.AlignVCenter
