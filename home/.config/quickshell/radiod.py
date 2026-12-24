@@ -25,19 +25,14 @@ THE PROGRAMME (kept exact, so another device with the same library hears the sam
     and the deck on at time t is floor((t - EPOCH) / L). Every song plays once a deck, whatever the hour or the day.
   - deck k, on its own: random numbers from mulberry32, seeded with the first 4 bytes (big endian) of
     sha256("<station id>/deck/<k>"). The songs shuffled (Fisher-Yates from the last index down, j = floor(r * (i+1))),
-    then two numbers drawn for every slot in turn, roll then pick.
-  - each artist spread out: an artist with c songs in the deck (n songs) has the deck cut into c slices; going through
-    the shuffled songs in order, the artist's j-th (from 0) gets the place (j + r) / c, r a new draw (a song with no
-    artist: r alone). Sorted by place (ties: shuffled order). Then dealt out in that order, each slot taking the first
-    song left that doesn't clash: an artist's gap is min(ARTIST_GAP (3), (n - c) // c - 1) songs (what its share
-    leaves room for, with some slack; "" or a gap under 1: never clashes), and a song clashes if its artist is among
-    the last gap dealt. If every song left clashes, the first one left.
-  - where deck k meets deck k-1 (taken on its own, as above): a slot in the first ARTIST_GAP that clashes (its song
-    the one deck k-1 ended on, at slot 0, or its artist within its gap of it on either side, across the join) trades
-    places with the first song from slot ARTIST_GAP to n-ARTIST_GAP-1 such that neither then clashes where it lands,
-    the other slot of the trade aside; the slots are seen to in order. So a deck's last ARTIST_GAP songs are never moved, and
-    the join never needs more than the one deck before. A deck of 3 to 6 songs only swaps its first two if it would
-    open with the song before; smaller ones are left be.
+    then two numbers drawn for every slot in turn, roll then pick. That shuffled order is the deck: no artist rules, so
+    it sounds as random as it is.
+  - where deck k meets deck k-1 (taken on its own, as above): the fence is n // 4 songs. A song in deck k's first fence
+    slots that was among deck k-1's last fence songs trades places with the first song from slot n // 2 to
+    n - fence - 1 that wasn't (and hasn't been traded in already); the slots are seen to in order, and one with no song
+    to trade for stays. So nothing heard at the end of a deck comes back before the middle of the next, a deck's last
+    fence songs are never moved, and the join never needs more than the one deck before. A deck of 3 songs only swaps
+    its first two if it would open with the song before; smaller ones are left be.
   - on a voiced station, a slot gets a liner if roll < 0.35: on stations with their own announcer (OWN_VOICE) one of
     their liners, else their own if pick < 0.5 (scaled to that half) or one of the general ones; never the clip of
     the slot voiced before it in the deck. Then the join: if the deck's first liner is the one deck k-1's last liner
@@ -126,7 +121,6 @@ INDEX = LIBRARY / ".signal-index.json"
 AUDIO = {".flac", ".mp3", ".ogg", ".oga", ".opus", ".m4a", ".aac", ".wav", ".wv", ".aif", ".aiff", ".ape"}
 MIN_SONG = 5.0
 EPOCH = 1767225600.0  # 2026-01-01 00:00 UTC: where every station's first deck starts
-ARTIST_GAP = 3  # songs between two by the same artist, at least
 # A station is its folder: every song in it, minus what its .signalignore leaves out. One pattern a line (# comments,
 # blank lines): with a "/" it's matched from the station's folder down ("Kanye West/Yeezus/", "Rodeo/03 *.flac"),
 # without one against any name in the path ("*.m4a", "Interlude*"); a trailing "/" matches folders only. Glob syntax
@@ -872,19 +866,6 @@ class Programme:
             total += dur  # one by one, as the phone does (sum() would round differently)
         return total
 
-    @staticmethod
-    def artists(songs):
-        count = {}
-        for _, _, a in songs:
-            if a:
-                count[a] = count.get(a, 0) + 1
-        return count
-
-    def gaps(self, songs):
-        """How many songs an artist keeps clear of its own: what its share of the deck leaves room for, with slack."""
-        n, count = len(songs), self.artists(songs)
-        return lambda a: min(ARTIST_GAP, (n - count[a]) // count[a] - 1) if a else 0
-
     def plan(self, sid, k):
         """Deck k on its own: (songs in order, the liners by slot, the draws by slot)."""
         key, version = (sid, k), self.library.version.get(sid, 0)
@@ -898,19 +879,7 @@ class Programme:
             j = int(rng() * (i + 1))
             order[i], order[j] = order[j], order[i]
         draws = [(rng(), rng()) for _ in order]
-        count, seen, place = self.artists(songs), {}, []
-        for i, (_, _, a) in enumerate(order):
-            j = seen.get(a, 0) if a else 0
-            if a:
-                seen[a] = j + 1
-            place.append(((j + rng()) / (count[a] if a else 1), i))
-        order = [order[i] for _, i in sorted(place)]
-        gap = self.gaps(songs)
-        dealt = []
-        while order:
-            j = next((j for j, s in enumerate(order)
-                      if gap(s[2]) < 1 or s[2] not in {x[2] for x in dealt[-gap(s[2]):]}), 0)
-            dealt.append(order.pop(j))
+        dealt = order
         voices, last = [None] * len(dealt), None
         if self.stations[sid].get("voiced"):
             for i, (roll, pick) in enumerate(draws):
@@ -930,28 +899,20 @@ class Programme:
         songs = self.library.songs(sid)
         order, voices, draws = self.plan(sid, k)
         prev, prev_voices, _ = self.plan(sid, k - 1)
-        order, voices, n, g = list(order), list(voices), len(order), ARTIST_GAP
-        gap = self.gaps(songs)
-
-        def at(o):  # a slot, counting back into the deck before for o < 0
-            return prev[o] if o < 0 else order[o]
-
-        def fits(p, song, skip):
-            if p == 0 and song[0] == prev[-1][0]:
-                return False
-            h = gap(song[2])
-            if h < 1:
-                return True
-            return all(at(o)[2] != song[2] for o in range(p - h, min(n, p + h + 1)) if o != p and o != skip)
-
-        if n >= 2 * g + 1:
-            for i in range(g):
-                if fits(i, order[i], None):
+        order, voices, n = list(order), list(voices), len(order)
+        fence = n // 4
+        if fence:
+            # what deck k-1 ended on (its last songs are never moved, so its plan is what went out) stays clear of
+            # deck k's opening: traded into the second half
+            tail = {s[0] for s in prev[n - fence:]}
+            taken = set()
+            for i in range(fence):
+                if order[i][0] not in tail:
                     continue
-                for q in range(g, n - g):
-                    if fits(i, order[q], q) and fits(q, order[i], i):
-                        order[i], order[q] = order[q], order[i]
-                        break
+                q = next((q for q in range(n // 2, n - fence) if q not in taken and order[q][0] not in tail), None)
+                if q is not None:
+                    order[i], order[q] = order[q], order[i]
+                    taken.add(q)
         elif n > 2 and order[0][0] == prev[-1][0]:
             order[0], order[1] = order[1], order[0]
         said = [i for i, v in enumerate(voices) if v]
