@@ -1726,6 +1726,33 @@ Item {
                                             lit: tr.atCursor
                                             fill: tr.atCursor ? Theme.accent : Theme.dim
                                         }
+                                        // Replika: a cassette J-card's spine stripes at the card's right end, three bars in colours
+                                        // drawn from the album (its key hashed into the theme's inks), so a tape keeps its stripes;
+                                        // its tracks wear them too. Black on the cursor card
+                                        Row {
+                                            visible: !Theme.icons && tr.modelData.kind !== "artist"
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 20
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 2
+                                            readonly property var inks: [Theme.accent, Theme.warn, Theme.cyan, Theme.fg, Theme.muted]
+                                            readonly property int seed: {
+                                                const k = String(tr.modelData.key ?? "");
+                                                let h = 7;
+                                                for (let i = 0; i < k.length; i++)
+                                                    h = (h * 31 + k.charCodeAt(i)) % 100003;
+                                                return h;
+                                            }
+                                            Repeater {
+                                                model: 3
+                                                Rectangle {
+                                                    required property int index
+                                                    width: index === 0 ? 4 : 2
+                                                    height: tapeDial.rowH - 10
+                                                    color: tr.atCursor ? Theme.selectFg : parent.inks[Math.floor(parent.seed / Math.pow(5, index)) % 5]
+                                                }
+                                            }
+                                        }
                                         // the playing row's lamp (Replika: only on the cursor card, black, where its name can't be orange)
                                         Rectangle {
                                             visible: tr.modelData.on && (Theme.icons || tr.atCursor)
@@ -1758,7 +1785,8 @@ Item {
                                             font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
                                             color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.atCursor ? Theme.selectFg : tr.modelData.on ? Theme.tuned : Theme.fg
                                             elide: Text.ElideRight
-                                            width: Math.min(implicitWidth, parent.width - 24)
+                                            // Replika: clear of the J-card stripes on both sides, so it stays centred
+                                            width: Math.min(implicitWidth, parent.width - (Theme.icons ? 24 : 72))
                                         }
                                         // Replika: the match inverted
                                         Item {
