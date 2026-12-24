@@ -218,15 +218,14 @@ PanelWindow {
                     icon: true
                     bare: Theme.icons
                     text: Theme.icons ? Theme.ico(0xf0208) : ""
-                    code: Theme.icons ? 0 : 0xf0208
-                    visible: Lucid.on
+                    visible: Lucid.on && Theme.icons
                 }
                 StatusPill {
                     Layout.alignment: Qt.AlignVCenter
                     kind: "white"
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf04b3) : "DIVE"
-                    visible: ServerMode.on
+                    text: Theme.ico(0xf04b3)
+                    visible: ServerMode.on && Theme.icons
                 }
                 // VEIL: the VPN pill, up while any tunnel is (WireGuard, OpenVPN, Tailscale exit node); yellow
                 // while connecting
@@ -236,24 +235,51 @@ PanelWindow {
                     Layout.alignment: Qt.AlignVCenter
                     kind: connecting ? "caution" : "info"
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf099d) : "VEIL" + (connecting ? "…" : "")
-                    visible: connecting || up
+                    text: Theme.ico(0xf099d)
+                    visible: (connecting || up) && Theme.icons
                 }
-                // paranoid mode; covert shows it in its status triangle instead
-                StatusPill {
-                    Layout.alignment: Qt.AlignVCenter
-                    kind: "info"
-                    text: "ICE"
-                    visible: Paranoid.on && !Theme.icons
-                }
-                // DNS going around the VPN (Exposure.qml)
+                // DNS going around the VPN (Exposure.qml); Replika flashes the network readout instead
                 StatusPill {
                     Layout.alignment: Qt.AlignVCenter
                     kind: "danger"
                     blink: true
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf0ecc) : "LEAK"
-                    visible: Exposure.leak
+                    text: Theme.ico(0xf0ecc)
+                    visible: Exposure.leak && Theme.icons
+                }
+                // Replika: the modes as a dashboard's tell-tales, always there: ghosted off, lit white on. LUCID (eye),
+                // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
+                // (paranoid mode, snowflake; covert shows it in its status triangle)
+                Row {
+                    visible: !Theme.icons
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 8
+                    LcdCell {
+                        icon: "view"
+                        lit: Lucid.on
+                    }
+                    LcdCell {
+                        icon: "chip"
+                        lit: ServerMode.on
+                    }
+                    LcdCell {
+                        id: veilLamp
+                        readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
+                        icon: "vpn--connection"
+                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null
+                        tone: connecting ? Theme.accent : Theme.fg
+                        SequentialAnimation on opacity {
+                            running: veilLamp.connecting
+                            loops: Animation.Infinite
+                            onRunningChanged: if (!running) veilLamp.opacity = 1
+                            NumberAnimation { to: 0.3; duration: 450 }
+                            NumberAnimation { to: 1; duration: 450 }
+                        }
+                    }
+                    LcdCell {
+                        icon: "snowflake"
+                        lit: Paranoid.on
+                    }
                 }
 
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered

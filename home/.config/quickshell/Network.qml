@@ -4,7 +4,7 @@ import Quickshell
 
 // Bar network readout (state in NetState). Click: NetworkPanel (Wi-Fi, WireGuard, OpenVPN, Tailscale); right
 // click: nm-connection-editor. Replika reads like a device display: a WF or ET cell (LcdCell, unlit while offline),
-// then the signal in dBm, LAN on ethernet, ERR without internet; offline it ghosts like unlit LCD segments (888).
+// then the signal in dBm, LAN on ethernet, ERR without internet, LEAK flashing when DNS skips the VPN; offline it ghosts like unlit LCD segments (888).
 BarText {
     id: net
     property bool onAccent: false
@@ -14,15 +14,17 @@ BarText {
     readonly property int dbm: NetState.dbm
     readonly property bool radioOn: NetState.radioOn
     readonly property bool error: NetState.error
+    // Replika: DNS going around the VPN (Exposure.qml) takes over the readout, LEAK flashing in orange
+    readonly property bool leak: Exposure.leak && !Theme.icons
     readonly property color tone: Theme.icons ? (kind === "none" ? Theme.muted : error ? Theme.bad : Theme.good)
-        : kind === "none" ? "#3a3a3a" : error ? Theme.fg : Theme.accent
+        : kind === "none" ? "#3a3a3a" : leak ? Theme.accent : error ? Theme.fg : Theme.accent
     textFormat: Theme.icons ? Text.RichText : Text.PlainText
     color: tone
     // covert: wifi bars by dBm, ethernet, off, or the alert icon when there's no internet
     text: Theme.icons
         ? Theme.ico(kind === "none" ? (radioOn ? 0xf092f : 0xf092d) : error ? 0xf092b : kind === "ethernet" ? 0xf0200
             : dbm > -55 ? 0xf0928 : dbm > -67 ? 0xf0925 : dbm > -75 ? 0xf0922 : 0xf091f)
-        : kind === "none" ? "888" : error ? "ERR" : kind === "ethernet" ? "LAN" : String(dbm)
+        : kind === "none" ? "888" : leak ? "LEAK" : error ? "ERR" : kind === "ethernet" ? "LAN" : String(dbm)
     font.features: { "tnum": 1 }
     leftPadding: Theme.icons ? 0 : netCell.width + 6
     LcdCell {
@@ -32,6 +34,14 @@ BarText {
         icon: net.kind === "ethernet" ? "network--3" : net.kind === "none" ? "wifi--off" : "wifi"
         lit: net.kind !== "none"
         tone: net.tone
+    }
+
+    SequentialAnimation on opacity {
+        running: net.leak
+        loops: Animation.Infinite
+        onRunningChanged: if (!running) net.opacity = 1
+        NumberAnimation { to: 0.3; duration: 450 }
+        NumberAnimation { to: 1; duration: 450 }
     }
 
     HitArea {
