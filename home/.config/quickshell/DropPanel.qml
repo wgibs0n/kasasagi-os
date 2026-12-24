@@ -245,12 +245,18 @@ Item {
     Behavior on reveal {
         NumberAnimation { duration: Theme.motionMs; easing.type: Theme.motionEase }
     }
+    // a hover opening ticks (onHoverWantChanged), any other clicks; closing plays the same sound it opened with
+    property bool hoverOpened: false
     onOpenChanged: {
         // covert: breathes in and out
         if (Theme.icons)
             Sound.cue(open ? "open" : "close");
-        else if (open && !hoverWant)
-            Sound.play("click");
+        else if (open) {
+            hoverOpened = hoverWant;
+            if (!hoverWant)
+                Sound.play("click");
+        } else
+            Sound.play(hoverOpened ? "tick" : "click");
         if (!open) {
             navTo(null);
             keyOpened = false;
