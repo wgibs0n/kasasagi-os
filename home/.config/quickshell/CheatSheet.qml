@@ -95,15 +95,15 @@ Scope {
         [["SHIFT", 2.25], ["Z", 1], ["X", 1], ["C", 1], ["V", 1], ["B", 1], ["N", 1], ["M", 1], ["<", 1], [">", 1], ["", 0.5], ["↑", 1]],
         [["CTRL", 1.25], ["SUPER", 1.25], ["ALT", 1.25], ["SPACE", 4.5], ["", 2.5], ["←", 1], ["↓", 1], ["→", 1]]
     ]
-    // binds off the keyboard, shown when nothing is hovered
+    // binds off the keyboard, shown when nothing is hovered: [key, what it does, Replika's short callout]
     readonly property var extras: [
-        ["PRINT", "Screenshot of the whole monitor"],
-        ["VOL ± / MUTE", "Volume (up to 150%), mute; mic mute"],
-        ["BRIGHT ±", "Brightness"],
-        ["PLAY / NEXT / PREV", "Media keys"],
-        ["SUPER + DRAG", "Move a window (Alt works too)"],
-        ["SUPER + R-DRAG", "Resize a window"],
-        ["SUPER + WHEEL", "Resize: width (Shift: height)"]
+        ["PRINT", "Screenshot of the whole monitor", "SCREENSHOT"],
+        ["VOL ± / MUTE", "Volume (up to 150%), mute; mic mute", "VOLUME"],
+        ["BRIGHT ±", "Brightness", "BRIGHTNESS"],
+        ["PLAY / NEXT / PREV", "Media keys", "MEDIA"],
+        ["SUPER + DRAG", "Move a window (Alt works too)", "MOVE"],
+        ["SUPER + R-DRAG", "Resize a window", "RESIZE"],
+        ["SUPER + WHEEL", "Resize: width (Shift: height)", "SIZE"]
     ]
 
     Overlay {
@@ -261,10 +261,50 @@ Scope {
 
                 readonly property var b: root.hovered ? root.bindOf(root.hovered) : null
 
+                // Replika sets the pane as a manual page: an X68000 manual's big kanji header over a heavy rule, Sinclair
+                // QL numbered sections (one per layer) in the mono face, and the off-keyboard binds as leader-dot callouts
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 12
                     spacing: 10
+
+                    ColumnLayout {
+                        visible: !Theme.icons
+                        Layout.fillWidth: true
+                        spacing: 4
+                        RowLayout {
+                            spacing: 10
+                            Text {
+                                text: "鍵盤"
+                                color: Theme.fg
+                                font.family: "Noto Sans CJK JP"
+                                font.pixelSize: 30
+                                font.weight: Font.Medium
+                            }
+                            ColumnLayout {
+                                Layout.alignment: Qt.AlignBottom
+                                Layout.bottomMargin: 2
+                                spacing: 1
+                                BarText {
+                                    text: "KEY MAP"
+                                    color: Theme.muted
+                                    font.pixelSize: Theme.fontSize - 4
+                                    font.letterSpacing: 2
+                                }
+                                BarText {
+                                    text: root.layers[root.layer][0]
+                                    color: root.layerInk
+                                    font.pixelSize: Theme.fontSize - 3
+                                    font.letterSpacing: 1
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 2
+                            color: Theme.fg
+                        }
+                    }
 
                     RowLayout {
                         visible: root.hovered !== ""
@@ -293,17 +333,42 @@ Scope {
                     Repeater {
                         model: root.hovered && detail.b ? [["SUPER", detail.b.s, Theme.cyan], ["SUPER + SHIFT", detail.b.ss, Theme.fg], ["SUPER + CTRL", detail.b.sc, Theme.warn]].filter(r => r[1]) : []
                         ColumnLayout {
+                            id: sect
                             required property var modelData
+                            // Replika: the section's number, from the layer (1 Super, 2 Super+Shift, 3 Super+Ctrl)
+                            readonly property int num: root.layers.findIndex(l => l[0] === modelData[0]) + 1
                             Layout.fillWidth: true
                             spacing: 2
-                            BarText {
-                                text: root.hovered === "PRINT" ? "PRINT" : modelData[0] + " + " + root.hovered
-                                color: modelData[2]
-                                font.pixelSize: Theme.fontSize - 3
-                                font.letterSpacing: 1
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+                                BarText {
+                                    visible: !Theme.icons
+                                    Layout.preferredWidth: 22
+                                    text: sect.num + "."
+                                    color: modelData[2]
+                                    font.pixelSize: Theme.fontSize - 2
+                                    font.weight: Font.Bold
+                                }
+                                BarText {
+                                    text: root.hovered === "PRINT" ? "PRINT" : modelData[0] + " + " + root.hovered
+                                    color: modelData[2]
+                                    font.pixelSize: Theme.fontSize - 3
+                                    font.letterSpacing: 1
+                                }
+                                // the QL manual's rule running out from a section heading
+                                Rectangle {
+                                    visible: !Theme.icons
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: 8
+                                    Layout.alignment: Qt.AlignVCenter
+                                    implicitHeight: 1
+                                    color: Theme.dim
+                                }
                             }
                             BarText {
                                 Layout.fillWidth: true
+                                Layout.leftMargin: Theme.icons ? 0 : 22
                                 text: modelData[1][1]
                                 color: Theme.fg
                                 font.family: Theme.font
@@ -316,13 +381,47 @@ Scope {
 
                     BarText {
                         visible: root.hovered === ""
-                        text: "OFF THE KEYBOARD"
+                        text: (Theme.icons ? "" : "0.  ") + "OFF THE KEYBOARD"
                         color: Theme.cyan
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 2
                     }
+                    // Replika: X68000 leader-dot callouts, the key, dots, what it does
                     Repeater {
-                        model: root.hovered === "" ? root.extras : []
+                        model: root.hovered === "" && !Theme.icons ? root.extras : []
+                        RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 22
+                            spacing: 4
+                            BarText {
+                                text: modelData[0]
+                                color: Theme.fg
+                                font.pixelSize: Theme.fontSize - 3
+                                font.letterSpacing: 1
+                            }
+                            Item {
+                                Layout.fillWidth: true
+                                implicitHeight: dots.implicitHeight
+                                clip: true
+                                BarText {
+                                    id: dots
+                                    anchors.right: parent.right
+                                    text: ". ".repeat(40)
+                                    color: Theme.border
+                                    font.pixelSize: Theme.fontSize - 3
+                                }
+                            }
+                            BarText {
+                                text: modelData[2]
+                                color: Theme.muted
+                                font.pixelSize: Theme.fontSize - 3
+                                font.letterSpacing: 1
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: root.hovered === "" && Theme.icons ? root.extras : []
                         ColumnLayout {
                             required property var modelData
                             Layout.fillWidth: true
@@ -392,7 +491,10 @@ Scope {
             "TAB": "tab", "CAPS": "caps", "ENTER": "return", "SHIFT": "shift",
             "←": "left", "↑": "up", "↓": "down", "→": "right"
         })[label] ?? ""
-        readonly property color ink: key.held ? Theme.bg : key.shown ? Theme.fg : Theme.muted
+        // Replika greys an unbound key the Lisa way: its legend in full ink under a 1-bit 50% checker of the key's own
+        // colour (`dither`), not a flat grey
+        readonly property bool dimmed: !Theme.icons && !key.shown && !key.held && !key.modifier && key.label !== ""
+        readonly property color ink: key.held ? Theme.bg : key.shown || key.dimmed ? Theme.fg : Theme.muted
         BarText {
             visible: !key.legend
             x: 5
@@ -409,6 +511,25 @@ Scope {
             size: 13
             weight: 1.7
             color: key.ink
+        }
+        Canvas {
+            id: dither
+            visible: key.dimmed
+            x: 1
+            y: 1
+            width: parent.width - 2
+            height: 22
+            readonly property color face: key.color
+            onFaceChanged: requestPaint()
+            onVisibleChanged: if (visible) requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.fillStyle = String(face);
+                for (let y = 0; y < height; y++)
+                    for (let x = y % 2; x < width; x += 2)
+                        ctx.fillRect(x, y, 1, 1);
+            }
         }
         BarText {
             visible: !!key.shown
