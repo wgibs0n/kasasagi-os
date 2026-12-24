@@ -28,7 +28,7 @@ Singleton {
         0xf0156: "close", 0xf0141: "chevron--left", 0xf0142: "chevron--right",
         // network
         0xf0928: "wifi", 0xf0925: "wifi", 0xf0922: "wifi", 0xf091f: "wifi", 0xf092f: "wifi--off", 0xf05aa: "wifi--off",
-        0xf0200: "network--1", 0xf0582: "vpn", 0xf099d: "security", 0xf0ecc: "warning--alt",
+        0xf0200: "network--1", 0xf0582: "openvpn", 0xf099d: "security", 0xf0ecc: "warning--alt",
         // EINGRIFF's tools, the status pills
         0xf05ad: "close--outline", 0xf068c: "warning--alt", 0xf0e59: "popup", 0xf0293: "maximize", 0xf0120: "download",
         0xf01a3: "center--circle", 0xf0208: "view", 0xf04b3: "awake"

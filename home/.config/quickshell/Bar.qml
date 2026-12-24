@@ -357,6 +357,12 @@ PanelWindow {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.maximumWidth: 130
                     }
+                    // Replika: the keyboard layout, always shown: grey on the main (first) layout, orange on another
+                    Language {
+                        visible: !Theme.icons
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Keymap.want > 0 ? Theme.accent : Theme.muted
+                    }
                     // Replika: the battery as the display's last readout, its Carbon icon and figure in `lcdTone` (grey full
                     // or on mains, white otherwise, orange when low)
                     Battery {
@@ -365,13 +371,6 @@ PanelWindow {
                         interactive: !Theme.icons
                         Layout.alignment: Qt.AlignVCenter
                         color: lcdTone
-                    }
-                    // Replika: the keyboard layout as a calculator's annunciator, blank on the main (first) layout and
-                    // lit only while another one is on
-                    Language {
-                        visible: !Theme.icons && Keymap.want > 0
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.amber
                     }
                 }
 
