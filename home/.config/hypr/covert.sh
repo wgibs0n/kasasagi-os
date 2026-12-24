@@ -67,32 +67,16 @@ covert)
     { cat "$kdir/covert.conf"; echo "background_opacity 0.88"; } > "$kcache"
     kitties set-colors --all --configured "$kdir/covert.conf"
     kitties set-background-opacity --all 0.88
-    # yazi reads its theme once and ~/.config/yazi is read-only: a recoloured theme.toml copy in the cache (zsh's
-    # yazi function points YAZI_CONFIG_HOME at it), the rest linked
+    # yazi reads its theme once and ~/.config/yazi is read-only: covert's own theme (covert.toml) as theme.toml in the
+    # cache (zsh's yazi function points YAZI_CONFIG_HOME at it), the rest linked
     ydir="$HOME/.config/yazi"
     ycache="${XDG_CACHE_HOME:-$HOME/.cache}/yazi-covert"
-    if [ -f "$ydir/theme.toml" ]; then
+    if [ -f "$ydir/covert.toml" ]; then
         mkdir -p "$ycache"
         for f in "$ydir"/*; do
             [ "${f##*/}" = theme.toml ] || ln -sfn "$f" "$ycache/${f##*/}"
         done
-        sed -e '/^hovered/s/#F34320/#e9eaea/; /^hovered/s/#ffffff/#0a0d10/' \
-            -e '/marker_selected\|count_selected/s/#F34320/#e8b63a/g; /count_selected/s/#ffffff/#0a0d10/' \
-            -e '/find_keyword/s/#ff2a0d/#e8b63a/' \
-            -e '/border/s/#F34320/#3a4148/' \
-            -e '/^cwd/s/#02b9ec/#e8b63a/' \
-            -e '/perm_exec/s/#F34320/#4fd1a5/' \
-            -e '/btn_yes/s/#F34320/#4fd1a5/; /btn_yes/s/#ffffff/#0a0d10/' \
-            -e '/{audio,video}/s/#ffffff/#29b6d8/' \
-            -e '/application\/{zip/s/#ff2a0d/#8a8478/' \
-            -e '/is = "exec"/s/#ff2a0d/#4fd1a5/' \
-            -e '/url = "\*\/"/s/#7e7f7c/#e8b63a/; /url = "\*", fg/s/#d8d8d0/#e6dcc6/' \
-            -e '/progress_normal/s/#F34320/#9aa1a7/' \
-            -e '/active\|normal_main/s/#F34320/#e9eaea/g; /active\|normal_main/s/#ffffff/#0a0d10/g' \
-            -e 's/#F34320/#9aa1a7/g; s/#ff2a0d/#d8432f/g; s/#02b9ec/#29b6d8/g' \
-            -e 's/#161616/#0b0e12/g; s/#101010/#11161a/g; s/#242424/#1a2026/g; s/#4a4a4a/#4a535b/g' \
-            -e 's/#7e7f7c/#8a9298/g; s/#8a0f00/#8a2a1c/g; s/#d8d8d0/#e6e8ea/g' \
-            "$ydir/theme.toml" > "$ycache/theme.toml"
+        cat "$ydir/covert.toml" > "$ycache/theme.toml"
         [ -f "$ydir/covert-icons.toml" ] && cat "$ydir/covert-icons.toml" >> "$ycache/theme.toml"
     fi
     ;;
