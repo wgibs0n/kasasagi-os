@@ -74,7 +74,8 @@ Scope {
                 anchors.leftMargin: 14
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 6
-                spacing: 16
+                // Replika: a soft-key row, the boxes close together
+                spacing: Theme.icons ? 16 : 6
                 Repeater {
                     model: island.keys
                     KeyCap {

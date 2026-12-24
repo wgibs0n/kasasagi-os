@@ -1072,7 +1072,8 @@ Scope {
                     spacing: 6
 
                     Row {
-                        spacing: 16
+                        // Replika: a soft-key row, the boxes close together
+                        spacing: Theme.icons ? 16 : 6
                         KeyCap { key: "H J K L"; label: "MOVE" }
                         KeyCap { key: "ENTER"; label: "JUMP" }
                         KeyCap { key: "TAB"; label: root.level === 0 ? "WINDOWS" : "WORKSPACES" }
@@ -1082,7 +1083,8 @@ Scope {
 
                     // status: the filter, a pending prefix, or the actions
                     Row {
-                        spacing: 16
+                        // Replika: a soft-key row, the boxes close together
+                        spacing: Theme.icons ? 16 : 6
                         visible: !root.status
                         opacity: root.level === 1 ? 1 : 0.4
                         KeyCap { key: "X"; label: "CLOSE WINDOW" }

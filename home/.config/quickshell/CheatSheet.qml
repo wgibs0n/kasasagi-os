@@ -460,7 +460,8 @@ Scope {
                 anchors.leftMargin: 22
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 8
-                spacing: 16
+                // Replika: a soft-key row, the boxes close together
+                spacing: Theme.icons ? 16 : 6
                 KeyCap { key: "HOVER"; label: "DETAILS" }
                 KeyCap { key: "TAB"; label: "LAYER" }
                 KeyCap { key: "ESC"; label: "CLOSE" }
