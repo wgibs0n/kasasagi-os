@@ -36,6 +36,7 @@ in
         postBuild = "wrapProgram $out/bin/localsend_app --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ zlib ]}";
       })
       obsidian
+      logseq_2
       yubioath-flutter
       eyedropper
       nom
@@ -102,7 +103,6 @@ in
     home.packages = with pkgs; [
       zen-browser
       jellyfin-desktop
-      bitwarden-desktop
       teams-for-linux
       late
       ffmpeg   # cliamp
@@ -112,6 +112,7 @@ in
       quakespasm
       rtorrent
       vlc
+      tabiew
     ];
 
     # npm globals in ~/.npm-global
