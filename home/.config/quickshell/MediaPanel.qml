@@ -47,6 +47,26 @@ Item {
     Component.onDestruction: if (open)
         Radio.viewers--
 
+    // Replika's dial cards (station dial and tape lists): chamfered grey cards that step down toward the ground with
+    // distance from the cursor, lit from above: the cards above stay bright with ground-coloured ink, the ones below
+    // drop near the ground at once with near-black ink; the cursor card in the accent with black ink and a tick
+    // either side. Steps: index = distance from the cursor (0 = the cursor, unused)
+    readonly property var cardShadeUp: [1, 0.74, 0.58, 0.26, 0.07]
+    readonly property var cardShadeDown: [1, 0.17, 0.13, 0.07, 0.015]
+    readonly property var cardInkUp: [0, 0.08, 0.16, 0.4, 0.62]       // ground -> card
+    readonly property var cardInkDown: [0, 0.3, 0.5, 0.8, 0.9]        // black -> ground
+    function mixColor(a, b, t) {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
+    function cardFill(rel) {
+        const d = Math.min(4, Math.abs(rel));
+        return mixColor(Theme.bg, Theme.fg, rel < 0 ? cardShadeUp[d] : cardShadeDown[d]);
+    }
+    function cardInk(rel) {
+        const d = Math.min(4, Math.abs(rel));
+        return rel < 0 ? mixColor(Theme.bg, cardFill(rel), cardInkUp[d]) : mixColor(Theme.selectFg, Theme.bg, cardInkDown[d]);
+    }
+
     // tape lists: by artist (artist > albums > tracks) or by album; positions kept by name for Backspace
     property string tapeSort: "artist"
     property string tapeQuery: ""
@@ -1276,19 +1296,27 @@ Item {
                                         NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                     }
                                     // the cursor row lit, the rest fading with distance: readable at a glance, you never lose your place
-                                    opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
+                                    // (Replika fades through the cards' grey steps instead)
+                                    opacity: Theme.icons ? 1 - Math.min(1, Math.abs(rel) / 4) * 0.7 : 1
                                     // cursor row: selection colour; covert: gold cell, the tuned one marked mint
-                                    color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
+                                    color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : "transparent"
                                     border.width: Theme.icons && !atCursor ? 1 : 0
                                     border.color: Theme.frame
+                                    DialCard {
+                                        anchors.fill: parent
+                                        visible: !Theme.icons
+                                        lit: st.atCursor
+                                        fill: st.atCursor ? Theme.accent : root.cardFill(st.rel)
+                                    }
+                                    // the tuned station's lamp (Replika: black on the cursor card, where the ink can't be red)
                                     Rectangle {
-                                        visible: Theme.icons && st.tuned
-                                        x: 10
+                                        visible: st.tuned
+                                        x: Theme.icons ? 10 : 15
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 6
                                         height: 6
-                                        color: Theme.tuned
-                                        border.width: st.atCursor ? 1 : 0
+                                        color: !Theme.icons && st.atCursor ? Theme.selectFg : Theme.tuned
+                                        border.width: Theme.icons && st.atCursor ? 1 : 0
                                         border.color: Theme.selectFg
                                     }
                                     BarText {
@@ -1296,7 +1324,7 @@ Item {
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.atCursor ? (st.tuned ? Theme.pickTuned : Theme.pickInk) : st.tuned ? Theme.tuned : Theme.fg
+                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.atCursor ? Theme.selectFg : root.cardInk(st.rel)
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }
@@ -1627,18 +1655,25 @@ Item {
                                         Behavior on y {
                                             NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                         }
-                                        opacity: (1 - Math.min(1, Math.abs(rel) / 4) * 0.7) * enter
-                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
+                                        opacity: (Theme.icons ? 1 - Math.min(1, Math.abs(rel) / 4) * 0.7 : 1) * enter
+                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : "transparent"
                                         border.width: Theme.icons && !atCursor ? 1 : 0
                                         border.color: Theme.frame
+                                        DialCard {
+                                            anchors.fill: parent
+                                            visible: !Theme.icons
+                                            lit: tr.atCursor
+                                            fill: tr.atCursor ? Theme.accent : root.cardFill(tr.rel)
+                                        }
+                                        // the playing row's lamp (Replika: black on the cursor card, where the ink can't be red)
                                         Rectangle {
-                                            visible: Theme.icons && tr.modelData.on
-                                            x: 10
+                                            visible: tr.modelData.on
+                                            x: Theme.icons ? 10 : 15
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: 6
                                             height: 6
-                                            color: Theme.tuned
-                                            border.width: tr.atCursor ? 1 : 0
+                                            color: !Theme.icons && tr.atCursor ? Theme.selectFg : Theme.tuned
+                                            border.width: Theme.icons && tr.atCursor ? 1 : 0
                                             border.color: Theme.selectFg
                                         }
                                         BarText {
@@ -1660,7 +1695,7 @@ Item {
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
                                             font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
-                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.atCursor ? (tr.modelData.on ? Theme.pickTuned : Theme.pickInk) : tr.modelData.on ? Theme.tuned : Theme.fg
+                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.atCursor ? Theme.selectFg : root.cardInk(tr.rel)
                                             elide: Text.ElideRight
                                             width: Math.min(implicitWidth, parent.width - 24)
                                         }
@@ -1687,14 +1722,14 @@ Item {
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: tr.atCursor ? Theme.pickInk : Theme.accent
+                                                color: tr.atCursor ? Theme.selectFg : Theme.accent
                                             }
                                             BarText {
                                                 x: rowLabel.x - matchMark.x
                                                 y: rowLabel.y - matchMark.y
                                                 text: rowLabel.text
                                                 font: rowLabel.font
-                                                color: tr.atCursor ? Theme.pick : Theme.bg
+                                                color: tr.atCursor ? Theme.accent : Theme.bg
                                             }
                                         }
                                         MouseArea {
@@ -1862,6 +1897,46 @@ Item {
                     if (!Radio.on && !Radio.tape && root.open && root.onSignal)
                         crt.play();
                 }
+            }
+        }
+    }
+
+    // Replika's dial card: a plate with its top-right and bottom-left corners cut, inset to leave room for the
+    // cursor's side ticks
+    component DialCard: Item {
+        id: card
+        property color fill: Theme.fg
+        property bool lit: false
+        readonly property int inset: 7
+        readonly property real cut: 3
+        Shape {
+            x: card.inset
+            width: card.width - 2 * card.inset
+            height: card.height
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: card.fill
+                strokeColor: "transparent"
+                strokeWidth: 0
+                startX: 0
+                startY: 0
+                PathLine { x: card.width - 2 * card.inset - card.cut; y: 0 }
+                PathLine { x: card.width - 2 * card.inset; y: card.cut }
+                PathLine { x: card.width - 2 * card.inset; y: card.height }
+                PathLine { x: card.cut; y: card.height }
+                PathLine { x: 0; y: card.height - card.cut }
+                PathLine { x: 0; y: 0 }
+            }
+        }
+        Repeater {
+            model: card.lit ? 2 : 0
+            Rectangle {
+                required property int index
+                x: index ? card.width - 3 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 3
+                height: card.height - 10
+                color: Theme.muted
             }
         }
     }
