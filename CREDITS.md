@@ -48,3 +48,8 @@ IBM Plex Mono and IBM Plex Sans Condensed, © 2017 IBM Corp., under the SIL Open
 `ibm-plex` package (not bundled).
 Orbitron (The Orbitron Project Authors) and Rubik Mono One (The Rubik Project Authors) are under the same licence, texts
 beside the fonts in `home/.config/quickshell/fonts/`.
+
+## Icons
+
+Replika's icons are IBM's [Carbon](https://github.com/carbon-design-system/carbon) icons (`@carbon/icons`),
+© IBM Corp., under the Apache License 2.0; the licence is beside them in `home/.config/quickshell/icons/carbon/`.
