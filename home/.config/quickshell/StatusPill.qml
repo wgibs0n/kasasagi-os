@@ -19,7 +19,8 @@ Rectangle {
     readonly property color ink: bare ? (kind === "danger" ? Theme.bad : kind === "caution" ? Theme.warn : Theme.good)
         : kind === "danger" ? Theme.fg : "#000000"
 
-    implicitWidth: label.implicitWidth + (bare ? 4 : 14 + (warn ? 12 : 0))
+    // bare: no inset, so the bar's spacing alone parts it from its neighbours
+    implicitWidth: label.implicitWidth + (bare ? 0 : 14 + (warn ? 12 : 0))
     implicitHeight: 26
     color: bare ? "transparent" : kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.teal : Theme.warn
 
@@ -41,7 +42,7 @@ Rectangle {
 
     BarText {
         id: label
-        x: pill.bare ? 2 : pill.warn ? 19 : 7
+        x: pill.bare ? 0 : pill.warn ? 19 : 7
         anchors.verticalCenter: parent.verticalCenter
         text: pill.code ? Theme.glyph(pill.code) : pill.text
         color: pill.carbon ? "transparent" : pill.ink

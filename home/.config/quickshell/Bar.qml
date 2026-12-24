@@ -209,7 +209,8 @@ PanelWindow {
             Island {
                 id: firstRight
                 cutRight: false
-                spacing: 6
+                // pills / tell-tales, readouts and battery one even 14 px apart (Replika: 4 + the readouts box's 10 inset)
+                spacing: Theme.icons ? 14 : 4
 
                 // pills for what's switched on (warnings live on the 監視 badge)
                 StatusPill {
@@ -247,24 +248,27 @@ PanelWindow {
                     text: Theme.ico(0xf0ecc)
                     visible: Exposure.leak && Theme.icons
                 }
-                // Replika: the modes as a dashboard's tell-tales, always there: ghosted off, lit white on. LUCID (eye),
+                // Replika: the modes as a dashboard's tell-tales, shown only while on, lit white. LUCID (eye),
                 // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
                 // (paranoid mode, snowflake; covert shows it in its status triangle)
                 Row {
-                    visible: !Theme.icons
+                    visible: !Theme.icons && (Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on)
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 8
                     LcdCell {
+                        visible: lit
                         icon: "view"
                         lit: Lucid.on
                     }
                     LcdCell {
+                        visible: lit
                         icon: "chip"
                         lit: ServerMode.on
                     }
                     LcdCell {
                         id: veilLamp
                         readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
+                        visible: lit
                         icon: "vpn--connection"
                         lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null
                         tone: connecting ? Theme.accent : Theme.fg
@@ -277,32 +281,28 @@ PanelWindow {
                         }
                     }
                     LcdCell {
+                        visible: lit
                         icon: "snowflake"
                         lit: Paranoid.on
                     }
                 }
 
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
-                // Replika: no dividers, each readout opens on its own LCD cell, so space alone parts them
+                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a rule between
                 Box {
                     id: volBox
                     cut: 6
                     // Replika: no frame, the readouts sit straight on the bar
                     outline: Theme.icons ? Theme.border : "transparent"
-                    spacing: Theme.icons ? 8 : 14
+                    spacing: 14
+                    // covert draws no frame here, so no inset either: the island's 14 px gap is the only space
+                    padding: Theme.icons ? -2 : 8
 
                     Item {
                         id: signalIn
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: signal.implicitWidth
                         implicitHeight: signal.implicitHeight
-                    }
-                    Rectangle {
-                        visible: Theme.icons
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
                     }
                     Volume {
                         id: volItem
@@ -329,14 +329,30 @@ PanelWindow {
                             onTriggered: volItem.lit = false
                         }
                     }
+                    // a rule between the readout pairs (signal + volume | bluetooth + network)
                     Rectangle {
-                        visible: Theme.icons
                         Layout.preferredWidth: 2
                         Layout.preferredHeight: 14
                         Layout.alignment: Qt.AlignVCenter
                         color: Theme.border
                     }
-                    // covert: the layout readout; Replika shows it as an annunciator at the row's end (below)
+                    BluetoothIndicator {
+                        id: btInd
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+                    Network {
+                        id: netItem
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.maximumWidth: 130
+                    }
+                    // a rule between the readout pairs (bluetooth + network | keyboard + battery)
+                    Rectangle {
+                        Layout.preferredWidth: 2
+                        Layout.preferredHeight: 14
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.border
+                    }
+                    // covert: the layout readout, paired with the battery at the row's end (Replika's is below)
                     Language {
                         id: langItem
                         visible: Theme.icons
@@ -358,30 +374,6 @@ PanelWindow {
                             interval: 2000
                             onTriggered: langItem.lit = false
                         }
-                    }
-                    Rectangle {
-                        // no adapter, no readout or divider
-                        visible: btInd.visible && Theme.icons
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
-                    BluetoothIndicator {
-                        id: btInd
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                    Rectangle {
-                        visible: Theme.icons
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
-                    Network {
-                        id: netItem
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.maximumWidth: 130
                     }
                     // Replika: the keyboard layout, always shown: grey on the main (first) layout, orange on another
                     Language {
@@ -409,6 +401,8 @@ PanelWindow {
                     outline: batItem.tone
                     // cyan on mains, white charging, yellow full, else the health colour; covert draws its own icon
                     fill: Theme.quietFull ? "transparent" : batItem.tone
+                    // covert: frameless, so no inset (the island's 14 px gap parts it from the readouts)
+                    padding: Theme.quietFull ? -2 : 8
                     Battery {
                         id: batItem
                         onAccent: true
