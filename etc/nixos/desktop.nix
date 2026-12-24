@@ -77,7 +77,7 @@ let
   splashSpecs = lib.concatStringsSep "\n" ([
     "banner = put(\"${bannerLead}\", 1, 1, 1, mx, spec_y);"
     "version = put(\"${bannerVersion}\", 1, 1, 1, mx + banner.GetWidth() + 8 * k, spec_y);"
-    "put(\"${bannerCodename}\", 0.831, 0.098, 0.0, mx + banner.GetWidth() + version.GetWidth() + 16 * k, spec_y);"
+    "put(\"${bannerCodename}\", 0.953, 0.263, 0.125, mx + banner.GetWidth() + version.GetWidth() + 16 * k, spec_y);"
     # the generation booted, in red once the feed hands it over (boot-splash-feed: `plymouth update --status`)
     "gen_label = put(\"Generation\", 0.7, 0.7, 0.7, mx, spec_y + pitch);"
     "gen_sprite.SetPosition(mx + gen_label.GetWidth() + 8 * k, spec_y + pitch, 10);"
@@ -114,7 +114,7 @@ let
         printf "polygon %.2f,%.2f %.2f,%.2f %.2f,%.2f\n", ox+x*k, oy+y*h*k, ox+(x+s)*k, oy+y*h*k, ox+(x+s/2)*k, oy+(y+s)*h*k
       }
     }' > tri.draw
-    magick -size 128x128 xc:none +antialias -fill '#d41900' -draw @tri.draw \
+    magick -size 128x128 xc:none +antialias -fill '#f34320' -draw @tri.draw \
       -channel A -threshold 50% +channel -filter point -resize 300% PNG32:$d/logo.png
     substitute ${./plymouth-replika/replika.plymouth} $d/replika.plymouth --subst-var-by out $out
     substitute ${./plymouth-replika/replika.script} $d/replika.script \

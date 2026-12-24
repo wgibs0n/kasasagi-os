@@ -38,10 +38,10 @@ hypr_covert() {
 }
 hypr_replika() {
     ev 'hl.config({ general = { border_size = 2, gaps_in = 0, gaps_out = 0 } })'
-    ev 'hl.config({ general = { col = { active_border = "rgb(D41900)", inactive_border = "rgb(2a2a2a)" } } })'
+    ev 'hl.config({ general = { col = { active_border = "rgb(F34320)", inactive_border = "rgb(2a2a2a)" } } })'
     ev 'hl.config({ decoration = { rounding = 0, rounding_power = 2, dim_inactive = false, dim_strength = 0.15, shadow = { enabled = false, range = 18, render_power = 3, color = "rgba(00000099)", color_inactive = "rgba(00000099)" }, blur = { size = 8, passes = 3, vibrancy = 0.1696, brightness = 0.9, noise = 0.02 } } })'
-    ev 'hl.config({ group = { col = { border_active = "rgb(f0d22a)", border_inactive = "rgb(4d430d)", border_locked_active = "rgb(D41900)", border_locked_inactive = "rgb(4a1208)" } } })'
-    ev 'hl.config({ group = { groupbar = { font_family = "monoMMM_5", font_size = 14, rounding = 0, gradient_rounding = 0, col = { active = "rgb(f0d22a)", inactive = "rgb(242424)", locked_active = "rgb(D41900)", locked_inactive = "rgb(2a1410)" }, text_color = "rgb(141414)", text_color_inactive = "rgb(8a8a86)" } } })'
+    ev 'hl.config({ group = { col = { border_active = "rgb(f0d22a)", border_inactive = "rgb(4d430d)", border_locked_active = "rgb(F34320)", border_locked_inactive = "rgb(4a1208)" } } })'
+    ev 'hl.config({ group = { groupbar = { font_family = "monoMMM_5", font_size = 14, rounding = 0, gradient_rounding = 0, col = { active = "rgb(f0d22a)", inactive = "rgb(242424)", locked_active = "rgb(F34320)", locked_inactive = "rgb(2a1410)" }, text_color = "rgb(141414)", text_color_inactive = "rgb(8a8a86)" } } })'
     ev 'hl.animation({ leaf = "windowsIn", enabled = true, speed = 4, bezier = "out", style = "slide" })'
     ev 'hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.5, bezier = "snap", style = "popin 90%" })'
     ev 'hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "out" })'
@@ -76,20 +76,20 @@ covert)
         for f in "$ydir"/*; do
             [ "${f##*/}" = theme.toml ] || ln -sfn "$f" "$ycache/${f##*/}"
         done
-        sed -e '/^hovered/s/#D41900/#e9eaea/; /^hovered/s/#ffffff/#0a0d10/' \
-            -e '/marker_selected\|count_selected/s/#D41900/#e8b63a/g; /count_selected/s/#ffffff/#0a0d10/' \
+        sed -e '/^hovered/s/#F34320/#e9eaea/; /^hovered/s/#ffffff/#0a0d10/' \
+            -e '/marker_selected\|count_selected/s/#F34320/#e8b63a/g; /count_selected/s/#ffffff/#0a0d10/' \
             -e '/find_keyword/s/#ff2a0d/#e8b63a/' \
-            -e '/border/s/#D41900/#3a4148/' \
+            -e '/border/s/#F34320/#3a4148/' \
             -e '/^cwd/s/#02b9ec/#e8b63a/' \
-            -e '/perm_exec/s/#D41900/#4fd1a5/' \
-            -e '/btn_yes/s/#D41900/#4fd1a5/; /btn_yes/s/#ffffff/#0a0d10/' \
+            -e '/perm_exec/s/#F34320/#4fd1a5/' \
+            -e '/btn_yes/s/#F34320/#4fd1a5/; /btn_yes/s/#ffffff/#0a0d10/' \
             -e '/{audio,video}/s/#ffffff/#29b6d8/' \
             -e '/application\/{zip/s/#ff2a0d/#8a8478/' \
             -e '/is = "exec"/s/#ff2a0d/#4fd1a5/' \
             -e '/url = "\*\/"/s/#7e7f7c/#e8b63a/; /url = "\*", fg/s/#d8d8d0/#e6dcc6/' \
-            -e '/progress_normal/s/#D41900/#9aa1a7/' \
-            -e '/active\|normal_main/s/#D41900/#e9eaea/g; /active\|normal_main/s/#ffffff/#0a0d10/g' \
-            -e 's/#D41900/#9aa1a7/g; s/#ff2a0d/#d8432f/g; s/#02b9ec/#29b6d8/g' \
+            -e '/progress_normal/s/#F34320/#9aa1a7/' \
+            -e '/active\|normal_main/s/#F34320/#e9eaea/g; /active\|normal_main/s/#ffffff/#0a0d10/g' \
+            -e 's/#F34320/#9aa1a7/g; s/#ff2a0d/#d8432f/g; s/#02b9ec/#29b6d8/g' \
             -e 's/#161616/#0b0e12/g; s/#101010/#11161a/g; s/#242424/#1a2026/g; s/#4a4a4a/#4a535b/g' \
             -e 's/#7e7f7c/#8a9298/g; s/#8a0f00/#8a2a1c/g; s/#d8d8d0/#e6e8ea/g' \
             "$ydir/theme.toml" > "$ycache/theme.toml"

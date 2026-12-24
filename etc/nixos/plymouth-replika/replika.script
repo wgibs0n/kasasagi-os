@@ -52,7 +52,7 @@ gen_sprite = Sprite();
 fun on_status(st) {
     st = String(st);
     if (st.SubString(0, 4) == "GEN ")
-        gen_sprite.SetImage(txt(st.SubString(4, st.Length()), 0.831, 0.098, 0.0, size));
+        gen_sprite.SetImage(txt(st.SubString(4, st.Length()), 0.953, 0.263, 0.125, size));
 }
 Plymouth.SetUpdateStatusFunction(on_status);
 @SPECS@

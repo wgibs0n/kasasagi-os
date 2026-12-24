@@ -22,7 +22,7 @@ CODENAME="$(sed -n 's/^ *buildCodename = "\([^"]*\)".*/\1/p' "$REPO/etc/nixos/de
 # DOS-setup colours: white on DOS blue bars, the logo and codename red, the maker blue. Full colour where the
 # terminal has it; the console's 16 colours otherwise (bold there is the bright shade, not grey).
 if [[ "${COLORTERM:-}" == truecolor || "${COLORTERM:-}" == 24bit ]]; then
-  RED=$'\e[38;2;212;25;0m'; BLUE=$'\e[38;2;40;110;230m'; DIM=$'\e[38;2;126;127;124m'; WHITE=$'\e[1;38;2;235;235;235m'
+  RED=$'\e[38;2;243;67;32m'; BLUE=$'\e[38;2;40;110;230m'; DIM=$'\e[38;2;126;127;124m'; WHITE=$'\e[1;38;2;235;235;235m'
   BAR=$'\e[1;38;2;255;255;255;48;2;0;0;168m'; LQ="｢"; RQ="｣"
 else
   RED=$'\e[1;31m'; BLUE=$'\e[1;34m'; DIM=$'\e[37m'; WHITE=$'\e[1;37m'; BAR=$'\e[1;37;44m'; LQ="["; RQ="]"   # the console font has no ｢｣

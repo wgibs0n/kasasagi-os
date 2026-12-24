@@ -414,7 +414,7 @@ Scope {
                                         anchors.verticalCenter: parent.verticalCenter
                                         px: 1
                                         art: ["xxxxxxxxxxx", ".xxxxxxxxx.", ".xxxxxxxxx.", "..xxxxxxx..", "..xxxxxxx..", "...xxxxx...", "...xxxxx...", "....xxx....", "....xxx....", ".....x.....", "..........."]
-                                        color: "#d41900"
+                                        color: "#f34320"
                                     }
                                     Rectangle {
                                         visible: index > 0

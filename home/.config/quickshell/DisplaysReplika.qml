@@ -103,7 +103,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             px: 3
                             art: ["xxxxxxxxxxx", ".xxxxxxxxx.", ".xxxxxxxxx.", "..xxxxxxx..", "..xxxxxxx..", "...xxxxx...", "...xxxxx...", "....xxx....", "....xxx....", ".....x.....", "..........."]
-                            color: "#d41900"
+                            color: "#f34320"
                         }
                         Item {
                             width: 6

@@ -13,7 +13,7 @@ Rectangle {
     readonly property color border: "#4a4a4a"
     readonly property color muted: "#7e7f7c"
     readonly property color fg: "#ffffff"
-    readonly property color accent: "#D41900"
+    readonly property color accent: "#F34320"
     readonly property color danger: "#8E020F"
     readonly property string mono: "IBM Plex Mono, monospace"
 

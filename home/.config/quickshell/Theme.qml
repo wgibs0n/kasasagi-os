@@ -128,9 +128,9 @@ Singleton {
         property color dim: "#262626"
         property color muted: "#7e7f7c"
         property color fg: "#ffffff"
-        property color accent: "#D41900"
-        property color accentFg: "#D41900"
-        property color bad: "#D41900"
+        property color accent: "#F34320"
+        property color accentFg: "#F34320"
+        property color bad: "#F34320"
         property color good: "#ffffff"
         property color edge: "#3a3a3a"
         property color select: fg

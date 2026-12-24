@@ -77,7 +77,7 @@ hl.config({
         gaps_out = 0,
         -- covert.sh mirrors these
         col = {
-            active_border = "rgb(D41900)",
+            active_border = "rgb(F34320)",
             inactive_border = "rgb(2a2a2a)",
         },
         layout = "dwindle",
@@ -98,7 +98,7 @@ hl.config({
         col = {
             border_active = "rgb(f0d22a)",
             border_inactive = "rgb(4d430d)",
-            border_locked_active = "rgb(D41900)",
+            border_locked_active = "rgb(F34320)",
             border_locked_inactive = "rgb(4a1208)",
         },
         groupbar = {
@@ -118,7 +118,7 @@ hl.config({
             col = {
                 active = "rgb(f0d22a)",
                 inactive = "rgb(242424)",
-                locked_active = "rgb(D41900)",
+                locked_active = "rgb(F34320)",
                 locked_inactive = "rgb(2a1410)",
             },
             text_color = "rgb(141414)",

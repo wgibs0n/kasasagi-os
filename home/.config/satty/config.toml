@@ -12,4 +12,4 @@ primary-highlighter = "block"
 family = "monoMMM_5"
 
 [color-palette]
-palette = ["#d41900", "#ffffff", "#02b9ec", "#7e7f7c", "#000000"]
+palette = ["#f34320", "#ffffff", "#02b9ec", "#7e7f7c", "#000000"]

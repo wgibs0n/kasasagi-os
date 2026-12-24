@@ -101,7 +101,7 @@ _apply_palette() {
     frame='#625e5a' user='#a6a69c' path='#c5c9c5' branch='#8992a7' warn='#dca561' ok='#76946a' fail='#e82424' sshbg='#c34043'
     cmd='#8ba4b0' builtin='#8992a7' str='#8a9a7b' misc='#c4746e' dim='#737c73' fn='#c4b28a' chev='#87a987' gold='#c4b28a'
   else
-    frame='#4a4a4a' user='#8a9199' path='#ffffff' branch='#D41900' warn='#f0d22a' ok='#02b9ec' fail='#f07078' sshbg='#8E020F'
+    frame='#4a4a4a' user='#8a9199' path='#ffffff' branch='#F34320' warn='#f0d22a' ok='#02b9ec' fail='#f07078' sshbg='#8E020F'
     cmd='#b8cc52' builtin='#95e5cb' str='#f0d22a' misc='#f19618' dim='#5c6773'
   fi
   ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$dim"
