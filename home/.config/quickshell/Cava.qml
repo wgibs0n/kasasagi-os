@@ -78,9 +78,16 @@ Item {
         readonly property color tone: !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            icon: !meter.st && Radio.tape ? "music" : "radio"
+            icon: !meter.st && Radio.tape ? "cassette" : "radio"
             lit: meter.onAir
             tone: meter.tone
+        }
+        // the band (YM / ZM) ahead of the frequency
+        BarText {
+            visible: !!meter.st
+            anchors.verticalCenter: parent.verticalCenter
+            text: meter.st ? (meter.st.band || "rx").toUpperCase() : ""
+            color: meter.tone
         }
         BarText {
             anchors.verticalCenter: parent.verticalCenter
