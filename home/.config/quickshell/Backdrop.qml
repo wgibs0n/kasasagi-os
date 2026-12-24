@@ -765,6 +765,35 @@ Scope {
             }
         }
 
+        // the intercept (Wintermute.qml): the city sags into slow drips (shaders/smear.frag)
+        readonly property bool smearing: Scenery.city && Wintermute.active
+        ShaderEffectSource {
+            id: cityTex
+            sourceItem: city
+            hideSource: win.smearing
+            live: win.smearing
+            visible: false
+        }
+        ShaderEffect {
+            id: citySmear
+            anchors.fill: parent
+            visible: win.smearing && opacity > 0
+            opacity: city.opacity
+            readonly property vector2d size: Qt.vector2d(width, height)
+            property variant source: cityTex
+            property real level: Wintermute.level
+            property real time: 0
+            // see-through drips, no tint: the city shows through its own smear
+            readonly property color tint: "transparent"
+            readonly property real veil: 0.45
+            fragmentShader: Qt.resolvedUrl("shaders/smear.frag.qsb")
+            // held while locked: the lock surface covers it
+            FrameAnimation {
+                running: citySmear.visible && !Panels.locked
+                onTriggered: citySmear.time += frameTime
+            }
+        }
+
         // scanlines: every third row darkened, from the top (Tile centres by default)
         Image {
             id: scan

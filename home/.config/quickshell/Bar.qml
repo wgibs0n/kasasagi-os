@@ -98,7 +98,8 @@ PanelWindow {
         }
     }
 
-    // the bar's readouts
+    // the bar's readouts in one item, so the intercept (Wintermute.qml) can smear them like the backdrop's city
+    readonly property bool smearing: Scenery.city && Wintermute.active
     Item {
         id: barScene
         anchors.fill: parent
@@ -354,6 +355,29 @@ PanelWindow {
                     }
                 }
             }
+        }
+    }
+    ShaderEffectSource {
+        id: barTex
+        sourceItem: barScene
+        hideSource: bar.smearing
+        live: bar.smearing
+        visible: false
+    }
+    ShaderEffect {
+        id: barSmear
+        anchors.fill: parent
+        visible: bar.smearing
+        readonly property vector2d size: Qt.vector2d(width, height)
+        property variant source: barTex
+        property real level: Wintermute.level
+        property real time: 0
+        readonly property color tint: Theme.danger
+        readonly property real veil: 1
+        fragmentShader: Qt.resolvedUrl("shaders/smear.frag.qsb")
+        FrameAnimation {
+            running: barSmear.visible && !Panels.locked
+            onTriggered: barSmear.time += frameTime
         }
     }
 }
