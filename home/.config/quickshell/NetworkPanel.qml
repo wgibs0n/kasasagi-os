@@ -662,14 +662,14 @@ Item {
                             height: 26
                             color: Theme.select
                         }
-                        Text {
+                        Glyph {
                             visible: row.lit
                             x: -22
                             y: 1
                             height: 26
                             verticalAlignment: Text.AlignVCenter
-                            text: Theme.glyph(0xf040a)
-                            color: Theme.soft
+                            code: 0xf040a
+                            ink: Theme.soft
                             font.family: Theme.iconFont
                             font.pixelSize: 14
                         }
@@ -726,10 +726,10 @@ Item {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.fontSize - 3
                                 }
-                                BarText {
+                                Glyph {
                                     Layout.preferredWidth: 12
-                                    text: row.net.secure ? Theme.glyph(0xf033e) : ""
-                                    color: row.lit ? row.ink : Theme.border
+                                    code: row.net.secure ? 0xf033e : 0
+                                    ink: row.lit ? row.ink : Theme.border
                                     font.pixelSize: Theme.fontSize - 3
                                 }
                                 StateTag {
@@ -902,23 +902,23 @@ Item {
             height: 26
             scale: Theme.icons ? 1.35 : 1
 
-            BarText {
+            Glyph {
                 visible: lamp.key === "eth" || lamp.key === "wifi"
                 anchors.centerIn: parent
-                text: Theme.glyph(lamp.key === "eth" ? 0xf0200
+                code: lamp.key === "eth" ? 0xf0200
                     : !root.wifiOn ? 0xf05aa
-                    : [0xf092f, 0xf091f, 0xf0922, 0xf0925, 0xf0928][Math.min(4, Math.floor((root.current?.signal ?? 0) / 20))])
+                    : [0xf092f, 0xf091f, 0xf0922, 0xf0925, 0xf0928][Math.min(4, Math.floor((root.current?.signal ?? 0) / 20))]
                 font.family: Theme.iconFont
                 font.pixelSize: 24
-                color: lamp.ink
+                ink: lamp.ink
             }
-            BarText {
+            Glyph {
                 visible: lamp.key === "ovpn"
                 anchors.centerIn: parent
-                text: Theme.glyph(0xf0582)
+                code: 0xf0582
                 font.family: Theme.iconFont
                 font.pixelSize: 24
-                color: lamp.ink
+                ink: lamp.ink
             }
             Image {
                 visible: lamp.key === "wg"

@@ -1,0 +1,2 @@
+IBM Carbon icons (https://github.com/carbon-design-system/carbon, @carbon/icons 11.94.0, svg/32), Apache-2.0: see LICENSE.
+Replika draws them through CarbonIcon.qml (tinted by shaders/tint.frag); Glyph.qml maps the Nerd Font codepoints the shell uses onto them.

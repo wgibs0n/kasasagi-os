@@ -556,15 +556,15 @@ Item {
                     visible: dp.tabKey !== ""
                     Repeater {
                         model: dp.tabs
-                        Text {
+                        Glyph {
                             id: tab
                             required property var modelData
                             readonly property bool active: modelData.key === dp.tabKey
-                            text: Theme.glyph(modelData.key === "status" && Paranoid.on ? 0xf0536 : modelData.glyph)
+                            code: modelData.key === "status" && Paranoid.on ? 0xf0536 : modelData.glyph
                             font.family: Theme.iconFont
                             font.pixelSize: 17
-                            color: active ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.muted
-                            Behavior on color {
+                            ink: active ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.muted
+                            Behavior on ink {
                                 ColorAnimation { duration: 140 }
                             }
                             HoverHandler {

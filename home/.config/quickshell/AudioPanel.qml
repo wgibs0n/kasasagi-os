@@ -619,11 +619,11 @@ Item {
                 Layout.fillWidth: true
                 spacing: 8
                 // click: mute
-                BarText {
-                    text: Theme.glyph(cell.kind === "source" ? (cell.muted ? 0xf036d : 0xf036c) : (cell.muted ? 0xf0581 : 0xf057e))
+                Glyph {
+                    code: cell.kind === "source" ? (cell.muted ? 0xf036d : 0xf036c) : (cell.muted ? 0xf0581 : 0xf057e)
                     font.family: Theme.iconFont
                     font.pixelSize: Theme.fontSize + 1
-                    color: cell.muted ? Theme.levelMuted : muteHover.hovered ? Theme.fg : Theme.soft
+                    ink: cell.muted ? Theme.levelMuted : muteHover.hovered ? Theme.fg : Theme.soft
                     HoverHandler {
                         id: muteHover
                         cursorShape: Qt.PointingHandCursor
@@ -933,10 +933,10 @@ Item {
         color: lit ? Theme.fg : "transparent"
         border.width: 1
         border.color: tkArea.containsMouse && enabled ? Theme.fg : Theme.border
-        BarText {
+        Glyph {
             anchors.centerIn: parent
-            text: Theme.glyph(tk.glyph)
-            color: tk.lit ? Theme.bg : Theme.fg
+            code: tk.glyph
+            ink: tk.lit ? Theme.bg : Theme.fg
             font.family: Theme.iconFont
             font.pixelSize: 16
         }

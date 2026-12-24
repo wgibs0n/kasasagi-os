@@ -507,10 +507,10 @@ Item {
         visible: Theme.icons
         Layout.fillWidth: true
         spacing: 10
-        Text {
+        Glyph {
             Layout.preferredWidth: 18
-            text: Theme.glyph(stat.icon)
-            color: Theme.muted
+            code: stat.icon
+            ink: Theme.muted
             font.family: Theme.iconFont
             font.pixelSize: 15
         }

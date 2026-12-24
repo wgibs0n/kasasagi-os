@@ -588,13 +588,13 @@ Item {
                 NumberAnimation { to: 1; duration: 700 }
             }
         }
-        BarText {
+        Glyph {
             visible: !!slot.d
             anchors.horizontalCenter: parent.horizontalCenter
             y: 18
-            text: slot.d ? Theme.glyph(root.iconFor(slot.d)) : ""
+            code: slot.d ? root.iconFor(slot.d) : 0
             font.pixelSize: 30
-            color: slot.connected || slot.lit ? Theme.fg : Theme.muted
+            ink: slot.connected || slot.lit ? Theme.fg : Theme.muted
         }
         BarText {
             visible: !!slot.d
@@ -633,7 +633,7 @@ Item {
             anchors.right: Theme.icons ? parent.right : undefined
             anchors.top: parent.top
             anchors.margins: 4
-            text: Theme.glyph(0xf0156)
+            code: 0xf0156
             font.pixelSize: Theme.fontSize - 2
             onClicked: slot.d.forget()
         }

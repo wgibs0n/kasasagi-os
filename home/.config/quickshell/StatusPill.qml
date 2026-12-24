@@ -5,9 +5,12 @@ import QtQuick.Shapes
 Rectangle {
     id: pill
     property string kind: "caution"
-    property alias text: label.text
+    property string text: ""
     property bool blink: false
     property bool icon: false            // render text as an icon-font glyph
+    // an icon by its Nerd Font codepoint instead of `text` (Replika draws the Carbon icon it maps to, Carbon.qml)
+    property int code: 0
+    readonly property string carbon: code ? Carbon.name(code) : ""
     // bare: no box, the label coloured by state (covert)
     property bool bare: false
 
@@ -40,12 +43,20 @@ Rectangle {
         id: label
         x: pill.bare ? 2 : pill.warn ? 19 : 7
         anchors.verticalCenter: parent.verticalCenter
-        color: pill.ink
-        font.family: pill.icon ? Theme.iconFont : Theme.font
+        text: pill.code ? Theme.glyph(pill.code) : pill.text
+        color: pill.carbon ? "transparent" : pill.ink
+        font.family: pill.icon || pill.code ? Theme.iconFont : Theme.font
         // a lone glyph runs a bit larger than text
         font.pixelSize: pill.icon && pill.bare ? Theme.fontSize + 3 : Theme.fontSize - 2
         font.weight: Font.Bold
         font.letterSpacing: 1
+        CarbonIcon {
+            visible: pill.carbon !== ""
+            anchors.centerIn: parent
+            name: pill.carbon
+            size: Math.round(label.font.pixelSize * 0.9)
+            color: pill.ink
+        }
     }
 
     SequentialAnimation on opacity {

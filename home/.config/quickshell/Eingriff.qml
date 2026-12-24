@@ -182,11 +182,11 @@ Scope {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    BarText {
-                        text: Theme.glyph(0xf01a3)
+                    Glyph {
+                        code: 0xf01a3
                         font.family: Theme.iconFont
                         font.pixelSize: Theme.fontSize + 3
-                        color: Theme.accent
+                        ink: Theme.accent
                     }
                     Rectangle {
                         implicitWidth: cls.implicitWidth + 10
@@ -247,13 +247,13 @@ Scope {
                                 text: String(row.index + 1).padStart(2, "0")
                                 color: row.chosen ? row.ink : Theme.muted
                             }
-                            BarText {
+                            Glyph {
                                 Layout.preferredWidth: 22
                                 horizontalAlignment: Text.AlignHCenter
-                                text: Theme.glyph(row.modelData.icon)
+                                code: row.modelData.icon
                                 font.family: Theme.iconFont
                                 font.pixelSize: Theme.fontSize + 5
-                                color: row.ink
+                                ink: row.ink
                             }
                             BarText {
                                 Layout.fillWidth: true

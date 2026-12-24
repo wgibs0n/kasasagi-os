@@ -136,7 +136,7 @@ Item {
                             }
                             ActionText {
                                 visible: line.live !== null
-                                text: Theme.glyph(0xf0156)
+                                code: 0xf0156
                                 font.pixelSize: Theme.fontSize - 2
                                 onClicked: Notifs.close(line.live, false)
                             }
@@ -237,7 +237,7 @@ Item {
                             }
                             ActionText {
                                 visible: line.live !== null
-                                text: Theme.glyph(0xf0156)
+                                code: 0xf0156
                                 ink: line.accented ? Theme.selectFg : "transparent"
                                 font.pixelSize: Theme.fontSize - 1
                                 onClicked: Notifs.close(line.live, false)

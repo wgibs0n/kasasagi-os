@@ -12,7 +12,12 @@ BarText {
     readonly property bool box: boxed
     // forced colour (e.g. on a highlighted row); transparent: its own
     property color ink: "transparent"
-    color: ink.a > 0 ? ink : box ? Theme.fg : hover.hovered ? Theme.accent : Theme.muted
+    // an icon instead of a word: its Nerd Font codepoint (Replika draws the Carbon icon it maps to, Carbon.qml)
+    property int code: 0
+    readonly property string carbon: code ? Carbon.name(code) : ""
+    readonly property color shown: ink.a > 0 ? ink : box ? Theme.fg : hover.hovered ? Theme.accent : Theme.muted
+    text: code ? Theme.glyph(code) : ""
+    color: carbon ? "transparent" : shown
     leftPadding: box ? 12 : 0
     rightPadding: box ? 12 : 0
     topPadding: box ? 5 : 0
@@ -82,6 +87,14 @@ BarText {
     }
     font.pixelSize: Theme.fontSize - 2
     font.letterSpacing: 1
+
+    CarbonIcon {
+        visible: action.carbon !== ""
+        anchors.centerIn: parent
+        name: action.carbon
+        size: action.font.pixelSize
+        color: action.shown
+    }
 
     HoverHandler {
         id: hover
