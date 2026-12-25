@@ -12,7 +12,9 @@ Item {
     readonly property var connected: adapter ? [...adapter.devices.values].filter(d => d.connected) : []
 
     // off grey (Replika: ghosted like unlit LCD segments), white on, green with a device connected
-    readonly property color tone: !adapter?.enabled ? (Theme.icons ? Theme.muted : "#3a3a3a") : connected.length ? Theme.green : Theme.fg
+    // the power-on test (Watch.qml): lit white with a figure
+    readonly property bool test: Watch.testing(4) && !Theme.icons
+    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? (Theme.icons ? Theme.muted : "#3a3a3a") : connected.length ? Theme.green : Theme.fg
 
     visible: adapter !== null
     implicitWidth: row.implicitWidth
@@ -26,18 +28,18 @@ Item {
         LcdCell {
             visible: !Theme.icons
             Layout.alignment: Qt.AlignVCenter
-            icon: bt.adapter?.enabled ? "bluetooth" : "bluetooth--off"
-            lit: bt.adapter?.enabled ?? false
+            icon: bt.adapter?.enabled || bt.test ? "bluetooth" : "bluetooth--off"
+            lit: (bt.adapter?.enabled ?? false) || bt.test
             tone: bt.tone
         }
         // like covert, a figure only with devices connected
         BarText {
-            visible: Theme.icons || bt.connected.length > 0
+            visible: Theme.icons || bt.connected.length > 0 || bt.test
             color: bt.tone
             font.features: { "tnum": 1 }
             text: Theme.icons
                 ? Theme.ico(!bt.adapter?.enabled ? 0xf00b2 : bt.connected.length ? 0xf00b1 : 0xf00af, bt.connected.length ? String(bt.connected.length) : "")
-                : String(bt.connected.length)
+                : bt.test ? "8" : String(bt.connected.length)
         }
     }
 

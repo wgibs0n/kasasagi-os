@@ -19,15 +19,15 @@ BarText {
     text: Theme.icons
         ? Theme.ico(muted ? 0xf0581 : headphones ? 0xf02cb : level < 0.34 ? 0xf057f : level < 0.67 ? 0xf0580 : 0xf057e, muted ? "" : Math.round(level * 100) + "%")
             + (micMuted ? "&nbsp;&nbsp;" + Theme.ico(0xf036d) : "")
-        : (muted ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
+        : (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
     font.features: { "tnum": 1 }
     leftPadding: Theme.icons ? 0 : volCell.width + 6
     LcdCell {
         id: volCell
         visible: !Theme.icons
         anchors.verticalCenter: parent.verticalCenter
-        icon: vol.muted ? "volume--mute" : "volume--up"
-        lit: !vol.muted
+        icon: vol.muted && !Watch.testing(3) ? "volume--mute" : "volume--up"
+        lit: !vol.muted || Watch.testing(3)
         tone: vol.color
     }
     color: muted ? Theme.muted : Theme.fg

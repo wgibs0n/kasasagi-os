@@ -240,26 +240,26 @@ PanelWindow {
                 // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
                 // (paranoid mode, snowflake; covert shows it in its status triangle)
                 Row {
-                    visible: !Theme.icons && (Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on)
+                    visible: !Theme.icons && (Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1))
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 8
                     LcdCell {
                         visible: lit
                         icon: "view"
-                        lit: Lucid.on
+                        lit: Lucid.on || Watch.testing(1)
                     }
                     LcdCell {
                         visible: lit
                         icon: "chip"
-                        lit: ServerMode.on
+                        lit: ServerMode.on || Watch.testing(1)
                     }
                     LcdCell {
                         id: veilLamp
                         readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
                         visible: lit
                         icon: "vpn--connection"
-                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null
-                        tone: connecting ? Theme.accent : Theme.fg
+                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
+                        tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
                         SequentialAnimation on opacity {
                             running: veilLamp.connecting
                             loops: Animation.Infinite
@@ -271,7 +271,7 @@ PanelWindow {
                     LcdCell {
                         visible: lit
                         icon: "snowflake"
-                        lit: Paranoid.on
+                        lit: Paranoid.on || Watch.testing(1)
                     }
                 }
 
@@ -297,7 +297,7 @@ PanelWindow {
                         property bool lit: false
                         // lit while in use: covert gold, Replika green
                         // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                        color: !Theme.icons && muted ? "#3a3a3a" : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
+                        color: !Theme.icons && Watch.testing(3) ? Theme.fg : !Theme.icons && muted ? "#3a3a3a" : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }
@@ -346,7 +346,7 @@ PanelWindow {
                         id: langItem
                         property bool lit: false
                         Layout.alignment: Qt.AlignVCenter
-                        color: Theme.icons ? (lit || langHover.hovered ? Theme.accent : Theme.muted) : Keymap.want > 0 ? Theme.accent : Theme.muted
+                        color: Theme.icons ? (lit || langHover.hovered ? Theme.accent : Theme.muted) : Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }

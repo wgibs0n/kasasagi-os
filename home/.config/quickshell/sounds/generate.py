@@ -332,3 +332,11 @@ tune_fade = [s * min(1.0, (1 - i / len(tune_hiss)) * 2.5) for i, s in enumerate(
 tune_whistle = sweep(350, 2600, 0.7, lambda t: 0.16 * math.sin(math.pi * t / 0.7))
 tune_back = sweep(2200, 700, 0.4, lambda t: 0.1 * math.sin(math.pi * t / 0.4))
 save("tune", over((0, tune_fade), (0.0, tune_whistle), (0.55, tune_back)), 0.8)
+
+# hourly chime: a Casio's piezo (the F-91W's hourly signal), two short flat square beeps at 4 kHz, hard edged,
+# no decay; the piezo's resonance (a band-pass round the note) takes the fizz off the square (Watch.qml)
+def piezo(dur=0.032):
+    return sweep(4096, 4096, dur, lambda t: 0.25 * min(1.0, t / 0.001, (dur - t) / 0.001), "square")
+
+
+save("chime", biquad(over((0, piezo()), (0.07, piezo())), "bandpass", 4096, 1.2), 0.5)

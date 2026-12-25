@@ -54,6 +54,14 @@ Item {
                     tagOn: Notifs.dnd
                     onTagClicked: Notifs.setDnd(!Notifs.dnd)
                 }
+                // Replika: the clock's hourly chime (Watch.qml)
+                StateTag {
+                    visible: !Theme.icons
+                    text: "CHIME"
+                    on: Settings.chime
+                    clickable: true
+                    onClicked: Settings.setChime(!Settings.chime)
+                }
                 ActionText {
                     visible: Notifs.history.length > 0
                     text: "Clear"

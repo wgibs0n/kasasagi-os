@@ -92,9 +92,11 @@ Item {
         LcdCell {
             visible: !Theme.icons
             Layout.alignment: Qt.AlignVCenter
-            // always lit; Carbon's dotted bell while something waits
-            icon: Notifs.unseen > 0 ? "notification--new" : "notification"
+            // always lit; Carbon's dotted bell while something waits (and in the power-on test); flashes with the
+            // hourly chime (Watch.qml)
+            icon: Notifs.unseen > 0 || Watch.testing(0) ? "notification--new" : "notification"
             lit: true
+            opacity: Watch.blink ? 0.15 : 1
             tone: Theme.clockDate
         }
 

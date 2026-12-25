@@ -74,24 +74,26 @@ Item {
         readonly property bool onAir: Radio.playing
         readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
         // off air (or a paused tape) ghosts like unlit LCD segments; muted on air goes grey
-        readonly property color tone: !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
+        // the power-on test (Watch.qml): every segment lit
+        readonly property bool test: Watch.testing(2)
+        readonly property color tone: test ? Theme.fg : !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            icon: !meter.st && Radio.tape ? "cassette" : "radio"
-            lit: meter.onAir
+            icon: !meter.st && Radio.tape && !meter.test ? "cassette" : "radio"
+            lit: meter.onAir || meter.test
             tone: meter.tone
         }
         // the band (YM / ZM) ahead of the frequency, in a lit cell (ghosted off air)
         LcdCell {
-            visible: !!meter.st
+            visible: !!meter.st || meter.test
             anchors.verticalCenter: parent.verticalCenter
-            code: meter.st ? (meter.st.band || "rx").toUpperCase() : ""
-            lit: meter.onAir
-            tone: Radio.muted ? Theme.muted : Theme.live
+            code: meter.st ? (meter.st.band || "rx").toUpperCase() : "88"
+            lit: meter.onAir || meter.test
+            tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.live
         }
         BarText {
             anchors.verticalCenter: parent.verticalCenter
-            text: meter.st ? (meter.st.freq ? String(meter.st.freq) : "---") : Radio.tape ? String(Radio.tape.no || Radio.tape.at + 1).padStart(2, "0") : "888"
+            text: meter.test ? "8888" : meter.st ? (meter.st.freq ? String(meter.st.freq) : "---") : Radio.tape ? String(Radio.tape.no || Radio.tape.at + 1).padStart(2, "0") : "888"
             color: meter.tone
             font.features: { "tnum": 1 }
         }

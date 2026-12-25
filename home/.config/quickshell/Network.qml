@@ -16,8 +16,10 @@ BarText {
     readonly property bool error: NetState.error
     // Replika: DNS going around the VPN (Exposure.qml) takes over the readout, LEAK flashing in orange
     readonly property bool leak: Exposure.leak && !Theme.icons
+    // the power-on test (Watch.qml): the full fan, lit white
+    readonly property bool test: Watch.testing(5) && !Theme.icons
     readonly property color tone: Theme.icons ? (kind === "none" ? Theme.muted : error ? Theme.bad : Theme.good)
-        : kind === "none" ? "#3a3a3a" : leak ? Theme.accent : error ? Theme.fg : Theme.accent
+        : test ? Theme.fg : kind === "none" ? "#3a3a3a" : leak ? Theme.accent : error ? Theme.fg : Theme.accent
     textFormat: Theme.icons ? Text.RichText : Text.PlainText
     color: tone
     // covert: wifi bars by dBm, ethernet, off, or the alert icon when there's no internet
@@ -32,10 +34,10 @@ BarText {
         visible: !Theme.icons
         anchors.verticalCenter: parent.verticalCenter
         // Wi-Fi: the fan lit to the signal (covert's steps) over its unlit rest
-        icon: net.kind === "ethernet" ? "network--3" : net.kind === "none" ? "wifi--off"
+        icon: net.test ? "wifi" : net.kind === "ethernet" ? "network--3" : net.kind === "none" ? "wifi--off"
             : net.dbm > -55 ? "wifi" : net.dbm > -67 ? "wifi--2" : net.dbm > -75 ? "wifi--1" : "wifi--0"
         ghostIcon: net.kind === "wifi" ? "wifi" : ""
-        lit: net.kind !== "none"
+        lit: net.kind !== "none" || net.test
         tone: net.tone
     }
 
