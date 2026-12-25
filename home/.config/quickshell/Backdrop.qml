@@ -56,7 +56,7 @@ Scope {
         screen: root.modelData
         readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === root.modelData.name && w.visible)
         readonly property bool occupied: !!ws && ws.windows > 0
-        // ROTFRONT on air (Replika): the sheet stays up behind windows so its snow shows
+        // LSTR (id rotfront) on air (Replika): the sheet stays up behind windows so its snow shows
         readonly property bool rotfront: Radio.on && Radio.stationId === "rotfront" && !Theme.covert
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
         // not the screen's (Qt rounds that up)
@@ -287,7 +287,7 @@ Scope {
             }
         }
 
-        // the six crosses: a 3 x 2 lattice between the bar and the title block
+        // the six crosses (the range only): a 3 x 2 lattice between the bar and the title block
         Repeater {
             model: !Theme.covert ? 6 : 0
             delegate: Item {
@@ -300,7 +300,9 @@ Scope {
                 y: Math.round((fieldTop + fieldEnd) / 2 + (Math.floor(index / 3) - 0.5) * (fieldEnd - fieldTop) * 0.6) - arm
                 width: arm * 2 + 2
                 height: arm * 2 + 2
-                opacity: 0.85
+                // the survey's marks: gone over the city
+                visible: opacity > 0
+                opacity: Scenery.city ? 0 : 0.85
                 Behavior on opacity {
                     NumberAnimation { duration: 400 }
                 }
@@ -791,6 +793,20 @@ Scope {
             FrameAnimation {
                 running: citySmear.visible && !Panels.locked
                 onTriggered: citySmear.time += frameTime
+            }
+        }
+
+        // the city sinks into haze toward the top, so the bar's readouts sit on near-empty dark rather than line art:
+        // charcoal held through the bar's height, thinning out over the next ~80 px
+        Rectangle {
+            visible: Scenery.city && opacity > 0
+            opacity: city.opacity
+            width: parent.width
+            height: Theme.barHeight + 80
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(Theme.bg, 0.9) }
+                GradientStop { position: Theme.barHeight / (Theme.barHeight + 80); color: Qt.alpha(Theme.bg, 0.78) }
+                GradientStop { position: 1; color: Qt.alpha(Theme.bg, 0) }
             }
         }
 

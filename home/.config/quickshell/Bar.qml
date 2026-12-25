@@ -16,9 +16,8 @@ PanelWindow {
         left: true
         right: true
     }
-    // taller than the bar by covert's shadow, or over the city by the dither's tail; only the bar takes space and clicks
-    readonly property int ditherTail: Scenery.city ? 32 : 0
-    implicitHeight: Theme.barHeight + Math.max(Theme.barShade, ditherTail)
+    // taller than the bar by covert's shadow; only the bar takes space and clicks
+    implicitHeight: Theme.barHeight + Theme.barShade
     exclusiveZone: Theme.barHeight
     mask: Region {
         item: strip
@@ -37,18 +36,7 @@ PanelWindow {
         color: Theme.barFill
     }
 
-    // over the city: the readouts sit on ink dithered out from the screen's edge (DitherShadow.qml), running on past the
-    // bar's edge so it is still thick behind the islands; only to the bar's edge once windows cover the city
-    readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === bar.screen?.name && w.visible)
-    readonly property bool occupied: !!ws && ws.windows > 0
-    DitherShadow {
-        visible: Scenery.city
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Theme.barHeight + (bar.occupied ? 0 : bar.ditherTail)
-        color: Theme.bg
-        from: 0.9
-    }
+    // over the city the backdrop hazes its own top (Backdrop.qml), so the bar draws no shade of its own
 
     // covert: the drop shadow
     Rectangle {
