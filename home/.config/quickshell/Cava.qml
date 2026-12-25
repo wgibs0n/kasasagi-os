@@ -81,12 +81,13 @@ Item {
             lit: meter.onAir
             tone: meter.tone
         }
-        // the band (YM / ZM) ahead of the frequency
-        BarText {
+        // the band (YM / ZM) ahead of the frequency, in a lit cell (ghosted off air)
+        LcdCell {
             visible: !!meter.st
             anchors.verticalCenter: parent.verticalCenter
-            text: meter.st ? (meter.st.band || "rx").toUpperCase() : ""
-            color: meter.tone
+            code: meter.st ? (meter.st.band || "rx").toUpperCase() : ""
+            lit: meter.onAir
+            tone: Radio.muted ? Theme.muted : Theme.live
         }
         BarText {
             anchors.verticalCenter: parent.verticalCenter
