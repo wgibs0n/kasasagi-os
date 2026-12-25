@@ -528,7 +528,8 @@ Item {
                                     y: 11
                                     width: 2
                                     height: 11
-                                    color: Theme.icons ? Theme.accent : Theme.fg
+                                    // covert: the accent; Replika: cyan, apart from the tuned station's orange
+                                    color: Theme.icons ? Theme.accent : Theme.cyan
                                     Behavior on x {
                                         NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                     }
@@ -1367,17 +1368,17 @@ Item {
                                         anchors.fill: parent
                                         visible: !Theme.icons
                                         lit: st.atCursor
-                                        fill: st.atCursor ? Theme.accent : Theme.dim
+                                        fill: st.atCursor ? Theme.pick : Theme.dim
                                     }
-                                    // the tuned station's lamp (Replika: only on the cursor card, black, where its name can't be orange)
+                                    // covert: the tuned station's lamp (Replika says it with the name's orange, white card or not)
                                     Rectangle {
-                                        visible: st.tuned && (Theme.icons || st.atCursor)
+                                        visible: st.tuned && Theme.icons
                                         x: Theme.icons ? 10 : 15
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 6
                                         height: 6
-                                        color: !Theme.icons && st.atCursor ? Theme.selectFg : Theme.tuned
-                                        border.width: Theme.icons && st.atCursor ? 1 : 0
+                                        color: Theme.tuned
+                                        border.width: st.atCursor ? 1 : 0
                                         border.color: Theme.selectFg
                                     }
                                     BarText {
@@ -1385,7 +1386,7 @@ Item {
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.atCursor ? Theme.selectFg : st.tuned ? Theme.tuned : Theme.fg
+                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.tuned ? Theme.tuned : st.atCursor ? Theme.selectFg : Theme.fg
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }
@@ -1724,7 +1725,7 @@ Item {
                                             anchors.fill: parent
                                             visible: !Theme.icons
                                             lit: tr.atCursor
-                                            fill: tr.atCursor ? Theme.accent : Theme.dim
+                                            fill: tr.atCursor ? Theme.pick : Theme.dim
                                         }
                                         // Replika: a cassette J-card's spine stripes at the card's right end, three bars in colours
                                         // drawn from the album (its key hashed into the theme's inks), so a tape keeps its stripes;
@@ -1753,15 +1754,15 @@ Item {
                                                 }
                                             }
                                         }
-                                        // the playing row's lamp (Replika: only on the cursor card, black, where its name can't be orange)
+                                        // covert: the playing row's lamp (Replika says it with the name's orange, white card or not)
                                         Rectangle {
-                                            visible: tr.modelData.on && (Theme.icons || tr.atCursor)
+                                            visible: tr.modelData.on && Theme.icons
                                             x: Theme.icons ? 10 : 15
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: 6
                                             height: 6
-                                            color: !Theme.icons && tr.atCursor ? Theme.selectFg : Theme.tuned
-                                            border.width: Theme.icons && tr.atCursor ? 1 : 0
+                                            color: Theme.tuned
+                                            border.width: tr.atCursor ? 1 : 0
                                             border.color: Theme.selectFg
                                         }
                                         BarText {
@@ -1783,7 +1784,7 @@ Item {
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
                                             font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
-                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.atCursor ? Theme.selectFg : tr.modelData.on ? Theme.tuned : Theme.fg
+                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.modelData.on ? Theme.tuned : tr.atCursor ? Theme.selectFg : Theme.fg
                                             elide: Text.ElideRight
                                             // Replika: clear of the J-card stripes on both sides, so it stays centred
                                             width: Math.min(implicitWidth, parent.width - (Theme.icons ? 24 : 72))
