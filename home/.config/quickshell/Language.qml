@@ -5,8 +5,7 @@ import Quickshell
 // the layout's two-letter code, in the readout's colour.
 BarText {
     id: lang
-    property bool onAccent: false
-    color: onAccent ? Theme.bg : Theme.fg
+    color: Theme.fg
     // the bar lights the label up on a switch
     readonly property string layout: Keymap.name
 

@@ -3,10 +3,9 @@ import Quickshell
 import Quickshell.Services.UPower
 
 // Bar battery readout: a Carbon battery icon by the charge + percent (covert: its own icon). Click: BatteryPanel.
-// No battery (desktop, VM) shows a plug on cyan. Colours and thresholds are the properties below.
+// No battery (desktop, VM) shows a plug. Colours and thresholds are the properties below.
 BarText {
     id: bat
-    property bool onAccent: false
     readonly property var dev: UPower.displayDevice
     // UPower gives 0..1 or 0..100
     readonly property real pct: dev ? (dev.percentage <= 1 ? dev.percentage * 100 : dev.percentage) : 0
@@ -16,15 +15,9 @@ BarText {
 
     property bool interactive: true
 
-    // Replika's LCD readout (Bar.qml): colour only when it needs attention, like the display's other readouts: grey
-    // full or on mains, white discharging or charging, orange at 20% and below
+    // Replika: colour only when it needs attention, like the bar's other readouts: grey full or on mains, white
+    // discharging or charging, orange at 20% and below
     readonly property color lcdTone: !present || full ? Theme.muted : !charging && pct <= 20 ? Theme.accent : Theme.fg
-    readonly property color levelColor: pct > 70 ? Theme.cyan : pct >= 30 ? Theme.warn : Theme.danger
-    // the state's colour (the bar block's fill): cyan on mains, white charging, yellow full, else the health colour
-    readonly property color tone: !present ? Theme.cyan
-        : charging ? Theme.fg
-        : full ? Theme.accent
-        : levelColor
 
     HitArea {
         id: tipArea
@@ -64,10 +57,9 @@ BarText {
     leftPadding: Theme.quietFull ? (present ? 32 : 20) : carbonSpan + 6
     text: !present ? (Theme.quietFull ? "" : "AC") : (full ? "full"
         : (charging && Theme.quietFull ? Theme.glyph(0xf0e7) + " " : "") + Math.round(pct) + "%")
-    // text on a block: black on light fills, white on dark; covert: grey full, white charging, then by charge
-    readonly property color covertColor: full ? Theme.muted : charging ? Theme.fg : pct <= 15 ? Theme.bad : pct < 30 ? Theme.caution : Theme.batteryOk
-    color: !present ? (Theme.quietFull ? Theme.muted : onAccent ? Theme.bg : Theme.fg)
-        : Theme.quietFull ? covertColor : onAccent ? (charging || full || pct >= 30 ? Theme.bg : Theme.fg) : levelColor
+    // covert: grey full or on mains, white charging, then by charge
+    readonly property color covertColor: !present || full ? Theme.muted : charging ? Theme.fg : pct <= 15 ? Theme.bad : pct < 30 ? Theme.caution : Theme.batteryOk
+    color: Theme.quietFull ? covertColor : lcdTone
 
     // covert: a battery icon filled to the charge; a plug on mains
     Text {

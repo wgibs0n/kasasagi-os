@@ -352,12 +352,13 @@ PanelWindow {
                         Layout.alignment: Qt.AlignVCenter
                         color: Theme.border
                     }
-                    // covert: the layout readout, paired with the battery at the row's end (Replika's is below)
+                    // the keyboard layout, paired with the battery. Covert: grey, gold for 2 s after a switch or while
+                    // hovered; Replika: grey on the main (first) layout, orange on any other
                     Language {
                         id: langItem
-                        visible: Theme.icons
                         property bool lit: false
-                        color: lit || langHover.hovered ? (Theme.icons ? Theme.accent : Theme.amber) : Theme.muted
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.icons ? (lit || langHover.hovered ? Theme.accent : Theme.muted) : Keymap.want > 0 ? Theme.accent : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }
@@ -375,40 +376,12 @@ PanelWindow {
                             onTriggered: langItem.lit = false
                         }
                     }
-                    // Replika: the keyboard layout, always shown: grey on the main (first) layout, orange on another
-                    Language {
-                        visible: !Theme.icons
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Keymap.want > 0 ? Theme.accent : Theme.muted
-                    }
-                    // Replika: the battery as the display's last readout, its Carbon icon and figure in `lcdTone` (grey full
-                    // or on mains, white otherwise, orange when low)
+                    // the battery, the row's last readout (its colours are Battery.qml's)
                     Battery {
-                        id: lcdBat
-                        visible: !Theme.icons
-                        interactive: !Theme.icons
                         Layout.alignment: Qt.AlignVCenter
-                        color: lcdTone
                     }
                 }
 
-                // covert's battery box; Replika reads the battery in the display window (above)
-                Box {
-                    visible: Theme.icons
-                    // outlined while discharging, or on mains with no battery
-                    ring: (!batItem.present || !batItem.full) && !Theme.quietFull
-                    cutTopLeft: true
-                    outline: batItem.tone
-                    // cyan on mains, white charging, yellow full, else the health colour; covert draws its own icon
-                    fill: Theme.quietFull ? "transparent" : batItem.tone
-                    // covert: frameless, so no inset (the island's 14 px gap parts it from the readouts)
-                    padding: Theme.quietFull ? -2 : 8
-                    Battery {
-                        id: batItem
-                        onAccent: true
-                        interactive: Theme.icons
-                    }
-                }
             }
         }
     }

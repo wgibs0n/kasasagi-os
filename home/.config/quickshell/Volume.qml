@@ -8,7 +8,6 @@ import Quickshell.Services.Pipewire
 // ghosted while muted, digits too) and the level in three digits.
 BarText {
     id: vol
-    property bool onAccent: false
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
@@ -31,8 +30,7 @@ BarText {
         lit: !vol.muted
         tone: vol.color
     }
-    color: onAccent ? Theme.bg : muted ? Theme.muted : Theme.fg
-    opacity: onAccent && muted ? 0.6 : 1
+    color: muted ? Theme.muted : Theme.fg
 
     PwObjectTracker {
         objects: [vol.sink, vol.source]

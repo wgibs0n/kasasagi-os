@@ -7,7 +7,6 @@ import Quickshell.Services.Mpris
 // covert the Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
-    property bool onAccent: false
 
     readonly property bool idle: !Radio.playing
     implicitWidth: Theme.icons ? 22 : meter.width
