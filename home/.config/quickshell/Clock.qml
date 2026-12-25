@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 
 // Bar clock and date. Click: CalendarPanel (notifications are under the calendar). Replika dates it like a Casio /
-// Seiko LCD: the weekday as two letters in a lit cell, then the day and month, then the watch's alarm bell (Carbon), lit
+// Seiko LCD: the weekday as two letters in a lit cell, then the day and month, then the watch's alarm bell (Carbon), dotted
 // while unread notifications wait.
 Item {
     id: root
@@ -88,13 +88,13 @@ Item {
             }
         }
 
-        // the alarm bell after the date (Carbon's), lit while unread notifications wait, a ghost (an LCD's unlit
-        // segment) otherwise
+        // the alarm bell after the date (Carbon's), with a dot while unread notifications wait
         LcdCell {
             visible: !Theme.icons
             Layout.alignment: Qt.AlignVCenter
-            icon: "notification"
-            lit: Notifs.unseen > 0
+            // always lit; Carbon's dotted bell while something waits
+            icon: Notifs.unseen > 0 ? "notification--new" : "notification"
+            lit: true
             tone: Theme.clockDate
         }
 
