@@ -97,9 +97,7 @@ Singleton {
     readonly property color pick: p.pick
     readonly property color pickInk: p.pickInk
     readonly property color pickGlow: p.pickGlow
-    readonly property color pickTuned: p.pickTuned
     readonly property color green: p.green
-    readonly property color amber: p.amber
     readonly property color teal: p.teal
     readonly property color cyan: p.cyan
     readonly property color warn: p.warn
@@ -138,9 +136,7 @@ Singleton {
         property color pick: fg
         property color pickInk: bg
         property color pickGlow: fg
-        property color pickTuned: tuned
         property color green: accent
-        property color amber: accent
         property color teal: "#02b9ec"
         property color cyan: "#02b9ec"
         property color warn: "#f0d22a"     // Kestrel Seimitsu's danger yellow (the game's NEED KEY plates)
@@ -210,9 +206,7 @@ Singleton {
         property color pick: select
         property color pickInk: bg
         property color pickGlow: select
-        property color pickTuned: tuned
         property color green: "#4fd1a5"
-        property color amber: "#e8b63a"
         property color teal: "#29b6d8"       // energy cyan
         property color cyan: "#29b6d8"
         property color warn: "#e8b63a"
