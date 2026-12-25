@@ -276,7 +276,7 @@ PanelWindow {
                 }
 
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
-                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a rule between
+                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a mark between
                 Box {
                     id: volBox
                     cut: 6
@@ -317,10 +317,10 @@ PanelWindow {
                             onTriggered: volItem.lit = false
                         }
                     }
-                    // a rule between the readout pairs (signal + volume | bluetooth + network)
+                    // between the readout pairs (signal + volume | bluetooth + network): covert a rule, Replika a square dot
                     Rectangle {
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
+                        Layout.preferredWidth: Theme.icons ? 2 : 4
+                        Layout.preferredHeight: Theme.icons ? 14 : 4
                         Layout.alignment: Qt.AlignVCenter
                         color: Theme.border
                     }
@@ -333,10 +333,10 @@ PanelWindow {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.maximumWidth: 130
                     }
-                    // a rule between the readout pairs (bluetooth + network | keyboard + battery)
+                    // between the readout pairs (bluetooth + network | keyboard + battery): covert a rule, Replika a square dot
                     Rectangle {
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
+                        Layout.preferredWidth: Theme.icons ? 2 : 4
+                        Layout.preferredHeight: Theme.icons ? 14 : 4
                         Layout.alignment: Qt.AlignVCenter
                         color: Theme.border
                     }
