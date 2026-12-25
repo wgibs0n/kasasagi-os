@@ -3,11 +3,11 @@ import QtQuick.Layouts
 import Quickshell
 
 // Bar network readout (state in NetState). Click: NetworkPanel (Wi-Fi, WireGuard, OpenVPN, Tailscale); right
-// click: nm-connection-editor. Replika reads like a device display: a WF or ET cell (LcdCell, unlit while offline),
-// then the signal in dBm, LAN on ethernet, ERR without internet, LEAK flashing when DNS skips the VPN; offline it ghosts like unlit LCD segments (888).
+// click: nm-connection-editor. Replika reads like a device display: a Carbon icon (LcdCell), the Wi-Fi fan lit to
+// the signal over its ghosted rest, then LAN on ethernet, ERR without internet, LEAK flashing when DNS skips the
+// VPN; offline the icon ghosts.
 BarText {
     id: net
-    property bool onAccent: false
     readonly property string kind: NetState.kind
     readonly property string name: NetState.name
     readonly property int signal: NetState.signal
@@ -24,14 +24,17 @@ BarText {
     text: Theme.icons
         ? Theme.ico(kind === "none" ? (radioOn ? 0xf092f : 0xf092d) : error ? 0xf092b : kind === "ethernet" ? 0xf0200
             : dbm > -55 ? 0xf0928 : dbm > -67 ? 0xf0925 : dbm > -75 ? 0xf0922 : 0xf091f)
-        : kind === "none" ? "888" : leak ? "LEAK" : error ? "ERR" : kind === "ethernet" ? "LAN" : String(dbm)
+        : kind === "none" ? "" : leak ? "LEAK" : error ? "ERR" : kind === "ethernet" ? "LAN" : ""
     font.features: { "tnum": 1 }
-    leftPadding: Theme.icons ? 0 : netCell.width + 6
+    leftPadding: Theme.icons ? 0 : netCell.width + (text ? 6 : 0)
     LcdCell {
         id: netCell
         visible: !Theme.icons
         anchors.verticalCenter: parent.verticalCenter
-        icon: net.kind === "ethernet" ? "network--3" : net.kind === "none" ? "wifi--off" : "wifi"
+        // Wi-Fi: the fan lit to the signal (covert's steps) over its unlit rest
+        icon: net.kind === "ethernet" ? "network--3" : net.kind === "none" ? "wifi--off"
+            : net.dbm > -55 ? "wifi" : net.dbm > -67 ? "wifi--2" : net.dbm > -75 ? "wifi--1" : "wifi--0"
+        ghostIcon: net.kind === "wifi" ? "wifi" : ""
         lit: net.kind !== "none"
         tone: net.tone
     }

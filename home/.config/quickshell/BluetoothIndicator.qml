@@ -3,17 +3,15 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 
-// Bar Bluetooth readout: BT OFF / ON / n connected; Replika as a device display, a BT cell (LcdCell, ghosted with
-// 88 while off) and the connected count in two digits. Click: BluetoothPanel; hover lists the devices.
+// Bar Bluetooth readout: off / on / n connected, the count only while something is; Replika draws the Carbon icon
+// (LcdCell, ghosted while off). Click: BluetoothPanel; hover lists the devices.
 Item {
     id: bt
-    property bool onAccent: false
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var persist: BtPower   // loads the singleton that restores the on/off switch
     readonly property var connected: adapter ? [...adapter.devices.values].filter(d => d.connected) : []
 
-    // Replika: off ghosts like unlit LCD segments (LcdCell)
-    // Replika: off ghosts like unlit LCD segments (LcdCell)
+    // off grey (Replika: ghosted like unlit LCD segments), white on, green with a device connected
     readonly property color tone: !adapter?.enabled ? (Theme.icons ? Theme.muted : "#3a3a3a") : connected.length ? Theme.green : Theme.fg
 
     visible: adapter !== null
@@ -32,12 +30,14 @@ Item {
             lit: bt.adapter?.enabled ?? false
             tone: bt.tone
         }
+        // like covert, a figure only with devices connected
         BarText {
+            visible: Theme.icons || bt.connected.length > 0
             color: bt.tone
             font.features: { "tnum": 1 }
             text: Theme.icons
                 ? Theme.ico(!bt.adapter?.enabled ? 0xf00b2 : bt.connected.length ? 0xf00b1 : 0xf00af, bt.connected.length ? String(bt.connected.length) : "")
-                : !bt.adapter?.enabled ? "88" : String(Math.min(99, bt.connected.length)).padStart(2, "0")
+                : String(bt.connected.length)
         }
     }
 

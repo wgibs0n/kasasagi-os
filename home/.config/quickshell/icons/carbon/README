@@ -2,3 +2,4 @@ IBM Carbon icons (https://github.com/carbon-design-system/carbon, @carbon/icons 
 Replika draws them through CarbonIcon.qml (tinted by shaders/tint.frag); Glyph.qml maps the Nerd Font codepoints the shell uses onto them.
 cassette.svg and openvpn.svg are ours (kasasagi-os, same licence as the repo), drawn in Carbon's style on its 32 grid:
 Carbon has no cassette, and its vpn icon is just the letters.
+wifi--0/1/2.svg are Carbon's wifi.svg cut down to its dot and first arcs (the signal steps Carbon lacks).
