@@ -492,7 +492,7 @@ in
             "application/zstd" "application/x-7z-compressed" "application/vnd.rar" "application/x-rar"
           ]
           // all "Helix.desktop" [ "text/plain" "text/markdown" "application/x-shellscript" ]
-          // all "mpv.desktop" [ "video/mp4" "video/x-matroska" "video/webm" "audio/mpeg" "audio/flac" "audio/ogg" ]
+          // all "mpv.desktop" [ "video/mp4" "video/quicktime" "video/x-msvideo" "video/x-matroska" "video/webm" "audio/mpeg" "audio/flac" "audio/ogg" ]
           // all "zen.desktop" [ "text/html" "x-scheme-handler/http" "x-scheme-handler/https" ];
       };
     };
