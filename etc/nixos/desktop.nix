@@ -135,6 +135,8 @@ let
     bluetui                 # Bluetooth TUI, opened from the bar's Bluetooth panel
     helix
     mpv
+    ffmpeg           # SIGNAL: song tags and covers (radiod.py)
+    yt-dlp           # SIGNAL: fetches the stations' streamed songs (radiod.py)
     ffmpegthumbnailer
     xdg-user-dirs    # xdg-user-dir: where the user's folders are (dl alias, yt-gpi)
     pavucontrol
