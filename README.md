@@ -1,4 +1,4 @@
-<img width="994" height="320" alt="banner" src="https://github.com/user-attachments/assets/a87bef73-0128-43f1-ba92-2b5c482e1d4f" />
+<img width="994" height="320" alt="banner" src="https://github.com/user-attachments/assets/3b2430df-90b0-4ca3-936a-fce3509470cb" />
 
 <p align="center">
 THE SKY ABOVE THE PORT WAS THE COLOR OF TELEVISION, TUNED TO A DEAD CHANNEL.<br>
