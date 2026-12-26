@@ -345,13 +345,13 @@
       "use_speaker_boost": true,
       "speed": 0.99
     },
-    "id": "¡Neoperreo!",
+    "id": {
+      "say": "Esto es Neoperreo, cinco sesenta. Directo desde San Salvador.",
+      "words": "Esto es NEOPERREO, 560. Directo desde San Salvador."
+    },
     "liners": [
       "Del underground pa'l mundo, sin pedir permiso. Neoperreo.",
-      "Estás escuchando Neoperreo, directo desde San Salvador. Dembow 24/7.",
       "¡Arriba las mujeres solteras, que esta noche nadie se queda sentada! Neoperreo.",
-      "Sube el bajo, que el vecino también quiere perrear. Neoperreo.",
-      "Dembow en la sangre, cromo en los ojos. Seguimos en Neoperreo.",
       "Pa' los que bailan solos en el cuarto con la luz apagá: esto es pa' ustedes. Neoperreo.",
       "Aquí no hay pausa, mi amor. Hasta que salga el sol. Neoperreo."
     ]
