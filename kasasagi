@@ -19,7 +19,7 @@ RICE="$CONF/kasasagi"
 
 # the rice's config folders and commands, linked from the checkout
 CONFIGS=(hypr quickshell kitty cava yazi satty fastfetch helix)
-COMMANDS=(bin/grimblast bin/snow bin/place home/.local/bin/qs-restart)
+COMMANDS=(bin/grimblast bin/place home/.local/bin/qs-restart)
 # made while the desktop runs; removed on uninstall unless they were there before
 RUNTIME=("${XDG_STATE_HOME:-$HOME/.local/state}/quickshell" "${XDG_STATE_HOME:-$HOME/.local/state}/hypr"
   "${XDG_CACHE_HOME:-$HOME/.cache}/quickshell" "${XDG_CACHE_HOME:-$HOME/.cache}/kasasagi"
@@ -637,6 +637,10 @@ refresh() {
     [ -e "$BIN/${c##*/}" ] || [ -L "$BIN/${c##*/}" ] && continue
     ln -s "$REPO/$c" "$BIN/${c##*/}"
     record path "$BIN/${c##*/}"
+  done
+  # commands this version no longer ships: their links into the checkout go
+  for l in "$BIN"/*; do
+    [ -L "$l" ] && [ ! -e "$l" ] && case "$(readlink "$l")" in "$REPO"/*) rm -f "$l" ;; esac
   done
   # the session's KDE colours and Kvantum theme go: Qt apps follow GTK
   rm -rf "$RICE/kdeglobals" "$RICE/Kvantum"

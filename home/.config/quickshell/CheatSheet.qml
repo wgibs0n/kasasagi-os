@@ -32,42 +32,42 @@ Scope {
         hovered = "";
     }
 
-    // the PANELS page: each panel as a photographed plate (manual/<shot>.png, taken by tools/panel-shots.sh) with a
-    // numbered callout per part naming the keys that work it, its leader running to `at` on the plate (fractions of
-    // the picture; null: no leader yet). Written by hand from the panels, like `binds`: [part, at, keys]
+    // the PANELS page: each panel as a photographed plate (manual/<shot>.png, taken by tools/panel-shots.sh) beside a
+    // key table grouped by part, as a computer manual prints it. Written by hand from the panels, like `binds`:
+    // [part, [[keys, what they do], ...]]
     readonly property var panels: [
         { name: "SIGNAL", open: "SUPER M", shot: "signal", parts: [
-            ["STATION DIAL", null, [["J K", "STATION"], ["ENTER", "TUNE"]]],
-            ["TAPE DECK", null, [["T", "TAPE"], ["H", "BACK"], ["/", "SEARCH"], ["A", "SORT"]]],
-            ["VIEW", null, [["C", "VIEW"]]],
-            ["TRANSPORT", null, [["P", "PAUSE"], [", .", "TRACK"]]]] },
+            ["STATION DIAL", [["J K", "SELECT A STATION"], ["ENTER", "TUNE IN"]]],
+            ["TAPE DECK", [["T", "OPEN THE TAPE DECK"], ["H", "BACK"], ["/", "SEARCH"], ["A", "SORT"]]],
+            ["VIEW", [["C", "CHANGE THE VIEW"]]],
+            ["TRANSPORT", [["P", "PAUSE"], [", .", "PREVIOUS / NEXT TRACK"]]]] },
         { name: "MIXER", open: "SUPER CTRL A", shot: "mixer", parts: [
-            ["SLIDERS", null, [["TAB", "SLIDER"], ["J K", "LEVEL"]]],
-            ["DEVICE", null, [["H L", "DEVICE"]]],
-            ["TRANSPORT", null, [["P", "PLAY"], [", .", "TRACK"]]],
-            ["MUTE", null, [["M", "MUTE"]]]] },
+            ["SLIDERS", [["TAB", "NEXT SLIDER"], ["J K", "LEVEL"]]],
+            ["DEVICE", [["H L", "CHANGE DEVICE"]]],
+            ["TRANSPORT", [["P", "PLAY / PAUSE"], [", .", "PREVIOUS / NEXT TRACK"]]],
+            ["MUTE", [["M", "MUTE"]]]] },
         { name: "NETWORK", open: "SUPER CTRL N", shot: "network", parts: [
-            ["LINK LAMPS", null, [["H L", "LAMP"], ["ENTER", "FLIP"]]],
-            ["WI-FI LIST", null, [["J K", "NETWORK"], ["ENTER", "CONNECT"]]],
-            ["FOOTER", null, [["R", "RESCAN"], ["S", "NMTUI"]]]] },
+            ["LINK LAMPS", [["H L", "PICK A LAMP"], ["ENTER", "SWITCH IT"]]],
+            ["WI-FI LIST", [["J K", "PICK A NETWORK"], ["ENTER", "CONNECT"]]],
+            ["FOOTER", [["R", "RESCAN"], ["S", "OPEN NMTUI"]]]] },
         { name: "BLUETOOTH", open: "SUPER CTRL T", shot: "bluetooth", parts: [
-            ["ADAPTER", null, [["O", "ON / OFF"]]],
-            ["SLOTS", null, [["H J K L", "DEVICE"], ["ENTER", "CONNECT"]]],
-            ["SLOT", null, [["X", "FORGET"]]]] },
+            ["ADAPTER", [["O", "POWER ON / OFF"]]],
+            ["SLOTS", [["H J K L", "PICK A DEVICE"], ["ENTER", "CONNECT"]]],
+            ["SLOT", [["X", "FORGET"]]]] },
         { name: "BATTERY", open: "SUPER CTRL B", shot: "battery", parts: [
-            ["CONTROLS", null, [["J K", "CONTROL"], ["ENTER", "USE"]]],
-            ["SETTING", null, [["H L", "ADJUST"]]]] },
+            ["CONTROLS", [["J K", "PICK A CONTROL"], ["ENTER", "USE"]]],
+            ["SETTING", [["H L", "ADJUST"]]]] },
         { name: "CALENDAR", open: "SUPER CTRL C", shot: "calendar", parts: [
-            ["MONTH", null, [["H L", "DAY"], ["J K", "WEEK"], ["TAB", "MONTH"]]],
-            ["INBOX", null, [["T", "INBOX"], ["J K", "MESSAGE"], ["ENTER", "COPY"], ["C", "CLEAR"]]]] },
+            ["MONTH", [["H L", "DAY"], ["J K", "WEEK"], ["TAB", "MONTH"]]],
+            ["INBOX", [["T", "OPEN THE INBOX"], ["J K", "PICK A MESSAGE"], ["ENTER", "COPY"], ["C", "CLEAR"]]]] },
         { name: "SWITCHER", open: "SUPER TAB", shot: "switcher", parts: [
-            ["SITE PLAN", null, [["H J K L", "MOVE"], ["ENTER", "JUMP"], ["TAB", "LEVEL"]]],
-            ["FILTER", null, [["/", "FILTER"]]],
-            ["WINDOW", null, [["X", "CLOSE"], ["M", "SEND / MARK"], ["'", "TO MARK"]]]] },
+            ["SITE PLAN", [["H J K L", "MOVE"], ["ENTER", "JUMP"], ["TAB", "LEVEL"]]],
+            ["FILTER", [["/", "FILTER"]]],
+            ["WINDOW", [["X", "CLOSE"], ["M", "SEND / MARK"], ["'", "GO TO MARK"]]]] },
         { name: "DISPLAYS", open: "SUPER SHIFT D", shot: "displays", parts: [
-            ["MONITORS", null, [["H J K L", "PICK"], ["ENTER", "LIFT"]]],
-            ["LIFTED", null, [["R", "ROTATE"], ["M N", "MODE"], ["+ -", "SCALE"]]],
-            ["APPLY", null, [["A", "APPLY"]]]] }
+            ["MONITORS", [["H J K L", "PICK"], ["ENTER", "LIFT"]]],
+            ["LIFTED", [["R", "ROTATE"], ["M N", "MODE"], ["+ -", "SCALE"]]],
+            ["APPLY", [["A", "APPLY"]]]] }
     ]
     // key -> { s: [short, long] for Super+key, ss: for Super+Shift+key }
     readonly property var binds: ({
@@ -193,8 +193,12 @@ Scope {
             anchors.centerIn: parent
             readonly property int unit: 50
             readonly property int gap: 5
-            width: board.width + detail.width + 22 * 2 + 24
-            height: 28 + 20 + board.height + 20 + 34
+            // the PANELS page grows to show its plates at their own size (the bar's panels are up to about 660 x 530 px)
+            // with the key table beside them
+            readonly property real pageW: root.panelsPage ? Math.max(board.width + 24 + detail.width, 250 + 700 + 40 + 300) : board.width + 24 + detail.width
+            readonly property real pageH: root.panelsPage ? Math.max(board.height, 640) : board.height
+            width: pageW + 22 * 2
+            height: 28 + 20 + pageH + 20 + 34
             MouseArea {
                 anchors.fill: parent
             }
@@ -510,14 +514,24 @@ Scope {
                 visible: root.panelsPage
                 x: board.x
                 y: board.y
-                width: board.width + 24 + detail.width
-                height: board.height
+                width: win.pageW
+                height: win.pageH
                 readonly property var p: root.panels[root.panel]
-                // the plate's box and the callouts' column
-                readonly property int plateW: 360
+                // the figure takes its photograph's size and shape (shrunk to fit, never enlarged). The key table sits
+                // beside it; a figure too wide for that (the switcher, the displays) gets the table under its caption
                 readonly property int artX: 250
                 readonly property int artY: 44
-                readonly property int bubbleX: artX + plateW + 48
+                readonly property int capH: 30
+                readonly property int tableGap: 40
+                readonly property int tableMin: 300
+                readonly property bool shotReady: shot.status === Image.Ready
+                readonly property real srcW: shotReady ? shot.implicitWidth : 360
+                readonly property real srcH: shotReady ? shot.implicitHeight : 240
+                readonly property bool side: srcW <= width - artX - tableGap - tableMin
+                // beside a figure the table keeps its own width and the pair sits centred in the page; a wide figure is
+                // centred over the full-width table
+                readonly property real figX: side ? artX + Math.max(0, Math.round((width - artX - plate.width - tableGap - tableMin) / 2)) : artX + Math.max(0, Math.round((width - artX - plate.width) / 2))
+                readonly property real plateScale: side ? Math.min(1, (width - artX - tableGap - tableMin) / srcW, (height - artY - capH) / srcH) : Math.min(1, (width - artX) / srcW, (height - artY - capH - table.height - 8) / srcH)
 
                 // left: the contents
                 ColumnLayout {
@@ -585,7 +599,7 @@ Scope {
 
                 // the figure's heading
                 Row {
-                    x: manual.artX
+                    x: manual.figX
                     y: 4
                     spacing: 12
                     BarText {
@@ -599,36 +613,26 @@ Scope {
                         color: Theme.fg
                         font.pixelSize: Theme.fontSize + 6
                     }
-                    BarText {
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 3
-                        text: "FIG. " + (root.panel + 1)
-                        color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 4
-                        font.letterSpacing: 2
-                    }
                 }
 
                 // the plate: the panel's photograph, framed, or a note where it hasn't been taken
                 Item {
                     id: plate
-                    x: manual.artX
+                    x: manual.figX
                     y: manual.artY
-                    width: manual.plateW
-                    height: manual.height - manual.artY
+                    width: Math.round(manual.srcW * manual.plateScale)
+                    height: Math.round(manual.srcH * manual.plateScale)
                     Image {
                         id: shot
                         anchors.fill: parent
                         source: Qt.resolvedUrl("manual/" + manual.p.shot + ".png")
-                        fillMode: Image.PreserveAspectFit
-                        horizontalAlignment: Image.AlignLeft
-                        verticalAlignment: Image.AlignTop
+                        fillMode: Image.Stretch
                         smooth: true
                         mipmap: true
                     }
-                    // the picture as painted
-                    readonly property real pw: shot.status === Image.Ready ? shot.paintedWidth : width
-                    readonly property real ph: shot.status === Image.Ready ? shot.paintedHeight : height * 0.6
+                    // the picture as painted: the plate itself
+                    readonly property real pw: width
+                    readonly property real ph: height
                     Rectangle {
                         width: plate.pw
                         height: plate.ph
@@ -649,79 +653,77 @@ Scope {
                     }
                 }
 
-                // the leaders: from each callout's bubble to its part on the plate, a dot where it lands
-                Canvas {
-                    id: leaders
-                    anchors.fill: parent
-                    readonly property var key: [root.panel, plate.pw, plate.ph]
-                    onKeyChanged: requestPaint()
-                    onPaint: {
-                        const c = getContext("2d");
-                        c.reset();
-                        if (shot.status !== Image.Ready)
-                            return;
-                        c.strokeStyle = String(Theme.accent);
-                        c.fillStyle = String(Theme.accent);
-                        c.lineWidth = 1;
-                        manual.p.parts.forEach((pt, i) => {
-                            if (!pt[1])
-                                return;
-                            const tx = plate.x + pt[1][0] * plate.pw, ty = plate.y + pt[1][1] * plate.ph;
-                            const by = manual.calloutY(i) + 13;
-                            c.beginPath();
-                            c.moveTo(manual.bubbleX - 13, by);
-                            c.lineTo(tx, ty);
-                            c.stroke();
-                            c.beginPath();
-                            c.arc(tx, ty, 3, 0, Math.PI * 2);
-                            c.fill();
-                        });
-                    }
+                // the figure's caption, as the manual prints it
+                BarText {
+                    id: caption
+                    x: plate.x
+                    y: plate.y + plate.height + 8
+                    width: plate.width
+                    elide: Text.ElideRight
+                    text: "FIG. " + (root.panel + 1) + "   " + manual.p.name + " (" + manual.p.open + ")"
+                    color: Theme.muted
+                    font.pixelSize: Theme.fontSize - 4
+                    font.letterSpacing: 2
                 }
 
-                // the callouts, stacked down the right
-                function calloutY(i: int): real {
-                    return artY + 4 + i * Math.min(64, (height - artY - 40) / Math.max(1, p.parts.length - 1));
-                }
-                Repeater {
-                    model: manual.p.parts
-                    Item {
-                        id: part
-                        required property var modelData
-                        required property int index
-                        y: manual.calloutY(index)
-                        Rectangle {
-                            x: manual.bubbleX - 13
-                            width: 26
-                            height: 26
-                            radius: 13
-                            color: Theme.accent
-                            BarText {
-                                anchors.centerIn: parent
-                                text: part.index + 1
-                                color: Theme.selectFg
-                                font.pixelSize: Theme.fontSize
-                                font.bold: true
-                            }
-                        }
+                // the key table: a heading per part, then each key, a dotted leader, what it does
+                Flow {
+                    id: table
+                    x: manual.side ? plate.x + plate.width + manual.tableGap : manual.artX
+                    y: manual.side ? manual.artY : caption.y + manual.capH - 8
+                    width: manual.side ? manual.tableMin : manual.width - manual.artX
+                    spacing: 18
+                    readonly property real blockW: manual.side ? width : Math.floor((width - 2 * spacing) / 3)
+                    Repeater {
+                        model: manual.p.parts
                         Column {
-                            x: manual.bubbleX + 22
-                            y: -8
-                            spacing: 3
+                            id: part
+                            required property var modelData
+                            width: table.blockW
+                            spacing: 4
                             BarText {
                                 text: part.modelData[0]
-                                color: Theme.fg
-                                font.pixelSize: Theme.fontSize - 4
+                                color: Theme.accent
+                                font.pixelSize: Theme.fontSize - 3
+                                font.bold: true
                                 font.letterSpacing: 2
                             }
-                            Row {
-                                spacing: 6
-                                Repeater {
-                                    model: part.modelData[2]
-                                    KeyCap {
-                                        required property var modelData
-                                        key: modelData[0]
-                                        label: modelData[1]
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                color: Theme.border
+                            }
+                            Repeater {
+                                model: part.modelData[1]
+                                // the key map's own leader dots (its off-keyboard binds): key, dots, what it does
+                                RowLayout {
+                                    id: line
+                                    required property var modelData
+                                    width: part.width
+                                    spacing: 4
+                                    BarText {
+                                        text: line.modelData[0]
+                                        color: Theme.fg
+                                        font.pixelSize: Theme.fontSize - 3
+                                        font.letterSpacing: 1
+                                    }
+                                    Item {
+                                        Layout.fillWidth: true
+                                        implicitHeight: lineDots.implicitHeight
+                                        clip: true
+                                        BarText {
+                                            id: lineDots
+                                            anchors.right: parent.right
+                                            text: ". ".repeat(60)
+                                            color: Theme.border
+                                            font.pixelSize: Theme.fontSize - 3
+                                        }
+                                    }
+                                    BarText {
+                                        text: line.modelData[1]
+                                        color: Theme.muted
+                                        font.pixelSize: Theme.fontSize - 3
+                                        font.letterSpacing: 1
                                     }
                                 }
                             }
