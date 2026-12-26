@@ -899,17 +899,6 @@ Scope {
         // machine (Sys), the maker's mark
         Item {
             id: block
-            // the logo cell's version and name, from /etc/os-release (desktop.nix sets them)
-            FileView {
-                id: osRelease
-                path: "/etc/os-release"
-                blockLoading: true
-                printErrors: false
-            }
-            function osField(key) {
-                const m = osRelease.text().match(new RegExp("^" + key + "=\"?([^\"\\n]*)", "m"));
-                return m ? m[1] : "";
-            }
             // a string, so the strip only rebuilds when the shown minute changes
             readonly property string upText: Sys.uptime ? span(Sys.uptime) : "--"
             function span(sec) {
@@ -1044,7 +1033,7 @@ Scope {
                     }
                 }
             }
-            // the logo cell: KasasagiMark, version over name from /etc/os-release (desktop.nix sets them)
+            // the logo cell: KasasagiMark, version over name (Sys: KASASAGI OS on every distro)
             Item {
                 anchors.right: parent.right
                 width: block.logoW
@@ -1067,7 +1056,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 1
                         Text {
-                            text: block.osField("VERSION_ID")
+                            text: Sys.osVersion
                             color: block.heading
                             font.family: Theme.font
                             font.pixelSize: 14
@@ -1075,7 +1064,7 @@ Scope {
                             renderType: Text.NativeRendering
                         }
                         Text {
-                            text: block.osField("NAME").toUpperCase()
+                            text: Sys.osName
                             color: block.heading
                             font.family: Theme.font
                             font.pixelSize: 14

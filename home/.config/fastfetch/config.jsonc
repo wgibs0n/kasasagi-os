@@ -1,6 +1,6 @@
 // Kasasagi OS by Kestrel Research (Kestrel Seimitsu's software division): its mark as the logo, seven downward triangles on a triangle grid (kasasagi.txt, 14 rows;
 // kasasagi-small.txt, 9 rows), each a ▼ smaller than its cell so the gaps between them stay, in the shell's red (keys
-// in its cyan). The OS name and version come from /etc/os-release (desktop.nix).
+// in its cyan). The OS line is always Kasasagi OS, at the checkout's version and codename or os-release's on NixOS.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
@@ -16,7 +16,13 @@
   "modules": [
     "title",
     "separator",
-    "os",
+    // KASASAGI OS on every distro it's installed on: the checkout's version and codename (share/version and
+    // share/codename beside the installer's configs) or, on NixOS, os-release's (desktop.nix sets them)
+    {
+      "type": "command",
+      "key": "OS",
+      "text": "s=\"$(readlink -f \"$HOME/.config/fastfetch\")/../../../share\"; if [ -r \"$s/version\" ]; then v=$(cat \"$s/version\"); c=$(cat \"$s/codename\" 2>/dev/null); else . /etc/os-release; v=$VERSION_ID; c=$VERSION_CODENAME; fi; echo \"Kasasagi OS $v${c:+ ($(echo \"$c\" | tr a-z A-Z))} $(uname -m)\""
+    },
     // the machine as Kestrel Radionics (the hardware division) ships it, the real model in brackets
     { "type": "host", "format": "Kestrel Radionics Cyberdeck ({name})" },
     "kernel",

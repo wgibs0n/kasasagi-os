@@ -110,6 +110,17 @@ Singleton {
         printErrors: false
         Component.onCompleted: root.kernel = text().trim()
     }
+    // the OS as the desktop names it, whatever it was installed on (Arch, Fedora or NixOS): KASASAGI OS, at the
+    // checkout's version (share/version, beside the installer's configs) or, on NixOS, os-release's (desktop.nix sets it)
+    readonly property string osName: "KASASAGI OS"
+    property string osVersion: ""
+    Process {
+        running: true
+        command: ["sh", "-c", "v=$(cat \"$(readlink -f \"$1\")/../../../share/version\" 2>/dev/null) || v=$(. /etc/os-release 2>/dev/null; echo \"$VERSION_ID\"); echo \"$v\"", "sh", Quickshell.shellDir]
+        stdout: StdioCollector {
+            onStreamFinished: root.osVersion = text.trim()
+        }
+    }
     // /run/current-system moves on a rebuild, so it's reopened; off NixOS the distro's version from os-release
     FileView { id: buildF; path: "/run/current-system/nixos-version"; blockLoading: true; printErrors: false }
     FileView { id: osF; path: "/etc/os-release"; blockLoading: true; printErrors: false }
