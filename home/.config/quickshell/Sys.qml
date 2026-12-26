@@ -121,9 +121,9 @@ Singleton {
             onStreamFinished: root.osVersion = text.trim()
         }
     }
-    // /run/current-system moves on a rebuild, so it's reopened; off NixOS the distro's version from os-release
+    // the NixOS build, empty off NixOS (the data slate drops the cell); /run/current-system moves on a rebuild, so
+    // it's reopened
     FileView { id: buildF; path: "/run/current-system/nixos-version"; blockLoading: true; printErrors: false }
-    FileView { id: osF; path: "/etc/os-release"; blockLoading: true; printErrors: false }
     Process {
         id: genP
         command: ["readlink", "/nix/var/nix/profiles/system"]
@@ -138,8 +138,7 @@ Singleton {
         triggeredOnStart: true
         onTriggered: {
             buildF.reload();
-            const os = osF.text();
-            root.build = buildF.text().trim() || ((os.match(/^VERSION_ID="?([^"\n]*)/m) ?? os.match(/^BUILD_ID="?([^"\n]*)/m) ?? ["", ""])[1]);
+            root.build = buildF.text().trim();
             genP.running = true;
         }
     }

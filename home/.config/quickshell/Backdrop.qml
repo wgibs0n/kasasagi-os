@@ -916,11 +916,8 @@ Scope {
                 return [["STANDORT", sh ? sh.name : "--"], ["WETTER", Survey.weather], ["TEMP", Survey.temperature],
                     ["WIND", Survey.windSpeed], ["NEUSCHNEE", Survey.freshSnow]];
             }
-            // the NixOS generation gets its own cell
-            readonly property var sysCells: [
-                ["HOST", (Sys.host || "--").toUpperCase()],
-                ["BUILD", (Sys.build || "--").split(".").slice(0, 3).join(".")]
-            ].concat(Sys.gen ? [["GEN", String(Sys.gen)]] : [], [
+            // the NixOS build and generation get cells of their own, only on NixOS
+            readonly property var sysCells: [["HOST", (Sys.host || "--").toUpperCase()]].concat(Sys.build ? [["BUILD", Sys.build.split(".").slice(0, 3).join(".")]] : [], Sys.gen ? [["GEN", String(Sys.gen)]] : [], [
                 ["KERNEL", Sys.kernel || "--"],
                 [Theme.say("LAUFZEIT", "UPTIME"), upText]
             ])
