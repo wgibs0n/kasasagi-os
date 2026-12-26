@@ -340,3 +340,61 @@ def piezo(dur=0.032):
 
 
 save("chime", biquad(over((0, piezo()), (0.07, piezo())), "bandpass", 4096, 1.2), 0.5)
+
+# the static: the open band between signals, the BOODO KHAN's Sounds.band ported (receiver hiss through the set's
+# de-emphasis and speaker band, QSB fading that wanders, atmospheric crashes, a fine frying of ticks, now and then a
+# carrier's whistle drifting through, soft clipping). 12 s, the extra half second crossfaded into its start so it loops
+# without a seam (radiod.py loops it on dead air and while a streamed song is fetched)
+def band_noise(seconds, level, seed):
+    rnd = random.Random(seed)
+    def pole(hz, high):
+        a, st = math.exp(-2 * math.pi * hz / RATE), [0.0, 0.0]
+        def run(x):
+            st[0] = a * (st[0] + x - st[1]) if high else (1 - a) * x + a * st[0]
+            st[1] = x
+            return st[0]
+        return run
+    de, hp, lp, chp, clp = pole(2100, False), pole(300, True), pole(3400, False), pole(300, True), pole(3400, False)
+    gain = target = 0.85
+    glide = 1 - math.exp(-1.0 / (RATE * 0.7))
+    crash = decay = 0.0
+    echo = -1
+    w_left = w_len = 0
+    w_hz = w_phase = 0.0
+    norm = math.tanh(1.2)
+    out = []
+    for i in range(int(RATE * seconds)):
+        g = (rnd.random() + rnd.random() + rnd.random() - 1.5) * 2
+        x = lp(hp(de(g)))
+        if rnd.random() < 2.5 / RATE:
+            target = 0.45 + 0.55 * rnd.random()
+        gain += (target - gain) * glide
+        x *= gain
+        if rnd.random() < 1.1 / RATE or i == echo:
+            u = rnd.random()
+            crash = 0.6 + 4.0 * u * u * u
+            decay = math.exp(-1.0 / (RATE * (0.005 + 0.035 * rnd.random())))
+            echo = i + int(RATE * (0.02 + 0.05 * rnd.random())) if i != echo and rnd.random() < 0.3 else -1
+        extra = crash * (rnd.random() * 2 - 1)
+        crash *= decay
+        if rnd.random() < 28.0 / RATE:
+            extra += 0.9 * (0.3 + 0.7 * rnd.random()) * (1 if rnd.random() < 0.5 else -1)
+        if w_left == 0 and rnd.random() < 0.12 / RATE:
+            w_len = w_left = int(RATE * (1.5 + 1.5 * rnd.random()))
+            w_hz = 500.0 + 1000.0 * rnd.random()
+        if w_left > 0:
+            k = w_len - w_left
+            env = min(1.0, k / (RATE * 0.3), w_left / (RATE * 0.3))
+            w_phase += 2 * math.pi * (w_hz + 30 * math.sin(2 * math.pi * k / w_len)) / RATE
+            x += math.sin(w_phase) * 0.09 * env
+            w_left -= 1
+        out.append(math.tanh((x + clp(chp(extra))) * level * 1.2) / norm)
+    return out
+
+
+def looped(raw, seconds):
+    n, xf = int(RATE * seconds), RATE // 2
+    return [raw[i] if i >= xf else raw[i] * math.sqrt(i / xf) + raw[n + i] * math.sqrt(1 - i / xf) for i in range(n)]
+
+
+save("static", looped(band_noise(12.5, 0.12, 23), 12), 0.13)   # as loud on average as the pink noise it replaced (-38.7 dB)

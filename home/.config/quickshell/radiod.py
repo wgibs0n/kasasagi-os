@@ -142,8 +142,16 @@ YT_TRACK = "yt:"
 YT_URL = "https://www.youtube.com/watch?v="
 # the one dot folder a station plays from: radio-only singles, hidden from normal players
 SINGLES = ".singles"
-# dead frequency: mpv's own pink noise
-STATIC = "av://lavfi:anoisesrc=color=pink:amplitude=0.06"
+# dead frequency: the open band (sounds/static.wav, the BOODO KHAN's band noise: hiss, fading, crashes, the odd carrier),
+# looped; mpv's own pink noise if the file is missing or its path can't go into a filtergraph
+STATIC_FILE = HERE / "sounds" / "static.wav"
+if STATIC_FILE.exists() and not re.search(r"[:,;'\\\[\]=]", str(STATIC_FILE)):
+    STATIC = f"av://lavfi:amovie={STATIC_FILE}:loop=0"
+    STATIC_TRIM = ",atrim=duration="
+else:
+    STATIC = "av://lavfi:anoisesrc=color=pink:amplitude=0.06"
+    STATIC_TRIM = ":duration="
+
 # the night haunt clip (Radio.qml decides when)
 HAUNT_DIR = LIBRARY / ".haunt"
 # a leading track number: "01 ", "01. ", "1-02 - "
@@ -416,8 +424,8 @@ def song_path(sid, track):
     return os.path.normpath(LIBRARY / sid / track)
 
 # streamed songs, fetched into a cache while the song before them plays, so they play like files (no wait, no gap,
-# seekable); one tuned into before it's fetched plays straight off YouTube through mpv's yt-dlp hook while it
-# downloads. The cache fills as you listen and keeps what it has: delete it any time.
+# seekable); one tuned into before it's fetched is the open band (STATIC) until it is, then comes in where the
+# broadcast has got to (Radio.arrive). The cache fills as you listen and keeps what it has: delete it any time.
 STREAM_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "signal-streams"
 FETCHING = {}  # video id -> its download task
 FAILED = {}  # track -> when it last couldn't be had: static in its slot, tried again after FAILED_FOR
@@ -477,7 +485,7 @@ async def play_path(sid, track, wait, left):
 
 def static_for(seconds):
     """STATIC that ends after seconds."""
-    return f"{STATIC}:duration={max(seconds, 1):.2f}"
+    return f"{STATIC}{STATIC_TRIM}{max(seconds, 1):.2f}"
 
 def same_title(title):
     """A title as two copies of one song share it: lower-cased, letters and digits only, without what's in brackets
@@ -1274,7 +1282,14 @@ class Radio:
             return
         self.cur, offset = on
         serial = self.serial
-        path = await play_path(self.station, self.cur["track"], False, self.cur["start"] + self.cur["dur"] - time.time())
+        track = self.cur["track"]
+        # a streamed song not in the cache yet: the open band while it's fetched (as the BOODO KHAN does), then the song
+        # from where the broadcast has got to
+        if track.startswith(YT_TRACK) and not cached(track) and time.time() - FAILED.get(track, 0) >= FAILED_FOR:
+            await self.mpv.command("loadfile", STATIC, "replace")
+            asyncio.ensure_future(self.arrive(serial, self.cur))
+            return
+        path = await play_path(self.station, track, False, self.cur["start"] + self.cur["dur"] - time.time())
         if serial != self.serial:
             return
         offset = time.time() - self.cur["start"]
@@ -1294,6 +1309,22 @@ class Radio:
         self.mpv.send("stop")
         self.save_state()
         self.emit()
+
+    async def arrive(self, serial, cur):
+        """The streamed song play_live put static up for, once it's in the cache: on at the broadcast's point, or the
+        next song if its slot ran out meanwhile; static for the rest of the slot if it can't be had."""
+        hit = await fetch(cur["track"])
+        if serial != self.serial or self.cur is not cur:
+            return
+        left = cur["start"] + cur["dur"] - time.time()
+        if not hit:
+            if left > 1:
+                await self.mpv.command("loadfile", static_for(left), "replace")
+            return
+        if left < 2:
+            await self.catch_up()
+            return
+        await self.mpv.command("loadfile", hit, "replace", -1, f"start={time.time() - cur['start']:.2f}")
 
     async def catch_up(self):
         """Back onto the broadcast after a sleep or a drift: a short dip, then wherever the station is now."""
@@ -1410,8 +1441,9 @@ class Radio:
                         await self.catch_up()  # music arrived on a dead frequency
                     continue
                 pos = await self.mpv.command("get_property", "time-pos")
-                if self.cur["track"].startswith(YT_TRACK) and (pos is None or self.cur["track"] in FAILED):
-                    continue  # a streamed song still coming up, or static in its place
+                if self.cur["track"].startswith(YT_TRACK) and (pos is None or self.cur["track"] in FAILED
+                                                               or not cached(self.cur["track"])):
+                    continue  # a streamed song still being fetched (static meanwhile), or static in its place
                 behind = (time.time() - self.cur["start"]) - (pos if isinstance(pos, (int, float)) else 0)
                 if isinstance(pos, (int, float)) and self.lyrics["kind"] and abs(time.time() - pos - self.lyrics["t0"]) > 0.3:
                     self.set_lyrics(self.lyrics["kind"], self.lyrics["lines"], time.time() - pos, self.lyrics["dur"])
