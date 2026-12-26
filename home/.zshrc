@@ -101,7 +101,7 @@ _apply_palette() {
     frame='#625e5a' user='#a6a69c' path='#c5c9c5' branch='#8992a7' warn='#dca561' ok='#76946a' fail='#e82424' sshbg='#c34043'
     cmd='#8ba4b0' builtin='#8992a7' str='#8a9a7b' misc='#c4746e' dim='#737c73' fn='#c4b28a' chev='#87a987' gold='#c4b28a'
   else
-    frame='#4a4a4a' user='#8a9199' path='#ffffff' branch='#D41900' warn='#f0d22a' ok='#02b9ec' fail='#f07078' sshbg='#8E020F'
+    frame='#4a4a4a' user='#8a9199' path='#ffffff' branch='#F34320' warn='#f0d22a' ok='#02b9ec' fail='#f07078' sshbg='#8E020F'
     cmd='#b8cc52' builtin='#95e5cb' str='#f0d22a' misc='#f19618' dim='#5c6773'
   fi
   ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$dim"
@@ -149,7 +149,7 @@ k9s() { _apply_palette; K9S_SKIN=${K9S_SKIN:-kasasagi-$_palette_state} command k
 precmd_functions+=(_apply_palette _shorten_pwd vcs_info)
 
 # remember the last directory: every cd is saved, and a new terminal that starts in ~ (e.g. Mod+Enter)
-# jumps there. Terminals opened somewhere specific (Dolphin's "open terminal here") stay put.
+# jumps there. Terminals opened somewhere specific (a folder handed to kitty, yazi's shell) stay put.
 _lastdir_file="${XDG_CACHE_HOME:-$HOME/.cache}/zsh-lastdir"
 _save_lastdir() { print -r -- "$PWD" >| "$_lastdir_file" }
 chpwd_functions+=(_save_lastdir)

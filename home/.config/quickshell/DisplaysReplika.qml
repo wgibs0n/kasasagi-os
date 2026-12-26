@@ -98,17 +98,6 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: head.verticalCenter
                         spacing: 12
-                        // Replika's mark (Signalis's downward triangle), as on the desktop's data sheet
-                        PixelIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            px: 3
-                            art: ["xxxxxxxxxxx", ".xxxxxxxxx.", ".xxxxxxxxx.", "..xxxxxxx..", "..xxxxxxx..", "...xxxxx...", "...xxxxx...", "....xxx....", "....xxx....", ".....x.....", "..........."]
-                            color: "#d41900"
-                        }
-                        Item {
-                            width: 6
-                            height: 1
-                        }
                         KasasagiMark {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 34

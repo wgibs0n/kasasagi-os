@@ -6,6 +6,7 @@ Stations (signal-stations.json) are always on air: each has a programme worked o
 tuning in lands partway through whatever is on. Music: <music folder>/signal/<station id>/ (XDG), any audio files in any subfolders;
 title and artist from tags, else "Artist - Title" filenames. Hidden files, ".~" partials and .nextcloud placeholders
 are skipped; an empty folder is static. .signalignore (see IGNORE_FILE) takes songs off the air.
+YouTube songs join a station through its STREAMS_FILE (see there): fetched ahead with yt-dlp, they play like files.
 THE TAPE plays one album whole (`tape <track> <album key>`, `tape-pause`, `tape-step ±1`, `tape-eject`, `albums`);
 a tape takes the radio off the air and tuning takes the tape out.
 Tuning plays static and the station's motif (sounds/radio/tune-<id>.wav), then its ID; liners duck the music. The
@@ -24,19 +25,14 @@ THE PROGRAMME (kept exact, so another device with the same library hears the sam
     and the deck on at time t is floor((t - EPOCH) / L). Every song plays once a deck, whatever the hour or the day.
   - deck k, on its own: random numbers from mulberry32, seeded with the first 4 bytes (big endian) of
     sha256("<station id>/deck/<k>"). The songs shuffled (Fisher-Yates from the last index down, j = floor(r * (i+1))),
-    then two numbers drawn for every slot in turn, roll then pick.
-  - each artist spread out: an artist with c songs in the deck (n songs) has the deck cut into c slices; going through
-    the shuffled songs in order, the artist's j-th (from 0) gets the place (j + r) / c, r a new draw (a song with no
-    artist: r alone). Sorted by place (ties: shuffled order). Then dealt out in that order, each slot taking the first
-    song left that doesn't clash: an artist's gap is min(ARTIST_GAP (3), (n - c) // c - 1) songs (what its share
-    leaves room for, with some slack; "" or a gap under 1: never clashes), and a song clashes if its artist is among
-    the last gap dealt. If every song left clashes, the first one left.
-  - where deck k meets deck k-1 (taken on its own, as above): a slot in the first ARTIST_GAP that clashes (its song
-    the one deck k-1 ended on, at slot 0, or its artist within its gap of it on either side, across the join) trades
-    places with the first song from slot ARTIST_GAP to n-ARTIST_GAP-1 such that neither then clashes where it lands,
-    the other slot of the trade aside; the slots are seen to in order. So a deck's last ARTIST_GAP songs are never moved, and
-    the join never needs more than the one deck before. A deck of 3 to 6 songs only swaps its first two if it would
-    open with the song before; smaller ones are left be.
+    then two numbers drawn for every slot in turn, roll then pick. That shuffled order is the deck: no artist rules, so
+    it sounds as random as it is.
+  - where deck k meets deck k-1 (taken on its own, as above): the fence is n // 4 songs. A song in deck k's first fence
+    slots that was among deck k-1's last fence songs trades places with the first song from slot n // 2 to
+    n - fence - 1 that wasn't (and hasn't been traded in already); the slots are seen to in order, and one with no song
+    to trade for stays. So nothing heard at the end of a deck comes back before the middle of the next, a deck's last
+    fence songs are never moved, and the join never needs more than the one deck before. A deck of 3 songs only swaps
+    its first two if it would open with the song before; smaller ones are left be.
   - on a voiced station, a slot gets a liner if roll < 0.35: on stations with their own announcer (OWN_VOICE) one of
     their liners, else their own if pick < 0.5 (scaled to that half) or one of the general ones; never the clip of
     the slot voiced before it in the deck. Then the join: if the deck's first liner is the one deck k-1's last liner
@@ -51,13 +47,15 @@ every client.
   has them ("" otherwise).
   {"type": "cover", path} when a song comes on (and on connect): its cover art as an image file, "" for none (find_cover)
   {"type": "lyrics", kind, lines, t0, dur} when a song comes on (and on connect): the song's words for the transcript,
-  read from disk only (an .lrc beside the song, else its tags; tools/lyrics.py fetches the .lrc files, once, ahead of
-  time). kind is "timed", "plain", "instrumental", "none" (a song without) or "" (nothing playing); lines are
+  read from disk (an .lrc beside the song, a YouTube song's in LIBRARY/.signal-lyrics/<id>.lrc, else its tags;
+  tools/lyrics.py fetches the .lrc files ahead of time). A song without any is looked up on LRCLIB when the transcript
+  is opened on it ("lyrics-fetch"; that song only, once a session); see LRCLIB below. kind is "timed", "plain", "instrumental", "none" (a song without),
+  "search" (being looked up) or "" (nothing playing); "asked" is true once LRCLIB had nothing for it; lines are
   [[seconds into the song, text]], plain lyrics spread evenly over the song; t0 is the epoch time the song was at 0 s
   (sent again if it slips), dur its length.
 
 The stations and their clips are mirrored into the library (LIBRARY/.station/: signal-stations.json, sounds/), so the
-phone app (KASASAGI HAM) gets them with the music.
+phone app (BOODO KHAN) gets them with the music.
 
 From a shell:  radiod.py ctl <command>   radiod.py schedule <station id> [YYYY-MM-DD]
 RADIOD_NULL=1 sends all audio to the null device; SIGNAL_LIBRARY points at another library (both for tests).
@@ -93,7 +91,7 @@ NULL = os.environ.get("RADIOD_NULL") == "1"
 
 GENERAL_LINERS = ["oneliner01", "oneliner2", "oneliner3", "oneliner04", "oneliner05", "oneliner06", "oneliner07", "thanks01", "thanks02"]
 # stations with their own announcer (or none), never using the general SIGNAL clips (tools/announcers.json)
-OWN_VOICE = {"neoperreo", "y2k", "anomaly", "zion", "nightbus", "lakeview", "wiretap", "sugar-exe", "flatline", "b-side", "underpass", "rotfront", "blackwall", "burning-chrome"}
+OWN_VOICE = {"neoperreo", "y2k", "anomaly", "zion", "nightbus", "toluca", "wiretap", "sugar-exe", "flatline", "b-side", "underpass", "lstr", "blackwall", "burning-chrome"}
 LINER_CHANCE = 0.35
 STATION_SHARE = 0.5  # of the liners, the share that is the station's own
 LINER_DELAY = 2.5  # seconds into the song
@@ -123,17 +121,37 @@ INDEX = LIBRARY / ".signal-index.json"
 AUDIO = {".flac", ".mp3", ".ogg", ".oga", ".opus", ".m4a", ".aac", ".wav", ".wv", ".aif", ".aiff", ".ape"}
 MIN_SONG = 5.0
 EPOCH = 1767225600.0  # 2026-01-01 00:00 UTC: where every station's first deck starts
-ARTIST_GAP = 3  # songs between two by the same artist, at least
 # A station is its folder: every song in it, minus what its .signalignore leaves out. One pattern a line (# comments,
 # blank lines): with a "/" it's matched from the station's folder down ("Kanye West/Yeezus/", "Rodeo/03 *.flac"),
 # without one against any name in the path ("*.m4a", "Interlude*"); a trailing "/" matches folders only. Glob syntax
 # (* ? [...]); a literal [ is written [[]. A pattern starting with "!" takes back what the ones above it ignored, and the
 # last pattern that matches decides, as in .gitignore: "*" then "!.singles/" plays a station's singles and nothing else.
 IGNORE_FILE = ".signalignore"
+# A station's YouTube songs: a list of {"id", "title", "artist", "length"} ("length" in seconds or "m:ss"; "id" the
+# video's id), from its playlist shipped here (STREAMS_DIR/<station id>.json: the station as it plays on this radio, so
+# a new install has music at once; delete or edit it to change that) and its own <station folder>/.signal-streams.json
+# (yours; an id in both takes yours). A shipped song you have on disk in that station (same title and artist) plays
+# from disk only. Each is a song of the station's programme like a file there
+# (track "yt:<id>"), fetched when it's next on. Read again whenever either changes. What each station streams is
+# published for the phone (LIBRARY/.station/streams.json, {station: {track: {"dur", "artist", "title", "credit"}}}),
+# which fetches them with its own yt-dlp, so both play the same programme.
+# tools/signal-streams.py fills a station's own file from a list of links.
+STREAMS_FILE = ".signal-streams.json"
+STREAMS_DIR = HERE / "signal-streams"
+YT_TRACK = "yt:"
+YT_URL = "https://www.youtube.com/watch?v="
 # the one dot folder a station plays from: radio-only singles, hidden from normal players
 SINGLES = ".singles"
-# dead frequency: mpv's own pink noise
-STATIC = "av://lavfi:anoisesrc=color=pink:amplitude=0.06"
+# dead frequency: the open band (sounds/static.wav, the BOODO KHAN's band noise: hiss, fading, crashes, the odd carrier),
+# looped; mpv's own pink noise if the file is missing or its path can't go into a filtergraph
+STATIC_FILE = HERE / "sounds" / "static.wav"
+if STATIC_FILE.exists() and not re.search(r"[:,;'\\\[\]=]", str(STATIC_FILE)):
+    STATIC = f"av://lavfi:amovie={STATIC_FILE}:loop=0"
+    STATIC_TRIM = ",atrim=duration="
+else:
+    STATIC = "av://lavfi:anoisesrc=color=pink:amplitude=0.06"
+    STATIC_TRIM = ":duration="
+
 # the night haunt clip (Radio.qml decides when)
 HAUNT_DIR = LIBRARY / ".haunt"
 # a leading track number: "01 ", "01. ", "1-02 - "
@@ -174,6 +192,64 @@ class Library:
             self.index = {}
         self.version = {}  # per station, bumped when its index changes (the schedule cache keys on it)
         self.locks = {}
+        self.published = None  # the last .station/streams.json written
+        self.streams = {}  # per station: (the files' mtimes, shipped {track: {...}}, own {track: {"dur", "artist", "title", "credit"}})
+
+    def load_streams(self, sid):
+        """Reads the station's playlist and STREAMS_FILE again if either changed (a stat otherwise); bad entries are
+        skipped."""
+        files = (STREAMS_DIR / f"{sid}.json", LIBRARY / sid / STREAMS_FILE)
+        mtime = []
+        for f in files:
+            try:
+                mtime.append(f.stat().st_mtime)
+            except OSError:
+                mtime.append(None)
+        mtime = tuple(mtime)
+        if self.streams.get(sid, (None,))[0] == mtime:
+            return
+        lists = []
+        for f, m in zip(files, mtime):
+            try:
+                got = json.loads(f.read_text(encoding="utf-8")) if m is not None else []
+            except (OSError, ValueError) as e:
+                log("streams not read:", f, e)
+                got = []
+            lists.append(self.read_streams(sid, got if isinstance(got, list) else []))
+        self.streams[sid] = (mtime, *lists)
+        self.version[sid] = self.version.get(sid, 0) + 1
+
+    def read_streams(self, sid, items):
+        out = {}
+        for it in items:
+            try:
+                vid, dur = str(it["id"]).strip(), parse_length(it["length"])
+            except (KeyError, TypeError, ValueError):
+                log("stream skipped:", sid, it)
+                continue
+            if not re.fullmatch(r"[\w-]{6,20}", vid) or dur < MIN_SONG:
+                log("stream skipped:", sid, it)
+                continue
+            title, artist = str(it.get("title") or vid), str(it.get("artist") or "")
+            out[YT_TRACK + vid] = {"dur": dur, "artist": artist_key(artist, ""), "title": title, "credit": artist}
+        return out
+
+    def streamed(self, sid):
+        """The station's YouTube songs in play: the shipped playlist and its own, less the shipped songs it has on disk
+        (any file in the folder, on the air or not: one left off on purpose stays off)."""
+        _, shipped, own = self.streams.get(sid, (None, {}, {}))
+        have = set()
+        for rel, m in self.index.get(sid, {}).items():
+            title, artist = m.get("title") or "", m.get("artist") or ""
+            if "\ufffd" in title + artist:  # tags in an encoding nobody declared: the file name says it
+                title, artist = "", artist_key("", rel)
+            have.add((same_title(title or self_title(rel)), artist))
+            have.add((same_title(self_title(rel)), artist_key("", rel) or artist))  # the file's name, as a second say
+        return {**{t: m for t, m in shipped.items() if (same_title(m["title"]), m["artist"]) not in have}, **own}
+
+    def stream(self, sid, track):
+        """The YouTube entry behind a track, or None (a file)."""
+        return self.streamed(sid).get(track)
 
     def scan(self, sid):
         root = LIBRARY / sid
@@ -207,6 +283,7 @@ class Library:
         """Brings the station's index up to date with its folder (only new or changed files are probed)."""
         lock = self.locks.setdefault(sid, asyncio.Lock())
         async with lock:
+            self.load_streams(sid)
             found = await asyncio.to_thread(self.scan, sid)
             known = self.index.get(sid, {})
             changed = {rel: meta for rel, meta in found.items()
@@ -241,6 +318,25 @@ class Library:
             self.index[sid] = entry
             self.version[sid] = self.version.get(sid, 0) + 1
             self.save()
+
+    def publish_streams(self):
+        """Writes what every station streams, as the programme has it, for the phone (.station/streams.json); only
+        when it changed."""
+        out = {sid: self.streamed(sid) for sid in sorted(self.streams)}
+        text = json.dumps({sid: t for sid, t in out.items() if t}, ensure_ascii=False, separators=(",", ":"),
+                          sort_keys=True)
+        if text == self.published:
+            return
+        f = LIBRARY / ".station" / "streams.json"
+        try:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile("w", dir=f.parent, prefix=".streams.", delete=False, encoding="utf-8") as t:
+                t.write(text)
+            os.chmod(t.name, 0o644)
+            os.replace(t.name, f)
+            self.published = text
+        except OSError as e:
+            log("streams not published:", e)
 
     def save(self):
         try:
@@ -280,9 +376,11 @@ class Library:
 
     def songs(self, sid):
         """[(path, seconds, artist key)] sorted by path: what the programme is made from."""
-        return sorted((rel, m["dur"], m.get("artist") or "") for rel, m in self.index.get(sid, {}).items()
-                      if not m.get("off")
-                      if isinstance(m.get("dur"), (int, float)) and m["dur"] >= MIN_SONG)
+        files = ((rel, m["dur"], m.get("artist") or "") for rel, m in self.index.get(sid, {}).items()
+                 if not m.get("off")
+                 if isinstance(m.get("dur"), (int, float)) and m["dur"] >= MIN_SONG)
+        streams = ((t, m["dur"], m["artist"]) for t, m in self.streamed(sid).items())
+        return sorted([*files, *streams])
 
 def self_title(rel):
     """A song's title from its file name, when its tags have none ("Artist - Title", the track number dropped)."""
@@ -320,8 +418,98 @@ def ignored(rel, rules):
     return out
 
 def song_path(sid, track):
-    """Where a station's song is: its folder plus the track."""
+    """Where a station's song is: its folder plus the track, or its YouTube address."""
+    if track.startswith(YT_TRACK):
+        return YT_URL + track[len(YT_TRACK):]
     return os.path.normpath(LIBRARY / sid / track)
+
+# streamed songs, fetched into a cache while the song before them plays, so they play like files (no wait, no gap,
+# seekable); one tuned into before it's fetched is the open band (STATIC) until it is, then comes in where the
+# broadcast has got to (Radio.arrive). The cache fills as you listen and keeps what it has: delete it any time.
+STREAM_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "signal-streams"
+FETCHING = {}  # video id -> its download task
+FAILED = {}  # track -> when it last couldn't be had: static in its slot, tried again after FAILED_FOR
+FAILED_FOR = 600
+FETCH_AT_ONCE = asyncio.Semaphore(2)
+CACHED_TRACK = {}  # a cached file's path -> its track
+
+def cached(track):
+    """The cached file of a streamed song, or None."""
+    vid = track[len(YT_TRACK):]
+    hit = next((f for f in STREAM_CACHE.glob(f"{vid}.*") if f.suffix not in (".part", ".ytdl")), None)
+    if hit:
+        CACHED_TRACK[str(hit)] = track
+        return str(hit)
+    return None
+
+async def fetch(track):
+    """Downloads a streamed song's audio into the cache (once, however many ask) and returns the file, or None."""
+    if (hit := cached(track)):
+        return hit
+    vid = track[len(YT_TRACK):]
+    if vid not in FETCHING:
+        async def run():
+            STREAM_CACHE.mkdir(parents=True, exist_ok=True)
+            async with FETCH_AT_ONCE:
+                p = await asyncio.create_subprocess_exec(
+                    "yt-dlp", "-q", "--no-warnings", "--no-playlist", "-f", "bestaudio/best", "-P", str(STREAM_CACHE),
+                    "-o", "%(id)s.%(ext)s", song_path("", track),
+                    stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+                _, err = await p.communicate()
+            if p.returncode:
+                FAILED[track] = time.time()
+                log("stream not fetched:", track, err.decode(errors="replace").strip()[-200:])
+            return cached(track)
+        FETCHING[vid] = asyncio.create_task(run())
+        FETCHING[vid].add_done_callback(lambda _: FETCHING.pop(vid, None))
+    try:
+        return await asyncio.wait_for(asyncio.shield(FETCHING[vid]), 180)
+    except (asyncio.TimeoutError, KeyError):
+        return None
+
+async def play_path(sid, track, wait, left):
+    """What mpv loads for a song: song_path, or a streamed song's cached file. One not cached yet is waited for
+    (wait), or else plays off YouTube while it downloads. One that can't be had (gone, or no connection) is a dead
+    frequency for the rest of its slot (left seconds): static, then the next song."""
+    if track.startswith(YT_TRACK):
+        hit = cached(track)
+        if not hit and time.time() - FAILED.get(track, 0) < FAILED_FOR:
+            return static_for(left)
+        if not hit and wait:
+            hit = await fetch(track) or (static_for(left) if track in FAILED else None)
+        elif not hit:
+            asyncio.ensure_future(fetch(track))
+        if hit:
+            return hit
+    return song_path(sid, track)
+
+def static_for(seconds):
+    """STATIC that ends after seconds."""
+    return f"{STATIC}{STATIC_TRIM}{max(seconds, 1):.2f}"
+
+def same_title(title):
+    """A title as two copies of one song share it: lower-cased, letters and digits only, without what's in brackets
+    or a " - 2009 Remaster" style tail."""
+    t = re.sub(r"[\(\[].*?[\)\]]", "", title.casefold())
+    t = re.sub(r"\s-\s.*(remaster|version|edit|mix|mono|stereo|live).*$", "", t)
+    return re.sub(r"[\W_]", "", t)
+
+def track_of(sid, path):
+    """song_path backwards: the track behind a path mpv reports (it normalises file paths, not addresses)."""
+    if path in CACHED_TRACK:
+        return CACHED_TRACK[path]
+    if path.startswith(YT_URL):
+        return YT_TRACK + path[len(YT_URL):]
+    return os.path.relpath(os.path.normpath(path), LIBRARY / sid)
+
+def parse_length(v):
+    """Seconds from a number or "m:ss" / "h:mm:ss"."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    secs = 0.0
+    for part in str(v).strip().split(":"):
+        secs = secs * 60 + float(part)
+    return secs
 
 # bump to re-probe every entry's album fields
 TAGS_VERSION = 1
@@ -375,7 +563,104 @@ def lyrics_out(song, words):
     except OSError as e:
         log("lyrics not copied out:", lrc, e)
 
-# --- lyrics: from disk only ---------------------------------------------------------------------------------------
+# --- lyrics: LRCLIB ---------------------------------------------------------------------------------------------
+# A song's words from LRCLIB (lrclib.net: open source, no account, no key), asked only for the song on air, when the
+# transcript is opened on it and it has none (and by tools/lyrics.py for the whole library, which shares this):
+# LRCLIB sees the song, not who. What's found is written where the radio reads it (lrc_path), so it's never asked
+# again and it syncs to the phone; a song LRCLIB has nothing for isn't asked about again until the radio restarts.
+
+LRCLIB = "https://lrclib.net/api"
+LRCLIB_AGENT = "signal-radio/1"  # what LRCLIB asks for: the app, nothing about the person
+LRCLIB_SLACK = 3.0  # seconds a match's length may be off by
+LRCLIB_INSTRUMENTAL = "[00:00.00]♪ instrumental ♪\n"
+# what a title often carries that LRCLIB's doesn't: "(feat. X)", "[Remastered 2011]", "- 2011 Remaster", "(Live)"...
+TITLE_NOISE = re.compile(r"\s*([(\[][^)\]]*(feat|ft\.|remaster|version|edit|mix|live|mono|stereo|bonus|explicit|deluxe)"
+                         r"[^)\]]*[)\]]|\s-\s.*(remaster|version|edit|mix|live|mono|stereo).*$)", re.I)
+LYRICS_DIR = LIBRARY / ".signal-lyrics"  # YouTube songs' .lrc files, by video id
+
+def lrc_path(path):
+    """Where a song's .lrc is: beside its file, or for a YouTube song (its watch address, or its file in the stream
+    cache) LYRICS_DIR/<id>.lrc."""
+    path = str(path)
+    if path.startswith(YT_URL):
+        return LYRICS_DIR / (path[len(YT_URL):] + ".lrc")
+    p = Path(path)
+    if STREAM_CACHE in p.parents:
+        return LYRICS_DIR / (p.name.split(".")[0] + ".lrc")
+    return p.with_suffix(".lrc")
+
+def lrclib_ask(endpoint, tries=3, timeout=30, **q):
+    """An LRCLIB answer (parsed JSON), None for not found; raises if LRCLIB doesn't answer."""
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    url = f"{LRCLIB}/{endpoint}?" + urllib.parse.urlencode({k: v for k, v in q.items() if v not in (None, "")})
+    req = urllib.request.Request(url, headers={"User-Agent": LRCLIB_AGENT})
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 404):
+                return None
+            if attempt + 1 < tries and (e.code == 429 or e.code >= 500):
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt + 1 < tries:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError("LRCLIB isn't answering")
+
+def lrclib_usable(f):
+    return bool(f and (f.get("syncedLyrics") or f.get("plainLyrics") or f.get("instrumental")))
+
+def lrclib_rank(found, dur, slack):
+    """What's usable within slack seconds of the song's length, best first: timed lyrics, then the closest length."""
+    ok = [f for f in found if lrclib_usable(f)]
+    if dur:
+        ok = [f for f in ok if f.get("duration") is None or abs(f["duration"] - dur) <= slack]
+    return sorted(ok, key=lambda f: (not f.get("syncedLyrics"), abs((f.get("duration") or dur or 0) - (dur or 0))))
+
+def lrclib_best(found, dur):
+    ranked = lrclib_rank(found or [], dur, LRCLIB_SLACK)
+    return ranked[0] if ranked else None
+
+def lrclib_lookup(title, artist, album, dur, **ask):
+    """The best LRCLIB entry for a song, or None (tools/lyrics.py's way: the exact one, else a search)."""
+    if artist and album and dur:
+        hit = lrclib_ask("get", track_name=title, artist_name=artist, album_name=album, duration=round(dur), **ask)
+        if lrclib_usable(hit):
+            return hit
+    hit = lrclib_best(lrclib_ask("search", track_name=title, artist_name=artist, **ask), dur)
+    bare = TITLE_NOISE.sub("", title).strip()
+    if not hit and bare and bare != title:
+        hit = lrclib_best(lrclib_ask("search", track_name=bare, artist_name=artist, **ask), dur)
+    return hit
+
+def lrclib_text(hit):
+    """An LRCLIB entry as an .lrc."""
+    if hit.get("syncedLyrics"):
+        return hit["syncedLyrics"].strip() + "\n"
+    if hit.get("plainLyrics"):
+        return hit["plainLyrics"].strip() + "\n"
+    return LRCLIB_INSTRUMENTAL
+
+def lrclib_write(lrc, text):
+    """Writes an .lrc, never over one already there and never outside the library; False if it didn't."""
+    lrc = Path(os.path.normpath(lrc))
+    if LIBRARY not in lrc.parents or lrc.exists():
+        return False
+    lrc.parent.mkdir(parents=True, exist_ok=True)
+    tmp = lrc.with_name(lrc.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, lrc)
+    return True
+
+# --- lyrics: from disk ----------------------------------------------------------------------------------------------
 
 LRC_STAMP = re.compile(r"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]")
 LRC_META = re.compile(r"^\[[a-z#]+:.*\]$", re.I)  # [ar:...], [ti:...], [offset:...]
@@ -429,24 +714,84 @@ def find_cover(path):
                 return os.path.join(folder, name)
     except OSError:
         pass
-    out = COVER_CACHE / (hashlib.sha1(path.encode()).hexdigest() + ".jpg")
+    streamed = path.startswith(YT_URL)
+    out = COVER_CACHE / (hashlib.sha1(path.encode()).hexdigest() + ("-art" if streamed else "") + ".jpg")
     if out.exists():
         return str(out) if out.stat().st_size else ""
     COVER_CACHE.mkdir(parents=True, exist_ok=True)
-    try:
-        import subprocess
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-an", "-map", "0:v:0", "-frames:v", "1", str(out)],
-                       capture_output=True, timeout=10)
-    except Exception:
-        pass
+    import subprocess
+    # a streamed song: its video's thumbnail (the largest there is), less the bars around the art in it
+    srcs = [f"https://i.ytimg.com/vi/{path[len(YT_URL):]}/{q}.jpg" for q in ("maxresdefault", "hqdefault")] if streamed else [path]
+    for src in srcs:
+        crop = art_crop(src) if streamed else None
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-map", "0:v:0", "-frames:v", "1",
+                            *(["-vf", crop] if crop else []), "-q:v", "2", str(out)], capture_output=True, timeout=10)
+        except Exception:
+            pass
+        if out.exists() and out.stat().st_size:
+            break
     if not out.exists():
         out.touch()   # none: remembered as an empty file, so it isn't tried again
     return str(out) if out.stat().st_size else ""
 
-def find_lyrics(path, tags, dur):
-    """The song's words: its .lrc, else its tags (Vorbis LYRICS / UNSYNCEDLYRICS, ID3 USLT as mpv names them)."""
+ART_SCAN = (160, 90)  # the size a thumbnail is looked over at for its bars
+ART_TOLERANCE = 18   # how far (0-255, per channel) a bar's pixels stray from its colour
+
+def art_crop(src):
+    """The ffmpeg crop that takes a video thumbnail down to the art in it, or None: YouTube letterboxes and pillarboxes
+    an album's square art (a "- Topic" upload) in bars of one colour (black, or a shade of the art), and a widescreen
+    video's 4:3 thumbnail in black above and below. Rows / columns all of the edge's own colour are bars."""
+    import subprocess
+    w, h = ART_SCAN
     try:
-        text = Path(path).with_suffix(".lrc").read_text(encoding="utf-8", errors="replace")
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-frames:v", "1", "-vf", f"scale={w}:{h}",
+                            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=10)
+    except Exception:
+        return None
+    px = r.stdout
+    if len(px) != w * h * 3:
+        return None
+
+    def at(x, y):
+        i = (y * w + x) * 3
+        return px[i:i + 3]
+
+    def plain(cells, ref):
+        return all(max(abs(a - b) for a, b in zip(c, ref)) <= ART_TOLERANCE for c in cells)
+
+    def edge(n, line, ref=None):  # how many lines in from an edge are bars: of one colour, the edge's own (so a
+        first = list(line(0))      # border the art has in a colour of its own stays), or ref's
+        ref = ref or first[len(first) // 2]
+        k = 0
+        while k < n // 2 and plain(line(k), ref):
+            k += 1
+        return k
+
+    # the letterbox first: black rows right across (a 4:3 thumbnail of a 16:9 video)
+    black = bytes(3)
+    top = edge(h, lambda y: (at(x, y) for x in range(w)), black)
+    bottom = edge(h, lambda y: (at(x, h - 1 - y) for x in range(w)), black)
+    if h - top - bottom < h * 0.3:
+        return None  # one colour nearly all over: a plain picture, not bars
+    rows = range(top, h - bottom)
+    left = edge(w, lambda x: (at(x, y) for y in rows))
+    right = edge(w, lambda x: (at(w - 1 - x, y) for y in rows))
+    frame, y0 = f"ih*{h - top - bottom}/{h}", f"ih*{top}/{h}"
+    if left and right:
+        # bars both sides: an album's square art, as tall as the frame and in its middle (measured off the frame, not
+        # off where the bars end: art whose edge is the bars' colour would be cut into), a hair in from its edges
+        side = f"{frame}*0.985"
+        return f"crop={side}:{side}:(iw-{side})/2:{y0}+({frame}-{side})/2"
+    if top or bottom:
+        return f"crop=iw:{frame}:0:{y0}"  # a widescreen video's frame
+    return None
+
+def find_lyrics(path, tags, dur):
+    """The song's words: its .lrc (lrc_path), else its tags (Vorbis LYRICS / UNSYNCEDLYRICS, ID3 USLT as mpv names
+    them)."""
+    try:
+        text = lrc_path(path).read_text(encoding="utf-8", errors="replace")
         return parse_lyrics(text, dur)
     except OSError:
         pass
@@ -529,19 +874,6 @@ class Programme:
             total += dur  # one by one, as the phone does (sum() would round differently)
         return total
 
-    @staticmethod
-    def artists(songs):
-        count = {}
-        for _, _, a in songs:
-            if a:
-                count[a] = count.get(a, 0) + 1
-        return count
-
-    def gaps(self, songs):
-        """How many songs an artist keeps clear of its own: what its share of the deck leaves room for, with slack."""
-        n, count = len(songs), self.artists(songs)
-        return lambda a: min(ARTIST_GAP, (n - count[a]) // count[a] - 1) if a else 0
-
     def plan(self, sid, k):
         """Deck k on its own: (songs in order, the liners by slot, the draws by slot)."""
         key, version = (sid, k), self.library.version.get(sid, 0)
@@ -555,19 +887,7 @@ class Programme:
             j = int(rng() * (i + 1))
             order[i], order[j] = order[j], order[i]
         draws = [(rng(), rng()) for _ in order]
-        count, seen, place = self.artists(songs), {}, []
-        for i, (_, _, a) in enumerate(order):
-            j = seen.get(a, 0) if a else 0
-            if a:
-                seen[a] = j + 1
-            place.append(((j + rng()) / (count[a] if a else 1), i))
-        order = [order[i] for _, i in sorted(place)]
-        gap = self.gaps(songs)
-        dealt = []
-        while order:
-            j = next((j for j, s in enumerate(order)
-                      if gap(s[2]) < 1 or s[2] not in {x[2] for x in dealt[-gap(s[2]):]}), 0)
-            dealt.append(order.pop(j))
+        dealt = order
         voices, last = [None] * len(dealt), None
         if self.stations[sid].get("voiced"):
             for i, (roll, pick) in enumerate(draws):
@@ -587,28 +907,20 @@ class Programme:
         songs = self.library.songs(sid)
         order, voices, draws = self.plan(sid, k)
         prev, prev_voices, _ = self.plan(sid, k - 1)
-        order, voices, n, g = list(order), list(voices), len(order), ARTIST_GAP
-        gap = self.gaps(songs)
-
-        def at(o):  # a slot, counting back into the deck before for o < 0
-            return prev[o] if o < 0 else order[o]
-
-        def fits(p, song, skip):
-            if p == 0 and song[0] == prev[-1][0]:
-                return False
-            h = gap(song[2])
-            if h < 1:
-                return True
-            return all(at(o)[2] != song[2] for o in range(p - h, min(n, p + h + 1)) if o != p and o != skip)
-
-        if n >= 2 * g + 1:
-            for i in range(g):
-                if fits(i, order[i], None):
+        order, voices, n = list(order), list(voices), len(order)
+        fence = n // 4
+        if fence:
+            # what deck k-1 ended on (its last songs are never moved, so its plan is what went out) stays clear of
+            # deck k's opening: traded into the second half
+            tail = {s[0] for s in prev[n - fence:]}
+            taken = set()
+            for i in range(fence):
+                if order[i][0] not in tail:
                     continue
-                for q in range(g, n - g):
-                    if fits(i, order[q], q) and fits(q, order[i], i):
-                        order[i], order[q] = order[q], order[i]
-                        break
+                q = next((q for q in range(n // 2, n - fence) if q not in taken and order[q][0] not in tail), None)
+                if q is not None:
+                    order[i], order[q] = order[q], order[i]
+                    taken.add(q)
         elif n > 2 and order[0][0] == prev[-1][0]:
             order[0], order[1] = order[1], order[0]
         said = [i for i, v in enumerate(voices) if v]
@@ -680,7 +992,8 @@ class Mpv:
     async def start(self):
         MPV_SOCK.unlink(missing_ok=True)
         args = ["setpriv", "--pdeathsig", "TERM", "mpv", "--idle=yes", "--no-video", "--audio-client-name=signal-radio", "--no-config", "--no-terminal",
-                f"--input-ipc-server={MPV_SOCK}", "--volume=0", "--prefetch-playlist=yes", "--gapless-audio=weak", "--ytdl=no"]
+                f"--input-ipc-server={MPV_SOCK}", "--volume=0", "--prefetch-playlist=yes", "--gapless-audio=weak",
+                "--ytdl=yes", "--ytdl-format=bestaudio/best"]  # yt-dlp only for addresses (streamed songs)
         if NULL:
             args.append("--ao=null")
         self.proc = await asyncio.create_subprocess_exec(*args, stdin=asyncio.subprocess.DEVNULL)
@@ -763,7 +1076,10 @@ class Radio:
         self.announcing = self.tuning = False
         self.clip = ""
         self.words = clip_words()
-        self.lyrics = {"type": "lyrics", "kind": "", "lines": [], "t0": 0, "dur": 0}
+        self.lyrics = {"type": "lyrics", "kind": "", "lines": [], "t0": 0, "dur": 0, "asked": False}
+        # the song the lyrics are of, for looking them up: {"lrc", "title", "artist", "album", "dur"}; None with none
+        self.song = None
+        self.lyrics_missed = set()  # .lrc paths LRCLIB had nothing for, this session
         self.cover = {"type": "cover", "path": ""}
         self.haunting, self.haunt_return = False, None
         # {"key", "artist", "title", "year", "tracks"} and the track it's on; None: no tape
@@ -813,11 +1129,51 @@ class Radio:
     def emit(self):
         self.broadcast(self.state())
 
-    def set_lyrics(self, kind="", lines=(), t0=0.0, dur=0.0):
-        self.lyrics = {"type": "lyrics", "kind": kind, "lines": list(lines), "t0": round(t0, 3), "dur": round(dur or 0, 2)}
+    def set_lyrics(self, kind="", lines=(), t0=0.0, dur=0.0, asked=None, song=False):
+        """Sends the transcript; asked None keeps the last one's (a resync), song (when given) is what it's of."""
+        if song is not False:
+            self.song = song
+        if not kind:
+            self.song = None
+        if asked is None:
+            asked = self.lyrics.get("asked", False) and kind == self.lyrics["kind"]
+        self.lyrics = {"type": "lyrics", "kind": kind, "lines": list(lines), "t0": round(t0, 3), "dur": round(dur or 0, 2),
+                       "asked": bool(asked)}
         self.broadcast(self.lyrics)
         if not kind:
             self.set_cover("")
+
+    def song_of(self, path, tags, title, artist, dur):
+        return {"lrc": str(lrc_path(path)), "title": title, "artist": artist, "dur": dur,
+                "album": (tags or {}).get("album", "") if isinstance(tags, dict) else ""}
+
+    async def lyrics_lookup(self):
+        """The transcript open on the song on air, which has no words: LRCLIB is asked for that song (once a session),
+        and what it has is written to the song's .lrc and shown."""
+        song, lyr = self.song, self.lyrics
+        if not song or lyr["kind"] != "none" or lyr["asked"]:
+            return
+        lrc = Path(song["lrc"])
+        if lrc.exists() or song["lrc"] in self.lyrics_missed:
+            self.set_lyrics(lyr["kind"], lyr["lines"], lyr["t0"], lyr["dur"], asked=True)
+            return
+        self.set_lyrics("search", [], lyr["t0"], lyr["dur"], asked=False)
+        text = None
+        try:
+            hit = await asyncio.to_thread(lrclib_lookup, song["title"], song["artist"], song["album"], song["dur"],
+                                          tries=1, timeout=10)
+            if hit:
+                text = lrclib_text(hit)
+                await asyncio.to_thread(lrclib_write, lrc, text)
+            else:
+                self.lyrics_missed.add(song["lrc"])
+        except Exception as e:
+            log("lyrics lookup failed:", song["artist"], "-", song["title"], e)
+        if self.song is not song:
+            return  # another song's on now
+        kind, lines = parse_lyrics(text, song["dur"]) if text else ("none", [])
+        log(f"lyrics: {song['artist']} - {song['title']}: {kind}")
+        self.set_lyrics(kind, lines, self.lyrics["t0"], self.lyrics["dur"], asked=kind == "none")
 
     def set_cover(self, path):
         self.cover = {"type": "cover", "path": path}
@@ -925,8 +1281,19 @@ class Radio:
             await self.mpv.command("loadfile", STATIC, "replace")
             return
         self.cur, offset = on
-        path = song_path(self.station, self.cur["track"])
-        if offset > 0.5:
+        serial = self.serial
+        track = self.cur["track"]
+        # a streamed song not in the cache yet: the open band while it's fetched (as the BOODO KHAN does), then the song
+        # from where the broadcast has got to
+        if track.startswith(YT_TRACK) and not cached(track) and time.time() - FAILED.get(track, 0) >= FAILED_FOR:
+            await self.mpv.command("loadfile", STATIC, "replace")
+            asyncio.ensure_future(self.arrive(serial, self.cur))
+            return
+        path = await play_path(self.station, track, False, self.cur["start"] + self.cur["dur"] - time.time())
+        if serial != self.serial:
+            return
+        offset = time.time() - self.cur["start"]
+        if offset > 0.5 and not path.startswith("av://"):
             await self.mpv.command("loadfile", path, "replace", -1, f"start={offset:.2f}")
         else:
             await self.mpv.command("loadfile", path, "replace")
@@ -942,6 +1309,22 @@ class Radio:
         self.mpv.send("stop")
         self.save_state()
         self.emit()
+
+    async def arrive(self, serial, cur):
+        """The streamed song play_live put static up for, once it's in the cache: on at the broadcast's point, or the
+        next song if its slot ran out meanwhile; static for the rest of the slot if it can't be had."""
+        hit = await fetch(cur["track"])
+        if serial != self.serial or self.cur is not cur:
+            return
+        left = cur["start"] + cur["dur"] - time.time()
+        if not hit:
+            if left > 1:
+                await self.mpv.command("loadfile", static_for(left), "replace")
+            return
+        if left < 2:
+            await self.catch_up()
+            return
+        await self.mpv.command("loadfile", hit, "replace", -1, f"start={time.time() - cur['start']:.2f}")
 
     async def catch_up(self):
         """Back onto the broadcast after a sleep or a drift: a short dip, then wherever the station is now."""
@@ -1034,13 +1417,18 @@ class Radio:
         self.emit()
         kind, lines = await asyncio.to_thread(find_lyrics, path, tags, track["dur"])
         if self.tape is tape and self.tape_at == at:
-            self.set_lyrics(kind, lines, time.time(), track["dur"])
+            self.set_lyrics(kind, lines, time.time(), track["dur"], asked=False,
+                            song=self.song_of(path, tags, self.title, self.artist, track["dur"]))
             await self.show_cover(path, lambda: self.tape is tape and self.tape_at == at)
 
     async def clock(self):
         """Every CHECK_EVERY seconds: is the radio still where the broadcast is? (and new music in the folder)"""
         while True:
             await asyncio.sleep(CHECK_EVERY)
+            if self.library.published is not None:  # the whole library indexed once: playlists edited since, for the phone
+                for sid in self.stations:
+                    self.library.load_streams(sid)
+                self.library.publish_streams()
             if not self.station or self.haunting or self.tuning:
                 self.wall = time.time() - time.monotonic()
                 continue
@@ -1053,6 +1441,9 @@ class Radio:
                         await self.catch_up()  # music arrived on a dead frequency
                     continue
                 pos = await self.mpv.command("get_property", "time-pos")
+                if self.cur["track"].startswith(YT_TRACK) and (pos is None or self.cur["track"] in FAILED
+                                                               or not cached(self.cur["track"])):
+                    continue  # a streamed song still being fetched (static meanwhile), or static in its place
                 behind = (time.time() - self.cur["start"]) - (pos if isinstance(pos, (int, float)) else 0)
                 if isinstance(pos, (int, float)) and self.lyrics["kind"] and abs(time.time() - pos - self.lyrics["t0"]) > 0.3:
                     self.set_lyrics(self.lyrics["kind"], self.lyrics["lines"], time.time() - pos, self.lyrics["dur"])
@@ -1085,6 +1476,8 @@ class Radio:
             await self.on_loaded(self.serial)
         elif name == "end-file" and ev.get("reason") == "error" and self.station:
             log("song failed:", ev.get("file_error"))
+            if self.cur and self.cur["track"].startswith(YT_TRACK) and not cached(self.cur["track"]):
+                FAILED[self.cur["track"]] = time.time()  # off YouTube and it didn't come: static in its slot
         elif name == "property-change" and ev.get("name") == "idle-active" and ev.get("data") and self.station and not self.tuning:
             await asyncio.sleep(1)
             if self.station and await self.mpv.command("get_property", "idle-active"):
@@ -1100,46 +1493,57 @@ class Radio:
         if serial != self.serial:
             return
         if path.startswith("av://"):
+            if self.queued:  # a streamed song that couldn't be had, queued as static: its slot is on
+                self.cur, self.queued = self.queued, None
             self.title, self.artist, self.egg = "", "", ""  # static
             self.emit()
             self.set_lyrics()
             return
-        # mpv reports the path normalised: compare the same way
-        track = os.path.relpath(os.path.normpath(path), LIBRARY / sid)
+        track = track_of(sid, path)
         if self.queued and self.queued["track"] == track:
             self.cur, self.queued = self.queued, None
         elif not self.cur or self.cur["track"] != track:
             await self.catch_up()
             return
         cur = self.cur
-        self.title, self.artist = self.credit(track, tags)
+        st = self.library.stream(sid, track)
+        self.title, self.artist = (st["title"], st["credit"]) if st else self.credit(track, tags)
         self.egg = "sun" if sid == "y2k" and SUN_ARTIST.search(self.artist) else ""
         self.emit()
         kind, lines = await asyncio.to_thread(find_lyrics, path, tags, cur["dur"])
         try:
             pos = await self.mpv.command("get_property", "time-pos")
+            # a streamed song comes up seconds late (yt-dlp looks it up first): on to where the broadcast is
+            late = time.time() - cur["start"] - (pos if isinstance(pos, (int, float)) else 0.0)
+            if st and late > 1.5 and time.time() - cur["start"] < cur["dur"] - 5:
+                await self.mpv.command("seek", round(time.time() - cur["start"], 2), "absolute")
+                pos = await self.mpv.command("get_property", "time-pos")
         except Exception:
             pos = None
         if serial != self.serial:
             return
-        self.set_lyrics(kind, lines, time.time() - (pos if isinstance(pos, (int, float)) else 0.0), cur["dur"])
-        await self.show_cover(path, lambda: serial == self.serial and self.cur is cur)
-        # queue the next one now so there's no gap
-        nxt = self.programme.at(sid, cur["start"] + cur["dur"] + 0.01)
-        await self.mpv.command("playlist-clear")
-        if nxt:
-            self.queued = nxt[0]
-            await self.mpv.command("loadfile", song_path(sid, self.queued["track"]), "append")
+        self.set_lyrics(kind, lines, time.time() - (pos if isinstance(pos, (int, float)) else 0.0), cur["dur"], asked=False,
+                        song=self.song_of(YT_URL + track[len(YT_TRACK):] if st else path, tags, self.title, self.artist,
+                                          cur["dur"]))
+        await self.show_cover(song_path(sid, track) if st else path, lambda: serial == self.serial and self.cur is cur)
         voice = cur["voice"]
         if self.egg == "sun":
             voice = "liner-y2k-sun"
         if self.first_song:
             self.first_song = False  # the tuning ID is what plays over the first song
-            return
-        if voice:
+        elif voice:
             if self.liner_task and not self.liner_task.done():
                 self.liner_task.cancel()
             self.liner_task = asyncio.create_task(self.voice_at(voice, path, serial, "liner"))
+        # queue the next one now so there's no gap (a streamed one looked up first, while this one plays)
+        nxt = self.programme.at(sid, cur["start"] + cur["dur"] + 0.01)
+        await self.mpv.command("playlist-clear")
+        if nxt:
+            self.queued = nxt[0]
+            nxt_path = await play_path(sid, self.queued["track"], True, self.queued["dur"])
+            if serial != self.serial or self.cur is not cur:
+                return
+            await self.mpv.command("loadfile", nxt_path, "append")
 
     async def voice_at(self, clip, path, serial, why):
         """The voice LINER_DELAY seconds into the song as it actually plays (not as the programme has it, which a
@@ -1287,6 +1691,8 @@ class Radio:
                 self.set_lyrics()
                 self.mpv.send("stop")
                 self.emit()
+        elif cmd == "lyrics-fetch":
+            asyncio.create_task(self.lyrics_lookup())
         elif cmd == "state":
             self.emit()
         elif cmd == "quit":
@@ -1349,7 +1755,7 @@ class Radio:
         (the SIGNAL SIMSTIM app) has the same stations, IDs, liners and tuning sounds, and the words of the clips
         (clip-words.json, for its transcript). Only what changed is copied; clips that are gone here are removed there."""
         dest = LIBRARY / ".station"
-        want = {"signal-stations.json": STATIONS_FILE, "sounds/tune.wav": TUNE_SFX,
+        want = {"sounds/tune.wav": TUNE_SFX,
                 "sounds/radio-off.wav": HERE / "sounds" / "radio-off.wav"}
         for f in CLIPS.iterdir():
             if f.suffix in (".mp3", ".wav"):
@@ -1370,15 +1776,18 @@ class Radio:
             if f"sounds/radio/{f.name}" not in want:
                 f.unlink(missing_ok=True)
                 changed += 1
-        # {clip: words}, for the phone's transcript
-        words = json.dumps(clip_words(), ensure_ascii=False, indent=0, sort_keys=True)
-        wf = dest / "clip-words.json"
-        try:
-            if not wf.exists() or wf.read_text(encoding="utf-8") != words:
-                wf.write_text(words, encoding="utf-8")
-                changed += 1
-        except OSError as e:
-            log("mirror: clip-words.json", e)
+        # the stations; {clip: words}, for the phone's transcript
+        stations = json.loads(STATIONS_FILE.read_text())
+        for name, text in (("signal-stations.json", json.dumps(stations, ensure_ascii=False, indent=2) + "\n"),
+                           ("clip-words.json", json.dumps(clip_words(), ensure_ascii=False, indent=0, sort_keys=True))):
+            wf = dest / name
+            try:
+                if not wf.exists() or wf.read_text(encoding="utf-8") != text:
+                    wf.parent.mkdir(parents=True, exist_ok=True)
+                    wf.write_text(text, encoding="utf-8")
+                    changed += 1
+            except OSError as e:
+                log("mirror:", name, e)
         if changed:
             log(f"mirrored {changed} station file(s) into {dest}")
 
@@ -1397,6 +1806,7 @@ class Radio:
                 await self.library.refresh(sid)
             except Exception as e:
                 log("indexing failed:", sid, e)
+        self.library.publish_streams()
 
     async def shutdown(self):
         # saved state kept so the radio comes back on. Clients are hung up first: the server waits for them and the

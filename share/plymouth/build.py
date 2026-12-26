@@ -1,8 +1,8 @@
 # Fills in the Replika splash theme for this machine: the build banner and hardware readout that desktop.nix bakes
-# in on NixOS. build.py <template dir> <out dir> <install dir> <version> <root device>
+# in on NixOS. build.py <template dir> <out dir> <install dir> <version> <codename> <root device>
 import os, re, sys
 
-src, out, dest, version, root = sys.argv[1:6]
+src, out, dest, version, codename, root = sys.argv[1:7]
 os.makedirs(out, exist_ok=True)
 
 
@@ -31,7 +31,7 @@ lines += [plain(f"DISK {name} {int(blocks) * 1024 // 1000000000} GB") for blocks
 lines += [f"VIRT {virt} / KVM {'READY' if os.path.exists('/dev/kvm') else 'OFF'}"]
 
 specs = [
-    'banner = put("DICHTUNG WERKE + KASASAGI OS", 1, 1, 1, mx, spec_y);',
+    'banner = put("KESTREL SEIMITSU + KASASAGI OS", 1, 1, 1, mx, spec_y);',
     f'version = put("V{plain(version)}", 1, 1, 1, mx + banner.GetWidth() + 8 * k, spec_y);',
     # the corner brackets are images: the early boot splash draws text through a label that decodes UTF-8 by the
     # process locale, and the boot image has none, so anything but ASCII comes out wrong there
@@ -47,7 +47,7 @@ specs = [
     'if (tag_k > 8) tag_k = 8;',
     'tag_x = mx + banner.GetWidth() + version.GetWidth() + 16 * k;',
     'bracket_l = put_img(Image("bracket-l-" + tag_k + ".png"), tag_x, spec_y);',
-    'tag = put("RHUBARB", 0.831, 0.098, 0.0, tag_x + bracket_l.GetWidth(), spec_y);',
+    f'tag = put("{plain(codename)}", 0.953, 0.263, 0.125, tag_x + bracket_l.GetWidth(), spec_y);',
     'put_img(Image("bracket-r-" + tag_k + ".png"), tag_x + bracket_l.GetWidth() + tag.GetWidth(), spec_y);',
 ] + [f'put("{l}", 0.7, 0.7, 0.7, mx, spec_y + pitch * {i});' for i, l in enumerate(lines, 1)]
 

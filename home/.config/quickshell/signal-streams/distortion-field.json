@@ -1,0 +1,710 @@
+[
+  {
+    "id": "kfmatjm2NdU",
+    "title": "Dirt (2022 Remaster)",
+    "artist": "Alice In Chains",
+    "length": "5:17"
+  },
+  {
+    "id": "E17hqs4Un-k",
+    "title": "Down In A Hole (2022 Remaster)",
+    "artist": "Alice In Chains",
+    "length": "5:39"
+  },
+  {
+    "id": "Q0L_YzqdzjQ",
+    "title": "God Smack (2022 Remaster)",
+    "artist": "Alice In Chains",
+    "length": "3:51"
+  },
+  {
+    "id": "ZUqBglpHTO0",
+    "title": "Rooster (2022 Remaster)",
+    "artist": "Alice In Chains",
+    "length": "6:15"
+  },
+  {
+    "id": "MNMqyrhPrXY",
+    "title": "Them Bones (2022 Remaster)",
+    "artist": "Alice In Chains",
+    "length": "2:30"
+  },
+  {
+    "id": "4L56DPmFl8w",
+    "title": "Would? (2022 Remaster)",
+    "artist": "Alice In Chains",
+    "length": "3:27"
+  },
+  {
+    "id": "EDdMriUNmjU",
+    "title": "Sex",
+    "artist": "Atari Teenage Riot",
+    "length": "3:34"
+  },
+  {
+    "id": "BalVtPdy4lE",
+    "title": "Speed",
+    "artist": "Atari Teenage Riot",
+    "length": "2:50"
+  },
+  {
+    "id": "Zzm4UoDyCB0",
+    "title": "Codeine, Glue, And You",
+    "artist": "Chemlab",
+    "length": "4:46"
+  },
+  {
+    "id": "qcX9HNIHwkg",
+    "title": "One Last Breath",
+    "artist": "Creed",
+    "length": "3:59"
+  },
+  {
+    "id": "Tu-P5IozdeI",
+    "title": "7 Words",
+    "artist": "Deftones",
+    "length": "3:44"
+  },
+  {
+    "id": "AFVNrox01SM",
+    "title": "Around the Fur",
+    "artist": "Deftones",
+    "length": "3:32"
+  },
+  {
+    "id": "vFvUnAi8aUM",
+    "title": "Back to School (Mini Maggit)",
+    "artist": "Deftones",
+    "length": "3:58"
+  },
+  {
+    "id": "_t1vqLwqbyA",
+    "title": "Be Quiet and Drive (Far Away)",
+    "artist": "Deftones",
+    "length": "5:00"
+  },
+  {
+    "id": "PAquwZoOT-U",
+    "title": "Beauty School",
+    "artist": "Deftones",
+    "length": "4:48"
+  },
+  {
+    "id": "66ht-uFeomU",
+    "title": "Birthmark",
+    "artist": "Deftones",
+    "length": "4:19"
+  },
+  {
+    "id": "QPXLYUHJP1Y",
+    "title": "Bored",
+    "artist": "Deftones",
+    "length": "4:06"
+  },
+  {
+    "id": "hzRltUL5M3k",
+    "title": "Change (In the House of Flies)",
+    "artist": "Deftones",
+    "length": "5:00"
+  },
+  {
+    "id": "QY2Izgkku0Q",
+    "title": "CMND/CTRL",
+    "artist": "Deftones",
+    "length": "2:26"
+  },
+  {
+    "id": "aopye0lJUtI",
+    "title": "Dai the Flu",
+    "artist": "Deftones",
+    "length": "4:37"
+  },
+  {
+    "id": "XWsOMjaBK5U",
+    "title": "Diamond Eyes",
+    "artist": "Deftones",
+    "length": "3:09"
+  },
+  {
+    "id": "iEtJQmv7-LY",
+    "title": "Digital Bath",
+    "artist": "Deftones",
+    "length": "4:16"
+  },
+  {
+    "id": "m9Wtoc5Lhpw",
+    "title": "Elite",
+    "artist": "Deftones",
+    "length": "4:02"
+  },
+  {
+    "id": "OC8x9_App2I",
+    "title": "Engine No. 9",
+    "artist": "Deftones",
+    "length": "3:25"
+  },
+  {
+    "id": "4VxsE1YHUck",
+    "title": "Feiticeira",
+    "artist": "Deftones",
+    "length": "3:10"
+  },
+  {
+    "id": "vKznyaTWOVA",
+    "title": "Headup",
+    "artist": "Deftones",
+    "length": "5:13"
+  },
+  {
+    "id": "tMqfNzaOf10",
+    "title": "Knife Prty",
+    "artist": "Deftones",
+    "length": "4:50"
+  },
+  {
+    "id": "FNE9Sp4J7UE",
+    "title": "Lhabia",
+    "artist": "Deftones",
+    "length": "4:12"
+  },
+  {
+    "id": "Y8AiOAAfQg8",
+    "title": "Lotion",
+    "artist": "Deftones",
+    "length": "3:58"
+  },
+  {
+    "id": "XhCBruock0E",
+    "title": "Mascara",
+    "artist": "Deftones",
+    "length": "3:46"
+  },
+  {
+    "id": "fdfXcNCQjf4",
+    "title": "Minus Blindfold",
+    "artist": "Deftones",
+    "length": "4:05"
+  },
+  {
+    "id": "PIF4So6xcU8",
+    "title": "My Own Summer (Shove It)",
+    "artist": "Deftones",
+    "length": "3:35"
+  },
+  {
+    "id": "Z2fTOhqQQn4",
+    "title": "Nosebleed",
+    "artist": "Deftones",
+    "length": "4:26"
+  },
+  {
+    "id": "T-De_zAKxwU",
+    "title": "One Weak",
+    "artist": "Deftones",
+    "length": "4:29"
+  },
+  {
+    "id": "uTen4lcHVAo",
+    "title": "Passenger",
+    "artist": "Deftones",
+    "length": "6:09"
+  },
+  {
+    "id": "yud_GtXKPbk",
+    "title": "Prince",
+    "artist": "Deftones",
+    "length": "3:37"
+  },
+  {
+    "id": "5WC_tw2q7C8",
+    "title": "Rickets",
+    "artist": "Deftones",
+    "length": "2:43"
+  },
+  {
+    "id": "RyQh66_YMrQ",
+    "title": "Risk",
+    "artist": "Deftones",
+    "length": "3:39"
+  },
+  {
+    "id": "Ask0vjgtZfc",
+    "title": "Rx Queen",
+    "artist": "Deftones",
+    "length": "4:29"
+  },
+  {
+    "id": "ygSxsbZPG90",
+    "title": "Sextape",
+    "artist": "Deftones",
+    "length": "4:02"
+  },
+  {
+    "id": "yt86EOxIgwE",
+    "title": "Street Carp",
+    "artist": "Deftones",
+    "length": "2:42"
+  },
+  {
+    "id": "a3-JkuXTcdk",
+    "title": "Teenager",
+    "artist": "Deftones",
+    "length": "3:21"
+  },
+  {
+    "id": "pMgHX2dhVlE",
+    "title": "I'm Shipping Up To Boston",
+    "artist": "Dropkick Murphys",
+    "length": "2:34"
+  },
+  {
+    "id": "QCrbErzHD0g",
+    "title": "All In the Family (feat. Fred Durst)",
+    "artist": "Fred Durst, Korn",
+    "length": "4:49"
+  },
+  {
+    "id": "jXqSkbYMayk",
+    "title": "Final Impact",
+    "artist": "Front Line Assembly",
+    "length": "6:04"
+  },
+  {
+    "id": "GPxrznzU43U",
+    "title": "Mindphaser",
+    "artist": "Front Line Assembly",
+    "length": "5:04"
+  },
+  {
+    "id": "Z0rfhvsneFw",
+    "title": "The Blade",
+    "artist": "Front Line Assembly",
+    "length": "5:51"
+  },
+  {
+    "id": "AYDvZMnJu3E",
+    "title": "Hokus Pokus",
+    "artist": "Insane Clown Posse",
+    "length": "4:22"
+  },
+  {
+    "id": "qgh4lRFchQM",
+    "title": "In My Room",
+    "artist": "Insane Clown Posse",
+    "length": "3:52"
+  },
+  {
+    "id": "jkDh_AoOBHE",
+    "title": "PUNK TACTICS",
+    "artist": "Joey Valence & Brae",
+    "length": "2:24"
+  },
+  {
+    "id": "C-da7_6sx_c",
+    "title": "Megalomaniac",
+    "artist": "KMFDM",
+    "length": "6:08"
+  },
+  {
+    "id": "gQsfIn7_lQQ",
+    "title": "Ball Tongue",
+    "artist": "Korn",
+    "length": "4:29"
+  },
+  {
+    "id": "x81SMw8qUh0",
+    "title": "Blind",
+    "artist": "Korn",
+    "length": "4:19"
+  },
+  {
+    "id": "-Me0zsQF3eY",
+    "title": "Clown",
+    "artist": "Korn",
+    "length": "4:37"
+  },
+  {
+    "id": "zQZodBV39F4",
+    "title": "Daddy",
+    "artist": "Korn",
+    "length": "17:31"
+  },
+  {
+    "id": "6j6-elqb2Wc",
+    "title": "Dead Bodies Everywhere",
+    "artist": "Korn",
+    "length": "4:46"
+  },
+  {
+    "id": "4LsZt6z4_0I",
+    "title": "Faget",
+    "artist": "Korn",
+    "length": "5:50"
+  },
+  {
+    "id": "ihgc5LQbjg8",
+    "title": "Freak On a Leash",
+    "artist": "Korn",
+    "length": "4:16"
+  },
+  {
+    "id": "FChMHEfzOLI",
+    "title": "Got the Life",
+    "artist": "Korn",
+    "length": "3:46"
+  },
+  {
+    "id": "D_wKngrDb8c",
+    "title": "It's On!",
+    "artist": "Korn",
+    "length": "4:30"
+  },
+  {
+    "id": "Rh6Zeru9tQM",
+    "title": "Lies",
+    "artist": "Korn",
+    "length": "3:23"
+  },
+  {
+    "id": "68YDxUWvWSo",
+    "title": "My Gift to You",
+    "artist": "Korn",
+    "length": "7:16"
+  },
+  {
+    "id": "IBUHCdIVEfE",
+    "title": "Need To",
+    "artist": "Korn",
+    "length": "4:02"
+  },
+  {
+    "id": "14yLqza7n9Y",
+    "title": "Pretty",
+    "artist": "Korn",
+    "length": "4:13"
+  },
+  {
+    "id": "C-o8TNGN4hU",
+    "title": "Reclaim My Place",
+    "artist": "Korn",
+    "length": "4:33"
+  },
+  {
+    "id": "mj4zZ-HdG_Q",
+    "title": "Seed",
+    "artist": "Korn",
+    "length": "5:56"
+  },
+  {
+    "id": "R9oByV6HDa8",
+    "title": "Shoots and Ladders",
+    "artist": "Korn",
+    "length": "5:23"
+  },
+  {
+    "id": "jd_HmLEhVqA",
+    "title": "Break Stuff",
+    "artist": "Limp Bizkit",
+    "length": "2:47"
+  },
+  {
+    "id": "2mWwD67mGaU",
+    "title": "Intro",
+    "artist": "Limp Bizkit",
+    "length": "0:38"
+  },
+  {
+    "id": "cxd4dpbySXg",
+    "title": "Just Like This",
+    "artist": "Limp Bizkit",
+    "length": "3:36"
+  },
+  {
+    "id": "Glc-9qvWcP8",
+    "title": "N 2 Gether Now (feat. Method Man)",
+    "artist": "Limp Bizkit",
+    "length": "4:50"
+  },
+  {
+    "id": "2_ANCiQOEfw",
+    "title": "Nookie",
+    "artist": "Limp Bizkit",
+    "length": "4:50"
+  },
+  {
+    "id": "9aFq3u9Nn3Q",
+    "title": "Re-Arranged",
+    "artist": "Limp Bizkit",
+    "length": "5:55"
+  },
+  {
+    "id": "Th-VIM6_GSc",
+    "title": "A Place for My Head",
+    "artist": "Linkin Park",
+    "length": "3:05"
+  },
+  {
+    "id": "83QdkHypPF8",
+    "title": "Bleed It Out",
+    "artist": "Linkin Park",
+    "length": "2:45"
+  },
+  {
+    "id": "E0oMYDDArhk",
+    "title": "By Myself",
+    "artist": "Linkin Park",
+    "length": "3:10"
+  },
+  {
+    "id": "I6NU3kWqnDE",
+    "title": "Crawling",
+    "artist": "Linkin Park",
+    "length": "3:29"
+  },
+  {
+    "id": "WZQz2oxy-V8",
+    "title": "Cure for the Itch",
+    "artist": "Linkin Park",
+    "length": "2:38"
+  },
+  {
+    "id": "kl6QHZSwyKw",
+    "title": "Forgotten",
+    "artist": "Linkin Park",
+    "length": "3:15"
+  },
+  {
+    "id": "BLZWkjBXfN8",
+    "title": "In the End",
+    "artist": "Linkin Park",
+    "length": "3:37"
+  },
+  {
+    "id": "2mXNRsyTitA",
+    "title": "Meteora - Faint",
+    "artist": "Linkin Park",
+    "length": "2:43"
+  },
+  {
+    "id": "KwN_f0fTHoE",
+    "title": "One Step Closer",
+    "artist": "Linkin Park",
+    "length": "2:38"
+  },
+  {
+    "id": "84J_XmGkX48",
+    "title": "Papercut",
+    "artist": "Linkin Park",
+    "length": "3:05"
+  },
+  {
+    "id": "TV5vfYOiwYU",
+    "title": "Points of Authority",
+    "artist": "Linkin Park",
+    "length": "3:21"
+  },
+  {
+    "id": "_bOhZ4xWLvk",
+    "title": "Pushing Me Away",
+    "artist": "Linkin Park",
+    "length": "3:12"
+  },
+  {
+    "id": "xMyS6c2PeXU",
+    "title": "Runaway",
+    "artist": "Linkin Park",
+    "length": "3:04"
+  },
+  {
+    "id": "lF4AQzguAR8",
+    "title": "With You",
+    "artist": "Linkin Park",
+    "length": "3:24"
+  },
+  {
+    "id": "DuK5qqggUic",
+    "title": "The Nobodies",
+    "artist": "Marilyn Manson",
+    "length": "3:36"
+  },
+  {
+    "id": "Xe2rKjw8bww",
+    "title": "Big Man With A Gun",
+    "artist": "Nine Inch Nails",
+    "length": "1:37"
+  },
+  {
+    "id": "JTvNVxk1WnU",
+    "title": "Closer",
+    "artist": "Nine Inch Nails",
+    "length": "6:13"
+  },
+  {
+    "id": "Ldl98PaHNC0",
+    "title": "Eraser",
+    "artist": "Nine Inch Nails",
+    "length": "4:54"
+  },
+  {
+    "id": "hwz86XHCMdU",
+    "title": "Even Deeper",
+    "artist": "Nine Inch Nails",
+    "length": "5:48"
+  },
+  {
+    "id": "EDgt-hw8A40",
+    "title": "Gave Up",
+    "artist": "Nine Inch Nails",
+    "length": "4:09"
+  },
+  {
+    "id": "mQ2-SkLfldk",
+    "title": "Happiness In Slavery",
+    "artist": "Nine Inch Nails",
+    "length": "5:22"
+  },
+  {
+    "id": "G2BAAYsqTww",
+    "title": "Help Me I Am In Hell",
+    "artist": "Nine Inch Nails",
+    "length": "1:57"
+  },
+  {
+    "id": "6i8zwVIFxQg",
+    "title": "Heresy",
+    "artist": "Nine Inch Nails",
+    "length": "3:55"
+  },
+  {
+    "id": "OqWM-tXtoBU",
+    "title": "Just Like You Imagined",
+    "artist": "Nine Inch Nails",
+    "length": "3:50"
+  },
+  {
+    "id": "ojk-YRMXSdc",
+    "title": "March Of The Pigs",
+    "artist": "Nine Inch Nails",
+    "length": "2:59"
+  },
+  {
+    "id": "zBFXFzqIjHM",
+    "title": "Mr. Self Destruct",
+    "artist": "Nine Inch Nails",
+    "length": "4:31"
+  },
+  {
+    "id": "tOxLbvHFbh4",
+    "title": "Pinion",
+    "artist": "Nine Inch Nails",
+    "length": "1:04"
+  },
+  {
+    "id": "0MNbjF3-VI4",
+    "title": "Reptile",
+    "artist": "Nine Inch Nails",
+    "length": "6:52"
+  },
+  {
+    "id": "SO4p9DeaCkw",
+    "title": "Ruiner",
+    "artist": "Nine Inch Nails",
+    "length": "4:57"
+  },
+  {
+    "id": "JX-Vlrpv8qI",
+    "title": "Somewhat Damaged",
+    "artist": "Nine Inch Nails",
+    "length": "4:32"
+  },
+  {
+    "id": "dxjry1KS-pg",
+    "title": "Starfuckers, Inc.",
+    "artist": "Nine Inch Nails",
+    "length": "5:01"
+  },
+  {
+    "id": "QWDsyvIfbak",
+    "title": "The Becoming",
+    "artist": "Nine Inch Nails",
+    "length": "5:32"
+  },
+  {
+    "id": "pa5YJRcfCfM",
+    "title": "The Perfect Drug",
+    "artist": "Nine Inch Nails",
+    "length": "5:16"
+  },
+  {
+    "id": "ANjQ8wI-W7g",
+    "title": "The Wretched",
+    "artist": "Nine Inch Nails",
+    "length": "5:26"
+  },
+  {
+    "id": "Bs0I_FTG9vs",
+    "title": "We're In This Together",
+    "artist": "Nine Inch Nails",
+    "length": "7:16"
+  },
+  {
+    "id": "IU5R8EKsomA",
+    "title": "Wish",
+    "artist": "Nine Inch Nails",
+    "length": "3:47"
+  },
+  {
+    "id": "CrXzBljVaPc",
+    "title": "The Order Of Death (2011 - Remaster)",
+    "artist": "Public Image Ltd.",
+    "length": "5:00"
+  },
+  {
+    "id": "DvdeE6KzrTc",
+    "title": "Bulls On Parade",
+    "artist": "Rage Against The Machine",
+    "length": "3:50"
+  },
+  {
+    "id": "2o9aoL0NWpw",
+    "title": "Killing In The Name",
+    "artist": "Rage Against The Machine",
+    "length": "5:14"
+  },
+  {
+    "id": "JbyaPmv5Gc0",
+    "title": "Sleep Now In the Fire",
+    "artist": "Rage Against The Machine",
+    "length": "3:26"
+  },
+  {
+    "id": "gwJYDy52D2U",
+    "title": "(sic)",
+    "artist": "Slipknot",
+    "length": "3:20"
+  },
+  {
+    "id": "1f_7s-5fHzA",
+    "title": "Eyeless",
+    "artist": "Slipknot",
+    "length": "3:57"
+  },
+  {
+    "id": "GOSTlT691O8",
+    "title": "Wait and Bleed",
+    "artist": "Slipknot",
+    "length": "2:28"
+  },
+  {
+    "id": "c3QX1zMGT3w",
+    "title": "Hunger Strike",
+    "artist": "Temple Of The Dog",
+    "length": "4:07"
+  },
+  {
+    "id": "8q696ymvrqc",
+    "title": "I'm Broke",
+    "artist": "Limp Bizkit",
+    "length": "2:59"
+  }
+]

@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Puts the rice's themes, icons, fonts and cursor where apps look for them, all inside the user's home.
+# Puts the rice's fonts and cursors where apps look for them, all inside the user's home.
 #   share/assets.sh     prints each path it created, one per line (the installer keeps the list for uninstall)
 # Anything already in place is left alone and not listed. Downloads are pinned and checked by sha256.
 set -euo pipefail
 
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
-conf="${XDG_CONFIG_HOME:-$HOME/.config}"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/kasasagi"
 tmp="$(mktemp -d)"
 trap 'chmod -R u+w "$tmp" 2>/dev/null; rm -rf "$tmp"' EXIT
@@ -25,14 +23,6 @@ fetch() {
   printf %s "$f"
 }
 
-# link <source> <dest>: repo-owned files stay links into the checkout, so updates follow it
-link() {
-  free "$2" || return 0
-  mkdir -p "$(dirname "$2")"
-  ln -s "$1" "$2"
-  echo "$2"
-}
-
 # take <dir> <dest>: a theme unpacked into tmp moves into place
 take() {
   free "$2" || return 0
@@ -40,45 +30,6 @@ take() {
   mv "$1" "$2"
   echo "$2"
 }
-
-# Kvantum themes (Qt apps) and the KDE colour scheme
-for t in Replika Covert; do link "$here/kvantum/$t" "$conf/Kvantum/$t"; done
-link "$here/color-schemes/Replika.colors" "$data/color-schemes/Replika.colors"
-
-# icons: Pixelitos (Replika), Colloid grey (covert)
-mkdir -p "$tmp/icons"
-tar -C "$tmp/icons" --zstd -xf "$here/icons/pixelitos.tar.zst"
-tar -C "$tmp/icons" --zstd -xf "$here/icons/colloid-grey.tar.zst"
-chmod -R u+w "$tmp/icons"   # packed from the Nix store, read-only
-for t in Colloid-Grey Colloid-Grey-Dark Colloid-Grey-Light; do cp "$tmp/icons/COPYING" "$tmp/icons/$t/"; done
-for t in Pixelitos-Replika Colloid-Grey Colloid-Grey-Dark Colloid-Grey-Light; do
-  take "$tmp/icons/$t" "$data/icons/$t"
-done
-
-# Papirus-Replika: the system's Papirus with blue-grey folders (re-points its folder links, as papirus-folders does)
-papirus=""
-dirs="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-for d in ${dirs//:/ } /usr/share; do [ -d "$d/icons/Papirus" ] && { papirus="$d/icons/Papirus"; break; }; done
-if [ -n "$papirus" ] && free "$data/icons/Papirus-Replika"; then
-  d="$tmp/Papirus-Replika"
-  mkdir -p "$d"
-  for places in "$papirus"/*/places; do
-    size="$(basename "$(dirname "$places")")"
-    [ -L "$papirus/$size" ] && continue
-    for f in "$places"/*.svg; do
-      [ -L "$f" ] || continue
-      t="$(basename "$(readlink -f "$f")")"
-      case "$t" in folder-blue.svg|folder-blue-*.svg|user-blue-*.svg) ;; *) continue ;; esac
-      mkdir -p "$d/$size/places"
-      ln -s "$places/${t/-blue/-bluegrey}" "$d/$size/places/$(basename "$f")"
-    done
-  done
-  for l in "$papirus"/*@2x; do [ -d "$d/$(readlink "$l")" ] && ln -s "$(readlink "$l")" "$d/$(basename "$l")"; done
-  sed -e 's/^Name=.*/Name=Papirus-Replika/' -e 's/^Inherits=.*/Inherits=Papirus-Dark,breeze-dark,hicolor/' \
-    "$papirus/index.theme" > "$d/index.theme"
-  command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q "$d" || true
-  take "$d" "$data/icons/Papirus-Replika"
-fi
 
 # cursors: Bibata Modern Ice, and Original Ice for covert (GPL-3.0)
 f="$(fetch https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz \

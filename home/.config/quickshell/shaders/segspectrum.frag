@@ -1,6 +1,7 @@
 #version 440
-// SIGNAL receiver spectrum (SegSpectrum.qml): columns of stacked segments lit from the floor, rounded to whole
-// pixels. Up to 36 bands in vec4s.
+// SIGNAL receiver spectrum (SegSpectrum.qml): columns of stacked segments lit from the floor, in device pixels
+// (`size` comes in already scaled), on a whole-pixel row pitch so every segment and every gap is the same height.
+// Up to 36 bands in vec4s.
 // Rebuild: qsb --qt6 -o segspectrum.frag.qsb segspectrum.frag  (nix-shell -p qt6.qtshadertools)
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -8,11 +9,12 @@ layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
-    vec2 size;          // the item's size in px
+    vec2 size;          // the item's size in device px
     float count;        // bands (columns), 1..36
     float rowCount;     // rows (fed as reals: an int QML property arrives as 0 in a float uniform)
     float colFill;      // share of a column slot drawn (0: the slot minus 2 px)
-    float gap;          // px between segments
+    float gap;          // device px between segments
+    float rowPitch;     // device px from one segment's foot to the next: a whole number
     float unlitAlpha;
     vec4 l0; vec4 l1; vec4 l2; vec4 l3; vec4 l4; vec4 l5; vec4 l6; vec4 l7; vec4 l8;
     vec4 cLit;
@@ -33,12 +35,11 @@ void main() {
         return;
     }
 
-    // the row, counted from the floor, and whether this pixel is on its segment or in the gap above it
-    float rh = size.y / rowCount;
-    float r = floor((size.y - p.y - 0.5) / rh);
-    float top = floor(size.y - (r + 1.0) * rh + 0.5);
-    float hh = max(1.0, floor(rh + 0.5) - gap);
-    if (r < 0.0 || r >= rowCount || p.y < top || p.y >= top + hh) {
+    // the row, counted from the floor on a whole-pixel pitch, and whether this pixel is on its segment (the row's
+    // lower part) or in the gap above it
+    float up = size.y - 1.0 - p.y;           // px above the floor
+    float r = floor(up / rowPitch);
+    if (r < 0.0 || r >= rowCount || up - r * rowPitch >= rowPitch - gap) {
         fragColor = vec4(0.0);
         return;
     }

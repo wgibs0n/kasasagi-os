@@ -245,12 +245,18 @@ Item {
     Behavior on reveal {
         NumberAnimation { duration: Theme.motionMs; easing.type: Theme.motionEase }
     }
+    // a hover opening ticks (onHoverWantChanged), any other clicks; closing plays the same sound it opened with
+    property bool hoverOpened: false
     onOpenChanged: {
         // covert: breathes in and out
         if (Theme.icons)
             Sound.cue(open ? "open" : "close");
-        else if (open && !hoverWant)
-            Sound.play("click");
+        else if (open) {
+            hoverOpened = hoverWant;
+            if (!hoverWant)
+                Sound.play("click");
+        } else
+            Sound.play(hoverOpened ? "tick" : "click");
         if (!open) {
             navTo(null);
             keyOpened = false;
@@ -550,15 +556,15 @@ Item {
                     visible: dp.tabKey !== ""
                     Repeater {
                         model: dp.tabs
-                        Text {
+                        Glyph {
                             id: tab
                             required property var modelData
                             readonly property bool active: modelData.key === dp.tabKey
-                            text: Theme.glyph(modelData.key === "status" && Paranoid.on ? 0xf0536 : modelData.glyph)
+                            code: modelData.key === "status" && Paranoid.on ? 0xf0536 : modelData.glyph
                             font.family: Theme.iconFont
                             font.pixelSize: 17
-                            color: active ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.muted
-                            Behavior on color {
+                            ink: active ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.muted
+                            Behavior on ink {
                                 ColorAnimation { duration: 140 }
                             }
                             HoverHandler {

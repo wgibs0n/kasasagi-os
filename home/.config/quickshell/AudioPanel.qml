@@ -197,8 +197,8 @@ Item {
         open: root.open
         anchorItem: root.anchor
         panelWidth: Theme.icons ? 368 : Math.max(desk.implicitWidth, 320) + 32
-        // covert's boxed button needs 14 more
-        panelHeight: (Theme.icons ? cdesk.implicitHeight : desk.implicitHeight) + 46 + (Theme.icons ? 14 : 0) + (nowPlaying.visible ? nowPlaying.implicitHeight + 10 : 0)
+        // the boxed button (covert's box, Replika's bevel) needs 14 more than a word
+        panelHeight: (Theme.icons ? cdesk.implicitHeight : desk.implicitHeight) + 46 + 14 + (nowPlaying.visible ? nowPlaying.implicitHeight + 10 : 0)
         onCloseRequested: root.open = false
         hoverOpen: false
 
@@ -619,11 +619,11 @@ Item {
                 Layout.fillWidth: true
                 spacing: 8
                 // click: mute
-                BarText {
-                    text: Theme.glyph(cell.kind === "source" ? (cell.muted ? 0xf036d : 0xf036c) : (cell.muted ? 0xf0581 : 0xf057e))
+                Glyph {
+                    code: cell.kind === "source" ? (cell.muted ? 0xf036d : 0xf036c) : (cell.muted ? 0xf0581 : 0xf057e)
                     font.family: Theme.iconFont
                     font.pixelSize: Theme.fontSize + 1
-                    color: cell.muted ? Theme.levelMuted : muteHover.hovered ? Theme.fg : Theme.soft
+                    ink: cell.muted ? Theme.levelMuted : muteHover.hovered ? Theme.fg : Theme.soft
                     HoverHandler {
                         id: muteHover
                         cursorShape: Qt.PointingHandCursor
@@ -933,10 +933,10 @@ Item {
         color: lit ? Theme.fg : "transparent"
         border.width: 1
         border.color: tkArea.containsMouse && enabled ? Theme.fg : Theme.border
-        BarText {
+        Glyph {
             anchors.centerIn: parent
-            text: Theme.glyph(tk.glyph)
-            color: tk.lit ? Theme.bg : Theme.fg
+            code: tk.glyph
+            ink: tk.lit ? Theme.bg : Theme.fg
             font.family: Theme.iconFont
             font.pixelSize: 16
         }

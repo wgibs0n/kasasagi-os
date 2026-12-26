@@ -1,0 +1,5 @@
+background = 0b0e12
+overlay_font = Montserrat:10
+overlay_text_color = e6e8ea
+overlay_background_color = 11161a
+overlay_background_alpha = e6

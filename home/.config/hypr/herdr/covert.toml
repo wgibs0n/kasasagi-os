@@ -1,0 +1,25 @@
+# herdr in covert (herdr-theme.sh adds it to base.toml): blue-black and soft white, gold only as the sparse signature
+# (the active item), blue secondary; status is mint when optimal and red for anything else (no orange, no yellow).
+[theme]
+name = "catppuccin"
+
+[theme.custom]
+panel_bg = "#0b0e12"
+sidebar_bg = "#0a0d10"
+surface_dim = "#0e1216"
+surface0 = "#141a1f"
+surface1 = "#1a2026"
+active_row_bg = "#1a2026"
+selection_bg = "#2f363c"
+overlay0 = "#2f363c"
+overlay1 = "#4a535b"
+subtext0 = "#8a9298"
+text = "#e6e8ea"
+accent = "#e8b63a"
+green = "#3fd18a"
+teal = "#29b6d8"
+blue = "#4a8fd0"
+yellow = "#d8432f"
+peach = "#d8432f"
+mauve = "#7fb3e6"
+red = "#d8432f"

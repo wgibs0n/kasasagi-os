@@ -4,10 +4,10 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Bar volume readout. Click: AudioPanel · middle: mute · right: pavucontrol · scroll: volume. Shows MIC OFF
-// while the mic is muted; headset icon from AudioRoute.
+// while the mic is muted; headset icon from AudioRoute. Replika reads like a hi-fi display: a lit VL cell (LcdCell,
+// ghosted while muted, digits too) and the level in three digits.
 BarText {
     id: vol
-    property bool onAccent: false
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
@@ -19,9 +19,18 @@ BarText {
     text: Theme.icons
         ? Theme.ico(muted ? 0xf0581 : headphones ? 0xf02cb : level < 0.34 ? 0xf057f : level < 0.67 ? 0xf0580 : 0xf057e, muted ? "" : Math.round(level * 100) + "%")
             + (micMuted ? "&nbsp;&nbsp;" + Theme.ico(0xf036d) : "")
-        : "VOL " + (muted ? "MUTE" : Math.round(level * 100) + "%") + (micMuted ? "  MIC OFF" : "")
-    color: onAccent ? Theme.bg : muted ? Theme.muted : Theme.fg
-    opacity: onAccent && muted ? 0.6 : 1
+        : (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
+    font.features: { "tnum": 1 }
+    leftPadding: Theme.icons ? 0 : volCell.width + 6
+    LcdCell {
+        id: volCell
+        visible: !Theme.icons
+        anchors.verticalCenter: parent.verticalCenter
+        icon: vol.muted && !Watch.testing(3) ? "volume--mute" : "volume--up"
+        lit: !vol.muted || Watch.testing(3)
+        tone: vol.color
+    }
+    color: muted ? Theme.muted : Theme.fg
 
     PwObjectTracker {
         objects: [vol.sink, vol.source]

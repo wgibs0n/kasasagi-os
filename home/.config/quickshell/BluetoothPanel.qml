@@ -198,8 +198,9 @@ Item {
                 width: parent.width
                 spacing: 10
 
+                // the adapter switch rides the inventory's caption in Replika; covert keeps its own Adapter row
                 PanelHeading {
-                    text: "Adapter"
+                    text: Theme.icons ? "Adapter" : root.enabled ? "Inventory  " + root.paired.filter(d => d.connected).length + "/" + root.paired.length : "Inventory"
                     tag: root.enabled ? "ON" : "OFF"
                     tagOn: root.enabled
                     onTagClicked: {
@@ -230,10 +231,6 @@ Item {
                     visible: !root.enabled
                 }
 
-                SlotLabel {
-                    visible: root.enabled && !Theme.icons
-                    text: "Inventory  " + root.paired.filter(d => d.connected).length + "/" + root.paired.length
-                }
                 SummaryBar {
                     visible: Theme.icons && root.enabled
                     label: "INVENTORY"
@@ -431,7 +428,8 @@ Item {
 
                 ActionText {
                     Layout.alignment: Qt.AlignRight
-                    text: "Settings"
+                    // the tool it opens (bluetoothctl where bluetui is missing)
+                    text: "Bluetui"
                     boxed: true
                     onClicked: {
                         root.open = false;
@@ -442,10 +440,9 @@ Item {
         }
     }
 
-    component SlotLabel: BarText {
-        color: Theme.muted
-        font.pixelSize: Theme.fontSize - 3
-        font.letterSpacing: 2
+    // (Replika only) a group caption over the slots
+    component SlotLabel: GroupRule {
+        Layout.fillWidth: true
         Layout.topMargin: 2
     }
 
@@ -591,13 +588,13 @@ Item {
                 NumberAnimation { to: 1; duration: 700 }
             }
         }
-        BarText {
+        Glyph {
             visible: !!slot.d
             anchors.horizontalCenter: parent.horizontalCenter
             y: 18
-            text: slot.d ? Theme.glyph(root.iconFor(slot.d)) : ""
+            code: slot.d ? root.iconFor(slot.d) : 0
             font.pixelSize: 30
-            color: slot.connected || slot.lit ? Theme.fg : Theme.muted
+            ink: slot.connected || slot.lit ? Theme.fg : Theme.muted
         }
         BarText {
             visible: !!slot.d
@@ -636,7 +633,7 @@ Item {
             anchors.right: Theme.icons ? parent.right : undefined
             anchors.top: parent.top
             anchors.margins: 4
-            text: Theme.glyph(0xf0156)
+            code: 0xf0156
             font.pixelSize: Theme.fontSize - 2
             onClicked: slot.d.forget()
         }

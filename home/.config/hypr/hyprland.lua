@@ -61,7 +61,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     -- password prompts (Arch and Fedora ship the agent as a user unit) and the user folders
     hl.exec_cmd("sh -c 'systemctl --user start hyprpolkitagent 2>/dev/null; command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update'")
-    -- NixOS adds its own (polkit agent by store path, kwallet): desktop.nix
+    -- NixOS adds its own (polkit agent by store path): desktop.nix
     local extra = loadfile("/etc/hypr/autostart.lua")
     if extra then
         extra()
@@ -77,7 +77,7 @@ hl.config({
         gaps_out = 0,
         -- covert.sh mirrors these
         col = {
-            active_border = "rgb(D41900)",
+            active_border = "rgb(F34320)",
             inactive_border = "rgb(2a2a2a)",
         },
         layout = "dwindle",
@@ -98,7 +98,7 @@ hl.config({
         col = {
             border_active = "rgb(f0d22a)",
             border_inactive = "rgb(4d430d)",
-            border_locked_active = "rgb(D41900)",
+            border_locked_active = "rgb(F34320)",
             border_locked_inactive = "rgb(4a1208)",
         },
         groupbar = {
@@ -118,7 +118,7 @@ hl.config({
             col = {
                 active = "rgb(f0d22a)",
                 inactive = "rgb(242424)",
-                locked_active = "rgb(D41900)",
+                locked_active = "rgb(F34320)",
                 locked_inactive = "rgb(2a1410)",
             },
             text_color = "rgb(141414)",
@@ -156,7 +156,7 @@ hl.animation({ leaf = "layers", enabled = true, speed = 4, bezier = "out", style
 -- overlays fade instead of sliding. covert's see-through panels: blurred only where translucent (ignore_alpha)
 hl.layer_rule({ name = "blur-panels", match = { namespace = "^qs-(switcher|clipboard|cheatsheet|displays|panel|launcher|notifications)$" }, blur = true, ignore_alpha = 0.3 })
 -- screenshot layers fade; the OSD, save screen and SSH alert animate themselves, so no Hyprland animation on them
-hl.layer_rule({ name = "instant", match = { namespace = "^qs-(osd|hotcorner|ssh-alert)$" }, no_anim = true })
+hl.layer_rule({ name = "instant", match = { namespace = "^qs-(osd|ssh-alert)$" }, no_anim = true })
 hl.layer_rule({ name = "fade-selection", match = { namespace = "^(selection|hyprpicker)$" }, animation = "fade" })
 hl.layer_rule({ name = "fade-switcher", match = { namespace = "^qs-(switcher|cheatsheet|displays|panel)$" }, animation = "fade" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "out", style = "slidefade 8%" })
@@ -203,8 +203,15 @@ hl.gesture({ fingers = 3, direction = "down", action = function() hl.dispatch(hl
 hl.window_rule({ name = "no-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 hl.window_rule({ name = "browsers-inhibit-idle", match = { class = "^(zen|zen-beta|firefox|librewolf|helium)$" }, idle_inhibit = "fullscreen" })
 hl.window_rule({ name = "pavucontrol", match = { class = "^org.pulseaudio.pavucontrol$" }, float = true, center = true })
-hl.window_rule({ name = "polkit", match = { class = "^(org.kde.polkit-kde-authentication-agent-1|hyprpolkitagent)$" }, float = true, center = true })
-hl.window_rule({ name = "ark-extract", match = { class = "^org.kde.ark$", title = "^Extract" }, float = true })
+hl.window_rule({ name = "polkit", match = { class = "^hyprpolkitagent$" }, float = true, center = true })
+-- Open/Save dialogs: yazi in kitty, through the termfilechooser portal (xdg-desktop-portal-termfilechooser/)
+hl.window_rule({
+    name = "filepicker",
+    match = { class = "^filepicker$" },
+    float = true,
+    size = { "monitor_w*0.6", "monitor_h*0.6" },
+    center = true,
+})
 -- drop-down terminal in its own special workspace (scratch.sh)
 hl.window_rule({
     name = "scratchterm",
@@ -236,6 +243,7 @@ run(mod .. " + SHIFT + V", "qs ipc call clipboard toggle")
 run(mod .. " + M", "qs ipc call media toggle")
 run(mod .. " + SPACE", "qs ipc call layout next || hyprctl switchxkblayout all next", { locked = true })
 run(mod .. " + I", "qs ipc call status toggle")
+run(mod .. " + CTRL + S", "qs ipc call backdrop alt")  -- Replika's backdrop: the city or the mountain range
 -- the bar's panels, one key each: opened this way they take the keyboard (J / K, Enter, H / L, Esc)
 run(mod .. " + CTRL + C", "qs ipc call calendar toggle")
 run(mod .. " + CTRL + A", "qs ipc call audio toggle")
@@ -247,7 +255,6 @@ run(mod .. " + CTRL + W", "qs ipc call vpn toggle")
 run(mod .. " + P", "qs ipc call paranoid toggle")  -- ICE: arm / disarm paranoid mode (intrusion countermeasures)
 run(mod .. " + Return", term)
 run(mod .. " + N", term .. " -e " .. hypr_dir .. "/yazi.sh")  -- in the mode's yazi theme
-run(mod .. " + SHIFT + N", "dolphin")
 run(mod .. " + D", "qs ipc call launcher toggle")
 run(mod .. " + SHIFT + D", "qs ipc call displays toggle")
 

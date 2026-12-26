@@ -36,6 +36,8 @@ PanelWindow {
         color: Theme.barFill
     }
 
+    // over the city the backdrop hazes its own top (Backdrop.qml), so the bar draws no shade of its own
+
     // covert: the drop shadow
     Rectangle {
         visible: Theme.barShade > 0
@@ -88,12 +90,16 @@ PanelWindow {
         }
     }
 
-    // the bar's readouts
+    // the bar's readouts in one item, so the intercept (Wintermute.qml) can smear them like the backdrop's city
+    readonly property bool smearing: Scenery.city && Wintermute.active
     Item {
         id: barScene
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: Theme.barHeight
         // the SIGNAL button (click: the radio panel), one per bar, in the readout box by the volume: covert's ear,
-        // Replika's HAM lamp
+        // Replika's RX lamp
         Cava {
             id: signal
             parent: signalIn
@@ -191,7 +197,8 @@ PanelWindow {
             Island {
                 id: firstRight
                 cutRight: false
-                spacing: 6
+                // pills / tell-tales, readouts and battery one even 14 px apart (Replika: 4 + the readouts box's 10 inset)
+                spacing: Theme.icons ? 14 : 4
 
                 // pills for what's switched on (warnings live on the 監視 badge)
                 StatusPill {
@@ -199,15 +206,15 @@ PanelWindow {
                     kind: "white"
                     icon: true
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf0208) : Theme.glyph(0xf0208)
-                    visible: Lucid.on
+                    text: Theme.icons ? Theme.ico(0xf0208) : ""
+                    visible: Lucid.on && Theme.icons
                 }
                 StatusPill {
                     Layout.alignment: Qt.AlignVCenter
                     kind: "white"
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf04b3) : "DIVE"
-                    visible: ServerMode.on
+                    text: Theme.ico(0xf04b3)
+                    visible: ServerMode.on && Theme.icons
                 }
                 // VEIL: the VPN pill, up while any tunnel is (WireGuard, OpenVPN, Tailscale exit node); yellow
                 // while connecting
@@ -217,31 +224,67 @@ PanelWindow {
                     Layout.alignment: Qt.AlignVCenter
                     kind: connecting ? "caution" : "info"
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf099d) : "VEIL" + (connecting ? "…" : "")
-                    visible: connecting || up
+                    text: Theme.ico(0xf099d)
+                    visible: (connecting || up) && Theme.icons
                 }
-                // paranoid mode; covert shows it in its status triangle instead
-                StatusPill {
-                    Layout.alignment: Qt.AlignVCenter
-                    kind: "info"
-                    text: "ICE"
-                    visible: Paranoid.on && !Theme.icons
-                }
-                // DNS going around the VPN (Exposure.qml)
+                // DNS going around the VPN (Exposure.qml); Replika flashes the network readout instead
                 StatusPill {
                     Layout.alignment: Qt.AlignVCenter
                     kind: "danger"
                     blink: true
                     bare: Theme.icons
-                    text: Theme.icons ? Theme.ico(0xf0ecc) : "LEAK"
-                    visible: Exposure.leak
+                    text: Theme.ico(0xf0ecc)
+                    visible: Exposure.leak && Theme.icons
+                }
+                // Replika: the modes as a dashboard's tell-tales, shown only while on, lit white. LUCID (eye),
+                // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
+                // (paranoid mode, snowflake; covert shows it in its status triangle)
+                Row {
+                    visible: !Theme.icons && (Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1))
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 8
+                    LcdCell {
+                        visible: lit
+                        icon: "view"
+                        lit: Lucid.on || Watch.testing(1)
+                    }
+                    LcdCell {
+                        visible: lit
+                        icon: "chip"
+                        lit: ServerMode.on || Watch.testing(1)
+                    }
+                    LcdCell {
+                        id: veilLamp
+                        readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
+                        visible: lit
+                        icon: "vpn--connection"
+                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
+                        tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
+                        SequentialAnimation on opacity {
+                            running: veilLamp.connecting
+                            loops: Animation.Infinite
+                            onRunningChanged: if (!running) veilLamp.opacity = 1
+                            NumberAnimation { to: 0.3; duration: 450 }
+                            NumberAnimation { to: 1; duration: 450 }
+                        }
+                    }
+                    LcdCell {
+                        visible: lit
+                        icon: "snowflake"
+                        lit: Paranoid.on || Watch.testing(1)
+                    }
                 }
 
                 // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
+                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a mark between
                 Box {
                     id: volBox
                     cut: 6
-                    outline: Theme.border
+                    // Replika: no frame, the readouts sit straight on the bar
+                    outline: Theme.icons ? Theme.border : "transparent"
+                    spacing: 14
+                    // covert draws no frame here, so no inset either: the island's 14 px gap is the only space
+                    padding: Theme.icons ? -2 : 8
 
                     Item {
                         id: signalIn
@@ -249,17 +292,12 @@ PanelWindow {
                         implicitWidth: signal.implicitWidth
                         implicitHeight: signal.implicitHeight
                     }
-                    Rectangle {
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
                     Volume {
                         id: volItem
                         property bool lit: false
                         // lit while in use: covert gold, Replika green
-                        color: lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
+                        // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
+                        color: !Theme.icons && Watch.testing(3) ? Theme.fg : !Theme.icons && muted ? "#3a3a3a" : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }
@@ -279,16 +317,36 @@ PanelWindow {
                             onTriggered: volItem.lit = false
                         }
                     }
+                    // between the readout pairs (signal + volume | bluetooth + network): covert a rule, Replika a square dot
                     Rectangle {
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
+                        Layout.preferredWidth: Theme.icons ? 2 : 4
+                        Layout.preferredHeight: Theme.icons ? 14 : 4
                         Layout.alignment: Qt.AlignVCenter
                         color: Theme.border
                     }
+                    BluetoothIndicator {
+                        id: btInd
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+                    Network {
+                        id: netItem
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.maximumWidth: 130
+                    }
+                    // between the readout pairs (bluetooth + network | keyboard + battery): covert a rule, Replika a square dot
+                    Rectangle {
+                        Layout.preferredWidth: Theme.icons ? 2 : 4
+                        Layout.preferredHeight: Theme.icons ? 14 : 4
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.border
+                    }
+                    // the keyboard layout, paired with the battery. Covert: grey, gold for 2 s after a switch or while
+                    // hovered; Replika: grey on the main (first) layout, orange on any other
                     Language {
                         id: langItem
                         property bool lit: false
-                        color: lit || langHover.hovered ? (Theme.icons ? Theme.accent : Theme.amber) : Theme.muted
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.icons ? (lit || langHover.hovered ? Theme.accent : Theme.muted) : Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }
@@ -306,44 +364,36 @@ PanelWindow {
                             onTriggered: langItem.lit = false
                         }
                     }
-                    Rectangle {
-                        // no adapter, no readout or divider
-                        visible: btInd.visible
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
+                    // the battery, the row's last readout (its colours are Battery.qml's)
+                    Battery {
                         Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
-                    BluetoothIndicator {
-                        id: btInd
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                    Rectangle {
-                        Layout.preferredWidth: 2
-                        Layout.preferredHeight: 14
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
-                    Network {
-                        id: netItem
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.maximumWidth: 130
                     }
                 }
 
-                Box {
-                    // outlined while discharging, or on mains with no battery
-                    ring: (!batItem.present || !batItem.full) && !Theme.quietFull
-                    cutTopLeft: true
-                    outline: batItem.tone
-                    // cyan on mains, white charging, yellow full, else the health colour; covert draws its own icon
-                    fill: Theme.quietFull ? "transparent" : batItem.tone
-                    Battery {
-                        id: batItem
-                        onAccent: true
-                    }
-                }
             }
+        }
+    }
+    ShaderEffectSource {
+        id: barTex
+        sourceItem: barScene
+        hideSource: bar.smearing
+        live: bar.smearing
+        visible: false
+    }
+    ShaderEffect {
+        id: barSmear
+        anchors.fill: barScene
+        visible: bar.smearing
+        readonly property vector2d size: Qt.vector2d(width, height)
+        property variant source: barTex
+        property real level: Wintermute.level
+        property real time: 0
+        readonly property color tint: Theme.danger
+        readonly property real veil: 1
+        fragmentShader: Qt.resolvedUrl("shaders/smear.frag.qsb")
+        FrameAnimation {
+            running: barSmear.visible && !Panels.locked
+            onTriggered: barSmear.time += frameTime
         }
     }
 }

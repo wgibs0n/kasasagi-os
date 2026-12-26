@@ -3,11 +3,10 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button, in the volume box: Replika a HAM lamp (an operator's on-air lamp; flickering on air,
-// dark off air), covert the Infolink ear. Grey while off air. Click: the radio panel.
+// Bar radio button, in the volume box: Replika a receiver's display (band cell, frequency or track),
+// covert the Infolink ear. Grey while off air. Click: the radio panel.
 Item {
     id: root
-    property bool onAccent: false
 
     readonly property bool idle: !Radio.playing
     implicitWidth: Theme.icons ? 22 : meter.width
@@ -64,37 +63,32 @@ Item {
         }
     }
 
-    // Replika: an operator's HAM lamp (the phone's radio's name too) in the volume box, unframed:
-    // a small square lamp and its label. On air it flickers like data coming in (a random beat, mostly lit), not tied
-    // to the sound; a tape keeps it solid; off air dark. Red on air, the label grey; grey while muted
+    // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio icon and
+    // the band cell, YM / ZM on air, TP for a tape, RX off air, always two letters in the monospaced bar font, so the
+    // readout never changes width. Live colour on air, grey muted; off air it ghosts
     Row {
         id: meter
         visible: !Theme.icons
         anchors.centerIn: parent
-        spacing: 4
+        spacing: 6
         readonly property bool onAir: Radio.playing
-        property bool blink: true
-
-        // the traffic, radio only (a tape is local, so its lamp stays solid): every 90 ms the lamp is lit or not, lit
-        // two times in three
-        Timer {
-            running: Radio.on && meter.visible && !Panels.locked
-            repeat: true
-            interval: 90
-            onTriggered: meter.blink = Math.random() < 0.66
-            onRunningChanged: meter.blink = true
-        }
-
-        Rectangle {
+        readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
+        // off air (or a paused tape) ghosts like unlit LCD segments; muted on air goes grey
+        // the power-on test (Watch.qml): every segment lit
+        readonly property bool test: Watch.testing(2)
+        readonly property color tone: test ? Theme.fg : !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
+        LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            width: 6
-            height: 6
-            color: !meter.onAir ? Theme.dim : Radio.muted ? Theme.muted : meter.blink ? Theme.live : Qt.alpha(Theme.live, 0.25)
+            icon: "radio"
+            lit: meter.onAir || meter.test
+            tone: meter.tone
         }
-        BarText {
+        // the band in a lit cell (ghosted off air)
+        LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            text: "HAM"
-            color: root.onAccent ? Theme.bg : Theme.muted
+            code: meter.test ? "88" : meter.st ? (meter.st.band || "rx").toUpperCase() : Radio.tape ? "TP" : "RX"
+            lit: meter.onAir || meter.test
+            tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.live
         }
     }
 

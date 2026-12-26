@@ -9,10 +9,14 @@ import Quickshell.Io
 Scope {
     id: root
     property bool open: false
-    // 0 Super, 1 Super+Shift, 2 Super+Ctrl
+    // 0 Super, 1 Super+Shift, 2 Super+Ctrl; Replika adds 3, the panels' manual page (`panels`)
     property int layer: 0
-    readonly property var layers: [["SUPER", "s"], ["SUPER + SHIFT", "ss"], ["SUPER + CTRL", "sc"]]
-    readonly property color layerInk: layer === 2 ? Theme.warn : layer === 1 ? Theme.fg : Theme.cyan
+    readonly property var layers: Theme.icons ? [["SUPER", "s"], ["SUPER + SHIFT", "ss"], ["SUPER + CTRL", "sc"]]
+        : [["SUPER", "s"], ["SUPER + SHIFT", "ss"], ["SUPER + CTRL", "sc"], ["PANELS", "p"]]
+    readonly property bool panelsPage: layer === 3
+    readonly property color layerInk: layer === 3 ? Theme.accent : layer === 2 ? Theme.warn : layer === 1 ? Theme.fg : Theme.cyan
+    // the panel shown on the PANELS page
+    property int panel: 0
     property string hovered: ""
 
     IpcHandler {
@@ -28,6 +32,43 @@ Scope {
         hovered = "";
     }
 
+    // the PANELS page: each panel as a photographed plate (manual/<shot>.png, taken by tools/panel-shots.sh) with a
+    // numbered callout per part naming the keys that work it, its leader running to `at` on the plate (fractions of
+    // the picture; null: no leader yet). Written by hand from the panels, like `binds`: [part, at, keys]
+    readonly property var panels: [
+        { name: "SIGNAL", open: "SUPER M", shot: "signal", parts: [
+            ["STATION DIAL", null, [["J K", "STATION"], ["ENTER", "TUNE"]]],
+            ["TAPE DECK", null, [["T", "TAPE"], ["H", "BACK"], ["/", "SEARCH"], ["A", "SORT"]]],
+            ["VIEW", null, [["C", "VIEW"]]],
+            ["TRANSPORT", null, [["P", "PAUSE"], [", .", "TRACK"]]]] },
+        { name: "MIXER", open: "SUPER CTRL A", shot: "mixer", parts: [
+            ["SLIDERS", null, [["TAB", "SLIDER"], ["J K", "LEVEL"]]],
+            ["DEVICE", null, [["H L", "DEVICE"]]],
+            ["TRANSPORT", null, [["P", "PLAY"], [", .", "TRACK"]]],
+            ["MUTE", null, [["M", "MUTE"]]]] },
+        { name: "NETWORK", open: "SUPER CTRL N", shot: "network", parts: [
+            ["LINK LAMPS", null, [["H L", "LAMP"], ["ENTER", "FLIP"]]],
+            ["WI-FI LIST", null, [["J K", "NETWORK"], ["ENTER", "CONNECT"]]],
+            ["FOOTER", null, [["R", "RESCAN"], ["S", "NMTUI"]]]] },
+        { name: "BLUETOOTH", open: "SUPER CTRL T", shot: "bluetooth", parts: [
+            ["ADAPTER", null, [["O", "ON / OFF"]]],
+            ["SLOTS", null, [["H J K L", "DEVICE"], ["ENTER", "CONNECT"]]],
+            ["SLOT", null, [["X", "FORGET"]]]] },
+        { name: "BATTERY", open: "SUPER CTRL B", shot: "battery", parts: [
+            ["CONTROLS", null, [["J K", "CONTROL"], ["ENTER", "USE"]]],
+            ["SETTING", null, [["H L", "ADJUST"]]]] },
+        { name: "CALENDAR", open: "SUPER CTRL C", shot: "calendar", parts: [
+            ["MONTH", null, [["H L", "DAY"], ["J K", "WEEK"], ["TAB", "MONTH"]]],
+            ["INBOX", null, [["T", "INBOX"], ["J K", "MESSAGE"], ["ENTER", "COPY"], ["C", "CLEAR"]]]] },
+        { name: "SWITCHER", open: "SUPER TAB", shot: "switcher", parts: [
+            ["SITE PLAN", null, [["H J K L", "MOVE"], ["ENTER", "JUMP"], ["TAB", "LEVEL"]]],
+            ["FILTER", null, [["/", "FILTER"]]],
+            ["WINDOW", null, [["X", "CLOSE"], ["M", "SEND / MARK"], ["'", "TO MARK"]]]] },
+        { name: "DISPLAYS", open: "SUPER SHIFT D", shot: "displays", parts: [
+            ["MONITORS", null, [["H J K L", "PICK"], ["ENTER", "LIFT"]]],
+            ["LIFTED", null, [["R", "ROTATE"], ["M N", "MODE"], ["+ -", "SCALE"]]],
+            ["APPLY", null, [["A", "APPLY"]]]] }
+    ]
     // key -> { s: [short, long] for Super+key, ss: for Super+Shift+key }
     readonly property var binds: ({
         "ESC": { s: ["LOCK", "Lock the screen (also Super+Ctrl+L)"] },
@@ -37,7 +78,7 @@ Scope {
         "A": { s: ["PSEUDO", "Pseudotile the window"], ss: ["MARK UP", "Screenshot an area and annotate it"],
             sc: ["MIXER", "Audio mixer. Tab / Shift+Tab a slider, J K its volume, H L its device, M mute; P play / pause, , and . previous / next"] },
         "T": { sc: ["BLUETOOTH", "Bluetooth. H J K L through the devices, Enter connects / disconnects (pairs a nearby one), X forgets, O the adapter on / off"] },
-        "N": { s: ["FILES", "File manager (Yazi)"], ss: ["DOLPHIN", "GUI file manager (Dolphin)"],
+        "N": { s: ["FILES", "File manager (Yazi)"],
             sc: ["NETWORK", "Network. H L the link lamps (Enter flips one), J K down the Wi-Fi list (Enter connects or disconnects), R rescans, S settings"] },
         "B": { s: ["SPLIT →", "Next window opens to the right"],
             sc: ["BATTERY", "Battery and display. J K through the controls (corner brackets), Enter uses one, H L adjusts it"] },
@@ -56,7 +97,8 @@ Scope {
         "E": { s: ["SPLIT", "Toggle the split direction"], ss: ["POWER", "Power menu (hold Enter to run)"] },
         "R": { s: ["RESIZE", "Resize mode: H J K L or arrows, Enter / Esc to leave"], ss: ["REC", "Start / stop a screen recording"] },
         "I": { s: ["MONITOR", "Monitoring: the instrument rack"] },
-        "S": { s: ["TAB →", "Next tab in the group"], ss: ["SHOT", "Screenshot an area (copied and saved)"] },
+        "S": { s: ["TAB →", "Next tab in the group"], ss: ["SHOT", "Screenshot an area (copied and saved)"],
+            sc: ["MAP", "Replika's backdrop: the city or the mountain range"] },
         "D": { s: ["LAUNCH", "App launcher"],
             ss: ["DISPLAYS", "Display organizer: H J K L pick a monitor, Enter lifts it (H J K L a cell of 320 px, Shift 10 px, R rotate, M / N resolution, + / - scale, Enter puts it down); A applies, Enter keeps"] },
         "F": { s: ["FULL", "Fullscreen"] },
@@ -94,15 +136,15 @@ Scope {
         [["SHIFT", 2.25], ["Z", 1], ["X", 1], ["C", 1], ["V", 1], ["B", 1], ["N", 1], ["M", 1], ["<", 1], [">", 1], ["", 0.5], ["↑", 1]],
         [["CTRL", 1.25], ["SUPER", 1.25], ["ALT", 1.25], ["SPACE", 4.5], ["", 2.5], ["←", 1], ["↓", 1], ["→", 1]]
     ]
-    // binds off the keyboard, shown when nothing is hovered
+    // binds off the keyboard, shown when nothing is hovered: [key, what it does, Replika's short callout]
     readonly property var extras: [
-        ["PRINT", "Screenshot of the whole monitor"],
-        ["VOL ± / MUTE", "Volume (up to 150%), mute; mic mute"],
-        ["BRIGHT ±", "Brightness"],
-        ["PLAY / NEXT / PREV", "Media keys"],
-        ["SUPER + DRAG", "Move a window (Alt works too)"],
-        ["SUPER + R-DRAG", "Resize a window"],
-        ["SUPER + WHEEL", "Resize: width (Shift: height)"]
+        ["PRINT", "Screenshot of the whole monitor", "SCREENSHOT"],
+        ["VOL ± / MUTE", "Volume (up to 150%), mute; mic mute", "VOLUME"],
+        ["BRIGHT ±", "Brightness", "BRIGHTNESS"],
+        ["PLAY / NEXT / PREV", "Media keys", "MEDIA"],
+        ["SUPER + DRAG", "Move a window (Alt works too)", "MOVE"],
+        ["SUPER + R-DRAG", "Resize a window", "RESIZE"],
+        ["SUPER + WHEEL", "Resize: width (Shift: height)", "SIZE"]
     ]
 
     Overlay {
@@ -121,7 +163,13 @@ Scope {
                     e.accepted = true;
                 } else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) {
                     const back = e.key === Qt.Key_Backtab || e.modifiers & Qt.ShiftModifier;
-                    root.layer = (root.layer + (back ? 2 : 1)) % 3;
+                    const n = root.layers.length;
+                    root.layer = (root.layer + (back ? n - 1 : 1)) % n;
+                    Sound.play("tick");
+                    e.accepted = true;
+                } else if (root.panelsPage && [Qt.Key_J, Qt.Key_K, Qt.Key_Down, Qt.Key_Up].includes(e.key)) {
+                    const d = e.key === Qt.Key_J || e.key === Qt.Key_Down ? 1 : -1;
+                    root.panel = (root.panel + d + root.panels.length) % root.panels.length;
                     Sound.play("tick");
                     e.accepted = true;
                 }
@@ -226,6 +274,7 @@ Scope {
 
             Column {
                 id: board
+                visible: !root.panelsPage
                 x: 22
                 y: 28 + 20
                 spacing: win.gap
@@ -250,6 +299,7 @@ Scope {
 
             Rectangle {
                 id: detail
+                visible: !root.panelsPage
                 x: board.x + board.width + 24
                 y: board.y
                 width: 290
@@ -260,10 +310,50 @@ Scope {
 
                 readonly property var b: root.hovered ? root.bindOf(root.hovered) : null
 
+                // Replika sets the pane as a manual page: an X68000 manual's big kanji header over a heavy rule, Sinclair
+                // QL numbered sections (one per layer) in the mono face, and the off-keyboard binds as leader-dot callouts
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 12
                     spacing: 10
+
+                    ColumnLayout {
+                        visible: !Theme.icons
+                        Layout.fillWidth: true
+                        spacing: 4
+                        RowLayout {
+                            spacing: 10
+                            Text {
+                                text: "鍵盤"
+                                color: Theme.fg
+                                font.family: "Noto Sans CJK JP"
+                                font.pixelSize: 30
+                                font.weight: Font.Medium
+                            }
+                            ColumnLayout {
+                                Layout.alignment: Qt.AlignBottom
+                                Layout.bottomMargin: 2
+                                spacing: 1
+                                BarText {
+                                    text: "KEY MAP"
+                                    color: Theme.muted
+                                    font.pixelSize: Theme.fontSize - 4
+                                    font.letterSpacing: 2
+                                }
+                                BarText {
+                                    text: root.layers[root.layer][0]
+                                    color: root.layerInk
+                                    font.pixelSize: Theme.fontSize - 3
+                                    font.letterSpacing: 1
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 2
+                            color: Theme.fg
+                        }
+                    }
 
                     RowLayout {
                         visible: root.hovered !== ""
@@ -292,17 +382,42 @@ Scope {
                     Repeater {
                         model: root.hovered && detail.b ? [["SUPER", detail.b.s, Theme.cyan], ["SUPER + SHIFT", detail.b.ss, Theme.fg], ["SUPER + CTRL", detail.b.sc, Theme.warn]].filter(r => r[1]) : []
                         ColumnLayout {
+                            id: sect
                             required property var modelData
+                            // Replika: the section's number, from the layer (1 Super, 2 Super+Shift, 3 Super+Ctrl)
+                            readonly property int num: root.layers.findIndex(l => l[0] === modelData[0]) + 1
                             Layout.fillWidth: true
                             spacing: 2
-                            BarText {
-                                text: root.hovered === "PRINT" ? "PRINT" : modelData[0] + " + " + root.hovered
-                                color: modelData[2]
-                                font.pixelSize: Theme.fontSize - 3
-                                font.letterSpacing: 1
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+                                BarText {
+                                    visible: !Theme.icons
+                                    Layout.preferredWidth: 22
+                                    text: sect.num + "."
+                                    color: modelData[2]
+                                    font.pixelSize: Theme.fontSize - 2
+                                    font.weight: Font.Bold
+                                }
+                                BarText {
+                                    text: root.hovered === "PRINT" ? "PRINT" : modelData[0] + " + " + root.hovered
+                                    color: modelData[2]
+                                    font.pixelSize: Theme.fontSize - 3
+                                    font.letterSpacing: 1
+                                }
+                                // the QL manual's rule running out from a section heading
+                                Rectangle {
+                                    visible: !Theme.icons
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: 8
+                                    Layout.alignment: Qt.AlignVCenter
+                                    implicitHeight: 1
+                                    color: Theme.dim
+                                }
                             }
                             BarText {
                                 Layout.fillWidth: true
+                                Layout.leftMargin: Theme.icons ? 0 : 22
                                 text: modelData[1][1]
                                 color: Theme.fg
                                 font.family: Theme.font
@@ -315,13 +430,47 @@ Scope {
 
                     BarText {
                         visible: root.hovered === ""
-                        text: "OFF THE KEYBOARD"
+                        text: (Theme.icons ? "" : "0.  ") + "OFF THE KEYBOARD"
                         color: Theme.cyan
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 2
                     }
+                    // Replika: X68000 leader-dot callouts, the key, dots, what it does
                     Repeater {
-                        model: root.hovered === "" ? root.extras : []
+                        model: root.hovered === "" && !Theme.icons ? root.extras : []
+                        RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 22
+                            spacing: 4
+                            BarText {
+                                text: modelData[0]
+                                color: Theme.fg
+                                font.pixelSize: Theme.fontSize - 3
+                                font.letterSpacing: 1
+                            }
+                            Item {
+                                Layout.fillWidth: true
+                                implicitHeight: dots.implicitHeight
+                                clip: true
+                                BarText {
+                                    id: dots
+                                    anchors.right: parent.right
+                                    text: ". ".repeat(40)
+                                    color: Theme.border
+                                    font.pixelSize: Theme.fontSize - 3
+                                }
+                            }
+                            BarText {
+                                text: modelData[2]
+                                color: Theme.muted
+                                font.pixelSize: Theme.fontSize - 3
+                                font.letterSpacing: 1
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: root.hovered === "" && Theme.icons ? root.extras : []
                         ColumnLayout {
                             required property var modelData
                             Layout.fillWidth: true
@@ -355,13 +504,240 @@ Scope {
                 }
             }
 
+            // Replika's PANELS page, in the board's and the detail pane's place
+            Item {
+                id: manual
+                visible: root.panelsPage
+                x: board.x
+                y: board.y
+                width: board.width + 24 + detail.width
+                height: board.height
+                readonly property var p: root.panels[root.panel]
+                // the plate's box and the callouts' column
+                readonly property int plateW: 360
+                readonly property int artX: 250
+                readonly property int artY: 44
+                readonly property int bubbleX: artX + plateW + 48
+
+                // left: the contents
+                ColumnLayout {
+                    width: 214
+                    spacing: 4
+                    RowLayout {
+                        spacing: 10
+                        Text {
+                            text: "パネル"
+                            color: Theme.fg
+                            font.family: "Noto Sans CJK JP"
+                            font.pixelSize: 30
+                            font.weight: Font.Medium
+                        }
+                        BarText {
+                            Layout.alignment: Qt.AlignBottom
+                            Layout.bottomMargin: 4
+                            text: "CONTENTS"
+                            color: Theme.muted
+                            font.pixelSize: Theme.fontSize - 4
+                            font.letterSpacing: 2
+                        }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.bottomMargin: 6
+                        implicitHeight: 2
+                        color: Theme.fg
+                    }
+                    Repeater {
+                        model: root.panels
+                        Rectangle {
+                            id: entry
+                            required property var modelData
+                            required property int index
+                            readonly property bool chosen: index === root.panel
+                            Layout.fillWidth: true
+                            implicitHeight: 24
+                            color: chosen ? Theme.accent : "transparent"
+                            BarText {
+                                x: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: (entry.index + 1) + ".  " + entry.modelData.name
+                                color: entry.chosen ? Theme.selectFg : Theme.fg
+                                font.pixelSize: Theme.fontSize - 2
+                                font.bold: entry.chosen
+                            }
+                            BarText {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: entry.modelData.open
+                                color: entry.chosen ? Theme.selectFg : Theme.muted
+                                font.pixelSize: Theme.fontSize - 5
+                            }
+                            HoverHandler {
+                                onHoveredChanged: if (hovered && root.panel !== entry.index) {
+                                    root.panel = entry.index;
+                                    Sound.play("tick");
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // the figure's heading
+                Row {
+                    x: manual.artX
+                    y: 4
+                    spacing: 12
+                    BarText {
+                        text: (root.panel + 1) + "."
+                        color: Theme.accent
+                        font.pixelSize: Theme.fontSize + 6
+                        font.bold: true
+                    }
+                    BarText {
+                        text: manual.p.name
+                        color: Theme.fg
+                        font.pixelSize: Theme.fontSize + 6
+                    }
+                    BarText {
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 3
+                        text: "FIG. " + (root.panel + 1)
+                        color: Theme.muted
+                        font.pixelSize: Theme.fontSize - 4
+                        font.letterSpacing: 2
+                    }
+                }
+
+                // the plate: the panel's photograph, framed, or a note where it hasn't been taken
+                Item {
+                    id: plate
+                    x: manual.artX
+                    y: manual.artY
+                    width: manual.plateW
+                    height: manual.height - manual.artY
+                    Image {
+                        id: shot
+                        anchors.fill: parent
+                        source: Qt.resolvedUrl("manual/" + manual.p.shot + ".png")
+                        fillMode: Image.PreserveAspectFit
+                        horizontalAlignment: Image.AlignLeft
+                        verticalAlignment: Image.AlignTop
+                        smooth: true
+                        mipmap: true
+                    }
+                    // the picture as painted
+                    readonly property real pw: shot.status === Image.Ready ? shot.paintedWidth : width
+                    readonly property real ph: shot.status === Image.Ready ? shot.paintedHeight : height * 0.6
+                    Rectangle {
+                        width: plate.pw
+                        height: plate.ph
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Theme.border
+                    }
+                    BarText {
+                        visible: shot.status !== Image.Ready
+                        x: 12
+                        y: 12
+                        width: plate.pw - 24
+                        wrapMode: Text.WordWrap
+                        text: "NO PLATE\nRUN TOOLS/PANEL-SHOTS.SH"
+                        color: Theme.border
+                        font.pixelSize: Theme.fontSize - 3
+                        font.letterSpacing: 1
+                    }
+                }
+
+                // the leaders: from each callout's bubble to its part on the plate, a dot where it lands
+                Canvas {
+                    id: leaders
+                    anchors.fill: parent
+                    readonly property var key: [root.panel, plate.pw, plate.ph]
+                    onKeyChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d");
+                        c.reset();
+                        if (shot.status !== Image.Ready)
+                            return;
+                        c.strokeStyle = String(Theme.accent);
+                        c.fillStyle = String(Theme.accent);
+                        c.lineWidth = 1;
+                        manual.p.parts.forEach((pt, i) => {
+                            if (!pt[1])
+                                return;
+                            const tx = plate.x + pt[1][0] * plate.pw, ty = plate.y + pt[1][1] * plate.ph;
+                            const by = manual.calloutY(i) + 13;
+                            c.beginPath();
+                            c.moveTo(manual.bubbleX - 13, by);
+                            c.lineTo(tx, ty);
+                            c.stroke();
+                            c.beginPath();
+                            c.arc(tx, ty, 3, 0, Math.PI * 2);
+                            c.fill();
+                        });
+                    }
+                }
+
+                // the callouts, stacked down the right
+                function calloutY(i: int): real {
+                    return artY + 4 + i * Math.min(64, (height - artY - 40) / Math.max(1, p.parts.length - 1));
+                }
+                Repeater {
+                    model: manual.p.parts
+                    Item {
+                        id: part
+                        required property var modelData
+                        required property int index
+                        y: manual.calloutY(index)
+                        Rectangle {
+                            x: manual.bubbleX - 13
+                            width: 26
+                            height: 26
+                            radius: 13
+                            color: Theme.accent
+                            BarText {
+                                anchors.centerIn: parent
+                                text: part.index + 1
+                                color: Theme.selectFg
+                                font.pixelSize: Theme.fontSize
+                                font.bold: true
+                            }
+                        }
+                        Column {
+                            x: manual.bubbleX + 22
+                            y: -8
+                            spacing: 3
+                            BarText {
+                                text: part.modelData[0]
+                                color: Theme.fg
+                                font.pixelSize: Theme.fontSize - 4
+                                font.letterSpacing: 2
+                            }
+                            Row {
+                                spacing: 6
+                                Repeater {
+                                    model: part.modelData[2]
+                                    KeyCap {
+                                        required property var modelData
+                                        key: modelData[0]
+                                        label: modelData[1]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Row {
                 anchors.left: parent.left
                 anchors.leftMargin: 22
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 8
-                spacing: 16
-                KeyCap { key: "HOVER"; label: "DETAILS" }
+                // Replika: a soft-key row, the boxes close together
+                spacing: Theme.icons ? 16 : 6
+                KeyCap { key: root.panelsPage ? "J K" : "HOVER"; label: root.panelsPage ? "PANEL" : "DETAILS" }
                 KeyCap { key: "TAB"; label: "LAYER" }
                 KeyCap { key: "ESC"; label: "CLOSE" }
             }
@@ -391,7 +767,10 @@ Scope {
             "TAB": "tab", "CAPS": "caps", "ENTER": "return", "SHIFT": "shift",
             "←": "left", "↑": "up", "↓": "down", "→": "right"
         })[label] ?? ""
-        readonly property color ink: key.held ? Theme.bg : key.shown ? Theme.fg : Theme.muted
+        // Replika greys an unbound key the Lisa way: its legend in full ink under a 1-bit 50% checker of the key's own
+        // colour (`dither`), not a flat grey
+        readonly property bool dimmed: !Theme.icons && !key.shown && !key.held && !key.modifier && key.label !== ""
+        readonly property color ink: key.held ? Theme.bg : key.shown || key.dimmed ? Theme.fg : Theme.muted
         BarText {
             visible: !key.legend
             x: 5
@@ -408,6 +787,25 @@ Scope {
             size: 13
             weight: 1.7
             color: key.ink
+        }
+        Canvas {
+            id: dither
+            visible: key.dimmed
+            x: 1
+            y: 1
+            width: parent.width - 2
+            height: 22
+            readonly property color face: key.color
+            onFaceChanged: requestPaint()
+            onVisibleChanged: if (visible) requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.fillStyle = String(face);
+                for (let y = 0; y < height; y++)
+                    for (let x = y % 2; x < width; x += 2)
+                        ctx.fillRect(x, y, 1, 1);
+            }
         }
         BarText {
             visible: !!key.shown

@@ -182,11 +182,11 @@ WlSessionLockSurface {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 2
                     spacing: 8
-                    BarText {
-                        text: Theme.glyph(Weather.icon(Weather.code, Weather.night))
+                    Glyph {
+                        code: Weather.icon(Weather.code, Weather.night)
                         font.family: Theme.iconFont
                         font.pixelSize: 18
-                        color: Theme.muted
+                        ink: Theme.muted
                     }
                     BarText {
                         text: Weather.temp + "°  ·  " + Weather.words(Weather.code, !Theme.english)

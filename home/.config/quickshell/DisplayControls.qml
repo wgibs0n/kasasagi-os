@@ -55,9 +55,9 @@ Item {
         default property alias control: slot.data
         Layout.fillWidth: true
         spacing: 10
-        BarText {
-            text: Theme.glyph(icon)
-            color: Theme.accentFg
+        Glyph {
+            code: icon
+            ink: Theme.accentFg
             font.pixelSize: 16
             Layout.preferredWidth: 20
             horizontalAlignment: Text.AlignHCenter
@@ -238,9 +238,9 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            BarText {
-                text: Theme.glyph(root.brightness < 40 ? 0xf00de : root.brightness < 75 ? 0xf00df : 0xf00e0)
-                color: Theme.accentFg
+            Glyph {
+                code: root.brightness < 40 ? 0xf00de : root.brightness < 75 ? 0xf00df : 0xf00e0
+                ink: Theme.accentFg
                 font.pixelSize: 16
                 Layout.preferredWidth: 20
                 horizontalAlignment: Text.AlignHCenter
@@ -275,9 +275,9 @@ Item {
             Layout.fillWidth: true
             visible: Settings.nightMode !== "off"
             spacing: 10
-            BarText {
-                text: Theme.glyph(0xf050f)
-                color: Theme.accentFg
+            Glyph {
+                code: 0xf050f
+                ink: Theme.accentFg
                 font.pixelSize: 16
                 Layout.preferredWidth: 20
                 horizontalAlignment: Text.AlignHCenter

@@ -1,0 +1,728 @@
+[
+  {
+    "id": "siWvwh3MKBI",
+    "title": "Azura (feat. Louise Rhodes)",
+    "artist": "808 State",
+    "length": "5:30"
+  },
+  {
+    "id": "XZLCD69Ubwc",
+    "title": "Bird",
+    "artist": "808 State",
+    "length": "3:54"
+  },
+  {
+    "id": "70Bdlz_V6x8",
+    "title": "Bond (feat. M. Doughty)",
+    "artist": "808 State",
+    "length": "5:08"
+  },
+  {
+    "id": "ZgV7u3WsNf0",
+    "title": "Cübik",
+    "artist": "808 State",
+    "length": "3:45"
+  },
+  {
+    "id": "2CKNWOGMz58",
+    "title": "Jerusahat",
+    "artist": "808 State",
+    "length": "4:57"
+  },
+  {
+    "id": "wyI_dfhq9BU",
+    "title": "Joyrider",
+    "artist": "808 State",
+    "length": "4:41"
+  },
+  {
+    "id": "QhKV3vjeZUs",
+    "title": "Lopez (feat. James Dean Bradfield)",
+    "artist": "808 State",
+    "length": "4:34"
+  },
+  {
+    "id": "KkrPvoVRpYc",
+    "title": "Ooops (feat. Björk)",
+    "artist": "808 State",
+    "length": "4:43"
+  },
+  {
+    "id": "TTyf3rmghAA",
+    "title": "San Francisco",
+    "artist": "808 State",
+    "length": "4:58"
+  },
+  {
+    "id": "iaF1xe2QSOE",
+    "title": "Spanish Heart (feat. Bernard Summer)",
+    "artist": "808 State",
+    "length": "3:52"
+  },
+  {
+    "id": "YJjll0wXfZc",
+    "title": "Techno Bell",
+    "artist": "808 State",
+    "length": "4:57"
+  },
+  {
+    "id": "pLxNh-qDIvg",
+    "title": "Actium",
+    "artist": "Aphex Twin",
+    "length": "7:35"
+  },
+  {
+    "id": "bdWIwpTS48s",
+    "title": "Ageispolis",
+    "artist": "Aphex Twin",
+    "length": "5:24"
+  },
+  {
+    "id": "EBsIHIIdQFA",
+    "title": "Analogue Bubblebath",
+    "artist": "Aphex Twin",
+    "length": "4:47"
+  },
+  {
+    "id": "6x0MyLPB2SA",
+    "title": "Digeridoo",
+    "artist": "Aphex Twin",
+    "length": "7:13"
+  },
+  {
+    "id": "ouauNFK6NWc",
+    "title": "Dodeccaheedron",
+    "artist": "Aphex Twin",
+    "length": "6:09"
+  },
+  {
+    "id": "iv2sXm6kGII",
+    "title": "Falling Free (Aphex Twin Remix)",
+    "artist": "Aphex Twin",
+    "length": "7:41"
+  },
+  {
+    "id": "6yROS-zZqFU",
+    "title": "Green Calx",
+    "artist": "Aphex Twin",
+    "length": "6:06"
+  },
+  {
+    "id": "9gbSs6vAs_w",
+    "title": "Hedphelym",
+    "artist": "Aphex Twin",
+    "length": "6:04"
+  },
+  {
+    "id": "Xxk-ryO6J2I",
+    "title": "Heliosphan",
+    "artist": "Aphex Twin",
+    "length": "4:54"
+  },
+  {
+    "id": "KqnezE0qLSM",
+    "title": "I",
+    "artist": "Aphex Twin",
+    "length": "1:18"
+  },
+  {
+    "id": "OHZmNMyI3SE",
+    "title": "Journey (Aphex Twin Care Mix)",
+    "artist": "Aphex Twin",
+    "length": "10:13"
+  },
+  {
+    "id": "9JHIftZMSf4",
+    "title": "Phlange Phace",
+    "artist": "Aphex Twin",
+    "length": "5:23"
+  },
+  {
+    "id": "92cRzPvwsaU",
+    "title": "Polynomial-C",
+    "artist": "Aphex Twin",
+    "length": "4:47"
+  },
+  {
+    "id": "dBubcKr93K0",
+    "title": "Ptolemy",
+    "artist": "Aphex Twin",
+    "length": "7:15"
+  },
+  {
+    "id": "OtAweb0IV14",
+    "title": "Pulsewidth",
+    "artist": "Aphex Twin",
+    "length": "3:49"
+  },
+  {
+    "id": "vjUNNrzW5NQ",
+    "title": "Tamphex (Hedphuq Mix)",
+    "artist": "Aphex Twin",
+    "length": "6:32"
+  },
+  {
+    "id": "N3G7JPTVVEQ",
+    "title": "Tha",
+    "artist": "Aphex Twin",
+    "length": "9:08"
+  },
+  {
+    "id": "4acK8W65jAE",
+    "title": "We Are the Music Makers",
+    "artist": "Aphex Twin",
+    "length": "7:44"
+  },
+  {
+    "id": "sWcLccMuCA8",
+    "title": "Xtal",
+    "artist": "Aphex Twin",
+    "length": "4:54"
+  },
+  {
+    "id": "BAskP5U1H0I",
+    "title": "Bronchusevenmx",
+    "artist": "Autechre",
+    "length": "9:44"
+  },
+  {
+    "id": "adXe6TL4X2I",
+    "title": "Crystel",
+    "artist": "Autechre",
+    "length": "4:38"
+  },
+  {
+    "id": "h6BeKW1GGWk",
+    "title": "Djarum",
+    "artist": "Autechre",
+    "length": "7:20"
+  },
+  {
+    "id": "mdhtm6qjmhU",
+    "title": "Flutter",
+    "artist": "Autechre",
+    "length": "10:00"
+  },
+  {
+    "id": "DPAqRbbWtrU",
+    "title": "Garbagemx",
+    "artist": "Autechre",
+    "length": "14:12"
+  },
+  {
+    "id": "Em1-PDfFNO0",
+    "title": "Lost",
+    "artist": "Autechre",
+    "length": "7:25"
+  },
+  {
+    "id": "8Rus5cOSjGM",
+    "title": "PIOBmx",
+    "artist": "Autechre",
+    "length": "7:38"
+  },
+  {
+    "id": "UJ76iblZcZ8",
+    "title": "Teartear",
+    "artist": "Autechre",
+    "length": "6:46"
+  },
+  {
+    "id": "7zuOcHf7pg4",
+    "title": "VLetrmx",
+    "artist": "Autechre",
+    "length": "8:28"
+  },
+  {
+    "id": "6ID9eRAvn48",
+    "title": "Bio Dimension",
+    "artist": "B12",
+    "length": "5:54"
+  },
+  {
+    "id": "ME4_kolH0ok",
+    "title": "Debris",
+    "artist": "B12",
+    "length": "8:40"
+  },
+  {
+    "id": "EKNK1TXAvXM",
+    "title": "Drift",
+    "artist": "B12",
+    "length": "4:06"
+  },
+  {
+    "id": "EwHIBf1mGJg",
+    "title": "Hall Of Mirrors",
+    "artist": "B12",
+    "length": "6:39"
+  },
+  {
+    "id": "f1WqJEZJPc4",
+    "title": "Mondrin",
+    "artist": "B12",
+    "length": "6:42"
+  },
+  {
+    "id": "ZhB4-9UqcJA",
+    "title": "Obsessed",
+    "artist": "B12",
+    "length": "5:49"
+  },
+  {
+    "id": "mImucvlEOis",
+    "title": "Satori",
+    "artist": "B12",
+    "length": "5:50"
+  },
+  {
+    "id": "bDxi-axpEvA",
+    "title": "Soundtrack Of Space",
+    "artist": "B12",
+    "length": "4:05"
+  },
+  {
+    "id": "bhwfs9ZEdC4",
+    "title": "Static Emotion",
+    "artist": "B12",
+    "length": "2:29"
+  },
+  {
+    "id": "m3PWaL6j8R8",
+    "title": "Superior Race",
+    "artist": "Dopplereffekt",
+    "length": "3:06"
+  },
+  {
+    "id": "5UNDw2hLvKM",
+    "title": "Technic 1200",
+    "artist": "Dopplereffekt",
+    "length": "4:31"
+  },
+  {
+    "id": "KRAusiP6Uag",
+    "title": "Loving You Live",
+    "artist": "Dr Alex Paterson",
+    "length": "4:00"
+  },
+  {
+    "id": "BYsSyZMPyCA",
+    "title": "F.U.",
+    "artist": "F.U.S.E., Richie Hawtin",
+    "length": "7:45"
+  },
+  {
+    "id": "CwW4Or3VXXQ",
+    "title": "Slac",
+    "artist": "F.U.S.E., Richie Hawtin",
+    "length": "3:21"
+  },
+  {
+    "id": "nfxpngD3ECY",
+    "title": "The Clan",
+    "artist": "I.A.O.",
+    "length": "5:08"
+  },
+  {
+    "id": "NlIEjz1k18c",
+    "title": "Blue Hum",
+    "artist": "Iglooghost",
+    "length": "1:53"
+  },
+  {
+    "id": "4seFuQMpJUA",
+    "title": "Chlorine•FM (Intermission)",
+    "artist": "Iglooghost",
+    "length": "1:40"
+  },
+  {
+    "id": "bTTIKVorhP4",
+    "title": "Coral Mimic",
+    "artist": "Iglooghost",
+    "length": "3:27"
+  },
+  {
+    "id": "LjIEFlJWOPI",
+    "title": "Echo Lace",
+    "artist": "Iglooghost",
+    "length": "3:17"
+  },
+  {
+    "id": "2kCy6zjzad4",
+    "title": "flux•Cocoon",
+    "artist": "Iglooghost",
+    "length": "3:26"
+  },
+  {
+    "id": "2-D-Iz7rtBc",
+    "title": "Geo Sprite Exo",
+    "artist": "Iglooghost",
+    "length": "4:03"
+  },
+  {
+    "id": "oV9Ur_8YHo4",
+    "title": "Germ Chrism",
+    "artist": "Iglooghost",
+    "length": "4:03"
+  },
+  {
+    "id": "c6W0EUCkI_I",
+    "title": "Nemat0de",
+    "artist": "Iglooghost",
+    "length": "3:04"
+  },
+  {
+    "id": "PRpCr5k5Kpk",
+    "title": "New Species",
+    "artist": "Iglooghost",
+    "length": "3:22"
+  },
+  {
+    "id": "7eK12WCw5vE",
+    "title": "Pulse Angel",
+    "artist": "Iglooghost",
+    "length": "3:15"
+  },
+  {
+    "id": "ZIw0P1JGpIE",
+    "title": "Spawn01 ft Cyst",
+    "artist": "Iglooghost",
+    "length": "3:34"
+  },
+  {
+    "id": "tjgOiz-mlLY",
+    "title": "Freak",
+    "artist": "LFO",
+    "length": "5:04"
+  },
+  {
+    "id": "X7Yba8RAQEY",
+    "title": "LFO (Leeds Warehouse Mix)",
+    "artist": "LFO",
+    "length": "5:19"
+  },
+  {
+    "id": "T11f-U4j2QE",
+    "title": "Telefone 529",
+    "artist": "Musicology",
+    "length": "4:11"
+  },
+  {
+    "id": "2cbp6h1tSRs",
+    "title": "Cut",
+    "artist": "Seefeel",
+    "length": "5:43"
+  },
+  {
+    "id": "YyNtVVxzbSw",
+    "title": "Extract",
+    "artist": "Seefeel",
+    "length": "7:32"
+  },
+  {
+    "id": "lolsiGPRomQ",
+    "title": "Gatha",
+    "artist": "Seefeel",
+    "length": "6:03"
+  },
+  {
+    "id": "mNH6oNu4ick",
+    "title": "Meol 2",
+    "artist": "Seefeel",
+    "length": "3:42"
+  },
+  {
+    "id": "9afiaxLwjOg",
+    "title": "Ruby-Ha",
+    "artist": "Seefeel",
+    "length": "6:11"
+  },
+  {
+    "id": "Mog_B8u0ZC0",
+    "title": "Rupt",
+    "artist": "Seefeel",
+    "length": "6:30"
+  },
+  {
+    "id": "O3KBrSsEJUs",
+    "title": "Vex",
+    "artist": "Seefeel",
+    "length": "4:26"
+  },
+  {
+    "id": "mHyZwUgyo_M",
+    "title": "When Face Was Face",
+    "artist": "Seefeel",
+    "length": "6:06"
+  },
+  {
+    "id": "7zmpkRFXAL8",
+    "title": "De-Orbit",
+    "artist": "Speedy J",
+    "length": "6:13"
+  },
+  {
+    "id": "sTegaS8QqIQ",
+    "title": "Barbola Work",
+    "artist": "The Black Dog",
+    "length": "6:43"
+  },
+  {
+    "id": "fKQax11rvg8",
+    "title": "Polygon Window",
+    "artist": "The Dice Man",
+    "length": "5:13"
+  },
+  {
+    "id": "rqN_tWr_sPE",
+    "title": "Autumn Acid",
+    "artist": "µ-ziq",
+    "length": "3:43"
+  },
+  {
+    "id": "9rQHRmG_WcU",
+    "title": "Carpet Muncher",
+    "artist": "µ-ziq",
+    "length": "3:01"
+  },
+  {
+    "id": "d3JaMIkqPtk",
+    "title": "Goodbye, Goodbye",
+    "artist": "µ-ziq",
+    "length": "4:08"
+  },
+  {
+    "id": "BABJ3rr6NWU",
+    "title": "Gruber's Mandolin",
+    "artist": "µ-ziq",
+    "length": "2:40"
+  },
+  {
+    "id": "c1Pu4KSIYpI",
+    "title": "Scaling",
+    "artist": "µ-ziq",
+    "length": "4:15"
+  },
+  {
+    "id": "zad5Pg9mMlk",
+    "title": "Slice",
+    "artist": "µ-ziq",
+    "length": "4:42"
+  },
+  {
+    "id": "zaCMslHHsb8",
+    "title": "The Fear",
+    "artist": "µ-ziq",
+    "length": "4:25"
+  },
+  {
+    "id": "BBFt2GfzxUA",
+    "title": "The Hwicci Song",
+    "artist": "µ-ziq",
+    "length": "3:41"
+  },
+  {
+    "id": "oecYr86rLc4",
+    "title": "The Motorbike Track",
+    "artist": "µ-ziq",
+    "length": "7:25"
+  },
+  {
+    "id": "eM7Atvvx4yc",
+    "title": "AFX Acid 04",
+    "artist": "AFX",
+    "length": "5:37"
+  },
+  {
+    "id": "pLDEoZQbX2w",
+    "title": "AFX • Analord 158b",
+    "artist": "Lume",
+    "length": "1:50"
+  },
+  {
+    "id": "6kTZwrMzwVU",
+    "title": "backdoor.spyboter.a",
+    "artist": "afx",
+    "length": "5:06"
+  },
+  {
+    "id": "nqQEfRat840",
+    "title": "Boxing Day",
+    "artist": "AFX",
+    "length": "6:38"
+  },
+  {
+    "id": "ZmKk8uFBKQU",
+    "title": "Crying In Your Face (Analord 4)",
+    "artist": "AFX (Aphex Twin)",
+    "length": "4:26"
+  },
+  {
+    "id": "Mo3StFtLIlM",
+    "title": "Fenix Funk 5",
+    "artist": "Aphex Twin",
+    "length": "5:07"
+  },
+  {
+    "id": "UxUvou8kYkM",
+    "title": "AFX • Grumpy Acid",
+    "artist": "Lume",
+    "length": "3:30"
+  },
+  {
+    "id": "aw-6riBuD5s",
+    "title": "home made polysynth",
+    "artist": "afx",
+    "length": "4:09"
+  },
+  {
+    "id": "pQ5mpp6o5kk",
+    "title": "Love 7",
+    "artist": "AFX",
+    "length": "4:46"
+  },
+  {
+    "id": "RsUUviefQSM",
+    "title": "Phonatacid",
+    "artist": "Afx",
+    "length": "9:53"
+  },
+  {
+    "id": "HLrLjDTkicM",
+    "title": "pissed up in se1",
+    "artist": "afx",
+    "length": "5:14"
+  },
+  {
+    "id": "Ad4zMZHwjRk",
+    "title": "PWSteal.Ldpinch.D",
+    "artist": "AFX",
+    "length": "3:45"
+  },
+  {
+    "id": "zU1MUqD2q04",
+    "title": "AFX • Reunion 2",
+    "artist": "Lume",
+    "length": "5:15"
+  },
+  {
+    "id": "dicz-zMjJjo",
+    "title": "AFX • Steppingfilter 101",
+    "artist": "Lume",
+    "length": "4:55"
+  },
+  {
+    "id": "S9MESjTxct4",
+    "title": "AFX • Trojan.KillAV.E",
+    "artist": "Lume",
+    "length": "3:15"
+  },
+  {
+    "id": "PuMj6ioMflY",
+    "title": "W32.Mydoom.AU@mm (Analord 11)",
+    "artist": "AFX (Aphex Twin)",
+    "length": "8:48"
+  },
+  {
+    "id": "pgCBxvt1I18",
+    "title": "Where's Your Girlfriend?",
+    "artist": "AFX",
+    "length": "5:09"
+  },
+  {
+    "id": "zDth1ujsuYs",
+    "title": "XMD5a",
+    "artist": "Aphex Twin",
+    "length": "7:58"
+  },
+  {
+    "id": "15TuK2dxBA0",
+    "title": "Isoprophlex (AKA Isopropanol)",
+    "artist": "Aphex Twin",
+    "length": "6:24"
+  },
+  {
+    "id": "jtSjmYG83BE",
+    "title": "Raising The Titanic (Big Drum Mix)",
+    "artist": "Gavin Bryars",
+    "length": "8:42"
+  },
+  {
+    "id": "c9cIQb5x7OA",
+    "title": "Time to Find Me (AFX Fast Mix)",
+    "artist": "Seefeel",
+    "length": "7:37"
+  },
+  {
+    "id": "ncwISQG5FvI",
+    "title": "Triachus (Aphex Twin Mix)",
+    "artist": "Kinesthesia",
+    "length": "4:13"
+  },
+  {
+    "id": "pYfyyfPOYso",
+    "title": "Untitled (Melodies From Mars, track 10)",
+    "artist": "Aphex Twin",
+    "length": "5:11"
+  },
+  {
+    "id": "5Ku8tw30P8I",
+    "title": "You can't hide your love (Aphex Twin Hidden Love mix)",
+    "artist": "DMX Krew",
+    "length": "5:05"
+  },
+  {
+    "id": "jCI_Alt7zcE",
+    "title": "Zeros And Ones (Aphex Twin Reconstruction #2)",
+    "artist": "Jesus Jones",
+    "length": "5:50"
+  },
+  {
+    "id": "5yIFLSX36BI",
+    "title": "fingertrips",
+    "artist": "[05] Caustic Window (Aphex Twin)",
+    "length": "4:17"
+  },
+  {
+    "id": "upAaX1V9Jtc",
+    "title": "mumbly",
+    "artist": "[03] Caustic Window (Aphex Twin)",
+    "length": "5:32"
+  },
+  {
+    "id": "Ove8hpx7Eo0",
+    "title": "revpok",
+    "artist": "[06] Caustic Window (Aphex Twin)",
+    "length": "3:44"
+  },
+  {
+    "id": "Gv6xRy8EleU",
+    "title": "stomper 101mod detunekik",
+    "artist": "[02] Caustic Window (Aphex Twin)",
+    "length": "7:27"
+  },
+  {
+    "id": "E95TMh772-w",
+    "title": "Dewdrop Signal",
+    "artist": "Iglooghost",
+    "length": "4:06"
+  },
+  {
+    "id": "8F19a1KChsE",
+    "title": "As Track",
+    "artist": "Seefeel",
+    "length": "4:15"
+  },
+  {
+    "id": "G_z1tqeaAu0",
+    "title": "Fracture",
+    "artist": "Seefeel",
+    "length": "4:06"
+  },
+  {
+    "id": "Z8U4eD57u8o",
+    "title": "56",
+    "artist": "U-Ziq",
+    "length": "3:48"
+  }
+]

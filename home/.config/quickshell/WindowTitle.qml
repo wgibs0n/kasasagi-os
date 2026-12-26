@@ -5,6 +5,7 @@ import Quickshell.Wayland
 
 // Bar window title, scrambled in on change. Empty workspace: cycles idle lines (search.lines below).
 // Radio.haunted: noise, then the numbers-station transcript in time with the audio (Radio.readFeed).
+// Wintermute.active: his lines, typed out one at a time in the danger red, the closing one when the song ends.
 BarText {
     id: title
 
@@ -12,7 +13,7 @@ BarText {
 
     readonly property bool searching: current.length === 0
 
-    color: haunt ? Theme.accent : searching ? Theme.muted : Theme.windowTitle
+    color: takeover ? Theme.danger : haunt ? Theme.accent : searching ? Theme.muted : Theme.windowTitle
     elide: Text.ElideRight
     visible: text.length > 0
 
@@ -24,7 +25,7 @@ BarText {
 
     // focus changes pass through an empty title briefly; wait so the switch still scrambles
     onCurrentChanged: {
-        if (haunt)
+        if (takeover || haunt)
             return;
         if (current.length === 0) {
             clear.restart();
@@ -47,7 +48,7 @@ BarText {
         function onLockedChanged() {
             if (Panels.locked)
                 search.stop();
-            else if (title.current.length === 0 && !title.haunt)
+            else if (title.current.length === 0 && !title.haunt && !title.takeover)
                 search.begin();
         }
     }
@@ -65,6 +66,33 @@ BarText {
         NumberAnimation { target: title; property: "opacity"; to: 1; duration: 260; easing.type: Easing.OutQuint }
     }
 
+    // the intercept (Wintermute.qml)
+    readonly property bool takeover: Wintermute.active
+    onTakeoverChanged: {
+        if (takeover) {
+            clear.stop();
+            search.stop();
+            scramble.stop();
+            swap.stop();
+            opacity = 1;
+            text = Wintermute.shown;
+        } else {
+            opacity = 1;
+            if (current.length > 0)
+                text = current;
+            else
+                search.begin();
+        }
+    }
+    // every screen shows the same typed line (Wintermute.shown)
+    Connections {
+        target: Wintermute
+        enabled: title.takeover
+        function onShownChanged() {
+            title.text = Wintermute.shown;
+        }
+    }
+
     readonly property bool haunt: Radio.haunted
     onHauntChanged: {
         if (haunt) {
@@ -75,6 +103,8 @@ BarText {
         } else {
             ghost.stop();
             opacity = 1;
+            if (takeover)
+                return;
             if (current.length > 0)
                 text = current;
             else

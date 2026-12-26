@@ -335,10 +335,10 @@ Item {
                             Row {
                                 Layout.alignment: Qt.AlignHCenter
                                 spacing: 6
-                                Text {
+                                Glyph {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: Theme.glyph(modelData.icon)
-                                    color: Theme.muted
+                                    code: modelData.icon
+                                    ink: Theme.muted
                                     font.family: Theme.iconFont
                                     font.pixelSize: 13
                                 }
@@ -430,13 +430,13 @@ Item {
                             Behavior on color {
                                 ColorAnimation { duration: 140 }
                             }
-                            Text {
+                            Glyph {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: 9
-                                text: Theme.glyph([0xf032a, 0xf05d1, 0xf0241][ptile.index])
+                                code: [0xf032a, 0xf05d1, 0xf0241][ptile.index]
                                 font.family: Theme.iconFont
                                 font.pixelSize: 20
-                                color: ptile.chosen ? Theme.selectFg : Theme.muted
+                                ink: ptile.chosen ? Theme.selectFg : Theme.muted
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter

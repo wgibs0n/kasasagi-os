@@ -90,15 +90,23 @@ Item {
         }
     }
 
-    // hints get their own line when they don't fit beside the figures
-    readonly property bool stacked: foot.implicitWidth + hintRow.implicitWidth + 60 > width - board.x
+    // the selected monitor's figures: one line beside the hints when they fit, else a column beside the board
+    readonly property var stats: m && m.off ? [["STATE", "OFF"], ["RESOLUTION", m.mode.split("@")[0].replace("x", " × ")]] : m && r ? [
+        ["RESOLUTION", m.mode.split("@")[0].replace("x", " × ")],
+        ["REFRESH", Math.round(Number(m.mode.split("@")[1])) + " HZ"],
+        ["SCALE", "× " + m.scale],
+        ["TURN", m.transform * 90 + "°"],
+        ["POSITION", r.x + ", " + r.y],
+        ["WORKSPACES", org.wsOf(m).join(" ") || "NONE"]
+    ] : []
+    readonly property bool column: foot.implicitWidth + hintRow.implicitWidth + 60 > width - board.x
     DisplayBoard {
         org: win.org
         id: board
         x: sidebar.width + 18
         y: title.height + 40
-        width: parent.width - x
-        height: parent.height - y - foot.height - (win.stacked ? hintRow.height + 14 : 0) - 30
+        width: (win.column ? details.x : parent.width) - x - (win.column ? 24 : 0)
+        height: parent.height - y - hintRow.height - 30
     }
 
     // monitors turned off, as tags under the board (Tab reaches them)
@@ -129,20 +137,49 @@ Item {
         }
     }
 
+    // narrow screens: the details as a column beside the board (the inventory's item pane), label over value
+    Column {
+        id: details
+        visible: win.column
+        anchors.right: parent.right
+        y: board.y
+        width: 180
+        spacing: 18
+        Repeater {
+            model: win.stats
+            Column {
+                required property var modelData
+                width: details.width
+                spacing: 4
+                Text {
+                    text: modelData[0]
+                    color: Theme.muted
+                    font.family: Theme.font
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 2
+                }
+                Text {
+                    width: parent.width
+                    text: modelData[1]
+                    color: Theme.accent
+                    font.family: Theme.font
+                    font.pixelSize: 18
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
+    // wide screens: the details on the bottom line, left of the hints (measured even while hidden, so opacity not visible)
     Row {
         id: foot
+        opacity: win.column ? 0 : 1
         anchors.left: board.left
         anchors.bottom: parent.bottom
         spacing: 26
         Repeater {
-            model: win.m && win.m.off ? [["STATE", "OFF"], ["RESOLUTION", win.m.mode.split("@")[0].replace("x", " × ")]] : win.m && win.r ? [
-                ["RESOLUTION", win.m.mode.split("@")[0].replace("x", " × ")],
-                ["REFRESH", Math.round(Number(win.m.mode.split("@")[1])) + " HZ"],
-                ["SCALE", "× " + win.m.scale],
-                ["TURN", win.m.transform * 90 + "°"],
-                ["POSITION", win.r.x + ", " + win.r.y],
-                ["WORKSPACES", org.wsOf(win.m).join(" ") || "NONE"]
-            ] : []
+            model: win.stats
             Row {
                 required property var modelData
                 spacing: 8
@@ -162,11 +199,12 @@ Item {
             }
         }
     }
+
+    // the key hints, always on the bottom line
     Row {
         id: hintRow
         anchors.right: parent.right
-        anchors.bottom: win.stacked ? foot.top : parent.bottom
-        anchors.bottomMargin: win.stacked ? 14 : 0
+        anchors.bottom: parent.bottom
         spacing: 22
         Repeater {
             model: org.confirm > 0 ? [["ENTER", "Keep"], ["ESC", "Revert"]]

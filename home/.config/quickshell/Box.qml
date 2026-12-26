@@ -6,6 +6,7 @@ import QtQuick.Layouts
 Item {
     default property alias content: inner.data
     property int padding: 8
+    property int spacing: 8
     // transparent: outline only
     property color fill: "transparent"
     property color outline: Theme.frame
@@ -38,6 +39,6 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: parent.padding + 2
         anchors.rightMargin: parent.padding + 2
-        spacing: 8
+        spacing: parent.spacing
     }
 }

@@ -97,9 +97,7 @@ Singleton {
     readonly property color pick: p.pick
     readonly property color pickInk: p.pickInk
     readonly property color pickGlow: p.pickGlow
-    readonly property color pickTuned: p.pickTuned
     readonly property color green: p.green
-    readonly property color amber: p.amber
     readonly property color teal: p.teal
     readonly property color cyan: p.cyan
     readonly property color warn: p.warn
@@ -128,9 +126,9 @@ Singleton {
         property color dim: "#262626"
         property color muted: "#7e7f7c"
         property color fg: "#ffffff"
-        property color accent: "#D41900"
-        property color accentFg: "#D41900"
-        property color bad: "#D41900"
+        property color accent: "#F34320"
+        property color accentFg: "#F34320"
+        property color bad: "#F34320"
         property color good: "#ffffff"
         property color edge: "#3a3a3a"
         property color select: fg
@@ -138,12 +136,10 @@ Singleton {
         property color pick: fg
         property color pickInk: bg
         property color pickGlow: fg
-        property color pickTuned: tuned
         property color green: accent
-        property color amber: accent
         property color teal: "#02b9ec"
         property color cyan: "#02b9ec"
-        property color warn: "#f0d22a"     // Dichtung Werke's danger yellow (the game's NEED KEY plates)
+        property color warn: "#f0d22a"     // Kestrel Seimitsu's danger yellow (the game's NEED KEY plates)
         property color danger: "#8E020F"
         property color frame: accent
         property color frameHot: select
@@ -210,9 +206,7 @@ Singleton {
         property color pick: select
         property color pickInk: bg
         property color pickGlow: select
-        property color pickTuned: tuned
         property color green: "#4fd1a5"
-        property color amber: "#e8b63a"
         property color teal: "#29b6d8"       // energy cyan
         property color cyan: "#29b6d8"
         property color warn: "#e8b63a"

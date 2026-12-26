@@ -239,12 +239,12 @@
       "mouth": 128
     },
     "post": "highpass=f=120,lowpass=f=7500,aecho=0.6:0.3:45:0.15",
-    "id": "Flatline. One. Zero. Nine. Two.",
+    "id": "Flatline. One. Zero. Eight. Nine.",
     "liners": [
       "Fact. This track has a face in it. Look closer.",
       "Your brain is dancing now. This can not be undone.",
       "Time signature unknown. Do not try to count.",
-      "Flatline. One. Zero. Nine. Two. Please remain calm. Keep listening.",
+      "Flatline. One. Zero. Eight. Nine. Please remain calm. Keep listening.",
       "Fact. Bass frequencies are heard by your teeth first.",
       "This song is longer on the inside.",
       "Remain seated. The floor is optional."
@@ -296,65 +296,69 @@
     ]
   },
   "underpass": {
-    "persona": "Lene, Berlin, mid-twenties. Underground and abrasive, indifferent to being liked or understood; but fiercely loyal to working people: night shifts, cleaners, drivers, kitchens. Short, flat, hard sentences in heavily German-accented English; even her care comes out blunt, never sweet",
+    "persona": "Lene, Berlin, mid-twenties. Underground and abrasive, indifferent to being liked or understood; but fiercely loyal to working people: night shifts, cleaners, drivers, kitchens. Short, flat, hard sentences in German; even her care comes out blunt, never sweet",
     "search": [
       {
-        "search": "german accent",
-        "gender": "female"
-      },
-      {
-        "search": "german",
+        "language": "de",
         "gender": "female",
-        "accent": "german"
+        "search": "berlin"
       },
       {
-        "search": "berlin",
-        "gender": "female"
+        "language": "de",
+        "gender": "female",
+        "search": "deadpan"
       },
       {
-        "search": "european accent",
-        "gender": "female"
+        "language": "de",
+        "gender": "female",
+        "search": "raspy"
       },
       {
-        "search": "deadpan",
-        "gender": "female"
+        "language": "de",
+        "gender": "female",
+        "search": "narrator"
+      },
+      {
+        "language": "de",
+        "gender": "female",
+        "search": "calm"
       }
     ],
-    "voice_id": "GSq0NPB1I3yKJdQ0rvzP",
+    "voice_id": "gVOibprogMfmHVVyo5r6",
     "model": "eleven_v3",
-    "post": "highpass=f=140,aecho=0.8:0.5:70:0.12,equalizer=f=250:t=q:w=1.0:g=-4,equalizer=f=400:t=q:w=1.5:g=-2,equalizer=f=3000:t=q:w=1.0:g=3,lowpass=f=8500",
+    "post": "highpass=f=80",
     "loudness": -14,
-    "id": "Underpass. Six one three.",
+    "id": {
+      "say": "Underpass. Fünfundvierzig Komma eins.",
+      "words": "UNDERPASS. 45.1"
+    },
     "liners": [
-      "Don't call me sweetheart. Don't call me at all.",
-      "My landlord wrote me a letter. Now it holds up the table.",
-      "You want something nice? Change the station.",
-      "Night shift, early shift, double shift. This one is for you. Not for the bosses.",
-      "They call it unskilled work. Let them try one night of it.",
-      "Your back hurts, your feet hurt. Sit down for one song. You earned it."
-    ]
+      "Du willst was Nettes hören? Dann dreh weiter.",
+      "Nachtschicht, Frühschicht, Doppelschicht. Der hier ist für euch.",
+      "Ungelernt, sagen sie. Die sollen das mal eine Nacht lang machen.",
+      "Rücken kaputt, Füße kaputt. Setz dich hin. Ein Lied lang. Hast du dir verdient."
+    ],
+    "language": "de"
   },
   "neoperreo": {
     "persona": "DJ CHROMa: Puerto Rican, cyber dembow and neoperreo out of an underground club, in Spanish; flirty, loud, never sits down",
     "voice_id": "cryPG4aBcWsmW2cCIXjB",
-    "model": "eleven_multilingual_v2",
+    "model": "eleven_v3",
     "settings": {
-      "stability": 0.3,
-      "similarity_boost": 1.0,
-      "style": 0.6,
-      "use_speaker_boost": true,
-      "speed": 0.99
+      "stability": 0.5,
+      "similarity_boost": 0.75
     },
-    "id": "¡Neoperreo!",
+    "id": {
+      "say": "Esto es Neoperreo, cinco sesenta. Directo desde San Salvador.",
+      "words": "Esto es NEOPERREO, 560. Directo desde San Salvador."
+    },
     "liners": [
       "Del underground pa'l mundo, sin pedir permiso. Neoperreo.",
-      "Estás escuchando Neoperreo, directo desde San Salvador. Dembow 24/7.",
       "¡Arriba las mujeres solteras, que esta noche nadie se queda sentada! Neoperreo.",
-      "Sube el bajo, que el vecino también quiere perrear. Neoperreo.",
-      "Dembow en la sangre, cromo en los ojos. Seguimos en Neoperreo.",
       "Pa' los que bailan solos en el cuarto con la luz apagá: esto es pa' ustedes. Neoperreo.",
       "Aquí no hay pausa, mi amor. Hasta que salga el sol. Neoperreo."
-    ]
+    ],
+    "language": "es"
   },
   "y2k": {
     "persona": "BRITT: New York, early 2000s, pop for the girlies and hood classics; bubbly, a little sarcastic, calls everyone babe",

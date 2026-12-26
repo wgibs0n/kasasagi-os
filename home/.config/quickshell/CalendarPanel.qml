@@ -241,8 +241,8 @@ Item {
                         anchors.leftMargin: 10
                         anchors.rightMargin: 10
                         spacing: 8
-                        BarText {
-                            text: Theme.glyph(Weather.icon(Weather.code, Weather.night))
+                        Glyph {
+                            code: Weather.icon(Weather.code, Weather.night)
                             font.family: Theme.iconFont
                             font.pixelSize: Theme.fontSize + 3
                         }
@@ -298,11 +298,11 @@ Item {
                     visible: Weather.ready && !Theme.icons
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 8
-                    BarText {
-                        text: Theme.glyph(Weather.icon(Weather.code, Weather.night))
+                    Glyph {
+                        code: Weather.icon(Weather.code, Weather.night)
                         font.family: Theme.iconFont
                         font.pixelSize: Theme.fontSize + 3
-                        color: Theme.fg
+                        ink: Theme.fg
                     }
                     BarText {
                         text: Weather.temp + "°  " + Weather.desc
@@ -319,7 +319,7 @@ Item {
                     Layout.topMargin: 4
 
                     ActionText {
-                        text: Theme.glyph(0xf0141)
+                        code: 0xf0141
                         font.pixelSize: 18
                         onClicked: root.shift(-1)
                     }
@@ -339,7 +339,7 @@ Item {
                         }
                     }
                     ActionText {
-                        text: Theme.glyph(0xf0142)
+                        code: 0xf0142
                         font.pixelSize: 18
                         onClicked: root.shift(1)
                     }

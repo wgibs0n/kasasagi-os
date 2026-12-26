@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Hyprland
 
@@ -11,7 +10,6 @@ import Quickshell.Hyprland
 // sit, the chosen workspace's windows listed below. Covert: CovertNet.qml over the same state and keys.
 // Keys: H J K L move, Enter jumps, Tab into a workspace's windows and back, gg / G, 1-9, / filters, X closes,
 // M 1-9 sends, M a-z marks, ' a-z jumps to a mark. Double-tap Super+Tab: previous window.
-// Mouse: pushing the pointer into a screen's top-left corner opens it (not over a fullscreen window).
 Scope {
     id: root
     property bool open: false
@@ -105,45 +103,6 @@ Scope {
         }
         function dismiss(): void {
             root.open = false;
-        }
-    }
-
-    // hot corner: a 1 px trigger in each screen's top-left, only where it is a true corner of the layout
-    // (no other screen beside or above it, so the pointer stops there instead of passing through)
-    Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
-            id: corner
-            required property var modelData
-            readonly property bool outer: !Quickshell.screens.some(s => s !== modelData
-                && [[-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => {
-                    const px = modelData.x + dx, py = modelData.y + dy;
-                    return px >= s.x && px < s.x + s.width && py >= s.y && py < s.y + s.height;
-                }))
-
-            screen: modelData
-            visible: outer
-            anchors {
-                top: true
-                left: true
-            }
-            implicitWidth: 1
-            implicitHeight: 1
-            exclusionMode: ExclusionMode.Ignore
-            color: "transparent"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            WlrLayershell.namespace: "qs-hotcorner"
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                onEntered: {
-                    if (!root.open && !Hyprland.monitorFor(corner.modelData)?.activeWorkspace?.hasFullscreen)
-                        root.show();
-                }
-            }
         }
     }
 
@@ -1113,7 +1072,8 @@ Scope {
                     spacing: 6
 
                     Row {
-                        spacing: 16
+                        // Replika: a soft-key row, the boxes close together
+                        spacing: Theme.icons ? 16 : 6
                         KeyCap { key: "H J K L"; label: "MOVE" }
                         KeyCap { key: "ENTER"; label: "JUMP" }
                         KeyCap { key: "TAB"; label: root.level === 0 ? "WINDOWS" : "WORKSPACES" }
@@ -1123,7 +1083,8 @@ Scope {
 
                     // status: the filter, a pending prefix, or the actions
                     Row {
-                        spacing: 16
+                        // Replika: a soft-key row, the boxes close together
+                        spacing: Theme.icons ? 16 : 6
                         visible: !root.status
                         opacity: root.level === 1 ? 1 : 0.4
                         KeyCap { key: "X"; label: "CLOSE WINDOW" }

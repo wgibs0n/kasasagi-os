@@ -54,6 +54,14 @@ Item {
                     tagOn: Notifs.dnd
                     onTagClicked: Notifs.setDnd(!Notifs.dnd)
                 }
+                // Replika: the clock's hourly chime (Watch.qml)
+                StateTag {
+                    visible: !Theme.icons
+                    text: "CHIME"
+                    on: Settings.chime
+                    clickable: true
+                    onClicked: Settings.setChime(!Settings.chime)
+                }
                 ActionText {
                     visible: Notifs.history.length > 0
                     text: "Clear"
@@ -136,7 +144,7 @@ Item {
                             }
                             ActionText {
                                 visible: line.live !== null
-                                text: Theme.glyph(0xf0156)
+                                code: 0xf0156
                                 font.pixelSize: Theme.fontSize - 2
                                 onClicked: Notifs.close(line.live, false)
                             }
@@ -237,7 +245,7 @@ Item {
                             }
                             ActionText {
                                 visible: line.live !== null
-                                text: Theme.glyph(0xf0156)
+                                code: 0xf0156
                                 ink: line.accented ? Theme.selectFg : "transparent"
                                 font.pixelSize: Theme.fontSize - 1
                                 onClicked: Notifs.close(line.live, false)

@@ -29,8 +29,8 @@ RUNTIME=("${XDG_STATE_HOME:-$HOME/.local/state}/quickshell" "${XDG_STATE_HOME:-$
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 DIRS=("$HOME/.local" "$DATA" "$DATA/icons" "$DATA/fonts" "$DATA/color-schemes" "$BIN" "$CONF" "$CONF/Kvantum"
   "$CONF/systemd" "$CONF/systemd/user" "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_CACHE_HOME:-$HOME/.cache}")
-# Fedora: Hyprland and Quickshell come from these COPRs, and what they ship
-COPRS=(sdegler/hyprland errornointernet/quickshell)
+# Fedora: Hyprland, Quickshell and yazi come from these COPRs; COPR_PKGS are the builds that replace Fedora's own
+COPRS=(sdegler/hyprland errornointernet/quickshell lihaohong/yazi)
 COPR_PKGS=(hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland hyprsunset hyprpicker satty quickshell)
 NEED_HYPRLAND=0.57
 NEED_QUICKSHELL=0.3.2
@@ -47,7 +47,7 @@ ENTRENCH=0
 
 # ---------------------------------------------------------------- look: the DOS-setup banner and a progress bar
 if [[ "${COLORTERM:-}" == truecolor || "${COLORTERM:-}" == 24bit ]]; then
-  RED=$'\e[38;2;212;25;0m'; BLUE=$'\e[38;2;40;110;230m'; DIM=$'\e[38;2;126;127;124m'; WHITE=$'\e[1;38;2;235;235;235m'
+  RED=$'\e[38;2;243;67;32m'; BLUE=$'\e[38;2;40;110;230m'; DIM=$'\e[38;2;126;127;124m'; WHITE=$'\e[1;38;2;235;235;235m'
   BAR=$'\e[1;38;2;255;255;255;48;2;0;0;168m'; LQ="｢"; RQ="｣"; FULL="█"; EMPTY="░"; MAGPIE="鵲"
 else
   RED=$'\e[1;31m'; BLUE=$'\e[1;34m'; DIM=$'\e[37m'; WHITE=$'\e[1;37m'; BAR=$'\e[1;37;44m'; LQ="["; RQ="]"; FULL="#"; EMPTY="-"; MAGPIE="KASASAGI"
@@ -84,9 +84,9 @@ o8ob'     .P  8 `Yooo.    .P  8 `Yooo.    .P  8 8      8   8    8 `Yooo.
 :::::::::::::::::::::::::::::::::::::::::::::::::::::8 ::::::::::::::::::
 :::::::::::::::::::::::::::::::::::::::::::::::::::::..::::::::::::::::::
 BANNER
-  printf "%s%s%72s%s\n\n" "$OFF" "$BLUE" "MADE BY DICHTUNG WERKE" "$OFF"
+  printf "%s%s%72s%s\n\n" "$OFF" "$BLUE" "MADE BY KESTREL RESEARCH" "$OFF"
   printf " %sThe KASASAGI OS Installation Program%s\n" "$WHITE" "$OFF"
-  printf " Version %s  %s%sRHUBARB%s%s\n\n" "${version:-?}" "$RED" "$LQ" "$RQ" "$OFF"
+  printf " Version %s  %s%s%s%s%s\n\n" "${version:-?}" "$RED" "$LQ" "$(cat "$REPO/share/codename" 2>/dev/null)" "$RQ" "$OFF"
 }
 
 # progress <percent> <label>: one line, redrawn in place
@@ -232,7 +232,7 @@ kernel_args() {
 # splash_build <tmp>: the theme's files filled in for this machine and version; splash_put <tmp>: into place
 splash_build() {
   python3 "$REPO/share/plymouth/build.py" "$REPO/share/plymouth/replika" "$1" "$SPLASH_THEME" \
-    "$(cat "$REPO/share/version")" "$(findmnt -no SOURCE / | sed 's/\[.*//')" 2>> "$LOG"
+    "$(cat "$REPO/share/version")" "$(cat "$REPO/share/codename")" "$(findmnt -no SOURCE / | sed 's/\[.*//')" 2>> "$LOG"
 }
 splash_put() {
   put "$1/replika.plymouth" "$SPLASH_THEME/replika.plymouth"
@@ -290,10 +290,24 @@ entrench_splash() {
 }
 
 # ---------------------------------------------------------------- install
+# Fedora: the COPR repos not set up yet, each recorded so uninstall drops it (install and update both call this)
+add_coprs() {
+  local ver repo c
+  ver="$(. /etc/os-release; echo "${VERSION_ID%%.*}")"
+  for c in "${COPRS[@]}"; do
+    repo="/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:${c%/*}:${c#*/}.repo"
+    [ -e "$repo" ] && continue
+    sudo -v || die "sudo was refused. Noted"
+    curl -fsSL "https://copr.fedorainfracloud.org/coprs/$c/repo/fedora-$ver/${c%/*}-${c#*/}-fedora-$ver.repo" \
+      | sudo tee "$repo" >/dev/null || die "supplier COPR $c didn't answer"
+    record repo "$repo"
+  done
+}
+
 install() {
   detect
   [ ! -e "$MANIFEST" ] || die "KASASAGI OS is already here (./kasasagi uninstall first)"
-  [ ! -e "$RICE" ] || die "$RICE already exists, and DW does not write over other people's things"
+  [ ! -e "$RICE" ] || die "$RICE already exists, and KESTREL does not write over other people's things"
   banner
   printf " Field deployment. KASASAGI OS moves in beside your desktop, as a session of its own.\n"
   printf " Nothing of yours is touched, and %s./kasasagi uninstall%s recalls every last piece.\n\n" "$WHITE" "$OFF"
@@ -302,7 +316,7 @@ install() {
   OLD_DM="" OLD_SPLASH=""
   if [ "$ENTRENCH" = 1 ]; then
     read_deps "$REPO/share/deps-entrench"
-    for p in "$SDDM_THEME" "$SPLASH_THEME"; do [ ! -e "$p" ] || die "$p already exists, and DW does not write over other people's things"; done
+    for p in "$SDDM_THEME" "$SPLASH_THEME"; do [ ! -e "$p" ] || die "$p already exists, and KESTREL does not write over other people's things"; done
     OLD_DM="$(dm_now)" OLD_SPLASH="$(splash_now)"
   fi
 
@@ -310,7 +324,7 @@ install() {
   for c in "${CONFIGS[@]}"; do [ -e "$CONF/$c" ] || [ -L "$CONF/$c" ] && kept+=("$c"); done
 
   say REQUISITION "${#ALL[@]} packages · $(( ${#ALL[@]} - ${#MISSING[@]} )) on hand · ${#MISSING[@]} to procure (./kasasagi packages)"
-  say SUPPLIES "fonts, icons and cursors, into ~/.local/share"
+  say SUPPLIES "fonts and cursors, into ~/.local/share"
   [ "${#kept[@]}" -eq 0 ] || say STORAGE "your ${kept[*]} config moves to ~/.local/state/kasasagi/kept, back on uninstall"
   [ "$DISTRO" = fedora ] && say SUPPLIERS "COPR ${COPRS[*]}"
   if [ "$ENTRENCH" = 1 ]; then
@@ -345,15 +359,8 @@ install() {
   # packages
   progress 0 "procuring"
   if [ "$DISTRO" = fedora ]; then
-    local ver repo swap=()
-    ver="$(. /etc/os-release; echo "${VERSION_ID%%.*}")"
-    for c in "${COPRS[@]}"; do
-      repo="/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:${c%/*}:${c#*/}.repo"
-      [ -e "$repo" ] && continue
-      curl -fsSL "https://copr.fedorainfracloud.org/coprs/$c/repo/fedora-$ver/${c%/*}-${c#*/}-fedora-$ver.repo" \
-        | sudo tee "$repo" >/dev/null || die "supplier COPR $c didn't answer"
-      record repo "$repo"
-    done
+    local swap=()
+    add_coprs
     # COPR builds replace older ones already here (Fedora's own Quickshell is too old); uninstall puts Fedora's back
     for p in "${COPR_PKGS[@]}"; do installed "$p" && swap+=("$p"); done
     if [ "${#swap[@]}" -gt 0 ]; then
@@ -378,10 +385,10 @@ install() {
   [ "$(printf '%s\n' "$NEED_QUICKSHELL" "$qv" | sort -V | head -1)" = "$NEED_QUICKSHELL" ] ||
     die "Quickshell $qv is below spec ($NEED_QUICKSHELL)"
 
-  # themes, icons, fonts, cursors
+  # fonts, cursors
   progress 60 "unpacking supplies"
   { "$REPO/share/assets.sh" 2>> "$LOG" | while read -r p; do record path "$p"; done; } ||
-    die "the fonts and icons never arrived (see $LOG)"
+    die "the fonts and cursors never arrived (see $LOG)"
 
   # configs: what's there moves into the state folder, the rice's are linked from the checkout
   progress 75 "wiring configs"
@@ -403,11 +410,9 @@ install() {
   record path "$CONF/systemd/user/signal-radio.service"
   systemctl --user daemon-reload 2>/dev/null || true
 
-  # the session's own settings (session.lua), read after the user's: KDE colours, Kvantum's theme
-  mkdir -p "$RICE/Kvantum"
+  # the session's own settings (session.lua)
+  mkdir -p "$RICE"
   record path "$RICE"
-  cat "$REPO/share/color-schemes/Replika.colors" "$REPO/share/kde/kdeglobals" > "$RICE/kdeglobals"
-  printf '[General]\ntheme=Replika\n' > "$RICE/Kvantum/kvantum.kvconfig"
   ln -s "$REPO/share/session.lua" "$RICE/session.lua"
 
   if [ "$ENTRENCH" = 1 ]; then
@@ -529,7 +534,7 @@ uninstall() {
   [ ! -d "${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig" ] || ! command -v fc-cache >/dev/null || fc-cache -f >/dev/null 2>&1 || true
   printf "\n  Log out and back in, so open apps let go of the fonts.\n"
   printf "  This checkout (%s) can go too.\n\n" "$REPO"
-  printf "  %sDICHTUNG WERKE · unit returned to civilian use · contract closed · no refunds%s\n\n" "$BLUE" "$OFF"
+  printf "  %sKESTREL RESEARCH · unit returned to civilian use · contract closed · no refunds%s\n\n" "$BLUE" "$OFF"
   rm -rf "$STATE"
   for ((i = ${#dirs[@]} - 1; i >= 0; i--)); do rmdir "${dirs[i]}" 2>/dev/null || true; done
 }
@@ -564,9 +569,8 @@ update() {
   exec "$REPO/kasasagi" _refresh
 }
 
-# what install copied rather than linked, brought up to the checkout: packages that are new, the icon themes it
-# unpacked, the session's KDE colours, links into the checkout that lead nowhere now, and with --entrench the login
-# screen and boot splash. Linked configs follow the checkout by themselves. A refresh that stops is finished by the
+# what install copied rather than linked, brought up to the checkout: packages that are new, fonts and cursors, links
+# into the checkout that lead nowhere now, and with --entrench the login screen and boot splash. Linked configs follow the checkout by themselves. A refresh that stops is finished by the
 # next ./kasasagi update.
 refresh() {
   detect
@@ -583,7 +587,8 @@ refresh() {
   set -E
   trap 'die "the update stopped (line $LINENO; see $LOG). Run ./kasasagi update again to finish it"' ERR
 
-  # packages a new version needs
+  # packages a new version needs, from a COPR it may add
+  [ "$DISTRO" != fedora ] || add_coprs
   read_deps
   [ "$entrenched" = 0 ] || read_deps "$REPO/share/deps-entrench"
   if [ "${#MISSING[@]}" -gt 0 ]; then
@@ -598,9 +603,9 @@ refresh() {
     echo
   fi
 
-  # the icon themes unpacked from the checkout go (only the ones install put there, a dropped theme's too) and are
-  # unpacked again as this version ships them
-  say SUPPLIES "icons, themes and fonts"
+  # icon themes from the checkout go (only the ones install put there): the desktop ships none; then the fonts and
+  # cursors this version ships
+  say SUPPLIES "fonts and cursors"
   local t d
   while IFS=$'\t' read -r t d; do
     [ "$t" = path ] || continue
@@ -633,8 +638,8 @@ refresh() {
     ln -s "$REPO/$c" "$BIN/${c##*/}"
     record path "$BIN/${c##*/}"
   done
-  mkdir -p "$RICE"
-  cat "$REPO/share/color-schemes/Replika.colors" "$REPO/share/kde/kdeglobals" > "$RICE/kdeglobals"
+  # the session's KDE colours and Kvantum theme go: Qt apps follow GTK
+  rm -rf "$RICE/kdeglobals" "$RICE/Kvantum"
   systemctl --user daemon-reload 2>/dev/null || true
 
   # --entrench: the login screen and boot splash as this version draws them
@@ -692,6 +697,7 @@ packages() {
     name="${ALL[i]}" first="${ALL[i]%%|*}"
     if [ "$DISTRO" = arch ]; then src="${repo[$first]:-?}"
     elif [ "$first" = quickshell ]; then src="COPR errornointernet/quickshell"
+    elif [ "$first" = yazi ]; then src="COPR lihaohong/yazi"
     elif [[ " ${COPR_PKGS[*]} " == *" $first "* ]]; then src="COPR sdegler/hyprland"
     else src="Fedora"; fi
     printf "  %s %-28s %-32s %s\n" "$(have "$name" && echo "·" || echo "+")" "$name" "$src" "${PURPOSE[i]}"
@@ -704,7 +710,7 @@ packages() {
 }
 
 usage() {
-  printf "\n %sKASASAGI OS%s field kit · %sDICHTUNG WERKE%s\n\n" "$RED" "$OFF" "$BLUE" "$OFF"
+  printf "\n %sKASASAGI OS%s field kit · %sKESTREL RESEARCH%s\n\n" "$RED" "$OFF" "$BLUE" "$OFF"
   printf "  ./kasasagi install      deploy: packages, themes, fonts, configs (yours go into storage)\n"
   printf "    --entrench            dig in deeper: the login screen and boot splash too (yours come back on recall)\n"
   printf "  ./kasasagi update       resupply: the newest release pulled in and put in place\n"

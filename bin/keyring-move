@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""keyring-move: carry the Secret Service's secrets from one keyring to another (KWallet -> gnome-keyring).
+
+Two programs can't both be the Secret Service, so the move spans a rebuild and a login:
+
+  1. keyring-move export ~/keyring.age   while the old keyring (KWallet) still answers: every item, label, attributes
+                                         and secret, written ONLY as an age file (age -p asks for a passphrase)
+  2. rebuild, log out and back in        gnome-keyring creates its login keyring from your password
+  3. keyring-move import ~/keyring.age   decrypts and writes every item into the login keyring, attributes unchanged,
+                                         so the apps find their secrets where they look for them
+  4. check the apps, then delete ~/keyring.age
+
+Nothing is printed but labels and counts; secrets go from the D-Bus service to age and back, never to the screen
+or to a plain file. Needs secretstorage and age:
+
+  nix-shell -p age "python3.withPackages (p: [ p.secretstorage ])" --run "keyring-move export ~/keyring.age"
+"""
+import base64
+import json
+import os
+import subprocess
+import sys
+
+try:
+    import secretstorage
+except ImportError:
+    sys.exit("keyring-move: needs the secretstorage module (see the nix-shell line in --help)")
+
+
+def owner_name(conn):
+    """The program that is the Secret Service right now, from its PID."""
+    from jeepney import DBusAddress, new_method_call
+    bus = DBusAddress("/org/freedesktop/DBus", bus_name="org.freedesktop.DBus", interface="org.freedesktop.DBus")
+    try:
+        reply = conn.send_and_get_reply(new_method_call(bus, "GetConnectionUnixProcessID", "s",
+                                                        ("org.freedesktop.secrets",)))
+        with open(f"/proc/{reply.body[0]}/comm") as f:
+            return f.read().strip()
+    except Exception:
+        return "?"
+
+
+def export(path):
+    if os.path.exists(path):
+        sys.exit(f"keyring-move: {path} exists; pick another name or remove it")
+    conn = secretstorage.dbus_init()
+    print(f"Secret Service: {owner_name(conn)}")
+    items = []
+    for coll in secretstorage.get_all_collections(conn):
+        if coll.is_locked() and coll.unlock():
+            print(f"  {coll.get_label()}: still locked, skipped")
+            continue
+        n = 0
+        for item in coll.get_all_items():
+            if item.is_locked() and item.unlock():
+                print(f"    locked, skipped: {item.get_label()}")
+                continue
+            try:
+                ctype = item.get_secret_content_type()
+            except Exception:
+                ctype = "text/plain"
+            items.append({"label": item.get_label(), "attributes": item.get_attributes(),
+                          "secret": base64.b64encode(item.get_secret()).decode(), "content_type": ctype})
+            print(f"    {item.get_label()}")
+            n += 1
+        print(f"  {coll.get_label() or coll.collection_path}: {n} items")
+    if not items:
+        sys.exit("keyring-move: nothing to export")
+    data = json.dumps({"items": items}).encode()
+    print(f"\n{len(items)} items; age asks for a passphrase now")
+    r = subprocess.run(["age", "-p", "-o", path], input=data)
+    if r.returncode != 0 or not os.path.exists(path):
+        sys.exit("keyring-move: age failed, nothing written")
+    os.chmod(path, 0o600)
+    print(f"wrote {path} ({len(items)} items, encrypted)")
+
+
+def import_(path):
+    conn = secretstorage.dbus_init()
+    who = owner_name(conn)
+    print(f"Secret Service: {who}")
+    if "ksecretd" in who or "kwallet" in who:
+        sys.exit("keyring-move: KWallet is still the Secret Service; rebuild and log in again first")
+    coll = secretstorage.get_default_collection(conn)
+    if coll.is_locked() and coll.unlock():
+        sys.exit("keyring-move: the login keyring stayed locked")
+    r = subprocess.run(["age", "-d", path], stdout=subprocess.PIPE)
+    if r.returncode != 0:
+        sys.exit("keyring-move: age couldn't decrypt the file")
+    items = json.loads(r.stdout)["items"]
+    done = 0
+    for it in items:
+        coll.create_item(it["label"], it["attributes"], base64.b64decode(it["secret"]), replace=True,
+                         content_type=it.get("content_type") or "text/plain")
+        print(f"    {it['label']}")
+        done += 1
+    print(f"\nimported {done} of {len(items)} items into '{coll.get_label()}'")
+    print(f"once the apps check out: rm {path}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("export", "import"):
+        print(__doc__)
+        sys.exit(0 if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help") else 2)
+    (export if sys.argv[1] == "export" else import_)(os.path.expanduser(sys.argv[2]))

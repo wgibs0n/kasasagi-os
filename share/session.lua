@@ -1,6 +1,6 @@
--- Loaded by hyprland.lua from ~/.config/kasasagi/session.lua (the installer links it there). The session's own KDE,
--- Kvantum and GTK settings live in ~/.config/kasasagi, read after the user's ~/.config, so a desktop of theirs alongside
--- keeps its look; covert.sh switches modes there. Returns the variables it set, for the activation
+-- Loaded by hyprland.lua from ~/.config/kasasagi/session.lua (the installer links it there). ~/.config/kasasagi is
+-- read after the user's ~/.config, so a desktop of theirs alongside keeps its look. Qt apps follow GTK (Qt's own gtk3
+-- theme): adw-gtk3-dark and the GTK font, in both modes. Returns the variables it set, for the activation
 -- environment (D-Bus activated apps and portals see them too).
 local rice = os.getenv("HOME") .. "/.config/kasasagi"
 local dirs = os.getenv("XDG_CONFIG_DIRS") or "/etc/xdg"
@@ -17,7 +17,7 @@ end
 hl.env("PATH", path)
 hl.env("KASASAGI_CONFIG", rice)
 hl.env("XDG_CONFIG_DIRS", dirs)
-hl.env("QT_QPA_PLATFORMTHEME", "kde")
+hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 hl.env("GTK_THEME", "adw-gtk3-dark")
 -- the radio, with this session only (starting a running unit does nothing, so a config reload is harmless)
 hl.exec_cmd("systemctl --user start signal-radio")

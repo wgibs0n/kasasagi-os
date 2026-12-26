@@ -1,4 +1,3 @@
-//@ pragma IconTheme Papirus-Replika
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -13,6 +12,14 @@ ShellRoot {
         model: Quickshell.screens
 
         Backdrop {}
+    }
+    IpcHandler {
+        target: "backdrop"
+        // Replika's backdrop: the city or the mountain range (Super+Ctrl+S)
+        function alt(): void {
+            Scenery.toggle();
+            Sound.play("click");
+        }
     }
 
     Variants {

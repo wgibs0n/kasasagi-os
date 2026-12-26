@@ -5,12 +5,13 @@ import Quickshell
 import Quickshell.Io
 
 // Preferences from the battery panel (DisplayControls), saved in ~/.local/state/quickshell/settings.json.
-// Night light: off / auto (sunset to sunrise, Sun.qml) / on, and its warmth; runs hyprsunset while warm.
+// The hourly chime (Watch.qml), toggled from the inbox. Night light: off / auto (sunset to sunrise, Sun.qml) / on, and its warmth; runs hyprsunset while warm.
 Singleton {
     id: root
 
     property string nightMode: "off"     // "off" | "auto" | "on"
     property int nightTemp: 4500         // kelvin at night (6500 = neutral; 4500 is gammastep's default)
+    property bool chime: true            // Replika's hourly chime (Watch.qml)
     property bool loaded: false
 
     FileView {
@@ -23,6 +24,7 @@ Singleton {
                 const j = JSON.parse(text());
                 root.nightMode = ["off", "auto", "on"].includes(j.nightMode) ? j.nightMode : "off";
                 root.nightTemp = Math.max(2500, Math.min(6000, j.nightTemp ?? 4500));
+                root.chime = j.chime ?? true;
             } catch (e) {}
             root.loaded = true;
         }
@@ -30,10 +32,14 @@ Singleton {
     }
 
     function save() {
-        file.setText(JSON.stringify({ nightMode: nightMode, nightTemp: nightTemp }, null, 2) + "\n");
+        file.setText(JSON.stringify({ nightMode: nightMode, nightTemp: nightTemp, chime: chime }, null, 2) + "\n");
     }
     function setNightMode(m) {
         nightMode = m;
+        save();
+    }
+    function setChime(on) {
+        chime = on;
         save();
     }
     function setNightTemp(k) {

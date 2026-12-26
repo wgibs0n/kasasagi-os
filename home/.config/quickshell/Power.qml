@@ -196,11 +196,11 @@ Scope {
                                 y: dial.cy - Math.cos(pos.a) * 92 - height / 2
                                 spacing: 2
                                 readonly property color ink: pos.chosen ? (power.latched ? Theme.accent : pos.tone) : Theme.border
-                                BarText {
+                                Glyph {
                                     visible: !pos.modelData.key
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: Theme.glyph(pos.modelData.icon)
-                                    color: tag.ink
+                                    code: pos.modelData.icon
+                                    ink: tag.ink
                                     font.family: Theme.iconFont
                                     font.pixelSize: 22
                                 }
@@ -417,7 +417,8 @@ Scope {
             }
 
             Row {
-                spacing: 16
+                // Replika: a soft-key row, the boxes close together
+                spacing: Theme.icons ? 16 : 6
                 KeyCap { key: "H L"; label: "TURN" }
                 KeyCap { key: "ENTER"; label: power.latched ? "EXECUTE" : "ARM" }
                 KeyCap { key: "ESC"; label: "CLOSE" }
@@ -468,12 +469,12 @@ Scope {
                             width: 230
                             height: 32
 
-                            Text {
+                            Glyph {
                                 visible: row.chosen
                                 x: -20
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: Theme.glyph(0xf040a)
-                                color: Theme.soft
+                                code: 0xf040a
+                                ink: Theme.soft
                                 font.family: Theme.iconFont
                                 font.pixelSize: 16
                             }

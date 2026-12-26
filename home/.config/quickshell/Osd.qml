@@ -147,14 +147,14 @@ Scope {
                 NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
             }
 
-            Text {
+            Glyph {
                 id: cIcon
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
-                text: Theme.glyph(!cChip.vol ? 0xf00df : root.muted ? 0xf0581 : 0xf057e)
+                code: !cChip.vol ? 0xf00df : root.muted ? 0xf0581 : 0xf057e
                 font.family: Theme.iconFont
                 font.pixelSize: 20
-                color: root.muted ? Theme.bad : Theme.fg
+                ink: root.muted ? Theme.bad : Theme.fg
             }
 
             Item {

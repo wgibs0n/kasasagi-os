@@ -528,7 +528,8 @@ Item {
                                     y: 11
                                     width: 2
                                     height: 11
-                                    color: Theme.icons ? Theme.accent : Theme.fg
+                                    // covert: the accent; Replika: cyan, apart from the tuned station's orange
+                                    color: Theme.icons ? Theme.accent : Theme.cyan
                                     Behavior on x {
                                         NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                     }
@@ -716,9 +717,11 @@ Item {
                                     anchors.fill: parent
                                     anchors.margins: 8
                                     anchors.bottomMargin: 16
+                                    // Signalis's receiver: 22 strips, a bit under half of each slot drawn
+                                    columns: 22
                                     rows: 60
                                     rowGap: 1
-                                    colFill: 0.4
+                                    colFill: 0.43
                                     maxLevel: 1
                                     levels: sigScope.amp
                                 }
@@ -1018,9 +1021,9 @@ Item {
                                 font.pixelSize: Theme.fontSize - 3
                             }
                             // the tape machine: two reels (TapeReel.qml, album and artist on the labels) drawn once and turned on
-                            // the GPU while it plays, under one Canvas for the tape path, nameplate, counter (mm:ss into the
-                            // track), track place and PLAY / PAUSE lamps, repainted only when those change (the counter: once a
-                            // second)
+                            // the GPU while it plays, under one Canvas for the tape path, nameplate, counter windows, track place
+                            // and PLAY / PAUSE lamps, repainted only when those change. Replika's counter is a deck's 3-digit
+                            // mechanical one rolling on top (`counter`); covert's is mm:ss into the track, painted once a second
                             Item {
                                 id: deck
                                 visible: Radio.tapeView
@@ -1057,7 +1060,8 @@ Item {
                                 Canvas {
                                     id: machine
                                     anchors.fill: parent
-                                    readonly property int sec: deck.live ? Math.max(0, Math.floor(Radio.songPos)) : 0
+                                    // covert's mm:ss repaints each second; Replika's counter rolls by itself
+                                    readonly property int sec: deck.live && Theme.icons ? Math.max(0, Math.floor(Radio.songPos)) : 0
                                     readonly property string look: [deck.live, Radio.tape?.at, Radio.tape?.count, Radio.tape?.paused, Theme.icons, width, height].join("|")
                                     onSecChanged: requestPaint()
                                     onLookChanged: requestPaint()
@@ -1103,22 +1107,32 @@ Item {
                                         ctx.fillStyle = String(covert ? Theme.selectFg : Theme.bg);
                                         ctx.font = "bold " + font(14);
                                         ctx.fillText("TAPE DECK", fcx, 18.5);
-                                        const pos = machine.sec;
-                                        const digits = String(Math.min(99, Math.floor(pos / 60))).padStart(2, "0") + String(pos % 60).padStart(2, "0");
-                                        const dw = 21, dh = 33, dx = fcx - (4 * dw + 4) / 2, dy = 31;
+                                        const dw = 21, dh = 33, dy = 31;
                                         ctx.strokeStyle = ink;
-                                        ctx.strokeRect(dx - 2, dy - 2, 4 * dw + 8, dh + 4);
-                                        ctx.font = "bold " + font(26);
-                                        for (let i = 0; i < 4; i++) {
-                                            const x = dx + i * dw + (i > 1 ? 4 : 0);
+                                        if (covert) {
+                                            const pos = machine.sec;
+                                            const digits = String(Math.min(99, Math.floor(pos / 60))).padStart(2, "0") + String(pos % 60).padStart(2, "0");
+                                            const dx = fcx - (4 * dw + 4) / 2;
+                                            ctx.strokeRect(dx - 2, dy - 2, 4 * dw + 8, dh + 4);
+                                            ctx.font = "bold " + font(26);
+                                            for (let i = 0; i < 4; i++) {
+                                                const x = dx + i * dw + (i > 1 ? 4 : 0);
+                                                ctx.fillStyle = String(Theme.bg);
+                                                ctx.fillRect(x, dy, dw - 1, dh);
+                                                ctx.fillStyle = fg;
+                                                ctx.fillText(digits[i], x + (dw - 1) / 2, dy + dh - 7);
+                                            }
+                                            ctx.fillStyle = ink;
+                                            ctx.fillRect(dx + 2 * dw + 0.5, dy + 10, 3, 3);
+                                            ctx.fillRect(dx + 2 * dw + 0.5, dy + 19, 3, 3);
+                                        } else {
+                                            // the mechanical counter's three windows; its wheels roll in `counter` above
+                                            const dx = counter.x;
+                                            ctx.strokeRect(dx - 2, dy - 2, 3 * dw + 3, dh + 4);
                                             ctx.fillStyle = String(Theme.bg);
-                                            ctx.fillRect(x, dy, dw - 1, dh);
-                                            ctx.fillStyle = fg;
-                                            ctx.fillText(digits[i], x + (dw - 1) / 2, dy + dh - 7);
+                                            for (let i = 0; i < 3; i++)
+                                                ctx.fillRect(dx + i * dw, dy, dw - 1, dh);
                                         }
-                                        ctx.fillStyle = ink;
-                                        ctx.fillRect(dx + 2 * dw + 0.5, dy + 10, 3, 3);
-                                        ctx.fillRect(dx + 2 * dw + 0.5, dy + 19, 3, 3);
                                         ctx.font = font(12);
                                         ctx.fillStyle = live ? fg : dim;
                                         ctx.fillText(live ? "TRK " + String(a.at + 1).padStart(2, "0") + " / " + String(a.count).padStart(2, "0") : "TRK -- / --", fcx, 83);
@@ -1135,6 +1149,75 @@ Item {
                                         };
                                         lamp(fcx - 52, "PLAY", live && !a.paused, covert ? String(Theme.good) : ink);
                                         lamp(fcx + 6, "PAUSE", live && a.paused, covert ? String(Theme.soft) : ink);
+                                    }
+                                }
+                            }
+                            // Replika: a deck's 3-digit tape counter over the canvas's windows, counting from the album's start
+                            // (one count every two seconds of tape) and wrapping at 999. The units wheel turns all the time;
+                            // the tens and hundreds roll over only while the wheel below goes from 9 to 0, as on the real thing
+                            Item {
+                                id: counter
+                                visible: deck.visible && !Theme.icons
+                                readonly property int dw: 21
+                                readonly property int dh: 33
+                                x: Math.round(deck.width / 2 - 3 * dw / 2 + 1)
+                                y: 31
+                                width: 3 * dw
+                                height: dh
+                                // seconds into the album: the earlier tracks' lengths (from the catalogue, once loaded)
+                                readonly property real before: {
+                                    const t = Radio.tape;
+                                    if (!t)
+                                        return 0;
+                                    const album = Radio.albums.find(a => a.key === t.key);
+                                    return (album?.tracks ?? []).slice(0, t.at).reduce((s, tr) => s + (tr.dur || 0), 0);
+                                }
+                                // the song's position run on smoothly between radiod's updates, caught up when it drifts
+                                property real pos: 0
+                                readonly property real songPos: Radio.songPos
+                                onSongPosChanged: if (Math.abs(pos - songPos) > 1.5) pos = songPos
+                                FrameAnimation {
+                                    running: counter.visible && root.open && deck.live && !Radio.tape.paused
+                                    onTriggered: counter.pos += frameTime
+                                }
+                                readonly property real v: deck.live ? ((counter.before + Math.max(0, counter.pos)) / 2) % 1000 : 0
+                                // each wheel's turn in digits, 0..10 (10 = back at 0)
+                                function wheel(i: int): real {
+                                    const units = v % 10;
+                                    const carry = Math.max(0, units - 9);
+                                    if (i === 2)
+                                        return units;
+                                    if (i === 1)
+                                        return Math.floor(v / 10) % 10 + carry;
+                                    return Math.floor(v / 100) % 10 + (Math.floor(v / 10) % 10 === 9 ? carry : 0);
+                                }
+                                Repeater {
+                                    model: 3
+                                    Item {
+                                        id: wheelWin
+                                        required property int index
+                                        x: index * counter.dw
+                                        width: counter.dw - 1
+                                        height: counter.dh
+                                        clip: true
+                                        Column {
+                                            y: -counter.wheel(wheelWin.index) * counter.dh
+                                            Repeater {
+                                                model: 11
+                                                Text {
+                                                    required property int index
+                                                    width: wheelWin.width
+                                                    height: counter.dh
+                                                    horizontalAlignment: Text.AlignHCenter
+                                                    verticalAlignment: Text.AlignVCenter
+                                                    text: String(index % 10)
+                                                    color: deck.live ? Theme.fg : Theme.border
+                                                    font.family: Theme.font
+                                                    font.pixelSize: 26
+                                                    font.bold: true
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1276,12 +1359,19 @@ Item {
                                     // the cursor row lit, the rest fading with distance: readable at a glance, you never lose your place
                                     opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
                                     // cursor row: selection colour; covert: gold cell, the tuned one marked mint
-                                    color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
+                                    color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : "transparent"
                                     border.width: Theme.icons && !atCursor ? 1 : 0
                                     border.color: Theme.frame
+                                    DialCard {
+                                        anchors.fill: parent
+                                        visible: !Theme.icons
+                                        lit: st.atCursor
+                                        fill: st.atCursor ? Theme.pick : Theme.dim
+                                    }
+                                    // covert: the tuned station's lamp (Replika says it with the name's orange, white card or not)
                                     Rectangle {
-                                        visible: Theme.icons && st.tuned
-                                        x: 10
+                                        visible: st.tuned && Theme.icons
+                                        x: Theme.icons ? 10 : 15
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 6
                                         height: 6
@@ -1294,7 +1384,7 @@ Item {
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.atCursor ? (st.tuned ? Theme.pickTuned : Theme.pickInk) : st.tuned ? Theme.tuned : Theme.fg
+                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.tuned ? Theme.tuned : st.atCursor ? Theme.selectFg : Theme.fg
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }
@@ -1626,12 +1716,46 @@ Item {
                                             NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                         }
                                         opacity: (1 - Math.min(1, Math.abs(rel) / 4) * 0.7) * enter
-                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : atCursor ? Theme.pick : Theme.dim
+                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : "transparent"
                                         border.width: Theme.icons && !atCursor ? 1 : 0
                                         border.color: Theme.frame
+                                        DialCard {
+                                            anchors.fill: parent
+                                            visible: !Theme.icons
+                                            lit: tr.atCursor
+                                            fill: tr.atCursor ? Theme.pick : Theme.dim
+                                        }
+                                        // Replika: a cassette J-card's spine stripes at the card's right end, three bars in colours
+                                        // drawn from the album (its key hashed into the theme's inks), so a tape keeps its stripes;
+                                        // its tracks wear them too. Black on the cursor card
+                                        Row {
+                                            visible: !Theme.icons && tr.modelData.kind !== "artist"
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 20
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 2
+                                            readonly property var inks: [Theme.accent, Theme.warn, Theme.cyan, Theme.fg, Theme.muted]
+                                            readonly property int seed: {
+                                                const k = String(tr.modelData.key ?? "");
+                                                let h = 7;
+                                                for (let i = 0; i < k.length; i++)
+                                                    h = (h * 31 + k.charCodeAt(i)) % 100003;
+                                                return h;
+                                            }
+                                            Repeater {
+                                                model: 3
+                                                Rectangle {
+                                                    required property int index
+                                                    width: index === 0 ? 4 : 2
+                                                    height: tapeDial.rowH - 10
+                                                    color: tr.atCursor ? Theme.selectFg : parent.inks[Math.floor(parent.seed / Math.pow(5, index)) % 5]
+                                                }
+                                            }
+                                        }
+                                        // covert: the playing row's lamp (Replika says it with the name's orange, white card or not)
                                         Rectangle {
-                                            visible: Theme.icons && tr.modelData.on
-                                            x: 10
+                                            visible: tr.modelData.on && Theme.icons
+                                            x: Theme.icons ? 10 : 15
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: 6
                                             height: 6
@@ -1658,9 +1782,10 @@ Item {
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
                                             font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
-                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.atCursor ? (tr.modelData.on ? Theme.pickTuned : Theme.pickInk) : tr.modelData.on ? Theme.tuned : Theme.fg
+                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.modelData.on ? Theme.tuned : tr.atCursor ? Theme.selectFg : Theme.fg
                                             elide: Text.ElideRight
-                                            width: Math.min(implicitWidth, parent.width - 24)
+                                            // Replika: clear of the J-card stripes on both sides, so it stays centred
+                                            width: Math.min(implicitWidth, parent.width - (Theme.icons ? 24 : 72))
                                         }
                                         // Replika: the match inverted
                                         Item {
@@ -1685,14 +1810,14 @@ Item {
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: tr.atCursor ? Theme.pickInk : Theme.accent
+                                                color: tr.atCursor ? Theme.selectFg : Theme.accent
                                             }
                                             BarText {
                                                 x: rowLabel.x - matchMark.x
                                                 y: rowLabel.y - matchMark.y
                                                 text: rowLabel.text
                                                 font: rowLabel.font
-                                                color: tr.atCursor ? Theme.pick : Theme.bg
+                                                color: tr.atCursor ? Theme.accent : Theme.bg
                                             }
                                         }
                                         MouseArea {
@@ -1860,6 +1985,46 @@ Item {
                     if (!Radio.on && !Radio.tape && root.open && root.onSignal)
                         crt.play();
                 }
+            }
+        }
+    }
+
+    // Replika's dial card: a plate with its top-right and bottom-left corners cut, inset to leave room for the
+    // cursor's side ticks
+    component DialCard: Item {
+        id: card
+        property color fill: Theme.fg
+        property bool lit: false
+        readonly property int inset: 7
+        readonly property real cut: 3
+        Shape {
+            x: card.inset
+            width: card.width - 2 * card.inset
+            height: card.height
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: card.fill
+                strokeColor: "transparent"
+                strokeWidth: 0
+                startX: 0
+                startY: 0
+                PathLine { x: card.width - 2 * card.inset - card.cut; y: 0 }
+                PathLine { x: card.width - 2 * card.inset; y: card.cut }
+                PathLine { x: card.width - 2 * card.inset; y: card.height }
+                PathLine { x: card.cut; y: card.height }
+                PathLine { x: 0; y: card.height - card.cut }
+                PathLine { x: 0; y: 0 }
+            }
+        }
+        Repeater {
+            model: card.lit ? 2 : 0
+            Rectangle {
+                required property int index
+                x: index ? card.width - 3 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 3
+                height: card.height - 10
+                color: Theme.muted
             }
         }
     }
