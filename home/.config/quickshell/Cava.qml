@@ -63,7 +63,7 @@ Item {
         }
     }
 
-    // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio (or cassette) and
+    // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio icon and
     // the band cell, YM / ZM on air, TP for a tape, RX off air, always two letters in the monospaced bar font, so the
     // readout never changes width. Live colour on air, grey muted; off air it ghosts
     Row {
@@ -79,7 +79,7 @@ Item {
         readonly property color tone: test ? Theme.fg : !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            icon: !meter.st && Radio.tape && !meter.test ? "cassette" : "radio"
+            icon: "radio"
             lit: meter.onAir || meter.test
             tone: meter.tone
         }
