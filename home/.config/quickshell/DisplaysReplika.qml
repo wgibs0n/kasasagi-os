@@ -102,7 +102,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 34
                             height: 38
-                            color: crt.ph
+                            color: Theme.accent
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
