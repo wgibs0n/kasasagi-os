@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The Casio's tricks, Replika only. The power-on segment test: on login and unlock every readout lights in full for
+// The Casio's tricks, Replika only. The power-on segment test: on login every readout lights in full for
 // a moment, then settles to its real value one by one, left to right (readouts ask `testing(i)`, i their place on
 // the bar: 0 the clock's bell, 1 the tell-tales, 2 signal, 3 volume, 4 bluetooth, 5 network, 6 keyboard, 7 battery).
 // The hourly chime: a double beep on the hour and the bell flashing (`blink`); Settings.chime, silent under DND.
@@ -41,9 +41,8 @@ Singleton {
                 stop();
         }
     }
-    // login: once the bar is up; unlock: as the lock screen lifts
+    // login: once the bar is up (not on unlock); locking cuts a running test short
     Timer {
-        id: soon
         interval: 900
         running: true
         onTriggered: root.selfTest()
@@ -55,9 +54,6 @@ Singleton {
                 hold.stop();
                 settle.stop();
                 root.settled = root.count;
-            } else {
-                soon.interval = 300;
-                soon.restart();
             }
         }
     }
