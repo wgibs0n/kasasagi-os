@@ -414,6 +414,7 @@ install() {
   mkdir -p "$RICE"
   record path "$RICE"
   ln -s "$REPO/share/session.lua" "$RICE/session.lua"
+  default_apps
 
   if [ "$ENTRENCH" = 1 ]; then
     progress 85 "digging in: login"
@@ -548,6 +549,22 @@ stamp() {
 # a manifest line, exactly
 listed() { grep -qxF "$1"$'\t'"$2" "$MANIFEST"; }
 
+# The session's default apps (share/mimeapps.list in ~/.config/kasasagi, read only in the KASASAGI session and after
+# the user's own picks) and the yazi entry folders open in. Either one of the user's own already there is left alone.
+default_apps() {
+  local f="$RICE/mimeapps.list" d="$DATA/applications/kasasagi-files.desktop"
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then
+    ln -s "$REPO/share/mimeapps.list" "$f"
+  fi
+  if [ ! -e "$d" ]; then
+    mkdir -p "$DATA/applications"
+    printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Files' 'GenericName=File manager' \
+      "Exec=kitty --class files $CONF/hypr/yazi.sh %f" 'Terminal=false' 'NoDisplay=true' 'OnlyShowIn=Hyprland;' \
+      'MimeType=inode/directory;' > "$d"
+    listed path "$d" || record path "$d"
+  fi
+}
+
 # ./kasasagi update: pull (fast-forward only, nothing of the user's is ever merged or overwritten), then run the
 # pulled script's own refresh, so a new version's steps come with it
 update() {
@@ -644,6 +661,7 @@ refresh() {
   done
   # the session's KDE colours and Kvantum theme go: Qt apps follow GTK
   rm -rf "$RICE/kdeglobals" "$RICE/Kvantum"
+  default_apps
   systemctl --user daemon-reload 2>/dev/null || true
 
   # --entrench: the login screen and boot splash as this version draws them

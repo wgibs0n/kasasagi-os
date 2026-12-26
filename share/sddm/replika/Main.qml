@@ -444,12 +444,14 @@ Rectangle {
         }
     }
 
-    // the list opens upward, left-aligned to the box
+    // the list opens upward, left-aligned to the box, as wide as its longest session name needs (220 at least)
     Rectangle {
+        id: sessMenu
+        property real widest: 0
         anchors.left: sess.left
         anchors.bottom: sess.top
         anchors.bottomMargin: 8
-        width: 220
+        width: Math.max(220, Math.ceil(widest) + 4 + 10 + 16 + 8 + 12)
         height: 26 + sessEntries.implicitHeight
         visible: root.sessionOpen
         color: root.bg
@@ -509,6 +511,7 @@ Rectangle {
                         font.capitalization: Font.AllUppercase
                         font.pixelSize: 14
                         font.letterSpacing: 1.5
+                        onImplicitWidthChanged: sessMenu.widest = Math.max(sessMenu.widest, implicitWidth)
                     }
                     // marks the current session
                     Rectangle {

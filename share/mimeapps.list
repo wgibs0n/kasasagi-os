@@ -1,0 +1,34 @@
+# The session's default apps, linked into ~/.config/kasasagi (on XDG_CONFIG_DIRS in the KASASAGI session only, see
+# session.lua). The user's own ~/.config/mimeapps.list is read first, so any app they picked still wins; this only
+# beats the host desktop's defaults. Folders and archives open in yazi (kasasagi-files.desktop, written by install).
+[Default Applications]
+inode/directory=kasasagi-files.desktop
+application/zip=kasasagi-files.desktop
+application/x-tar=kasasagi-files.desktop
+application/x-compressed-tar=kasasagi-files.desktop
+application/gzip=kasasagi-files.desktop
+application/x-bzip2-compressed-tar=kasasagi-files.desktop
+application/x-xz-compressed-tar=kasasagi-files.desktop
+application/zstd=kasasagi-files.desktop
+application/x-7z-compressed=kasasagi-files.desktop
+application/vnd.rar=kasasagi-files.desktop
+application/x-rar=kasasagi-files.desktop
+image/jpeg=imv.desktop
+image/png=imv.desktop
+image/gif=imv.desktop
+image/webp=imv.desktop
+image/bmp=imv.desktop
+image/tiff=imv.desktop
+image/svg+xml=imv.desktop
+image/avif=imv.desktop
+image/heif=imv.desktop
+application/pdf=org.pwmt.zathura.desktop
+application/epub+zip=org.pwmt.zathura.desktop
+video/mp4=mpv.desktop
+video/quicktime=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop

@@ -49,5 +49,8 @@ network-manager-applet     nm-connection-editor            network editor
 upower                     upower                          battery
 power-profiles-daemon|tuned-ppd power-profiles-daemon|tuned-ppd power profiles
 yazi                       yazi                            file browser (TUI)
+imv                        imv                             image viewer
+zathura                    zathura                         PDF viewer
+zathura-pdf-mupdf          zathura-pdf-mupdf               zathura's PDF and EPUB reader
 helix                      helix                           editor
 fastfetch                  fastfetch                       fetch card
