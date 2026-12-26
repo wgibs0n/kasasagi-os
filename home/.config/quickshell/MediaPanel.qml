@@ -236,6 +236,8 @@ Item {
         rule: root.onSignal
         open: root.open
         anchorItem: root.anchor
+        // Replika's SIGNAL readout changes width with what's on; its right edge holds still (covert's ear is fixed)
+        pinRight: !Theme.icons
         panelWidth: 660
         panelHeight: content.implicitHeight + 28
         onCloseRequested: root.open = false

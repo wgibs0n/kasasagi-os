@@ -9,9 +9,7 @@ Item {
     id: root
 
     readonly property bool idle: !Radio.playing
-    // Replika: as wide as the readout's widest state, so a change of station, tape or air never moves the island
-    // or the panel anchored to it
-    implicitWidth: Theme.icons ? 22 : widest.width
+    implicitWidth: Theme.icons ? 22 : meter.width
     implicitHeight: Theme.icons ? 18 : meter.height
 
     HitArea {
@@ -68,27 +66,10 @@ Item {
     // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the band cell (YM / ZM on
     // air, TP for a tape, RX off air; lit while playing), then the frequency or the tape's track in digits. Live colour
     // on air, grey muted; off air it ghosts (888)
-    // the widest state (radio, a band cell, four digits), measured unseen: opacity, not visible, so it keeps its size
-    Row {
-        id: widest
-        opacity: 0
-        spacing: 6
-        LcdCell {
-            icon: "radio"
-        }
-        LcdCell {
-            code: "ZM"
-        }
-        BarText {
-            text: "8888"
-            font.features: { "tnum": 1 }
-        }
-    }
     Row {
         id: meter
         visible: !Theme.icons
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.centerIn: parent
         spacing: 6
         readonly property bool onAir: Radio.playing
         readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
