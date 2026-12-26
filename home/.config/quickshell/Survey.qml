@@ -6,7 +6,7 @@ import Quickshell.Io
 
 // The backdrop's survey sheet: real elevation around a glaciated range (survey/*.json, built by
 // tools/survey.py), a different one each day in survey/index.json's order.
-// `qs ipc call survey next|prev|today`; `snow <0..1|off>` (bin/snow).
+// `qs ipc call survey next|prev|today`; `snow <0..1|off>`.
 Singleton {
     id: root
 

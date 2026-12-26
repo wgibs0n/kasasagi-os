@@ -337,7 +337,7 @@ in
   users.users.${user}.extraGroups = [ "video" ];
 
   # the Secret Service: gnome-keyring, its login keyring unlocked by the login password (PAM on "login", which SDDM's
-  # is a substack of). Moving secrets over from another keyring: bin/keyring-move
+  # is a substack of)
   services.gnome.gnome-keyring.enable = true;
   # gpg-agent is the SSH agent
   services.gnome.gcr-ssh-agent.enable = false;
