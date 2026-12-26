@@ -91,7 +91,7 @@ NULL = os.environ.get("RADIOD_NULL") == "1"
 
 GENERAL_LINERS = ["oneliner01", "oneliner2", "oneliner3", "oneliner04", "oneliner05", "oneliner06", "oneliner07", "thanks01", "thanks02"]
 # stations with their own announcer (or none), never using the general SIGNAL clips (tools/announcers.json)
-OWN_VOICE = {"neoperreo", "y2k", "anomaly", "zion", "nightbus", "lakeview", "wiretap", "sugar-exe", "flatline", "b-side", "underpass", "rotfront", "blackwall", "burning-chrome"}
+OWN_VOICE = {"neoperreo", "y2k", "anomaly", "zion", "nightbus", "lakeview", "wiretap", "sugar-exe", "flatline", "b-side", "underpass", "lstr", "blackwall", "burning-chrome"}
 LINER_CHANCE = 0.35
 STATION_SHARE = 0.5  # of the liners, the share that is the station's own
 LINER_DELAY = 2.5  # seconds into the song

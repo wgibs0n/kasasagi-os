@@ -57,13 +57,13 @@ Scope {
         readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === root.modelData.name && w.visible)
         // tiled windows only: floating ones leave the backdrop up around them
         readonly property bool occupied: !!ws && ws.tiled > 0
-        // LSTR (id rotfront) on air (Replika): the sheet stays up behind windows so its snow shows
-        readonly property bool rotfront: Radio.on && Radio.stationId === "rotfront" && !Theme.covert
+        // LSTR on air (Replika): the sheet stays up behind windows so its snow shows
+        readonly property bool lstr: Radio.on && Radio.stationId === "lstr" && !Theme.covert
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
         // not the screen's (Qt rounds that up)
         readonly property int decodeW: Math.min(2560, Math.ceil(Math.max(width, height * 16 / 9) * devicePixelRatio))
         // 1 sheet, 0 bare
-        property real sheet: occupied && !rotfront ? 0 : 1
+        property real sheet: occupied && !lstr ? 0 : 1
         Behavior on sheet {
             NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
         }
