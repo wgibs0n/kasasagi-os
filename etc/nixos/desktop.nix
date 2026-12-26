@@ -33,8 +33,8 @@ let
   '';
 
   # shown on the boot splash and in os-release. Semantic: each small patch bumps the last number (1.0.1, 1.0.2, ...)
-  buildVersion = "1.1.0";
-  buildCodename = "RHUBARB";
+  buildVersion = "2.0.0";
+  buildCodename = "COLMILLO";
 
   # the splash's hardware readout, from the machine's /proc snapshot (kasasagi.hwspec)
   hwspec = config.kasasagi.hwspec;
