@@ -19,7 +19,7 @@ Singleton {
         // power and battery
         0xf0079: "battery--full", 0xf007a: "battery--low", 0xf0084: "battery--charging", 0xf008e: "battery--empty",
         0xf0241: "lightning", 0xf0e7: "lightning", 0xf032a: "sprout", 0xf05d1: "scales", 0xf06a5: "plug",
-        0xf033e: "locked", 0xf0343: "logout", 0xf0425: "power", 0xf04b2: "asleep", 0xf0709: "restart",
+        0xf033e: "locked", 0xf0343: "exit", 0xf0425: "power", 0xf04b2: "asleep", 0xf0709: "restart",
         0xf00de: "light", 0xf00df: "light", 0xf00e0: "light--filled",
         // panel tabs, controls, transport
         0xf00ed: "calendar", 0xf0439: "radio", 0xf0536: "triangle--solid", 0xf0537: "triangle--outline",
