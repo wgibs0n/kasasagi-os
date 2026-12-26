@@ -723,8 +723,6 @@ Item {
                                     rowGap: 1
                                     colFill: 0.43
                                     maxLevel: 1
-                                    // a Technics VFD's peak dots
-                                    peakHold: true
                                     levels: sigScope.amp
                                 }
                                 LyricsFeed {
