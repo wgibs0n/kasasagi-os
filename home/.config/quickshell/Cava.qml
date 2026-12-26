@@ -63,9 +63,9 @@ Item {
         }
     }
 
-    // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the band cell (YM / ZM on
-    // air, TP for a tape, RX off air; lit while playing), then the frequency or the tape's track in digits. Live colour
-    // on air, grey muted; off air it ghosts (888)
+    // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio (or cassette) and
+    // the band cell, YM / ZM on air, TP for a tape, RX off air, always two letters in the monospaced bar font, so the
+    // readout never changes width. Live colour on air, grey muted; off air it ghosts
     Row {
         id: meter
         visible: !Theme.icons
@@ -83,19 +83,12 @@ Item {
             lit: meter.onAir || meter.test
             tone: meter.tone
         }
-        // the band (YM / ZM) ahead of the frequency, in a lit cell (ghosted off air)
+        // the band in a lit cell (ghosted off air)
         LcdCell {
-            visible: !!meter.st || meter.test
             anchors.verticalCenter: parent.verticalCenter
-            code: meter.st ? (meter.st.band || "rx").toUpperCase() : "88"
+            code: meter.test ? "88" : meter.st ? (meter.st.band || "rx").toUpperCase() : Radio.tape ? "TP" : "RX"
             lit: meter.onAir || meter.test
             tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.live
-        }
-        BarText {
-            anchors.verticalCenter: parent.verticalCenter
-            text: meter.test ? "8888" : meter.st ? (meter.st.freq ? String(meter.st.freq) : "---") : Radio.tape ? String(Radio.tape.no || Radio.tape.at + 1).padStart(2, "0") : "888"
-            color: meter.tone
-            font.features: { "tnum": 1 }
         }
     }
 

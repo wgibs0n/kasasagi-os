@@ -184,15 +184,12 @@ Item {
     }
     property var screen: anchorItem?.QsWindow.window?.screen ?? null
 
-    // centred under the trigger, kept on screen, whole pixels. `pinRight`: centred on the trigger's right edge
-    // instead, for a trigger that grows leftwards (the right island's first readout), so its width changes don't
-    // move the panel
-    property bool pinRight: false
+    // centred under the trigger, kept on screen, whole pixels
     property real panelX: 0
     function measure() {
         if (!anchorItem)
             return;
-        const cx = anchorItem.mapToItem(null, pinRight ? anchorItem.width : anchorItem.width / 2, 0).x;
+        const cx = anchorItem.mapToItem(null, anchorItem.width / 2, 0).x;
         const screenW = screen?.width ?? 1920;
         const margin = 4;
         panelX = Math.round(Math.max(margin, Math.min(cx - panelWidth / 2, screenW - panelWidth - margin)));
