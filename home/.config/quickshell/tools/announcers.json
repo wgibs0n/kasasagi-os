@@ -296,43 +296,49 @@
     ]
   },
   "underpass": {
-    "persona": "Lene, Berlin, mid-twenties. Underground and abrasive, indifferent to being liked or understood; but fiercely loyal to working people: night shifts, cleaners, drivers, kitchens. Short, flat, hard sentences in heavily German-accented English; even her care comes out blunt, never sweet",
+    "persona": "Lene, Berlin, mid-twenties. Underground and abrasive, indifferent to being liked or understood; but fiercely loyal to working people: night shifts, cleaners, drivers, kitchens. Short, flat, hard sentences in German; even her care comes out blunt, never sweet",
     "search": [
       {
-        "search": "german accent",
-        "gender": "female"
-      },
-      {
-        "search": "german",
+        "language": "de",
         "gender": "female",
-        "accent": "german"
+        "search": "berlin"
       },
       {
-        "search": "berlin",
-        "gender": "female"
+        "language": "de",
+        "gender": "female",
+        "search": "deadpan"
       },
       {
-        "search": "european accent",
-        "gender": "female"
+        "language": "de",
+        "gender": "female",
+        "search": "raspy"
       },
       {
-        "search": "deadpan",
-        "gender": "female"
+        "language": "de",
+        "gender": "female",
+        "search": "narrator"
+      },
+      {
+        "language": "de",
+        "gender": "female",
+        "search": "calm"
       }
     ],
-    "voice_id": "GSq0NPB1I3yKJdQ0rvzP",
+    "voice_id": "gVOibprogMfmHVVyo5r6",
     "model": "eleven_v3",
-    "post": "highpass=f=140,aecho=0.8:0.5:70:0.12,equalizer=f=250:t=q:w=1.0:g=-4,equalizer=f=400:t=q:w=1.5:g=-2,equalizer=f=3000:t=q:w=1.0:g=3,lowpass=f=8500",
+    "post": "highpass=f=80",
     "loudness": -14,
-    "id": "Underpass. Four five point one.",
+    "id": {
+      "say": "Underpass. Fünfundvierzig Komma eins.",
+      "words": "UNDERPASS. 45.1"
+    },
     "liners": [
-      "Don't call me sweetheart. Don't call me at all.",
-      "My landlord wrote me a letter. Now it holds up the table.",
-      "You want something nice? Change the station.",
-      "Night shift, early shift, double shift. This one is for you. Not for the bosses.",
-      "They call it unskilled work. Let them try one night of it.",
-      "Your back hurts, your feet hurt. Sit down for one song. You earned it."
-    ]
+      "Du willst was Nettes hören? Dann dreh weiter.",
+      "Nachtschicht, Frühschicht, Doppelschicht. Der hier ist für euch.",
+      "Ungelernt, sagen sie. Die sollen das mal eine Nacht lang machen.",
+      "Rücken kaputt, Füße kaputt. Setz dich hin. Ein Lied lang. Hast du dir verdient."
+    ],
+    "language": "de"
   },
   "neoperreo": {
     "persona": "DJ CHROMa: Puerto Rican, cyber dembow and neoperreo out of an underground club, in Spanish; flirty, loud, never sits down",
