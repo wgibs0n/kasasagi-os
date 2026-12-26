@@ -4,13 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Replika's backdrop: the city (default) or the glacier range. Super+Ctrl+S (`qs ipc call backdrop alt`) toggles it;
-// saved in ~/.local/state/quickshell/backdrop-alt ("1" = the range), which every screen follows. The haunt only plays
+// Replika's backdrop: the glacier range (default) or the city. Super+Ctrl+S (`qs ipc call backdrop alt`) toggles it;
+// saved in ~/.local/state/quickshell/backdrop-alt ("0" = the city, "1" = the range), which every screen follows. The haunt only plays
 // out over the range.
 Singleton {
     id: root
 
-    property bool range: false
+    property bool range: true
     readonly property bool city: !Theme.covert && !range
 
     // flip here first: the file watcher does not report our own write, so waiting on it left `range` stale
@@ -25,7 +25,7 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root.range = text().trim() === "1"
-        onLoadFailed: root.range = false
+        onLoaded: root.range = text().trim() !== "0"
+        onLoadFailed: root.range = true
     }
 }
