@@ -343,13 +343,10 @@
   "neoperreo": {
     "persona": "DJ CHROMa: Puerto Rican, cyber dembow and neoperreo out of an underground club, in Spanish; flirty, loud, never sits down",
     "voice_id": "cryPG4aBcWsmW2cCIXjB",
-    "model": "eleven_multilingual_v2",
+    "model": "eleven_v3",
     "settings": {
-      "stability": 0.3,
-      "similarity_boost": 1.0,
-      "style": 0.6,
-      "use_speaker_boost": true,
-      "speed": 0.99
+      "stability": 0.5,
+      "similarity_boost": 0.75
     },
     "id": {
       "say": "Esto es Neoperreo, cinco sesenta. Directo desde San Salvador.",
@@ -360,7 +357,8 @@
       "¡Arriba las mujeres solteras, que esta noche nadie se queda sentada! Neoperreo.",
       "Pa' los que bailan solos en el cuarto con la luz apagá: esto es pa' ustedes. Neoperreo.",
       "Aquí no hay pausa, mi amor. Hasta que salga el sol. Neoperreo."
-    ]
+    ],
+    "language": "es"
   },
   "y2k": {
     "persona": "BRITT: New York, early 2000s, pop for the girlies and hood classics; bubbly, a little sarcastic, calls everyone babe",
