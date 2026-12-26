@@ -55,7 +55,8 @@ Scope {
         id: win
         screen: root.modelData
         readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === root.modelData.name && w.visible)
-        readonly property bool occupied: !!ws && ws.windows > 0
+        // tiled windows only: floating ones leave the backdrop up around them
+        readonly property bool occupied: !!ws && ws.tiled > 0
         // LSTR (id rotfront) on air (Replika): the sheet stays up behind windows so its snow shows
         readonly property bool rotfront: Radio.on && Radio.stationId === "rotfront" && !Theme.covert
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
