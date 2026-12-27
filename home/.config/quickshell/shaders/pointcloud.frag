@@ -82,32 +82,42 @@ float snowfall(vec2 px, float ground) {
     return s;
 }
 
-// rain the same way, but falling fast and slanting with the wind: thin streaks, fainter than flakes
+// rain through the same camera and layers as the snow, falling fast along the wind's slant. Each drop is a streak
+// (its motion blur): as wide as the drop at its depth, the nearest out of focus, brightest at the leading end and
+// thinning to the tail, every column falling at its own speed
 float rainfall(vec2 px, float ground) {
     float kx = size.y * 0.967, f = size.y * 0.62;
     float hy = horizon * size.y;
     float slant = clamp(wind / 60.0, -0.6, 0.6);
     float s = 0.0;
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 14; i++) {
         float fi = float(i);
-        float dk = 0.4 * pow(7.5, fi / 9.0);
+        float dk = 0.4 * pow(7.5, fi / 13.0);
         if (dk >= ground)
             break;
         vec2 w = vec2((px.x - size.x * 0.5) * dk / kx, (hy - px.y) * dk / f);
-        w += vec2(-slant * 0.9 * t, 0.9 * t);
-        const vec2 cw = vec2(0.05, 0.4);
-        vec2 id = floor(w / cw) + fi * 17.0;
-        if (hash(id) > rainAmt * 0.6 * min(1.0, (0.6 / dk) * (0.6 / dk)))
+        // u is constant along a drop's slanted path, v runs along it
+        float u = w.x + slant * w.y;
+        const float cwx = 0.03, cwy = 0.32;
+        float col = floor(u / cwx);
+        float rc = hash(vec2(col, fi * 17.0));
+        float v = w.y + 0.9 * (0.8 + 0.4 * rc) * t + rc * 5.0;
+        vec2 cell = vec2(col, floor(v / cwy));
+        vec2 id = cell + fi * 17.0;
+        if (hash(id) > rainAmt * 0.55 * min(1.0, (0.6 / dk) * (0.6 / dk)))
             continue;
-        vec2 at = (floor(w / cw) + vec2(0.15 + 0.7 * hash(id + 3.1), 0.5)) * cw;
-        vec2 dpx = (w - at) * vec2(kx, f) / dk;
-        // a streak: thin across, long along its fall (leaning with the wind)
-        float along = dpx.y;
-        float across = dpx.x - slant * dpx.y;
-        float len = max(4.0, 0.03 * f / dk);
-        float a = (1.0 - smoothstep(0.4, 1.0, abs(across))) * (1.0 - smoothstep(len * 0.6, len, abs(along)));
+        float across = (u - (col + 0.2 + 0.6 * hash(id + 3.1)) * cwx) * kx / dk;
+        float along = (v - (cell.y + 0.3 + 0.4 * hash(id + 5.3)) * cwy) * f / dk;
+        // 0.05 long in the world, 0.0011 across; the nearest softened like the near flakes
+        float len = max(5.0, 0.05 * f / dk * (0.8 + 0.4 * hash(id + 8.9)));
+        float r = max(0.7, 0.0011 * f / dk);
+        float soft = 0.7 + (dk < 0.7 ? 1.4 : 0.0);
+        float a = 1.0 - smoothstep(r - soft * 0.5, r + soft * 0.5, abs(across));
+        // -0.5 the leading (lower) end .. 0.5 the tail
+        float k = along / len;
+        a *= smoothstep(-0.5, -0.42, k) * (1.0 - smoothstep(0.3, 0.5, k)) * mix(1.0, 0.4, clamp(k + 0.5, 0.0, 1.0));
         float near = clamp(1.0 - (dk - 0.4) / 2.6, 0.0, 1.0);
-        s = max(s, a * (0.2 + 0.35 * near));
+        s = max(s, a * (0.4 + 0.6 * near) * (dk < 0.7 ? 0.65 : 1.0));
     }
     return s;
 }
@@ -173,7 +183,7 @@ void main() {
     // rain, the same way
     if (rainAmt > 0.01) {
         float ground = maskOn > 0.5 ? 0.3 + m.b * 4.8 : 5.1;
-        c = mix(c, vec3(150.0, 156.0, 160.0) / 255.0, rainfall(px, ground) * 0.6);
+        c = mix(c, vec3(172.0, 178.0, 184.0) / 255.0, rainfall(px, ground) * 0.8);
     }
 
     fragColor = vec4(c, 1.0) * col.a * qt_Opacity;
