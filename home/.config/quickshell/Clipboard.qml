@@ -172,7 +172,7 @@ Scope {
 
                         Rectangle {
                             anchors.fill: parent
-                            color: Theme.icons && row.current ? ticketTab.highlight : "#101010"
+                            color: Theme.icons && row.current ? ticketTab.highlight : Theme.shade("#101010")
                             border.width: row.current && !Theme.icons ? 2 : 1
                             // a command palette's cells: the accent's outline, the current one lit (covert: its own tab)
                             border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.pickGlow) : Theme.icons ? Theme.dim : Theme.accent
@@ -245,7 +245,7 @@ Scope {
                 Layout.preferredWidth: 220
                 Layout.preferredHeight: list.implicitHeight
                 Layout.alignment: Qt.AlignTop
-                color: "#0c0c0c"
+                color: Theme.shade("#0c0c0c")
                 border.width: 1
                 border.color: Theme.border
 

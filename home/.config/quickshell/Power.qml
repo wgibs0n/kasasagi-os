@@ -243,7 +243,7 @@ Scope {
                         width: 88
                         height: 88
                         radius: 44
-                        color: "#141414"
+                        color: Theme.shade("#141414")
                         border.width: 2
                         border.color: power.latched ? Theme.accent : Theme.border
                         rotation: dial.angles[power.sel]
@@ -259,7 +259,7 @@ Scope {
                                 width: 2
                                 height: 6
                                 rotation: index * 30
-                                color: "#2a2a2a"
+                                color: Theme.shade("#2a2a2a")
                             }
                         }
                         Rectangle {
@@ -308,7 +308,7 @@ Scope {
                         height: 150
                         cut: 12
                         strokeWidth: 2
-                        fill: "#0e0e0e"
+                        fill: Theme.shade("#0e0e0e")
                         stroke: power.latched ? Theme.accent : Theme.dim
                     }
                     BarText {
@@ -331,9 +331,9 @@ Scope {
                         y: plate.y + 18
                         width: 14
                         height: 110
-                        color: "#050505"
+                        color: Theme.shade("#050505")
                         border.width: 1
-                        border.color: "#262626"
+                        border.color: Theme.shade("#262626")
                     }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -392,7 +392,7 @@ Scope {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 30
-                color: power.latched ? Theme.danger : "#0b0b0b"
+                color: power.latched ? Theme.danger : Theme.shade("#0b0b0b")
                 border.width: 1
                 border.color: power.latched ? Theme.accent : Theme.dim
 
@@ -401,7 +401,7 @@ Scope {
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: Theme.say(power.actions[power.sel].de, power.actions[power.sel].label.toUpperCase())
-                    color: Theme.fg
+                    color: power.latched ? Theme.dangerInk : Theme.fg
                     font.pixelSize: Theme.fontSize
                     font.letterSpacing: 1
                 }
@@ -410,7 +410,7 @@ Scope {
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: power.latched ? "ARMED · ENTER TO EXECUTE" : "ENTER TO ARM"
-                    color: power.latched ? Theme.fg : Theme.muted
+                    color: power.latched ? Theme.dangerInk : Theme.muted
                     font.pixelSize: Theme.fontSize - 2
                     font.letterSpacing: 1
                 }

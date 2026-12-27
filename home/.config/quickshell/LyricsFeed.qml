@@ -310,7 +310,7 @@ Item {
             Rectangle {
                 width: root.width
                 height: 1
-                color: "#000000"
+                color: Theme.shade("#000000")
                 opacity: 0.18
             }
         }

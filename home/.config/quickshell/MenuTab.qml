@@ -12,7 +12,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: tab.on ? "#eef0f1" : Theme.lift
+        color: tab.on ? Theme.shade("#eef0f1") : Theme.lift
         Behavior on color {
             ColorAnimation { duration: 90 }
         }

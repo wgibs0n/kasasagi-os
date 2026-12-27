@@ -8,7 +8,7 @@ Item {
     anchors.fill: parent
     readonly property var m: org.mons[org.sel] ?? null
     readonly property var r: m ? org.rect(m) : null
-    readonly property color ph: "#e8e4da"
+    readonly property color ph: Theme.shade("#e8e4da")
     readonly property color phDim: Qt.alpha(ph, 0.45)
     MouseArea {
         anchors.fill: parent
@@ -39,12 +39,12 @@ Item {
     Rectangle {
         id: bezel
         anchors.fill: parent
-        color: "#050505"
+        color: Theme.shade("#050505")
 
         Rectangle {
             id: screen
             anchors.fill: parent
-            color: "#050505"
+            color: Theme.shade("#050505")
             clip: true
 
             Item {
@@ -207,7 +207,7 @@ Item {
                                 g.moveTo(dx - 5, y + h); g.lineTo(dx + 5, y + h);
                                 g.stroke();
                                 const tw = res ? res[1] : "", th = res ? res[2] : "";
-                                g.fillStyle = "#050505";
+                                g.fillStyle = "rgb(" + Theme.shadeRgb("#050505") + ")";
                                 const wW = g.measureText(tw).width;
                                 g.fillRect(x + w / 2 - wW / 2 - 4, dy - 8, wW + 8, 16);
                                 g.fillStyle = ink;

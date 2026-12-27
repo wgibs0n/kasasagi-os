@@ -17,7 +17,7 @@ Rectangle {
     property bool triangle: false
     readonly property bool warn: triangle && !bare && (kind === "caution" || kind === "danger")
     readonly property color ink: bare ? (kind === "danger" ? Theme.bad : kind === "caution" ? Theme.warn : Theme.good)
-        : kind === "danger" ? Theme.fg : "#000000"
+        : kind === "danger" ? Theme.dangerInk : Theme.shade("#000000")
 
     // bare: no inset, so the bar's spacing alone parts it from its neighbours
     implicitWidth: label.implicitWidth + (bare ? 0 : 14 + (warn ? 12 : 0))

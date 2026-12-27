@@ -19,7 +19,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: Theme.textured
-        color: "#161616"
+        color: Theme.shade("#161616")
         Tile { source: Qt.resolvedUrl("textures/grain-panel.png") }
         Tile { source: Qt.resolvedUrl("textures/scan.png") }
     }

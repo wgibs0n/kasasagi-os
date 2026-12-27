@@ -102,6 +102,8 @@ Singleton {
     readonly property color cyan: p.cyan
     readonly property color warn: p.warn
     readonly property color danger: p.danger
+    // text on a danger fill
+    readonly property color dangerInk: p.dangerInk
     // covert's panels are see-through; hyprland.lua's qs-* layer rules blur behind them
     readonly property color panelBg: Qt.alpha(p.panelTint, p.panelAlpha)
     readonly property bool textured: !covert
@@ -118,72 +120,104 @@ Singleton {
     readonly property bool icons: covert
 
     // ------------------------------------------------------------------ replika (default)
+    // Replika's schemes (Schemes.qml) are whole palettes over the same components: a scheme's `tokens` replace any token
+    // below, and its `ramp` recolours the neutrals the components hard-code (Theme.shade). REPLIKA has neither, so it is
+    // exactly the palette below
+    function tok(name, fallback) {
+        const t = Schemes.current.tokens;
+        return t && t[name] !== undefined ? t[name] : fallback;
+    }
+    // a neutral (a grey or near-grey literal, alpha kept) moved onto the scheme's ramp by its brightness; saturated
+    // colours, covert and ramp-less schemes pass through untouched
+    function shade(c) {
+        const ramp = Schemes.current.ramp;
+        const q = typeof c === "string" ? Qt.color(c) : c;
+        if (covert || !ramp)
+            return q;
+        if (Math.max(q.r, q.g, q.b) - Math.min(q.r, q.g, q.b) > 0.1)
+            return q;
+        const l = (q.r + q.g + q.b) / 3;
+        let k = 1;
+        while (k < ramp.length - 1 && ramp[k][0] < l)
+            k++;
+        const a = ramp[k - 1], b = ramp[k];
+        const f = Math.max(0, Math.min(1, (l - a[0]) / Math.max(1e-6, b[0] - a[0])));
+        const ca = Qt.color(a[1]), cb = Qt.color(b[1]);
+        return Qt.rgba(ca.r + (cb.r - ca.r) * f, ca.g + (cb.g - ca.g) * f, ca.b + (cb.b - ca.b) * f, q.a);
+    }
+    // the same as "r,g,b" (0-255) for canvas strings
+    function shadeRgb(c) {
+        const q = shade(c);
+        return Math.round(q.r * 255) + "," + Math.round(q.g * 255) + "," + Math.round(q.b * 255);
+    }
+
     QtObject {
         id: replika
-        property color bg: "#151515"
-        property color surface: "#1b1b1b"
-        property color border: "#4a4a4a"
-        property color dim: "#262626"
-        property color muted: "#7e7f7c"
-        property color fg: "#ffffff"
-        property color accent: "#F34320"
-        property color accentFg: "#F34320"
-        property color bad: "#F34320"
-        property color good: "#ffffff"
-        property color edge: "#3a3a3a"
-        property color select: fg
-        property color selectFg: "#000000"
-        property color pick: fg
-        property color pickInk: bg
-        property color pickGlow: fg
-        property color green: accent
-        property color teal: "#02b9ec"
-        property color cyan: "#02b9ec"
-        property color warn: "#f0d22a"     // Kestrel Seimitsu's danger yellow (the game's NEED KEY plates)
-        property color danger: "#8E020F"
-        property color frame: accent
-        property color frameHot: select
-        property color frameLive: accent
-        property color wsActive: select
-        property color wsActiveFg: selectFg
-        property color wsIdle: accent
-        property color wsIdleFg: "#000000"
-        property color wsAway: accent
-        property color wsUrgent: caution
-        property color live: accent
-        property color tuned: accent
-        property color clock: accentFg
-        property color clockDate: accentFg
-        property color windowTitle: fg
-        property color badge: accent
-        property color badgeFg: bg
-        property color barFill: "transparent"
+        property color bg: root.tok("bg", "#151515")
+        property color surface: root.tok("surface", "#1b1b1b")
+        property color border: root.tok("border", "#4a4a4a")
+        property color dim: root.tok("dim", "#262626")
+        property color muted: root.tok("muted", "#7e7f7c")
+        property color fg: root.tok("fg", "#ffffff")
+        property color accent: root.tok("accent", "#F34320")
+        property color accentFg: root.tok("accentFg", accent)
+        property color bad: root.tok("bad", accent)
+        property color good: root.tok("good", "#ffffff")
+        property color edge: root.tok("edge", "#3a3a3a")
+        property color select: root.tok("select", fg)
+        property color selectFg: root.tok("selectFg", "#000000")
+        property color pick: root.tok("pick", fg)
+        property color pickInk: root.tok("pickInk", bg)
+        property color pickGlow: root.tok("pickGlow", fg)
+        property color green: root.tok("green", accent)
+        property color teal: root.tok("teal", "#02b9ec")
+        property color cyan: root.tok("cyan", teal)
+        property color warn: root.tok("warn", "#f0d22a")     // Kestrel Seimitsu's danger yellow (the game's NEED KEY plates)
+        property color danger: root.tok("danger", "#8E020F")
+        property color dangerInk: root.tok("dangerInk", fg)
+        property color frame: root.tok("frame", accent)
+        property color frameHot: root.tok("frameHot", select)
+        property color frameLive: root.tok("frameLive", accent)
+        property color wsActive: root.tok("wsActive", select)
+        property color wsActiveFg: root.tok("wsActiveFg", selectFg)
+        property color wsIdle: root.tok("wsIdle", accent)
+        property color wsIdleFg: root.tok("wsIdleFg", "#000000")
+        property color wsAway: root.tok("wsAway", accent)
+        property color wsUrgent: root.tok("wsUrgent", caution)
+        property color live: root.tok("live", accent)
+        property color tuned: root.tok("tuned", accent)
+        property color clock: root.tok("clock", accentFg)
+        property color clockDate: root.tok("clockDate", accentFg)
+        property color windowTitle: root.tok("windowTitle", fg)
+        property color badge: root.tok("badge", accent)
+        property color badgeFg: root.tok("badgeFg", bg)
+        property color barFill: root.tok("barFill", "transparent")
         property int barShade: 0
-        property color barShadow: "transparent"
-        property color batteryOk: cyan
-        property color caution: warn
-        property color signalInk: accent
-        property color signalFrame: accent
-        property color signalStrip: accent
-        property color signalStripFg: bg
-        property color signalOn: accent
-        property color signalAlert: accent
-        property color level: accent
-        property color boost: warn
-        property color levelMuted: accent
-        property color osdLevel: level
-        property color osdLevelFg: bg
-        property color osdLine: level
-        property color bandTitle: bg
-        property color bandFg: bg
-        property color bandInk: fg
-        property color soft: fg
-        property color lift: dim
-        property color outline: border
-        property color chip: surface
-        property color chipDeep: bg
+        property color barShadow: root.tok("barShadow", "transparent")
+        property color batteryOk: root.tok("batteryOk", cyan)
+        property color caution: root.tok("caution", warn)
+        property color signalInk: root.tok("signalInk", accent)
+        property color signalFrame: root.tok("signalFrame", accent)
+        property color signalStrip: root.tok("signalStrip", accent)
+        property color signalStripFg: root.tok("signalStripFg", bg)
+        property color signalOn: root.tok("signalOn", accent)
+        property color signalAlert: root.tok("signalAlert", accent)
+        property color level: root.tok("level", accent)
+        property color boost: root.tok("boost", warn)
+        property color levelMuted: root.tok("levelMuted", accent)
+        property color osdLevel: root.tok("osdLevel", level)
+        property color osdLevelFg: root.tok("osdLevelFg", bg)
+        property color osdLine: root.tok("osdLine", level)
+        property color bandTitle: root.tok("bandTitle", bg)
+        property color bandFg: root.tok("bandFg", bg)
+        property color bandInk: root.tok("bandInk", fg)
+        property color soft: root.tok("soft", fg)
+        property color lift: root.tok("lift", dim)
+        property color outline: root.tok("outline", border)
+        property color chip: root.tok("chip", surface)
+        property color chipDeep: root.tok("chipDeep", bg)
         property real panelAlpha: 1
-        property color panelTint: bg
+        property color panelTint: root.tok("panelTint", bg)
     }
 
     // ------------------------------------------------------------------ covert (gold kept sparse)
@@ -211,6 +245,7 @@ Singleton {
         property color cyan: "#29b6d8"
         property color warn: "#e8b63a"
         property color danger: "#d8432f"
+        property color dangerInk: fg
         property color frame: "#1c2126"      // near-black: the window frame and its title band (the gold titles stand out on it)
         property color frameHot: "#2c3339"
         property color frameLive: "#262c31"

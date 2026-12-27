@@ -302,7 +302,7 @@ Item {
                 const ctx = getContext("2d");
                 const w = width, h = height;
                 ctx.reset();
-                ctx.fillStyle = "#0e0e0e";
+                ctx.fillStyle = "rgb(" + Theme.shadeRgb("#0e0e0e") + ")";
                 ctx.fillRect(0, 0, w, h);
                 ctx.lineWidth = 1;
                 for (let i = 0, x = 0.5; x < w; x += 10, i++) {

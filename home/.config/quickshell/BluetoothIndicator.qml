@@ -14,7 +14,7 @@ Item {
     // off grey (Replika: ghosted like unlit LCD segments), white on, green with a device connected
     // the power-on test (Watch.qml): lit white with a figure
     readonly property bool test: Watch.testing(4) && !Theme.icons
-    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? (Theme.icons ? Theme.muted : "#3a3a3a") : connected.length ? Theme.green : Theme.fg
+    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? (Theme.icons ? Theme.muted : Theme.shade("#3a3a3a")) : connected.length ? Theme.green : Theme.fg
 
     visible: adapter !== null
     implicitWidth: row.implicitWidth

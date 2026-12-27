@@ -19,7 +19,7 @@ BarText {
     // the power-on test (Watch.qml): the full fan, lit white
     readonly property bool test: Watch.testing(5) && !Theme.icons
     readonly property color tone: Theme.icons ? (kind === "none" ? Theme.muted : error ? Theme.bad : Theme.good)
-        : test ? Theme.fg : kind === "none" ? "#3a3a3a" : leak ? Theme.accent : error ? Theme.fg : Theme.accent
+        : test ? Theme.fg : kind === "none" ? Theme.shade("#3a3a3a") : leak ? Theme.accent : error ? Theme.fg : Theme.accent
     textFormat: Theme.icons ? Text.RichText : Text.PlainText
     color: tone
     // covert: wifi bars by dBm, ethernet, off, or the alert icon when there's no internet

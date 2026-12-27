@@ -98,7 +98,7 @@ Scope {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: "#101010"
+                        color: Theme.shade("#101010")
                         border.width: 1
                         border.color: feedHover.hovered ? Theme.fg : Theme.border
                     }
@@ -245,7 +245,7 @@ Scope {
                             id: box
                             width: parent.width
                             implicitHeight: band.height + bodyRow.implicitHeight + 24
-                            color: "#121212"
+                            color: Theme.shade("#121212")
                             border.width: 2
                             border.color: Theme.danger
 
@@ -265,12 +265,12 @@ Scope {
                                     KeyGlyph {
                                         Layout.alignment: Qt.AlignVCenter
                                         glyph: !card.critical && card.n?.appName === "WHISTLER" ? "query" : "bang"
-                                        color: Theme.fg
+                                        color: Theme.dangerInk
                                         size: 15
                                     }
                                     BarText {
                                         text: Theme.say("ACHTUNG", "WARNING")
-                                        color: Theme.fg
+                                        color: Theme.dangerInk
                                         font.bold: true
                                         font.letterSpacing: 2
                                         font.pixelSize: Theme.fontSize - 1
@@ -278,7 +278,7 @@ Scope {
                                     BarText {
                                         Layout.fillWidth: true
                                         text: (card.n?.appName || "SYSTEM").toUpperCase()
-                                        color: Theme.fg
+                                        color: Theme.dangerInk
                                         opacity: 0.8
                                         font.pixelSize: Theme.fontSize - 2
                                         font.letterSpacing: 1
@@ -286,7 +286,7 @@ Scope {
                                     }
                                     BarText {
                                         text: card.stamp
-                                        color: Theme.fg
+                                        color: Theme.dangerInk
                                         opacity: 0.8
                                         font.pixelSize: Theme.fontSize - 2
                                     }
@@ -294,7 +294,7 @@ Scope {
                                     KeyGlyph {
                                         Layout.alignment: Qt.AlignVCenter
                                         glyph: "delete"
-                                        color: Theme.fg
+                                        color: Theme.dangerInk
                                         size: 15
                                         MouseArea {
                                             anchors.fill: parent

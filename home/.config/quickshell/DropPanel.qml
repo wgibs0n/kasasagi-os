@@ -338,7 +338,7 @@ Item {
         Rectangle {
             visible: dp.dim
             anchors.fill: parent
-            color: "#000000"
+            color: Theme.shade("#000000")
             opacity: 0.8 * dp.reveal
         }
 

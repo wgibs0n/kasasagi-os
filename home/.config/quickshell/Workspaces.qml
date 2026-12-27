@@ -267,7 +267,7 @@ Item {
                     visible: !ws.wiping
                     opacity: ws.patterned ? 0 : 1
                     text: ws.modelData
-                    color: ws.flash ? "#000000" : ws.outlined ? Theme.wsAway : ws.focused ? Theme.wsActiveFg : Theme.wsIdleFg
+                    color: ws.flash ? Theme.shade("#000000") : ws.outlined ? Theme.wsAway : ws.focused ? Theme.wsActiveFg : Theme.wsIdleFg
                     Behavior on color {
                         enabled: Theme.icons
                         ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }

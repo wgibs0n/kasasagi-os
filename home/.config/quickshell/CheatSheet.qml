@@ -308,7 +308,7 @@ Scope {
                 y: board.y
                 width: 290
                 height: board.height
-                color: "#0c0c0c"
+                color: Theme.shade("#0c0c0c")
                 border.width: 1
                 border.color: Theme.border
 
@@ -759,7 +759,7 @@ Scope {
         width: Math.round(units * win.unit + (units - 1) * win.gap)
         height: win.unit
         visible: label !== "" || true
-        color: label === "" ? "transparent" : held ? Theme.fg : modifier ? Theme.dim : "#101010"
+        color: label === "" ? "transparent" : held ? Theme.fg : modifier ? Theme.dim : Theme.shade("#101010")
         border.width: label === "" ? 0 : shown ? 1 : 1
         border.color: hover.hovered && label !== "" ? Theme.select : shown ? root.layerInk : Theme.dim
         opacity: label === "" ? 0 : 1
