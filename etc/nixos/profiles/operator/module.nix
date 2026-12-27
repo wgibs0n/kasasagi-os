@@ -165,7 +165,6 @@ in
     terminal-rain-lightning
     cyber-tui
     operatorInputs.agenix.packages.${system}.default
-    pfetch
     nodejs
     cbonsai
     offpunk

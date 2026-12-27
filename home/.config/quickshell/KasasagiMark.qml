@@ -1,7 +1,7 @@
 import QtQuick
 
 // KASASAGI OS's mark: seven downward triangles on a triangle grid, fitted and centred, in `color`. `gap`
-// shrinks each triangle for small sizes. Same shape in desktop.nix (plymouth) and fastfetch.
+// shrinks each triangle for small sizes. Same shape in desktop.nix (plymouth).
 Canvas {
     id: mark
     property color color: Theme.accent

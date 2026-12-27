@@ -1,0 +1,8 @@
+# pfetch-rs settings (read through PF_SOURCE, exported in .zshrc). The logo is Kestrel
+# Seimitsu's RETICLE mark in pfetch's line art (logos), whatever the distro; colours are palette slots, so they follow
+# the kitty theme of the mode in force (Replika: red reticle, cyan keys).
+PF_ASCII="kasasagi"
+PF_CUSTOM_LOGOS="~/.config/pfetch/logos"
+PF_INFO="ascii title os host kernel uptime pkgs memory palette"
+PF_COL1=6
+PF_COL3=1

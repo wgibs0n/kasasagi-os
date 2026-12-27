@@ -130,7 +130,7 @@ let
     matugen          # wallpaper colors (Theme.qml)
     cava             # visualizers
     jq curl libnotify
-    fastfetch        # desktop fetch card
+    pfetch-rs        # fetch card (pfetch)
     kitty
     bluetui                 # Bluetooth TUI, opened from the bar's Bluetooth panel
     helix
@@ -176,31 +176,6 @@ in
       ANSI_COLOR = "0;38;2;2;185;236";
     };
   };
-
-  # pfetch: a Kasasagi logo
-  nixpkgs.overlays = [
-    (final: prev: {
-      pfetch = prev.pfetch.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace pfetch --replace-fail '            [Nn]obara*)' ${lib.escapeShellArg ''
-            ([Kk]asasagi*)
-                read_ascii 1 <<EOF
-          ''${c1}       ▲
-          ''${c1}      ▲ ▲
-          ''${c1}     ▲   ▲
-          ''${c1}    ▲ ▲ ▲ ▲
-          ''${c1}   ▲       ▲
-          ''${c1}  ▲ ▲     ▲ ▲
-          ''${c1} ▲   ▲   ▲   ▲
-          ''${c1}▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲
-          EOF
-                ;;
-
-                        [Nn]obara*)''}
-        '';
-      });
-    })
-  ];
 
   # ---------------------------------------------------------------- login: SDDM (Wayland greeter)
   services.displayManager = {
@@ -367,7 +342,7 @@ in
     in
     {
       xdg.configFile = lib.genAttrs [
-        "hypr" "quickshell" "kitty" "helix" "cava" "k9s" "satty" "yazi" "fish" "fastfetch"
+        "hypr" "quickshell" "kitty" "helix" "cava" "k9s" "satty" "yazi" "fish" "pfetch"
         "xdg-desktop-portal-termfilechooser"
       ] (name: { source = link ".config/${name}"; }) // {
         "nom/config.yml".source = link ".config/nom/config.yml";

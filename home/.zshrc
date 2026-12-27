@@ -146,6 +146,21 @@ _apply_palette
 yazi() { ~/.config/hypr/yazi.sh "$@" }
 # k9s in the mode's skin (k9s/skins/kasasagi-<mode>.yaml), read once at start; a K9S_SKIN already set wins
 k9s() { _apply_palette; K9S_SKIN=${K9S_SKIN:-kasasagi-$_palette_state} command k9s "$@" }
+# pfetch-rs reads its settings (and the Kasasagi logo) from ~/.config/pfetch
+export PF_SOURCE=~/.config/pfetch/pfetchrc
+# its os line comes from /etc/os-release, which says Kasasagi OS on NixOS; on another distro pfetch() puts Kasasagi OS
+# there instead, at the checkout's version and codename (share/version and share/codename beside the configs)
+if ! (. /etc/os-release 2>/dev/null; [[ $NAME == Kasasagi* ]]); then
+  pfetch() {
+    local host s v c
+    host=$(. /etc/os-release 2>/dev/null; v=${VERSION:-$VERSION_ID}; print -r -- "$NAME${v:+ $v}")
+    s="$(readlink -f ~/.config/pfetch)/../../../share"
+    [[ -r $s/version ]] || { command pfetch "$@"; return }
+    v=$(<$s/version); c=$(<$s/codename 2>/dev/null)
+    command pfetch $([[ -t 1 ]] && print -- --color) "$@" |
+      awk -v a="$host" -v b="Kasasagi OS $v${c:+ (${(U)c})}" '!d && (i = index($0, a)) { $0 = substr($0, 1, i - 1) b substr($0, i + length(a)); d = 1 } 1'
+  }
+fi
 precmd_functions+=(_apply_palette _shorten_pwd vcs_info)
 
 # remember the last directory: every cd is saved, and a new terminal that starts in ~ (e.g. Mod+Enter)
