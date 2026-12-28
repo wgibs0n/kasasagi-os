@@ -1206,7 +1206,7 @@ Item {
                                     anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: String(Math.round(searchSlab.hits)).padStart(3, "0") + " TREFFER"
-                                    color: root.tapeRows.length ? (root.tapeSearching ? Theme.fg : Theme.muted) : Theme.danger
+                                    color: root.tapeRows.length ? (root.tapeSearching ? Theme.fg : Theme.muted) : Theme.warn
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
                                 }
@@ -1290,15 +1290,23 @@ Item {
                                                 required property var modelData
                                                 required property int index
                                                 readonly property int shown: Math.max(0, emptyLog.typed - emptyLog.starts[index])
-                                                readonly property color tone: modelData[2] === 1 ? Theme.danger : modelData[2] === 2 ? Theme.fg : Theme.muted
+                                                readonly property color tone: modelData[2] === 1 ? Theme.fg : modelData[2] === 2 ? Theme.fg : Theme.muted
                                                 visible: shown > 0
                                                 spacing: 0
                                                 BarText {
                                                     text: logLine.modelData[2] === 2 ? "" : ("> " + logLine.modelData[0]).padEnd(11, " ").slice(0, Math.min(11, logLine.shown + 2))
-                                                    color: logLine.modelData[2] === 1 ? Theme.danger : Theme.border
+                                                    color: logLine.modelData[2] === 1 ? Theme.fg : Theme.border
                                                     font.family: Theme.font
                                                     font.pixelSize: Theme.fontSize - 3
                                                     font.letterSpacing: 1
+                                                    // an error's label on the danger plate
+                                                    Rectangle {
+                                                        visible: logLine.modelData[2] === 1 && parent.text !== ""
+                                                        z: -1
+                                                        width: parent.implicitWidth
+                                                        height: parent.height
+                                                        color: Theme.danger
+                                                    }
                                                     width: logLine.modelData[2] === 2 ? 0 : implicitWidth
                                                 }
                                                 BarText {

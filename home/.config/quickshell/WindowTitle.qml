@@ -5,7 +5,7 @@ import Quickshell.Wayland
 
 // Bar window title, scrambled in on change. Empty workspace: cycles idle lines (search.lines below).
 // Radio.haunted: noise, then the numbers-station transcript in time with the audio (Radio.readFeed).
-// Wintermute.active: his lines, typed out one at a time in the danger red, the closing one when the song ends.
+// Wintermute.active: his lines, typed out one at a time on the danger plate, the closing one when the song ends.
 BarText {
     id: title
 
@@ -13,9 +13,18 @@ BarText {
 
     readonly property bool searching: current.length === 0
 
-    color: takeover ? Theme.danger : haunt ? Theme.accent : searching ? Theme.muted : Theme.fg
+    color: takeover ? Theme.fg : haunt ? Theme.accent : searching ? Theme.muted : Theme.fg
     elide: Text.ElideRight
     visible: text.length > 0
+    leftPadding: takeover ? 6 : 0
+    rightPadding: takeover ? 6 : 0
+    Rectangle {
+        visible: title.takeover
+        z: -1
+        width: Math.min(title.width, title.implicitWidth)
+        height: title.height
+        color: Theme.danger
+    }
 
     Component.onCompleted: {
         text = current;

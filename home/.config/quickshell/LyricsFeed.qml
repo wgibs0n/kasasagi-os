@@ -53,7 +53,16 @@ Item {
                 "": [Radio.on || Radio.tape ? "ACQUIRING" : "NO CARRIER", Theme.border]
             })[Radio.haunted ? "" : root.kind] ?? ["", Theme.border]
             text: Radio.haunted ? "INTERCEPT" : status[0]
-            color: Radio.haunted ? Theme.accent : status[1]
+            color: Radio.haunted ? Theme.fg : status[1]
+            leftPadding: Radio.haunted ? 4 : 0
+            rightPadding: Radio.haunted ? 4 : 0
+            // the intercept on the danger plate
+            Rectangle {
+                visible: Radio.haunted
+                z: -1
+                anchors.fill: parent
+                color: Theme.danger
+            }
             font.pixelSize: Theme.fontSize - 4
             font.letterSpacing: 2
         }

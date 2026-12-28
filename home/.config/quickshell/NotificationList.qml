@@ -138,14 +138,24 @@ Item {
                                     visible: line.modelData.urgency === "critical"
                                     glyph: "bang"
                                     size: 12
-                                    color: line.accented ? Theme.ink : Theme.accent
+                                    color: line.accented ? Theme.ink : Theme.fg
                                 }
                             }
                             BarText {
-                                Layout.preferredWidth: 40
+                                Layout.preferredWidth: 48
                                 text: root.stamp(line.modelData.time)
-                                // critical in the bright red (the dark one vanishes as text), on-screen ones cyan
-                                color: line.accented ? Theme.ink : line.modelData.urgency === "critical" ? Theme.accent : line.live ? Theme.cyan : Theme.border
+                                readonly property bool critical: line.modelData.urgency === "critical" && !line.accented
+                                // critical on the danger plate, on-screen ones cyan
+                                color: line.accented ? Theme.ink : critical ? Theme.fg : line.live ? Theme.cyan : Theme.border
+                                leftPadding: critical ? 4 : 0
+                                rightPadding: critical ? 4 : 0
+                                Rectangle {
+                                    visible: parent.critical
+                                    z: -1
+                                    width: parent.implicitWidth
+                                    height: parent.height
+                                    color: Theme.danger
+                                }
                                 font.family: Theme.font
                                 font.pixelSize: Theme.fontSize - 2
                             }

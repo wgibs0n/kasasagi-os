@@ -219,8 +219,8 @@ Scope {
                         required property int index
                         readonly property bool chosen: root.sel === index
                         readonly property bool danger: !!modelData.danger
-                        // the row's ink: on the selection block, or its own (the danger rows in the danger colour)
-                        readonly property color ink: chosen ? (danger ? Theme.fg : Theme.bg) : danger ? Theme.accent : Theme.fg
+                        // the row's ink: on the selection block, or its own
+                        readonly property color ink: chosen ? (danger ? Theme.fg : Theme.bg) : Theme.fg
                         Layout.fillWidth: true
                         implicitHeight: 32
                         // the chosen row lit like the launcher's: a solid selection block, the danger colour's for a
@@ -232,10 +232,18 @@ Scope {
                             anchors.rightMargin: 8
                             spacing: 10
                             // a fixed column, so the names line up
+                            // a destructive one's number on the danger plate
                             BarText {
                                 Layout.preferredWidth: 22
+                                horizontalAlignment: Text.AlignHCenter
                                 text: String(row.index + 1).padStart(2, "0")
-                                color: row.chosen ? row.ink : Theme.muted
+                                color: row.chosen ? row.ink : row.danger ? Theme.fg : Theme.muted
+                                Rectangle {
+                                    visible: row.danger && !row.chosen
+                                    z: -1
+                                    anchors.fill: parent
+                                    color: Theme.danger
+                                }
                             }
                             Glyph {
                                 Layout.preferredWidth: 22

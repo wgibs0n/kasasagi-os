@@ -213,9 +213,20 @@ Item {
                     Layout.fillWidth: true
                     text: root.status
                     visible: root.status.length > 0
-                    color: root.statusBad ? Theme.accent : Theme.fg
+                    color: Theme.fg
                     font.pixelSize: Theme.fontSize - 2
                     wrapMode: Text.Wrap
+                    // a failure on the danger plate
+                    leftPadding: root.statusBad ? 6 : 0
+                    rightPadding: root.statusBad ? 6 : 0
+                    topPadding: root.statusBad ? 2 : 0
+                    bottomPadding: root.statusBad ? 2 : 0
+                    Rectangle {
+                        visible: root.statusBad
+                        z: -1
+                        anchors.fill: parent
+                        color: Theme.danger
+                    }
                 }
 
                 EmptySlot {

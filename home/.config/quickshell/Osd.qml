@@ -224,8 +224,7 @@ Scope {
             // the readout block at the end of the fill
             Rectangle {
                 id: block
-                readonly property color tone: root.muted ? Theme.accent : strip.head > strip.full && strip.vol ? Theme.warn : strip.vol ? Theme.accent : strip.ink
-                readonly property bool light: !root.muted
+                readonly property color tone: root.muted ? Theme.muted : strip.head > strip.full && strip.vol ? Theme.warn : strip.vol ? Theme.accent : strip.ink
                 x: Math.max(0, Math.min(strip.width - width, strip.head - width))
                 y: 4
                 width: readout.implicitWidth + 16
@@ -235,7 +234,7 @@ Scope {
                     id: readout
                     anchors.centerIn: parent
                     text: root.muted ? "MUTE" : (strip.vol ? root.route + " " : "BRT ") + String(Math.round(root.value * 100)).padStart(3, "0")
-                    color: !block.light ? Theme.fg : strip.vol && strip.head <= strip.full ? Theme.bg : Theme.bg
+                    color: Theme.bg
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize - 1
                     font.letterSpacing: 1
