@@ -85,11 +85,10 @@ float snowfall(vec2 px, float ground) {
     return s;
 }
 
-// rain through the same camera and layers as the snow. Each drop is a streak (its motion blur): as wide as the drop at
-// its depth, the nearest out of focus, brightest at the leading end and thinning to the tail, every column falling at
-// its own speed. Bigger drops fall faster: 3 m/s in a drizzle to 9 m/s in a downpour (rainAmt), their streaks longer
-// with it; the wind leans them by its speed over theirs, at most 30 degrees, none under 2 m/s. Showers come in bands
-// drifting across the range
+// rain through the same camera and layers as the snow, drawn like the snow: each drop a point of the cloud, about
+// twice as tall as wide, no streak behind it; the nearest out of focus, every column falling at its own speed. Bigger drops
+// fall faster: 3 m/s in a drizzle to 9 m/s in a downpour (rainAmt); the wind leans their path by its speed over
+// theirs, at most 30 degrees, none under 2 m/s. Showers come in bands drifting across the range
 float rainfall(vec2 px, float ground) {
     float kx = size.y * 0.967, f = size.y * 0.62;
     float hy = horizon * size.y;
@@ -107,26 +106,22 @@ float rainfall(vec2 px, float ground) {
         vec2 w = vec2((px.x - size.x * 0.5) * dk / kx, (hy - px.y) * dk / f);
         // u is constant along a drop's slanted path, v runs along it
         float u = w.x + slant * w.y;
-        const float cwx = 0.03, cwy = 0.32;
+        const float cwx = 0.03, cwy = 0.12;
         float col = floor(u / cwx);
         float rc = hash(vec2(col, fi * 17.0));
         float v = w.y + 0.15 * fallMs * (0.8 + 0.4 * rc) * t + rc * 5.0;
         vec2 cell = vec2(col, floor(v / cwy));
         vec2 id = cell + fi * 17.0;
-        if (hash(id) > rainAmt * 0.55 * here * min(1.0, (0.6 / dk) * (0.6 / dk)))
+        if (hash(id) > rainAmt * 0.9 * here * min(1.0, (0.6 / dk) * (0.6 / dk)))
             continue;
         float across = (u - (col + 0.2 + 0.6 * hash(id + 3.1)) * cwx) * kx / dk;
-        float along = (v - (cell.y + 0.3 + 0.4 * hash(id + 5.3)) * cwy) * f / dk;
-        // 0.035 to 0.08 long in the world as they speed up, 0.0011 across; the nearest softened like the near flakes
-        float len = max(5.0, (0.01 + 0.0078 * fallMs) * f / dk * (0.8 + 0.4 * hash(id + 8.9)));
-        float r = max(0.7, 0.0011 * f / dk);
-        float soft = 0.7 + (dk < 0.7 ? 1.4 : 0.0);
-        float a = 1.0 - smoothstep(r - soft * 0.5, r + soft * 0.5, abs(across));
-        // -0.5 the leading (lower) end .. 0.5 the tail
-        float k = along / len;
-        a *= smoothstep(-0.5, -0.42, k) * (1.0 - smoothstep(0.3, 0.5, k)) * mix(1.0, 0.4, clamp(k + 0.5, 0.0, 1.0));
+        float along = (v - (cell.y + 0.2 + 0.6 * hash(id + 5.3)) * cwy) * f / dk;
+        // 0.0011 across in the world like a flake, twice as tall: a point, not a streak
+        float r = max(0.6, 0.0011 * f / dk);
+        float soft = 0.6 + (dk < 0.7 ? 1.2 : 0.0);
+        float a = 1.0 - smoothstep(r - soft * 0.5, r + soft * 0.5, length(vec2(across, along / 2.2)));
         float near = clamp(1.0 - (dk - 0.4) / 2.6, 0.0, 1.0);
-        s = max(s, a * (0.4 + 0.6 * near) * (dk < 0.7 ? 0.65 : 1.0));
+        s = max(s, a * (0.4 + 0.6 * near) * (dk < 0.7 ? 0.7 : 1.0));
     }
     return s;
 }
