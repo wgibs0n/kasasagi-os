@@ -20,14 +20,14 @@ StatusText {
         + (muted && !Watch.testing(3) ? "mute" : String(Watch.testing(3) ? 88 : Math.round(level * 100)).padStart(3, "\u00a0") + "%")
         + (micMuted ? "<font color='" + Theme.muted + "'>&nbsp;mic off</font>" : "")
     // the gauge sits in the gap after "vol" (whole characters, so the figures stay on the text's grid)
-    readonly property int gaugeRoom: Math.ceil((gauge.width + 12) / Math.max(1, metrics.averageCharacterWidth))
+    readonly property int gaugeRoom: Math.ceil((gauge.width + 8) / Math.max(1, metrics.averageCharacterWidth))
     FontMetrics {
         id: metrics
         font: vol.font
     }
     StatusGauge {
         id: gauge
-        x: metrics.advanceWidth("vol") + 6
+        x: metrics.advanceWidth("vol") + 4
         anchors.verticalCenter: parent.verticalCenter
         value: vol.muted ? 0 : vol.level
         ink: vol.color
