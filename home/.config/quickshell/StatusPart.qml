@@ -13,6 +13,8 @@ Item {
     property color gaugeInk: Theme.accent
     property bool strong: false
     property bool filled: false
+    // the value's family when it is not the bar font's (kanji)
+    property string family: ""
     property bool hover: hoverArea.hovered
     default property alias content: inside.data
 
@@ -52,6 +54,7 @@ Item {
             text: part.value
             color: part.filled ? Theme.bg : part.color
             font.bold: part.strong
+            font.family: part.family || Theme.font
         }
     }
     Item {
