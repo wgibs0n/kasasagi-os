@@ -2,9 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 
-// Bar battery readout: a four-segment meter, lit to the charge over its ghosted rest, then the percent (CH ahead of it
-// while charging). Click: BatteryPanel. No battery (desktop, VM) reads AC. Colours and thresholds are the properties
-// below.
+// Bar battery readout: a Carbon battery icon by the charge + percent. Click: BatteryPanel.
+// No battery (desktop, VM) shows a plug. Colours and thresholds are the properties below.
 BarText {
     id: bat
     readonly property var dev: UPower.displayDevice
@@ -47,28 +46,25 @@ BarText {
         }
     }
 
-    // the meter: four 5 x 12 segments 2 apart; each lights at a quarter of the charge (rounded up, so 1% lights one)
-    readonly property int segments: 4
-    readonly property int litSegments: test || full ? segments : Math.ceil(pct / 100 * segments)
-    leftPadding: present ? meter.width + 6 : 0
-    text: !present ? "AC" : test ? "88%" : full ? "Full" : (charging ? "CH " : "") + Math.round(pct) + "%"
+    // a Carbon battery (charging, or filled by the charge) or plug ahead of the figure
+    readonly property string carbon: !present ? "plug" : test ? "battery--full" : charging ? "battery--charging" : full || pct >= 80 ? "battery--full"
+        : pct >= 50 ? "battery--half" : pct >= 25 ? "battery--quarter" : pct >= 12 ? "battery--low" : "battery--empty"
+    // Carbon draws on a 32-unit grid with room round the art: a battery's body spans x 4 to 29 (16 tall), the
+    // plug's x 8 to 24 (28 tall). Drawn so the body is about 14 px tall, shifted left to sit flush, with the LCD
+    // readouts' 6 px gap before the figure
+    readonly property int carbonSize: present ? 28 : Theme.iconBar // raw: the battery body is drawn to fill the bar cell, its charge laid over it
+    readonly property int carbonLeft: Math.round(carbonSize * (present ? 4 : 8) / 32)
+    readonly property int carbonSpan: Math.round(carbonSize * (present ? 25 : 16) / 32)
+    leftPadding: carbonSpan + 6
+    text: !present ? "AC" : test ? "88%" : full ? "full" : Math.round(pct) + "%"
     color: lcdTone
 
-    Row {
-        id: meter
-        visible: bat.present
+    CarbonIcon {
+        x: -bat.carbonLeft
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
-        Repeater {
-            model: bat.segments
-            Rectangle {
-                required property int index
-                width: 5
-                height: 12
-                // unlit segments ghost like the LCD cells
-                color: index < bat.litSegments ? bat.color : Theme.dim
-            }
-        }
+        name: bat.carbon
+        size: bat.carbonSize
+        color: bat.color
     }
 
     // blinks below 15% while discharging

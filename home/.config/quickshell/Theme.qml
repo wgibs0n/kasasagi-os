@@ -8,8 +8,13 @@ import Quickshell
 Singleton {
     id: root
 
-    // loaded at start: registering a font later breaks the bar's font fallback until a restart. monoMMM_5 and
-    // Visitor: Replika's text and titles
+    // loaded at start: registering a font later breaks the bar's Nerd Font fallback until a restart
+    readonly property string wideFont: wideLoader.name
+    FontLoader {
+        id: wideLoader
+        source: Qt.resolvedUrl("fonts/RubikMonoOne.ttf")
+    }
+    // monoMMM_5 and Visitor: Replika's text and titles
     FontLoader {
         id: monoLoader
         source: Qt.resolvedUrl("fonts/monoMMM_5.ttf")

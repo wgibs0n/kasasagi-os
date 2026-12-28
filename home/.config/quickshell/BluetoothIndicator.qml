@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 
-// Bar Bluetooth readout: off / on / n connected, the count only while something is; a BT cell (LcdCell, ghosted
-// while off). Click: BluetoothPanel; hover lists the devices.
+// Bar Bluetooth readout: off / on / n connected, the count only while something is; Replika draws the Carbon icon
+// (LcdCell, ghosted while off). Click: BluetoothPanel; hover lists the devices.
 Item {
     id: bt
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -27,8 +27,7 @@ Item {
 
         LcdCell {
             Layout.alignment: Qt.AlignVCenter
-            code: "BT"
-            filled: false
+            icon: bt.adapter?.enabled || bt.test ? "bluetooth" : "bluetooth--off"
             lit: (bt.adapter?.enabled ?? false) || bt.test
             tone: bt.tone
         }

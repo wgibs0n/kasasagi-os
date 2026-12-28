@@ -142,92 +142,6 @@ PanelWindow {
             }
         }
 
-        // the feed rail across the gap between the clock island and the readouts (after Ono-Sendai's consoles): a
-        // hairline carrying the network feed between double chevrons, then the focused app on its terminal tag
-        Item {
-            id: rail
-            readonly property int inset: 12
-            x: center.x + center.width + inset
-            width: right.x - x - inset
-            height: Theme.barHeight
-            visible: width > 140
-            readonly property color ink: Theme.border
-            // bytes a second both ways, in kB
-            readonly property int feed: Math.round((Sys.down + Sys.up) / 1000)
-            readonly property string app: (ToplevelManager.activeToplevel?.appId ?? "").replace(/^.*\./, "")
-
-            // a chevron head 5 wide and 9 tall in whole-pixel steps, pointing right (`back`: pointing left)
-            component Head: Item {
-                id: head
-                property bool back: false
-                width: 5
-                height: 9
-                Layout.alignment: Qt.AlignVCenter
-                Repeater {
-                    model: 5
-                    Rectangle {
-                        required property int index
-                        x: head.back ? index : 4 - index
-                        y: 4 - index
-                        width: 1
-                        height: 1 + 2 * index
-                        color: rail.ink
-                    }
-                }
-            }
-            component Wire: Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                implicitHeight: 1
-                color: rail.ink
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                spacing: 2
-                Wire {
-                    Layout.preferredWidth: 16
-                }
-                Head {}
-                Head {}
-                BarText {
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.leftMargin: 4
-                    Layout.rightMargin: 4
-                    text: "Feed:" + rail.feed
-                    color: Theme.fg
-                    font.pixelSize: Theme.textBody
-                    font.features: { "tnum": 1 }
-                }
-                Head {
-                    back: true
-                }
-                Head {
-                    back: true
-                }
-                Wire {
-                    Layout.fillWidth: true
-                }
-                // the end of the wire: a square dot
-                Rectangle {
-                    Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: 4
-                    implicitHeight: 4
-                    color: rail.ink
-                }
-                BarText {
-                    visible: rail.width > 320
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.leftMargin: 6
-                    text: (rail.app || "Desk") + " · " + (rail.app ? "Active" : "Idle")
-                    color: Theme.muted
-                    font.pixelSize: Theme.textMicro
-                    font.letterSpacing: 1
-                    elide: Text.ElideRight
-                    Layout.maximumWidth: 160
-                }
-            }
-        }
-
         // right: status, readouts, battery
         RowLayout {
             id: right
@@ -241,31 +155,28 @@ PanelWindow {
                 // tell-tales, readouts and battery one even 14 px apart (4 + the readouts box's 10 inset)
                 spacing: 4
 
-                // the modes as a dashboard's tell-tales, shown only while on, lit white: LUCID, DIVE (server mode), VEIL
-                // (any tunnel up; orange and flashing while one connects), ICE (paranoid mode)
+                // the modes as a dashboard's tell-tales, shown only while on, lit white. LUCID (eye),
+                // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
+                // (paranoid mode, snowflake)
                 Row {
-                    id: tellTales
                     visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1)
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 8
                     LcdCell {
                         visible: lit
-                        code: "LUCID"
-                        filled: false
+                        icon: "view"
                         lit: Lucid.on || Watch.testing(1)
                     }
                     LcdCell {
                         visible: lit
-                        code: "DIVE"
-                        filled: false
+                        icon: "chip"
                         lit: ServerMode.on || Watch.testing(1)
                     }
                     LcdCell {
                         id: veilLamp
                         readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
                         visible: lit
-                        code: "VEIL"
-                        filled: false
+                        icon: "vpn--connection"
                         lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
                         tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
                         Pulse on opacity {
@@ -275,23 +186,19 @@ PanelWindow {
                     }
                     LcdCell {
                         visible: lit
-                        code: "ICE"
-                        filled: false
+                        icon: "snowflake"
                         lit: Paranoid.on || Watch.testing(1)
                     }
                 }
-                VRule {
-                    visible: tellTales.visible
-                }
 
-                // readouts, a vertical rule between each: signal, volume, bluetooth, network, keyboard, battery. Volume
-                // and the keyboard stay grey until changed or hovered
+                // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
+                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a mark between
                 Box {
                     id: volBox
                     cut: 6
                     // no frame, the readouts sit straight on the bar
                     outline: "transparent"
-                    spacing: 10
+                    spacing: 12
                     padding: 8
 
                     Item {
@@ -300,10 +207,8 @@ PanelWindow {
                         implicitWidth: signal.implicitWidth
                         implicitHeight: signal.implicitHeight
                     }
-                    VRule {}
                     Volume {
                         id: volItem
-                        Layout.alignment: Qt.AlignVCenter
                         property bool lit: false
                         // lit green while in use
                         // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
@@ -323,26 +228,35 @@ PanelWindow {
                             onTriggered: volItem.lit = false
                         }
                     }
-                    VRule {
-                        visible: btInd.visible
+                    // between the readout pairs (signal + volume | bluetooth + network): a square dot
+                    Rectangle {
+                        Layout.preferredWidth: 4
+                        Layout.preferredHeight: 4
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.border
                     }
                     BluetoothIndicator {
                         id: btInd
                         Layout.alignment: Qt.AlignVCenter
                     }
-                    VRule {}
                     Network {
                         id: netItem
                         Layout.alignment: Qt.AlignVCenter
+                        Layout.maximumWidth: 130
                     }
-                    VRule {}
-                    // the keyboard layout: grey on the main (first) layout, orange on any other
+                    // between the readout pairs (bluetooth + network | keyboard + battery): a square dot
+                    Rectangle {
+                        Layout.preferredWidth: 4
+                        Layout.preferredHeight: 4
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.border
+                    }
+                    // the keyboard layout, paired with the battery: grey on the main (first) layout, orange on any other
                     Language {
                         id: langItem
                         Layout.alignment: Qt.AlignVCenter
                         color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
                     }
-                    VRule {}
                     // the battery, the row's last readout (its colours are Battery.qml's)
                     Battery {
                         Layout.alignment: Qt.AlignVCenter
