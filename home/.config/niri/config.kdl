@@ -1,7 +1,4 @@
-// niri config: the second session beside Hyprland, picked at the login screen. Quickshell draws the bar, lock,
-// notifications and OSD as it does under Hyprland (Compositor.qml talks to whichever is running). The keys follow
-// hyprland.lua where niri has the same idea; niri's own ideas (scrolling columns, tabbed columns, the overview) take
-// the keys of the Hyprland features it has no equivalent for (dwindle splits, groups, the resize submap).
+// niri config: the session. Quickshell draws the bar, lock, notifications and OSD (Compositor.qml reads niri's state).
 
 // the keyboard layouts and the NixOS-only autostart, written by desktop.nix from the kasasagi.keyboard option
 include optional=true "nixos.kdl"
@@ -66,7 +63,7 @@ layout {
     shadow {
         off
     }
-    // tabbed columns (Super+W) take the place of Hyprland's groups: yellow tabs, like the group bar
+    // tabbed columns (Super+W): yellow tabs
     tab-indicator {
         width 4
         gap 0

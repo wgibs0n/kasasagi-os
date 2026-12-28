@@ -14,9 +14,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out"
 
-mon="$(hyprctl monitors -j | jq -c '.[] | select(.focused)')"
+mon="$(niri msg --json focused-output)"
 output="$(jq -r .name <<<"$mon")"
-scale="$(jq -r .scale <<<"$mon")"
+scale="$(jq -r .logical.scale <<<"$mon")"
 # the bar (Theme.barHeight, 40 logical px) changes when a panel opens (its tab lights): left out of the comparison
 bar="$(awk -v s="$scale" 'BEGIN { printf "%d", 40 * s + 0.5 }')"
 

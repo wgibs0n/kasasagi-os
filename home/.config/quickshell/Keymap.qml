@@ -2,11 +2,9 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 
-// Keyboard layout, the same on every keyboard and across logins (Hyprland switches per keyboard, and new
-// keyboards start on the first; niri keeps one layout for all of them). The wanted index into kb_layout is saved in
+// Keyboard layout, the same across logins (niri keeps one layout for every keyboard). The wanted index into kb_layout is saved in
 // ~/.local/state/quickshell/layout-index. next(): Super+Space, the bar, `qs ipc call layout next`.
 // Not named Layout: that's QtQuick.Layouts' attached property.
 Singleton {
@@ -33,13 +31,13 @@ Singleton {
     }
     function apply(): void {
         if (want >= 0)
-            Quickshell.execDetached(Compositor.niri ? ["niri", "msg", "action", "switch-layout", String(want)] : ["hyprctl", "switchxkblayout", "all", String(want)]);
+            Quickshell.execDetached(["niri", "msg", "action", "switch-layout", String(want)]);
     }
 
     // start: the layouts, the saved choice (else the main keyboard's), every keyboard onto it
     Process {
         running: true
-        command: Compositor.niri ? ["sh", "-c", "niri msg --json keyboard-layouts | jq -r '(.names | join(\",\")), \"\\(.current_idx)\\t\\(.names[.current_idx])\"'; cat \"$1\" 2>/dev/null", "sh", root.stateFile] : ["sh", "-c", "hyprctl getoption input:kb_layout | sed -n 's/^str: //p'; hyprctl -j devices | jq -r '.keyboards | (map(select(.main))[0] // .[0]) | \"\\(.active_layout_index)\\t\\(.active_keymap)\"'; cat \"$1\" 2>/dev/null", "sh", root.stateFile]
+        command: ["sh", "-c", "niri msg --json keyboard-layouts | jq -r '(.names | join(\",\")), \"\\(.current_idx)\\t\\(.names[.current_idx])\"'; cat \"$1\" 2>/dev/null", "sh", root.stateFile]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n");
@@ -59,7 +57,7 @@ Singleton {
     // a keyboard drifted (plugged in, reload): pull it back, debounced
     Process {
         id: check
-        command: Compositor.niri ? ["sh", "-c", "niri msg --json keyboard-layouts | jq -r .current_idx"] : ["sh", "-c", "hyprctl -j devices | jq -r '[.keyboards[].active_layout_index] | unique | join(\" \")'"]
+        command: ["sh", "-c", "niri msg --json keyboard-layouts | jq -r .current_idx"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== String(root.want))
@@ -72,9 +70,9 @@ Singleton {
         interval: 300
         onTriggered: if (root.want >= 0 && !check.running) check.running = true
     }
-    // niri: a layout switch (from anywhere) updates the name
+    // a layout switch (from anywhere) updates the name
     Process {
-        running: Compositor.niri
+        running: true
         command: ["niri", "msg", "--json", "event-stream"]
         stdout: SplitParser {
             onRead: line => {
@@ -91,18 +89,6 @@ Singleton {
         }
     }
     property var names: []
-
-    Connections {
-        target: Compositor.niri ? null : Hyprland
-        function onRawEvent(ev): void {
-            if (ev.name === "activelayout") {
-                root.name = ev.data.slice(ev.data.indexOf(",") + 1);
-                settle.restart();
-            } else if (ev.name === "configreloaded") {
-                settle.restart();
-            }
-        }
-    }
 
     IpcHandler {
         target: "layout"

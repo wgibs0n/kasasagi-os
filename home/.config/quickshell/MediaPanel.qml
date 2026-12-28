@@ -226,7 +226,7 @@ Item {
         panelHeight: content.implicitHeight + 28
         onCloseRequested: root.open = false
         hoverOpen: false
-        // OnDemand: Hyprland focuses it on open, so the keys work at once
+        // OnDemand: niri focuses it on open, so the keys work at once
         keyboardFocus: WlrKeyboardFocus.OnDemand
 
         onKeyPressed: e => {

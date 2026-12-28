@@ -7,7 +7,7 @@ import Quickshell.Wayland
 
 // Volume / brightness OSD: a line across the screen under the bar, filling to the level (volume boost past 100%
 // in yellow); the readout names the output (AudioRoute).
-// Brightness keys call `qs ipc call osd brightness` (hyprland.lua); volume is watched on the default sink.
+// Brightness keys call `qs ipc call osd brightness` (niri/config.kdl); volume is watched on the default sink.
 Scope {
     id: root
 

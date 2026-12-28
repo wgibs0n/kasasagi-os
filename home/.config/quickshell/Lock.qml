@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 
-// Lock screen on ext-session-lock: if the shell dies while locked, Hyprland stays locked. Auth via
+// Lock screen on ext-session-lock: if the shell dies while locked, niri stays locked. Auth via
 // /etc/pam.d/hyprlock (FIDO key: Enter then touch; password as fallback). `qs ipc call lock lock`; lock.sh
 // falls back to hyprlock. The look is LockSurface.qml.
 Scope {

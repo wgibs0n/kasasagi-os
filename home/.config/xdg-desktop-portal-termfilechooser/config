@@ -1,5 +1,4 @@
-; Open/Save dialogs through the desktop portal: yazi in a floating kitty (hyprland.lua's "filepicker" rule; under
-; niri hypr/float.sh floats it).
+; Open/Save dialogs through the desktop portal: yazi in a floating kitty (hypr/float.sh floats it).
 ; Enter on a file picks it; in a folder dialog, q in the folder picks it; Q cancels.
 [filechooser]
 cmd=yazi-picker.sh

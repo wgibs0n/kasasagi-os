@@ -273,22 +273,13 @@ Item {
     // Menus runs the outside-click catcher; the bar stays uncovered
     readonly property bool catchOutside: open && !centered && dismissOnOutsideClick && !hoverWant
 
-    // the surface is exactly the window, never over the bar: a full-screen masked surface gets Hyprland's pointer
+    // the surface is exactly the window, never over the bar: a full-screen masked surface can take the pointer
     // before the mask lands, so a second click on the bar item went to it. Centered, dimmed and exclusive-keyboard
     // menus stay full-screen.
     readonly property bool fullscreen: centered || dim || keyboardFocus === WlrKeyboardFocus.Exclusive || keyShape
 
-    // Hyprland doesn't re-check what's under a resting pointer when a surface maps or unmaps; warping the cursor
-    // onto its own spot makes it look again (niri does, so nothing there)
-    Timer {
-        id: repoint
-        interval: 60
-        onTriggered: if (!Compositor.niri) Quickshell.execDetached(["sh", "-c", "p=$(hyprctl cursorpos) && hyprctl dispatch \"hl.dsp.cursor.move({ x = ${p%%,*}, y = ${p##*, } })\" >/dev/null"])
-    }
-
     PanelWindow {
         visible: dp.reveal > 0.001
-        onVisibleChanged: repoint.restart()
         screen: dp.screen
         id: surface
         anchors {

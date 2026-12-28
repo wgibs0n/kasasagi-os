@@ -1,6 +1,6 @@
 #!/bin/sh
-# Keeps Quickshell running (started by hyprland.lua): restarts it on exit or crash, and re-locks at once if it
-# died while locked (Lock.qml's marker), instead of Hyprland's "lock client died" screen. Makes the state folder.
+# Keeps Quickshell running (started by niri/config.kdl): restarts it on exit or crash, and re-locks at once if it
+# died while locked (Lock.qml's marker), so the session never sits on the compositor's bare locked screen. Makes the state folder.
 # Stop it for good: touch $state/no-respawn; qs kill
 state="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell"
 marker="$state/locked"
