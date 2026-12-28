@@ -199,6 +199,6 @@ case "$WANT_KEY" in
 esac
 
 echo; bar "Setup is complete."; echo
-echo "Reboot, unlock the disk, then log in (SDDM -> Hyprland)."
+echo "Reboot, unlock the disk, then log in (SDDM -> niri)."
 echo "This machine's config is /etc/nixos (machine.nix, flake.nix); to update the OS later:"
 echo "  git -C ~/Workbench/kasasagi-os pull && sudo nix flake update kasasagi --flake /etc/nixos && sudo nixos-rebuild switch"

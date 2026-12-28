@@ -1,4 +1,4 @@
-# The desktop: Hyprland, Quickshell, SDDM, the boot splash and a few KDE apps (no Plasma). Dotfiles are linked
+# The desktop: niri, Quickshell, SDDM, the boot splash and a few KDE apps (no Plasma). Dotfiles are linked
 # from the checkout, not copied. buildVersion below is the OS version: bump the patch number per patch.
 
 { config, pkgs, lib, ... }:
@@ -145,7 +145,6 @@ let
     # session tools
     hypridle
     xwayland-satellite   # X11 apps under niri
-    grimblast
     grim slurp wf-recorder
     wl-clipboard
     satty
@@ -180,7 +179,7 @@ in
 
   # ---------------------------------------------------------------- login: SDDM (Wayland greeter)
   services.displayManager = {
-    defaultSession = "hyprland";
+    defaultSession = "niri";
     sddm = {
       enable = true;
       wayland.enable = true;
@@ -239,24 +238,13 @@ in
     '';
   };
 
-  # the greeter's keyboard; Hyprland reads the same list from ~/.config/kasasagi/keyboard, niri from niri/nixos.kdl
-  # (both below)
+  # the greeter's keyboard; niri reads the same list from niri/nixos.kdl (below)
   services.xserver.xkb = {
     layout = config.kasasagi.keyboard;
     options = "grp:win_space_toggle";
   };
 
-  # ---------------------------------------------------------------- hyprland (main session)
-  programs.hyprland = {
-    enable = true;
-    xwayland.enable = true;
-  };
-  # the fallback lock, and its PAM service
-  programs.hyprlock.enable = true;
-  # hyprlock's own hypridle service would double the one hyprland.lua starts
-  services.hypridle.enable = lib.mkForce false;
-
-  # ---------------------------------------------------------------- niri (second session, picked at the login)
+  # ---------------------------------------------------------------- niri (the session)
   # home/.config/niri/config.kdl; the module adds the session, its portal (GNOME's, for screen sharing) and the
   # keyring. X11 apps run through xwayland-satellite, which niri starts when it is on PATH
   programs.niri = {
@@ -265,13 +253,13 @@ in
     useNautilus = false;
   };
 
+  # the fallback lock (lock.sh, run.sh) and its PAM service, which the Quickshell lock screen uses too; hypridle is
+  # started by niri/config.kdl, so not its own service
+  programs.hyprlock.enable = true;
+  services.hypridle.enable = lib.mkForce false;
+
   # react to the lid soon after a wake (default: 30 s)
   services.logind.settings.Login.HoldoffTimeoutSec = 2;
-
-  # started by hyprland.lua
-  environment.etc."hypr/autostart.lua".text = ''
-    hl.exec_cmd("${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent")
-  '';
 
   # the folders xdg-user-dirs-update creates in a new home (no Desktop, Public or Templates); scripts use these names
   environment.etc."xdg/user-dirs.defaults".text = ''
@@ -283,20 +271,11 @@ in
     VIDEOS=Videos
   '';
 
-  # ---------------------------------------------------------------- portals: Hyprland (screen), yazi (Open/Save
-  # dialogs, through termfilechooser: home/.config/xdg-desktop-portal-termfilechooser), GTK (rest)
+  # ---------------------------------------------------------------- portals: GNOME's (screen sharing), yazi
+  # (Open/Save dialogs, through termfilechooser: home/.config/xdg-desktop-portal-termfilechooser), GTK (rest)
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-termfilechooser ];
-    config.hyprland = {
-      default = lib.mkForce [ "hyprland" "gtk" ];
-      "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
-      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-      "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];
-      "org.freedesktop.impl.portal.Screenshot" = [ "hyprland" ];
-      "org.freedesktop.impl.portal.Inhibit" = [ "none" ];
-    };
-    # niri: GNOME's portal shares the screen, the rest as under Hyprland
     config.niri = lib.mkForce {
       default = [ "gnome" "gtk" ];
       "org.freedesktop.impl.portal.Access" = [ "gtk" ];
@@ -366,7 +345,6 @@ in
       ] (name: { source = link ".config/${name}"; }) // {
         "nom/config.yml".source = link ".config/nom/config.yml";
         "opencode/opencode.jsonc".source = link ".config/opencode/opencode.jsonc";
-        "kasasagi/keyboard".text = keyboard + "\n";
         # niri reads config.kdl from the repo and includes this (it can't read the keyboard file itself)
         "niri/config.kdl".source = link ".config/niri/config.kdl";
         "niri/nixos.kdl".text = ''
