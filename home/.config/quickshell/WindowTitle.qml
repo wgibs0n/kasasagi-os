@@ -6,14 +6,14 @@ import Quickshell.Wayland
 // Bar window title, scrambled in on change. Empty workspace: cycles idle lines (search.lines below).
 // Radio.haunted: noise, then the numbers-station transcript in time with the audio (Radio.readFeed).
 // Wintermute.active: his lines, typed out one at a time on the danger plate, the closing one when the song ends.
-StatusText {
+BarText {
     id: title
 
     readonly property string current: ToplevelManager.activeToplevel?.title ?? ""
 
     readonly property bool searching: current.length === 0
 
-    color: takeover ? Theme.fg : haunt ? Theme.accent : Theme.muted
+    color: takeover ? Theme.fg : haunt ? Theme.accent : searching ? Theme.muted : Theme.fg
     elide: Text.ElideRight
     visible: text.length > 0
     leftPadding: takeover ? 6 : 0
@@ -176,26 +176,26 @@ StatusText {
         repeat: true
 
         readonly property var lines: [
-            "luisteren…",
-            "no signal on this channel",
-            "the static remembers",
-            "nothing runs here yet",
-            "stand by",
-            "wij luisteren",
-            "all quiet on the wire",
-            "awaiting input",
-            "someone is always listening",
-            "er is niemand thuis",
-            "the machine dreams of idle",
-            "carrier lost",
-            "speak, and be indexed",
-            "dead air",
-            "echo… echo… echo",
-            "wachten op de stilte",
-            "nothing to see. keep looking.",
-            "remain calm. remain here.",
-            "the bar never sleeps",
-            "signal withheld"
+            "LUISTEREN…",
+            "NO SIGNAL ON THIS CHANNEL",
+            "THE STATIC REMEMBERS",
+            "NOTHING RUNS HERE YET",
+            "STAND BY",
+            "WIJ LUISTEREN",
+            "ALL QUIET ON THE WIRE",
+            "AWAITING INPUT",
+            "SOMEONE IS ALWAYS LISTENING",
+            "ER IS NIEMAND THUIS",
+            "THE MACHINE DREAMS OF IDLE",
+            "CARRIER LOST",
+            "SPEAK, AND BE INDEXED",
+            "DEAD AIR",
+            "ECHO… ECHO… ECHO",
+            "WACHTEN OP DE STILTE",
+            "NOTHING TO SEE. KEEP LOOKING.",
+            "REMAIN CALM. REMAIN HERE.",
+            "THE BAR NEVER SLEEPS",
+            "SIGNAL WITHHELD"
         ]
         property string word: lines[0]
         readonly property int resolve: 10

@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 
-// Top bar, one per screen (shell.qml): one status line in words, like a terminal's (after iNiR's ANSi family).
-// New readouts go in the right row, a StatusSep before each.
+// Top bar, one per screen (shell.qml). Two islands, left (workspaces, title) and center (clock, notifications), and
+// on the right the readouts as a status line in words (StatusPart). New readouts go in the right row, a StatusSep
+// before each.
 PanelWindow {
     id: bar
     required property var modelData
@@ -25,21 +26,13 @@ PanelWindow {
     // hyprland.lua's layer rules match this
     WlrLayershell.namespace: "qs-bar"
 
-    // the strip: a terminal row on the panel face, a 1 px rule along its foot
-    Rectangle {
+    // the strip (no fill: over the city the backdrop hazes its own top, Backdrop.qml)
+    Item {
         id: strip
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theme.barHeight
-        color: Theme.bg
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 1
-            color: Theme.edge
-        }
     }
 
     IdleInhibitor {
@@ -89,57 +82,37 @@ PanelWindow {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theme.barHeight
-
-        // the SIGNAL button (click: the radio panel), one per bar, in its slot on the right
+        // the SIGNAL button (click: the radio panel), one per bar, in the readout box by the volume: the RX lamp
         Cava {
             id: signal
             parent: signalIn
             anchors.centerIn: parent
         }
 
-        // one status line on a grid of character cells (Theme.cell, Theme.row), like a terminal's: parts three cells
-        // apart with a rule between, a cell in from each end, the row 4 px down. Left: the system's block, the
-        // workspaces, the window title; center: the date and time; right: the modes while on, then the readouts, the
-        // telemetry word, the message count and exit
-
-        // left
-        RowLayout {
+        // left: workspaces, window title
+        Island {
             id: left
-            x: Theme.cell
-            y: 4
-            height: Theme.row
-            spacing: 0
+            animateWidth: false
+            cutLeft: false
+            anchors.left: parent.left
+            anchors.top: parent.top
 
-            // the system's name written in reverse. Click: the cheat sheet
-            StatusPart {
-                value: "kasasagi"
-                filled: true
-                strong: true
-                color: Theme.accent
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Quickshell.execDetached(["qs", "ipc", "call", "cheatsheet", "toggle"])
-                }
-            }
-            StatusSep {
-                visible: workspaces.shown.length > 0
-            }
             Workspaces {
                 id: workspaces
-                Layout.alignment: Qt.AlignVCenter
                 screenName: bar.screen?.name ?? ""
             }
-            StatusSep {
+
+            Divider {
                 visible: title.visible
             }
-            // takes the room up to the clock (48 characters at most), elided, in grey
+
+            // takes the room up to the center island, elided
             WindowTitle {
                 id: title
-                readonly property real room: center.x - left.x - workspaces.implicitWidth - 20 * Theme.cell
-                Layout.alignment: Qt.AlignVCenter
-                Layout.maximumWidth: Math.max(0, Math.min(48 * Theme.cell, room))
-                visible: text.length > 0 && room > 10 * Theme.cell
+                readonly property real room: center.x - left.x - 2 * left.padding - left.cut - workspaces.implicitWidth
+                    - 2 * left.spacing - 4 - 8
+                Layout.maximumWidth: Math.max(0, Math.min(640, room))
+                visible: text.length > 0 && room > 40
 
                 // double-click: toggle floating
                 MouseArea {
@@ -150,19 +123,33 @@ PanelWindow {
             }
         }
 
-        // center: the date and time on the grid's middle cell; slides left if the right side grows into it
-        Clock {
+        // center: weather, clock, notifications, rec dot; slides left if the right island grows into it
+        Island {
             id: center
-            y: 4
-            x: Math.min(Math.round((bar.width / Theme.cell - width / Theme.cell) / 2) * Theme.cell, right.x - width - 3 * Theme.cell)
+            spacing: 6
+            cutLeft: false
+            cutRight: false
+            anchors.top: parent.top
+            x: Math.round(Math.min((bar.width - width) / 2, right.x - width - 8))
+
+            Box {
+                cutLeft: true
+                cutRight: false
+                Clock {}
+            }
+
+            Status {
+                id: kanji
+            }
         }
 
-        // right
+        // right: the readouts written like a terminal's status line (after iNiR's ANSi): named parts three cells apart
+        // with a rule between, a cell in from the edge. The modes while on, then sig, net, vol, bt, kbd, bat
         RowLayout {
             id: right
-            x: bar.width - width - Theme.cell
-            y: 4
-            height: Theme.row
+            anchors.right: parent.right
+            anchors.rightMargin: Theme.cell
+            anchors.verticalCenter: parent.verticalCenter
             spacing: 0
 
             // the modes as words, shown only while on: lucid, dive (server mode), veil (any tunnel up; accent and
@@ -229,34 +216,6 @@ PanelWindow {
             StatusSep {}
             // the battery (its colours are Battery.qml's)
             Battery {}
-            StatusSep {}
-            Status {
-                id: kanji
-            }
-            StatusSep {}
-            // unread notifications, bold in accent while any wait; blinks with the hourly chime (Watch.qml). Click: the
-            // calendar, notifications under it
-            StatusPart {
-                id: msg
-                readonly property int unread: Watch.testing(0) ? 8 : Notifs.unseen
-                name: "msg"
-                value: String(unread)
-                color: unread > 0 ? Theme.accent : Theme.muted
-                strong: unread > 0
-                opacity: Watch.blink ? 0.15 : 1
-                HitArea {
-                    onClicked: Panels.calendar("toggle")
-                }
-            }
-            StatusSep {}
-            // the power menu
-            StatusPart {
-                value: "exit"
-                color: Theme.muted
-                HitArea {
-                    onClicked: Quickshell.execDetached(["qs", "ipc", "call", "power", "toggle"])
-                }
-            }
         }
     }
     ShaderEffectSource {

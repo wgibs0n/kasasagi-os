@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-// Bar clock and date on the status line, in the center. Click: CalendarPanel (notifications are under the
-// calendar; the msg count on the right opens it too).
+// Bar clock and date. Click: CalendarPanel (notifications are under the calendar). Replika dates it like a Casio /
+// Seiko LCD: the weekday as two letters in a lit cell, then the day and month, then the watch's alarm bell (Carbon), dotted
+// while unread notifications wait.
 Item {
     id: root
     implicitWidth: row.implicitWidth
@@ -14,12 +15,87 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // the day and the time, bold: mon 28 dec  14:52
-    StatusPart {
+    RowLayout {
         id: row
-        anchors.verticalCenter: parent.verticalCenter
-        value: Qt.locale("en_GB").toString(clock.date, "ddd d MMM").toLowerCase() + "\u00a0\u00a0" + Qt.formatDateTime(clock.date, "HH:mm")
-        strong: true
+        anchors.fill: parent
+        spacing: 10
+
+        Row {
+            spacing: 0
+            BarText {
+                text: Qt.formatDateTime(clock.date, "HH")
+                color: Theme.accent
+                font.family: Theme.font
+                font.weight: Font.Medium
+                font.features: { "tnum": 1 }
+                renderType: Text.NativeRendering
+            }
+            BarText {
+                id: colon
+                text: ":"
+                color: Theme.accent
+                font.family: Theme.font
+                font.weight: Font.Medium
+                renderType: Text.NativeRendering
+                // the colon blinks
+                Timer {
+                    running: true
+                    interval: 1000
+                    repeat: true
+                    onTriggered: colon.opacity = colon.opacity > 0.5 ? 0.15 : 1
+                }
+            }
+            BarText {
+                text: Qt.formatDateTime(clock.date, "mm")
+                color: Theme.accent
+                font.family: Theme.font
+                font.weight: Font.Medium
+                font.features: { "tnum": 1 }
+                renderType: Text.NativeRendering
+            }
+        }
+
+        Row {
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 6
+            // the weekday's LCD cell: two letters, lit
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: wday.implicitWidth + 8
+                height: 16
+                color: Theme.accent
+                BarText {
+                    id: wday
+                    anchors.centerIn: parent
+                    text: Qt.locale("de_DE").toString(clock.date, "ddd").slice(0, 2)
+                    color: Theme.bg
+                    font.family: Theme.font
+                    font.weight: Font.Bold
+                    font.pixelSize: Theme.textBody
+                    font.letterSpacing: 1
+                }
+            }
+            BarText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Qt.formatDateTime(clock.date, "dd.MM")
+                color: Theme.accent
+                font.family: Theme.font
+                font.weight: Font.Medium
+                font.features: { "tnum": 1 }
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // the alarm bell after the date (Carbon's), with a dot while unread notifications wait
+        LcdCell {
+            Layout.alignment: Qt.AlignVCenter
+            // always lit; Carbon's dotted bell while something waits (and in the power-on test); flashes with the
+            // hourly chime (Watch.qml)
+            icon: Notifs.unseen > 0 || Watch.testing(0) ? "notification--new" : "notification"
+            lit: true
+            opacity: Watch.blink ? 0.15 : 1
+            tone: Theme.accent
+        }
     }
 
     HitArea {
