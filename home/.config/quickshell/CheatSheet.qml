@@ -65,7 +65,7 @@ Scope {
             ["SITE PLAN", [["H J K L", "MOVE"], ["ENTER", "JUMP"], ["TAB", "LEVEL"]]],
             ["FILTER", [["/", "FILTER"]]],
             ["WINDOW", [["X", "CLOSE"], ["M", "SEND / MARK"], ["'", "GO TO MARK"]]]] },
-        { name: "DISPLAYS", open: "SUPER SHIFT D", shot: "displays", hyprOnly: true, parts: [
+        { name: "DISPLAYS", open: "SUPER SHIFT D", shot: "displays", parts: [
             ["MONITORS", [["H J K L", "PICK"], ["ENTER", "LIFT"]]],
             ["LIFTED", [["R", "ROTATE"], ["M N", "MODE"], ["+ -", "SCALE"]]],
             ["APPLY", [["A", "APPLY"]]]] }
@@ -131,7 +131,6 @@ Scope {
         "S": { s: ["TAB ↓", "Next window in the column, wrapping"] },
         "F": { ss: ["WIDE", "Maximize the column"] },
         "X": { s: null, ss: ["PARK", "Park the window on the empty workspace at the bottom (find it in the overview)"] },
-        "D": { ss: null },
         "TAB": { s: ["OVERVIEW", "The overview: every workspace and window"], ss: ["PREV", "The previous window"] },
         "H": { s: ["COL ←", "Focus the column to the left"], ss: ["MOVE ←", "Move the column left"] },
         "L": { s: ["COL →", "Focus the column to the right"], ss: ["MOVE →", "Move the column right"] },

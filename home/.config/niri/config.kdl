@@ -158,6 +158,7 @@ binds {
     Mod+Return { spawn "kitty"; }
     Mod+N { spawn "kitty" "-e" "yazi"; }
     Mod+D { spawn-sh "qs ipc call launcher toggle"; }
+    Mod+Shift+D { spawn-sh "qs ipc call displays toggle"; }
 
     Mod+Shift+S { spawn-sh "~/.config/hypr/screenshot.sh area"; }
     Mod+Shift+A { spawn-sh "~/.config/hypr/screenshot.sh edit"; }
