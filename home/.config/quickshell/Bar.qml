@@ -297,7 +297,7 @@ PanelWindow {
                         property bool lit: false
                         // lit while in use: covert gold, Replika green
                         // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                        color: !Theme.icons && Watch.testing(3) ? Theme.fg : !Theme.icons && muted ? Theme.shade("#3a3a3a") : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
+                        color: !Theme.icons && Watch.testing(3) ? Theme.fg : !Theme.icons && muted ? "#3a3a3a" : lit || volHover.hovered ? (muted ? Theme.muted : Theme.icons ? Theme.accent : Theme.green) : Theme.muted
                         Behavior on color {
                             enabled: Theme.icons
                             ColorAnimation { duration: 260 }

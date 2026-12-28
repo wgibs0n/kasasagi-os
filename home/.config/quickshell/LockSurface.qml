@@ -12,7 +12,7 @@ WlSessionLockSurface {
     id: surface
     required property var lockState
 
-    color: Theme.covert ? "#0b0e12" : Theme.shade("#161616")
+    color: Theme.covert ? "#0b0e12" : "#161616"
 
     SystemClock {
         id: clock

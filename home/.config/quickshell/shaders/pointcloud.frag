@@ -4,8 +4,6 @@
 // in green. The snow lies where the masks' red is
 // above snowLine (same 0..1 scale, fading in over snowBand; tools/snowline.py's measured line). fresh 0..1, cloud 0..1 (overcast flattens the light), haze 0..1 toward
 // `horizon`, wind km/h (+ right) for spindrift, snowAmt and rainAmt falling through the render's camera, t in seconds.
-// rampOn: Replika's scheme recolours the finished picture by brightness, charcoal -> rampLo, mid grey -> rampMid,
-// white -> rampHi (Theme.shade's ramp at those points); off, the picture is untouched.
 // Rebuild: qsb --qt6 -o pointcloud.frag.qsb pointcloud.frag  (nix-shell -p qt6.qtshadertools)
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -26,10 +24,6 @@ layout(std140, binding = 0) uniform buf {
     float snowLine;
     float snowBand;
     float elevOn;
-    float rampOn;
-    vec4 rampLo;
-    vec4 rampMid;
-    vec4 rampHi;
 };
 layout(binding = 1) uniform sampler2D source;
 layout(binding = 2) uniform sampler2D masks;
@@ -190,13 +184,6 @@ void main() {
     if (rainAmt > 0.01) {
         float ground = maskOn > 0.5 ? 0.3 + m.b * 4.8 : 5.1;
         c = mix(c, vec3(172.0, 178.0, 184.0) / 255.0, rainfall(px, ground) * 0.8);
-    }
-
-    if (rampOn > 0.5) {
-        float l = (c.r + c.g + c.b) / 3.0;
-        c = l < 0.082 ? rampLo.rgb * (l / 0.082)
-            : l < 0.494 ? mix(rampLo.rgb, rampMid.rgb, (l - 0.082) / 0.412)
-            : mix(rampMid.rgb, rampHi.rgb, clamp((l - 0.494) / 0.506, 0.0, 1.0));
     }
 
     fragColor = vec4(c, 1.0) * col.a * qt_Opacity;

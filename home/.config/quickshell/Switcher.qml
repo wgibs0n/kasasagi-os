@@ -736,7 +736,7 @@ Scope {
                                 cut: 10
                                 strokeWidth: 1
                                 stroke: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : root.mapRest
-                                fill: Theme.shade("#0c0c0c")
+                                fill: "#0c0c0c"
                             }
                             Canvas {
                                 visible: tile.vacant

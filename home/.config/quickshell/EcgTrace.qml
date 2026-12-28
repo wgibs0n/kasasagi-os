@@ -9,7 +9,7 @@ Item {
     id: trace
     property real beat: 104
     property real lift: 1
-    property color color: Theme.shade("#ffffff")
+    property color color: "#ffffff"
     property real cut: 12
     property bool running: false
     // px a second, as the 20 fps stepper had it (3 px a tick)

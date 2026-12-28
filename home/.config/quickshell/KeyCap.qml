@@ -27,7 +27,7 @@ Item {
     Rectangle {
         visible: cap.soft
         anchors.fill: parent
-        color: Theme.shade("#0c0c0c")
+        color: "#0c0c0c"
         border.width: 1
         border.color: Theme.border
     }

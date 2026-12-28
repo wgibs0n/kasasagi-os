@@ -72,7 +72,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "qs-backdrop"
         mask: Region {}
-        color: Theme.covert ? "#05070a" : Theme.shade("#151515")
+        color: Theme.covert ? "#05070a" : "#151515"
 
         CovertBackdrop {
             anchors.fill: parent
@@ -100,7 +100,7 @@ Scope {
             opacity: win.sheet
             property real time: 0
             readonly property vector2d size: Qt.vector2d(width, height)
-            readonly property color color: Theme.shade(Qt.rgba(0.73, 0.71, 0.65, 0.22))
+            readonly property color color: Qt.rgba(0.73, 0.71, 0.65, 0.22)
             property color color2: "transparent"
             property real slant: 0
             property real scale: 0.6
@@ -277,11 +277,6 @@ Scope {
             }
             // 0 top .. 1 bottom
             readonly property real horizon: height > 0 ? cloud.at(0.5, root.cloudInfo?.horizon ?? 0.22).y / height : 0.22
-            // Replika's scheme, if it has a ramp, recolours the render by brightness
-            readonly property real rampOn: Schemes.current.ramp && !Theme.covert ? 1 : 0
-            readonly property color rampLo: Theme.shade("#151515")
-            readonly property color rampMid: Theme.shade("#7e7e7e")
-            readonly property color rampHi: Theme.shade("#ffffff")
             fragmentShader: Qt.resolvedUrl("shaders/pointcloud.frag.qsb")
 
             // the clock steps on every frame the scene renders (FrameAnimation), so snow, rain and spindrift glide at
@@ -317,14 +312,14 @@ Scope {
                     y: mark.arm
                     width: parent.width
                     height: 2
-                    color: Theme.shade("#bbb4a5")
+                    color: "#bbb4a5"
                 }
                 Rectangle {
                     x: mark.arm
                     y: 0
                     width: 2
                     height: parent.height
-                    color: Theme.shade("#bbb4a5")
+                    color: "#bbb4a5"
                 }
             }
         }
@@ -342,21 +337,13 @@ Scope {
             renderStrategy: Canvas.Threaded
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
-            // its inks follow Replika's scheme
-            Connections {
-                target: Schemes
-                function onIndexChanged() {
-                    city.requestPaint();
-                }
-            }
             onPaint: {
                 const ctx = getContext("2d");
                 const w = width, h = height;
                 ctx.reset();
                 roadMap.roads = [];
-                // Replika's paper (the crosses' #bbb4a5, a touch lighter) on charcoal, on the scheme's ramp; f fades every
-                // ink a little
-                const ln = Theme.shadeRgb("#c8c2b4");
+                // Replika's paper (the crosses' #bbb4a5, a touch lighter) on charcoal; f fades every ink a little
+                const ln = "200,194,180";
                 const f = 0.8;
                 const iso = root.isomap;
                 if (iso) {
@@ -372,7 +359,7 @@ Scope {
                     const ox = (w - (x1 + x0) * k) / 2, oy = (h - (y1 + y0) * k) / 2 + h * 0.06;
                     const P = (x, y, z) => [ox + (x - y) * C * k, oy + ((x + y) * S - z) * k];
                     const ink = a => "rgba(" + ln + "," + a * f + ")";
-                    const navy = "rgb(" + Theme.shadeRgb("#151515") + ")";
+                    const navy = "rgb(21,21,21)";
                     ctx.fillStyle = "rgba(" + ln + "," + 0.05 * f + ")";
                     ctx.fillRect(0, 0, w, h);
                     ctx.strokeStyle = ink(0.16);
@@ -881,7 +868,7 @@ Scope {
             }
             Weather {
                 name: "rain"
-                readonly property color color: Theme.shade(Qt.rgba(0.78, 0.8, 0.82, 0.42))
+                readonly property color color: Qt.rgba(0.78, 0.8, 0.82, 0.42)
                 slant: 0.18
                 heavy: weather.heavy
                 fragmentShader: Qt.resolvedUrl("shaders/rain.frag.qsb")
@@ -896,13 +883,13 @@ Scope {
             Weather {
                 name: "stone"
                 band: Theme.barHeight
-                readonly property color color: Theme.shade(Qt.rgba(0.82, 0.8, 0.76, 0.5))
+                readonly property color color: Qt.rgba(0.82, 0.8, 0.76, 0.5)
                 speed: 0
                 fragmentShader: Qt.resolvedUrl("shaders/stone.frag.qsb")
             }
             Weather {
                 name: "fog"
-                readonly property color color: Theme.shade(Qt.rgba(0.7, 0.7, 0.68, 0.4))
+                readonly property color color: Qt.rgba(0.7, 0.7, 0.68, 0.4)
                 scale: 0.6
                 fragmentShader: Qt.resolvedUrl("shaders/fog.frag.qsb")
             }
@@ -964,9 +951,9 @@ Scope {
             readonly property real fit: Math.min(1, room / Math.max(1, naturalSum))
             // the operating system and its mark in Replika's orange, every cell grey
             readonly property color heading: Theme.accent
-            readonly property color rule: Theme.shade("#3a3a38")
-            readonly property color label: Theme.shade("#4a4a48")
-            readonly property color value: Theme.shade("#7e7f7c")
+            readonly property color rule: "#3a3a38"
+            readonly property color label: "#4a4a48"
+            readonly property color value: "#7e7f7c"
 
             anchors.left: parent.left
             anchors.right: parent.right

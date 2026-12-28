@@ -9,8 +9,8 @@ Item {
     property bool plus: false
     property bool phosphor: false
     // line ink, and the colour cut out of the solid one
-    property color ph: Theme.shade("#e8e4da")
-    property color phCut: Theme.shade("#050505")
+    property color ph: "#e8e4da"
+    property color phCut: "#050505"
 
     readonly property var world: org.field
     readonly property real k: Math.min(width / world.w, height / world.h)

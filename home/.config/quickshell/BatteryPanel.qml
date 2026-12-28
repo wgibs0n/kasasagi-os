@@ -6,8 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Services.UPower
 
 // Battery panel: health as an ECG box (capacity health: NOMINAL / DEGRADED / CRITICAL, coloured by charge),
-// the power profile as a rotary knob, LUCID / DEEP DIVE / COVERT as breakers, Replika's colour schemes as preset keys,
-// DisplayControls at the bottom.
+// the power profile as a rotary knob, LUCID / DEEP DIVE / COVERT as breakers, DisplayControls at the bottom.
 // No battery: the same box tracks CPU load and temperature. Covert: counters and selector tiles instead.
 Item {
     id: root
@@ -130,7 +129,7 @@ Item {
                         // px between beats: faster as it wears
                         beat: root.status === "CRITICAL" ? 46 : root.status === "DEGRADED" ? 70 : 104
                         // white, except black on yellow
-                        color: root.pct > 70 || root.low ? Theme.shade("#ffffff") : Theme.bg
+                        color: root.pct > 70 || root.low ? "#ffffff" : Theme.bg
                         running: root.open && vitals.visible
                     }
                     Column {
@@ -505,17 +504,6 @@ Item {
                     }
                 }
 
-                // Replika's colour schemes on a bank of preset keys
-                PanelHeading {
-                    visible: !Theme.icons
-                    Layout.topMargin: 4
-                    text: "Palette"
-                }
-                Presets {
-                    visible: !Theme.icons
-                    Layout.fillWidth: true
-                }
-
                 DisplayControls {
                     Layout.fillWidth: true
                     open: root.open
@@ -606,130 +594,6 @@ Item {
                 PowerProfiles.profile = root.modes[(root.modeIndex + 1) % max].profile;
             }
             adjust: d => root.stepMode(d)
-        }
-    }
-
-    // a bank of interlocking preset keys, as on a car radio or a tape deck: one stays down, pressing another releases
-    // it. Each key carries its scheme's colour on a cap strip and lights a lamp above it while chosen
-    component Presets: Item {
-        id: pre
-        implicitHeight: tray.height + 4 + names.height
-        readonly property int count: Schemes.list.length
-        readonly property real gap: 6
-        readonly property real keyW: (tray.width - 12 - gap * (count - 1)) / count
-
-        function press(i: int): void {
-            if (i === Schemes.index)
-                return;
-            Sound.play("latch");
-            Schemes.choose(i);
-        }
-
-        Rectangle {
-            id: tray
-            width: parent.width
-            height: 56
-            color: Theme.shade("#0c0c0c")
-            border.width: 1
-            border.color: Theme.edge
-
-            Row {
-                x: 6
-                y: 5
-                spacing: pre.gap
-                Repeater {
-                    model: Schemes.list
-                    Item {
-                        id: key
-                        required property var modelData
-                        required property int index
-                        readonly property bool chosen: index === Schemes.index
-                        readonly property bool down: chosen || tap.pressed
-                        width: pre.keyW
-                        height: 46
-
-                        // the lamp over the key
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: 10
-                            height: 3
-                            color: key.chosen ? key.modelData.swatch : Theme.shade("#202020")
-                        }
-                        // the key's skirt, showing below the face while the key is up
-                        Rectangle {
-                            y: 10
-                            width: parent.width
-                            height: 33
-                            color: Theme.shade("#050505")
-                        }
-                        Rectangle {
-                            id: face
-                            y: key.down ? 10 : 7
-                            width: parent.width
-                            height: 33
-                            color: key.down ? Theme.shade("#1c1c1c") : Theme.dim
-                            Behavior on y {
-                                NumberAnimation { duration: 60 }
-                            }
-                            // light catching the top edge of a raised key
-                            Rectangle {
-                                width: parent.width
-                                height: 1
-                                color: Theme.border
-                                visible: !key.down
-                            }
-                            BarText {
-                                x: 5
-                                y: 3
-                                text: key.index + 1
-                                color: key.chosen ? Theme.fg : Theme.muted
-                                font.pixelSize: Theme.fontSize - 4
-                            }
-                            // the cap strip in the scheme's colour
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.bottom: parent.bottom
-                                anchors.margins: 5
-                                height: 6
-                                color: key.modelData.swatch
-                                opacity: key.down ? 1 : 0.6
-                            }
-                        }
-                        HoverHandler {
-                            cursorShape: key.chosen ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        }
-                        TapHandler {
-                            id: tap
-                            onTapped: pre.press(key.index)
-                        }
-                    }
-                }
-            }
-        }
-        Row {
-            id: names
-            x: 6
-            y: tray.height + 4
-            spacing: pre.gap
-            Repeater {
-                model: Schemes.list
-                BarText {
-                    required property var modelData
-                    required property int index
-                    width: pre.keyW
-                    horizontalAlignment: Text.AlignHCenter
-                    text: modelData.name
-                    color: index === Schemes.index ? Theme.fg : Theme.muted
-                    font.pixelSize: Theme.fontSize - 5
-                    font.letterSpacing: 1
-                }
-            }
-        }
-        // H / L press the neighbouring key, Enter the next one
-        NavSpot {
-            activate: () => pre.press((Schemes.index + 1) % pre.count)
-            adjust: d => pre.press((Schemes.index + d + pre.count) % pre.count)
         }
     }
 
