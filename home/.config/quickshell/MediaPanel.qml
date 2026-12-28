@@ -703,6 +703,7 @@ Item {
                                 Layout.preferredWidth: 48
                                 text: "PEGEL"
                                 color: Theme.muted
+                                font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
                             }
 
@@ -1049,14 +1050,14 @@ Item {
                                             visible: parent.shade < 0
                                             text: parent.ch
                                             color: (Radio.tapeView ? Radio.tape : radioBox.cur) ? Theme.accent : Theme.border
-                                            font.pixelSize: Theme.textFigure
+                                            font.pixelSize: 40 // raw: the tuned frequency, the dial's one figure, sized to its 25 x 44 cells
                                             font.weight: Font.Light
                                             renderType: Text.CurveRendering
                                         }
                                         Rectangle {
                                             anchors.fill: parent
-                                            anchors.topMargin: 4
-                                            anchors.bottomMargin: 4
+                                            anchors.topMargin: 3 // raw: the noise blocks match the 40 px digits
+                                            anchors.bottomMargin: 3 // raw: the noise blocks match the 40 px digits
                                             visible: parent.shade >= 0
                                             color: Theme.accent
                                             opacity: [0.35, 0.2, 0.65, 1.0][Math.max(0, parent.shade)]
