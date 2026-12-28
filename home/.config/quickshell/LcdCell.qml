@@ -19,8 +19,8 @@ Rectangle {
     readonly property color ghost: Theme.dim
     readonly property color ghostInk: Theme.edge
 
-    implicitWidth: icon ? 16 : label.implicitWidth + 8
-    implicitHeight: 16
+    implicitWidth: icon ? Theme.iconBar : label.implicitWidth + 8
+    implicitHeight: icon ? Theme.iconBar : 16
     color: icon ? "transparent" : lit ? tone : ghost
 
     BarText {
@@ -38,14 +38,14 @@ Rectangle {
         visible: cell.icon !== "" && cell.ghostIcon !== ""
         anchors.centerIn: parent
         name: cell.ghostIcon
-        size: Theme.iconSmall
+        size: Theme.iconBar
         color: cell.ghostInk
     }
     CarbonIcon {
         visible: cell.icon !== ""
         anchors.centerIn: parent
         name: cell.icon
-        size: Theme.iconSmall
+        size: Theme.iconBar
         color: cell.lit ? cell.tone : cell.ghostInk
     }
 }

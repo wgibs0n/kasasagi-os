@@ -52,7 +52,7 @@ BarText {
     // Carbon draws on a 32-unit grid with room round the art: a battery's body spans x 4 to 29 (16 tall), the
     // plug's x 8 to 24 (28 tall). Drawn so the body is about 14 px tall, shifted left to sit flush, with the LCD
     // readouts' 6 px gap before the figure
-    readonly property int carbonSize: present ? 28 : Theme.iconSmall // raw: the battery body is drawn to fill the bar cell, its charge laid over it
+    readonly property int carbonSize: present ? 28 : Theme.iconBar // raw: the battery body is drawn to fill the bar cell, its charge laid over it
     readonly property int carbonLeft: Math.round(carbonSize * (present ? 4 : 8) / 32)
     readonly property int carbonSpan: Math.round(carbonSize * (present ? 25 : 16) / 32)
     leftPadding: carbonSpan + 6

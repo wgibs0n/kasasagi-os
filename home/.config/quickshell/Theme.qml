@@ -77,7 +77,8 @@ Singleton {
     readonly property int titleLarge: 39     // pixelFont: full-screen titles
 
     // ------------------------------------------------------------------ icons: IBM Carbon only (icons/carbon, CarbonIcon / Glyph)
-    readonly property int iconSmall: 16     // inline with text, the bar, buttons and tags
+    readonly property int iconSmall: 16     // inline with text, buttons and tags
+    readonly property int iconBar: 18       // the bar's readouts (LcdCell)
     readonly property int icon: 20          // panel rows and controls
     readonly property int iconLarge: 24     // a device or a weather symbol a panel is about
 
