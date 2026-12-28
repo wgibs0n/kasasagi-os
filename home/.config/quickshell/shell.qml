@@ -60,7 +60,6 @@ ShellRoot {
 
     NotificationPopups {}
 
-    SharePicker {}
 
     Switcher {}
 

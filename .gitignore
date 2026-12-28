@@ -6,7 +6,5 @@ home/.zsh/zsh-syntax-highlighting/
 
 __pycache__/
 
-# the portal config, written by hyprland.lua with the user's own home
-home/.config/hypr/xdph.conf
 
 .worktrees/
