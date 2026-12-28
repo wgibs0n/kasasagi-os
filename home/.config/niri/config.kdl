@@ -49,12 +49,12 @@ layout {
     focus-ring {
         off
     }
-    // every window framed like a mounted module in a 3 px bevel lit from the top left: white into accent on the
-    // focused one, the border grey into black at rest
+    // every window framed like a mounted module in a 3 px border: HOSAKA's phosphor teal on the focused one, the
+    // hairline grey (Theme.edge) at rest
     border {
         width 3
-        active-gradient from="#ffffff" to="#F34320" angle=135
-        inactive-gradient from="#4a4a4a" to="#000000" angle=135
+        active-color "#7ec2ae"
+        inactive-color "#3a3a3a"
         urgent-color "#8E020F"
     }
     // the chassis rim: the screen edge twice the seam between windows (gaps + struts = 16), under the bar just the gap
