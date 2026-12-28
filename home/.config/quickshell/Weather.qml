@@ -26,13 +26,13 @@ Singleton {
     property string source: ""
 
     function icon(code, night) {
-        if (code === 0 || code === 1) return night ? 0xf0594 : 0xf0599;      // clear
-        if (code === 2) return night ? 0xf0f31 : 0xf0595;                    // partly cloudy
-        if (code === 3) return 0xf0590;                                      // overcast
-        if (code === 45 || code === 48) return 0xf0591;                      // fog
-        if (code >= 95) return 0xf067e;                                      // thunder
-        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 0xf0598;   // snow
-        return 0xf0597;                                                      // drizzle and rain
+        if (code === 0 || code === 1) return night ? "asleep" : "sun";      // clear
+        if (code === 2) return night ? "partly-cloudy--night" : "partly-cloudy";                    // partly cloudy
+        if (code === 3) return "cloudy";                                      // overcast
+        if (code === 45 || code === 48) return "fog";                      // fog
+        if (code >= 95) return "thunderstorm";                                      // thunder
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";   // snow
+        return "rain";                                                      // drizzle and rain
     }
     // German for the lock screen
     function words(code, de) {

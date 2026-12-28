@@ -1,22 +1,20 @@
 import QtQuick
 
-// An icon by its Nerd Font codepoint (`code`): the font glyph as text, or in Replika the Carbon icon it maps to
-// (Carbon.qml) drawn over the glyph's place at its pixel size, the text kept for its metrics but unpainted. `ink` is
-// the icon's colour either way.
-BarText {
+// An icon by its Carbon name (icons/carbon) in one colour, at `size`: Theme.iconSmall (16), Theme.icon (20) or
+// Theme.iconLarge (24).
+Item {
     id: glyph
-    property int code: 0
+    property string icon: ""
     property color ink: Theme.fg
-    readonly property string carbon: code ? Carbon.name(code) : ""
+    property int size: Theme.iconSmall
 
-    text: code ? Theme.glyph(code) : ""
-    color: carbon ? "transparent" : ink
+    implicitWidth: size
+    implicitHeight: size
 
     CarbonIcon {
-        visible: glyph.carbon !== ""
         anchors.centerIn: parent
-        name: glyph.carbon
-        size: glyph.font.pixelSize
+        name: glyph.icon
+        size: glyph.size
         color: glyph.ink
     }
 }

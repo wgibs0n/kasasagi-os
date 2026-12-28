@@ -13,11 +13,11 @@ Scope {
 
     // de: the label shown; danger: ends the session; key: a KeyGlyph legend on the Replika dial instead of the icon
     readonly property var actions: [
-        { icon: 0xf033e, de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
-        { icon: 0xf04b2, de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
-        { icon: 0xf0343, key: "logout", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
-        { icon: 0xf0709, de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
-        { icon: 0xf0425, de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
+        { icon: "locked", de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
+        { icon: "asleep", de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
+        { icon: "exit", key: "logout", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: "restart", de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
+        { icon: "power", de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
     ]
 
     property int sel: 0
@@ -197,10 +197,9 @@ Scope {
                                 Glyph {
                                     visible: !pos.modelData.key
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    code: pos.modelData.icon
+                                    icon: pos.modelData.icon
                                     ink: tag.ink
-                                    font.family: Theme.iconFont
-                                    font.pixelSize: Theme.textLarge
+                                    size: Theme.icon
                                 }
                                 // a keycap legend instead of the icon font's glyph (`key` in the action)
                                 Item {

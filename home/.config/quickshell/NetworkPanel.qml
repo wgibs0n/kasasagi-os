@@ -676,9 +676,9 @@ Item {
                                 }
                                 Glyph {
                                     Layout.preferredWidth: 12
-                                    code: row.net.secure ? 0xf033e : 0
+                                    icon: row.net.secure ? "locked" : ""
                                     ink: Theme.border
-                                    font.pixelSize: Theme.textBody
+                                    size: Theme.iconSmall
                                 }
                                 StateTag {
                                     visible: row.net.saved && !row.inUse
@@ -825,19 +825,17 @@ Item {
             Glyph {
                 visible: lamp.key === "eth" || lamp.key === "wifi"
                 anchors.centerIn: parent
-                code: lamp.key === "eth" ? 0xf0200
-                    : !root.wifiOn ? 0xf05aa
-                    : [0xf092f, 0xf091f, 0xf0922, 0xf0925, 0xf0928][Math.min(4, Math.floor((root.current?.signal ?? 0) / 20))]
-                font.family: Theme.iconFont
-                font.pixelSize: Theme.textFigure
+                icon: lamp.key === "eth" ? "network--1"
+                    : !root.wifiOn ? "wifi--off"
+                    : ["wifi--off", "wifi", "wifi", "wifi", "wifi"][Math.min(4, Math.floor((root.current?.signal ?? 0) / 20))]
+                size: Theme.iconLarge
                 ink: lamp.ink
             }
             Glyph {
                 visible: lamp.key === "ovpn"
                 anchors.centerIn: parent
-                code: 0xf0582
-                font.family: Theme.iconFont
-                font.pixelSize: Theme.textFigure
+                icon: "openvpn"
+                size: Theme.iconLarge
                 ink: lamp.ink
             }
             Image {

@@ -201,9 +201,8 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 8
                     Glyph {
-                        code: Weather.icon(Weather.code, Weather.night)
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.textLarge
+                        icon: Weather.icon(Weather.code, Weather.night)
+                        size: Theme.icon
                         ink: Theme.fg
                     }
                     BarText {
@@ -221,7 +220,7 @@ Item {
                     Layout.topMargin: 4
 
                     ActionText {
-                        code: 0xf0141
+                        icon: "chevron--left"
                         font.pixelSize: Theme.textLarge
                         onClicked: root.shift(-1)
                     }
@@ -241,7 +240,7 @@ Item {
                         }
                     }
                     ActionText {
-                        code: 0xf0142
+                        icon: "chevron--right"
                         font.pixelSize: Theme.textLarge
                         onClicked: root.shift(1)
                     }

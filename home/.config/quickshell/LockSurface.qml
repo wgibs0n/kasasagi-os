@@ -160,9 +160,8 @@ WlSessionLockSurface {
                     Layout.topMargin: 2
                     spacing: 8
                     Glyph {
-                        code: Weather.icon(Weather.code, Weather.night)
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.textLarge
+                        icon: Weather.icon(Weather.code, Weather.night)
+                        size: Theme.icon
                         ink: Theme.muted
                     }
                     BarText {

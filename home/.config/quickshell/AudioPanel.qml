@@ -321,18 +321,18 @@ Item {
                     Layout.fillWidth: true
                     spacing: 6
                     TransportKey {
-                        glyph: 0xf04ae
+                        glyph: "skip--back"
                         enabled: nowPlaying.p?.canGoPrevious ?? false
                         onPressed: nowPlaying.p.previous()
                     }
                     TransportKey {
-                        glyph: (nowPlaying.p?.isPlaying ?? false) ? 0xf03e4 : 0xf040a
+                        glyph: (nowPlaying.p?.isPlaying ?? false) ? "pause" : "play"
                         lit: nowPlaying.p?.isPlaying ?? false
                         enabled: nowPlaying.p?.canTogglePlaying ?? false
                         onPressed: nowPlaying.p.togglePlaying()
                     }
                     TransportKey {
-                        glyph: 0xf04ad
+                        glyph: "skip--forward"
                         enabled: nowPlaying.p?.canGoNext ?? false
                         onPressed: nowPlaying.p.next()
                     }
@@ -705,7 +705,7 @@ Item {
 
     component TransportKey: Rectangle {
         id: tk
-        property int glyph: 0
+        property string glyph: ""
         property bool lit: false
         signal pressed
         implicitWidth: 34
@@ -716,10 +716,9 @@ Item {
         border.color: tkArea.containsMouse && enabled ? Theme.fg : Theme.border
         Glyph {
             anchors.centerIn: parent
-            code: tk.glyph
+            icon: tk.glyph
             ink: tk.lit ? Theme.bg : Theme.fg
-            font.family: Theme.iconFont
-            font.pixelSize: Theme.textReadout
+            size: Theme.iconSmall
         }
         MouseArea {
             id: tkArea

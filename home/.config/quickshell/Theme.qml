@@ -76,17 +76,16 @@ Singleton {
     readonly property int title: 26          // pixelFont: panel and window titles
     readonly property int titleLarge: 39     // pixelFont: full-screen titles
 
+    // ------------------------------------------------------------------ icons: IBM Carbon only (icons/carbon, CarbonIcon / Glyph)
+    readonly property int iconSmall: 16     // inline with text, the bar, buttons and tags
+    readonly property int icon: 20          // panel rows and controls
+    readonly property int iconLarge: 24     // a device or a weather symbol a panel is about
+
     // ------------------------------------------------------------------ metrics
-    // the Mono Nerd variants draw the glyphs small and thin
-    readonly property string iconFont: "MesloLGS Nerd Font Propo"
     readonly property int barHeight: 40
     // depth of the dithered header shading inside the bar panels (DitherShadow.qml)
     readonly property int dither: 40
 
     // overlays (notifications, OSD, launcher) open here
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Compositor.focusedOutput) ?? Quickshell.screens[0] ?? null
-
-    function glyph(codepoint) {
-        return String.fromCodePoint(codepoint);
-    }
 }

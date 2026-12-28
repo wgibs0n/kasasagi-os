@@ -7,16 +7,14 @@ Rectangle {
     property string kind: "caution"
     property string text: ""
     property bool blink: false
-    property bool icon: false            // render text as an icon-font glyph
-    // an icon by its Nerd Font codepoint instead of `text` (Replika draws the Carbon icon it maps to, Carbon.qml)
-    property int code: 0
-    readonly property string carbon: code ? Carbon.name(code) : ""
+    // a Carbon icon (by name) instead of `text`, at Theme.iconSmall
+    property string icon: ""
 
     property bool triangle: false
     readonly property bool warn: triangle && (kind === "caution" || kind === "danger")
     readonly property color ink: kind === "danger" ? Theme.fg : Theme.black
 
-    implicitWidth: label.implicitWidth + 14 + (warn ? 12 : 0)
+    implicitWidth: (icon ? Theme.iconSmall : label.implicitWidth) + 14 + (warn ? 12 : 0)
     implicitHeight: 26
     color: kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.cyan : Theme.warn
 
@@ -40,17 +38,16 @@ Rectangle {
         id: label
         x: pill.warn ? 19 : 7
         anchors.verticalCenter: parent.verticalCenter
-        text: pill.code ? Theme.glyph(pill.code) : pill.text
-        color: pill.carbon ? "transparent" : pill.ink
-        font.family: pill.icon || pill.code ? Theme.iconFont : Theme.font
+        text: pill.icon ? "" : pill.text
+        color: pill.ink
         font.pixelSize: Theme.textBody
         font.weight: Font.Bold
         font.letterSpacing: 1
         CarbonIcon {
-            visible: pill.carbon !== ""
-            anchors.centerIn: parent
-            name: pill.carbon
-            size: Math.round(label.font.pixelSize * 0.9)
+            visible: pill.icon !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            name: pill.icon
+            size: Theme.iconSmall
             color: pill.ink
         }
     }

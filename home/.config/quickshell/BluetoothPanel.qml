@@ -22,7 +22,7 @@ Item {
         .sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
     // hide unnamed (MAC-only) devices
     readonly property var nearby: devices.filter(d => !d.paired && !d.bonded && d.name && d.name.replace(/[-:]/g, "") !== d.address.replace(/:/g, ""))
-        .sort((a, b) => (iconFor(a) === 0xf00af) - (iconFor(b) === 0xf00af) || a.name.localeCompare(b.name))
+        .sort((a, b) => (iconFor(a) === "bluetooth") - (iconFor(b) === "bluetooth") || a.name.localeCompare(b.name))
     readonly property int nearbyShown: 6
 
     property string status: ""
@@ -113,14 +113,14 @@ Item {
     }
     function iconFor(d) {
         const i = d.icon ?? "";
-        if (/headset|headphone|earbud/.test(i)) return 0xf02cb;
-        if (/audio|speaker/.test(i)) return 0xf04c3;
-        if (/mouse/.test(i)) return 0xf037d;
-        if (/keyboard/.test(i)) return 0xf030c;
-        if (/phone/.test(i)) return 0xf011c;
-        if (/computer/.test(i)) return 0xf0379;
-        if (/gaming|joystick/.test(i)) return 0xf0eb5;
-        return 0xf00af;
+        if (/headset|headphone|earbud/.test(i)) return "headphones";
+        if (/audio|speaker/.test(i)) return "volume--up";
+        if (/mouse/.test(i)) return "touch--1";
+        if (/keyboard/.test(i)) return "keyboard";
+        if (/phone/.test(i)) return "mobile";
+        if (/computer/.test(i)) return "screen";
+        if (/gaming|joystick/.test(i)) return "game--console";
+        return "bluetooth";
     }
 
     // pairing is async: trust + connect when it lands; gives up after 30 s
@@ -425,8 +425,8 @@ Item {
             visible: !!slot.d
             anchors.horizontalCenter: parent.horizontalCenter
             y: 18
-            code: slot.d ? root.iconFor(slot.d) : 0
-            font.pixelSize: Theme.textFigure
+            icon: slot.d ? root.iconFor(slot.d) : ""
+            size: Theme.iconLarge
             ink: slot.connected || slot.lit ? Theme.fg : Theme.muted
         }
         BarText {
@@ -465,7 +465,7 @@ Item {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: 4
-            code: 0xf0156
+            icon: "close"
             font.pixelSize: Theme.textBody
             onClicked: slot.d.forget()
         }

@@ -179,7 +179,7 @@ Item {
                             }
                             ActionText {
                                 visible: line.live !== null
-                                code: 0xf0156
+                                icon: "close"
                                 ink: line.accented ? Theme.black : "transparent"
                                 font.pixelSize: Theme.textBody
                                 onClicked: Notifs.close(line.live, false)

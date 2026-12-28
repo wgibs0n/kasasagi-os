@@ -18,12 +18,12 @@ Scope {
     property int running: -1
 
     readonly property var actions: [
-        { name: "CLOSE", icon: 0xf05ad, note: "Close the window" },
-        { name: "KILL PROCESS", icon: 0xf068c, danger: true, note: "Kill its process outright (SIGKILL)" },
-        { name: "MUTE AUDIO", icon: 0xf0581, note: "Mute / unmute what it plays" },
-        { name: "FLOAT", icon: 0xf0e59, note: "Float / tile it" },
-        { name: "FULLSCREEN", icon: 0xf0293, note: "Fullscreen / back" },
-        { name: "STASH", icon: 0xf0120, note: "Send it to the scratchpad" }
+        { name: "CLOSE", icon: "close--outline", note: "Close the window" },
+        { name: "KILL PROCESS", icon: "warning--alt", danger: true, note: "Kill its process outright (SIGKILL)" },
+        { name: "MUTE AUDIO", icon: "volume--mute", note: "Mute / unmute what it plays" },
+        { name: "FLOAT", icon: "popup", note: "Float / tile it" },
+        { name: "FULLSCREEN", icon: "maximize", note: "Fullscreen / back" },
+        { name: "STASH", icon: "download", note: "Send it to the scratchpad" }
     ]
 
     IpcHandler {
@@ -173,9 +173,8 @@ Scope {
                     Layout.fillWidth: true
                     spacing: 8
                     Glyph {
-                        code: 0xf01a3
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.textLarge
+                        icon: "center--circle"
+                        size: Theme.icon
                         ink: Theme.accent
                     }
                     Rectangle {
@@ -247,10 +246,8 @@ Scope {
                             }
                             Glyph {
                                 Layout.preferredWidth: 22
-                                horizontalAlignment: Text.AlignHCenter
-                                code: row.modelData.icon
-                                font.family: Theme.iconFont
-                                font.pixelSize: Theme.textLarge
+                                icon: row.modelData.icon
+                                size: Theme.icon
                                 ink: row.ink
                             }
                             BarText {

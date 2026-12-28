@@ -50,17 +50,16 @@ Item {
     }
 
     component Row_: RowLayout {
-        property int icon
+        property string icon
         property string label
         default property alias control: slot.data
         Layout.fillWidth: true
         spacing: 10
         Glyph {
-            code: icon
+            icon: icon
             ink: Theme.accent
-            font.pixelSize: Theme.textReadout
+            size: Theme.iconSmall
             Layout.preferredWidth: 20
-            horizontalAlignment: Text.AlignHCenter
         }
         BarText {
             Layout.fillWidth: true
@@ -212,11 +211,10 @@ Item {
             Layout.fillWidth: true
             spacing: 10
             Glyph {
-                code: root.brightness < 40 ? 0xf00de : root.brightness < 75 ? 0xf00df : 0xf00e0
+                icon: root.brightness < 40 ? "light" : root.brightness < 75 ? "light" : "light--filled"
                 ink: Theme.accent
-                font.pixelSize: Theme.textReadout
+                size: Theme.iconSmall
                 Layout.preferredWidth: 20
-                horizontalAlignment: Text.AlignHCenter
             }
             Slider {
                 Layout.fillWidth: true
@@ -235,7 +233,7 @@ Item {
 
         // night light: off / sunset to sunrise / always, and how warm
         Row_ {
-            icon: Settings.nightMode === "off" ? 0xf0594 : 0xf0f36
+            icon: Settings.nightMode === "off" ? "asleep" : "snow--heavy"
             label: "Night light"
             Segmented {
                 implicitWidth: 150
@@ -249,11 +247,10 @@ Item {
             visible: Settings.nightMode !== "off"
             spacing: 10
             Glyph {
-                code: 0xf050f
+                icon: "temperature"
                 ink: Theme.accent
-                font.pixelSize: Theme.textReadout
+                size: Theme.iconSmall
                 Layout.preferredWidth: 20
-                horizontalAlignment: Text.AlignHCenter
             }
             // left = warmest
             Slider {

@@ -34,19 +34,18 @@ Rectangle {
         font.pixelSize: Theme.textBody
         font.letterSpacing: 1
     }
-    // Carbon draws inside its 32 grid with a 2-unit margin, so 18 px puts the art in the cell's 16
     CarbonIcon {
         visible: cell.icon !== "" && cell.ghostIcon !== ""
         anchors.centerIn: parent
         name: cell.ghostIcon
-        size: 18
+        size: Theme.iconSmall
         color: cell.ghostInk
     }
     CarbonIcon {
         visible: cell.icon !== ""
         anchors.centerIn: parent
         name: cell.icon
-        size: 18
+        size: Theme.iconSmall
         color: cell.lit ? cell.tone : cell.ghostInk
     }
 }
