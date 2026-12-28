@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // Preferences from the battery panel (DisplayControls), saved in ~/.local/state/quickshell/settings.json.
-// The hourly chime (Watch.qml), toggled from the inbox. Night light: off / auto (sunset to sunrise, Sun.qml) / on, and its warmth; runs hyprsunset while warm.
+// The hourly chime (Watch.qml), toggled from the inbox. Night light: off / auto (sunset to sunrise, Sun.qml) / on, and its warmth; runs wlsunset while warm.
 Singleton {
     id: root
 
@@ -49,11 +49,13 @@ Singleton {
     // ---------------------------------------------------------------- night light
     // auto needs the weather's place (Weather.qml)
     readonly property bool hasLocation: Weather.lat !== 0 || Weather.lon !== 0
-    readonly property var nightCommand: ["hyprsunset", "-t", String(nightTemp)]
+    // wlsunset only knows a day and a night temperature: one kelvin apart they both hold the warmth, whatever its clock
+    // says (the shell decides when it is night); the manual times just spare it a location
+    readonly property var nightCommand: ["wlsunset", "-t", String(nightTemp), "-T", String(nightTemp + 1), "-S", "06:00", "-s", "18:00"]
     // 19:00-07:00 without a place
     readonly property bool nightWanted: loaded && (nightMode === "on" || (nightMode === "auto" && Sun.night))
 
-    // restarting hyprsunset for a new temperature, debounced while dragging
+    // restarting wlsunset for a new temperature, debounced while dragging
     property bool restarting: false
     onNightCommandChanged: if (gamma.running) {
         restarting = true;
@@ -75,7 +77,7 @@ Singleton {
         running: root.nightWanted && !root.restarting
         // --pdeathsig: dies with the shell, even on SIGKILL
         command: ["setpriv", "--pdeathsig", "TERM", ...root.nightCommand]
-        // hyprsunset died on its own (not a restart of ours): bring it back after a beat
+        // wlsunset died on its own (not a restart of ours): bring it back after a beat
         onExited: if (root.nightWanted && !root.restarting) gammaRetry.restart()
     }
     Timer {

@@ -150,7 +150,7 @@ let
     satty
     brightnessctl
     playerctl
-    hyprsunset
+    wlsunset         # night light (Settings.qml)
 
     # viewers, in the mode's colours (hypr/viewer-theme.sh); folders and archives open in yazi
     imv
