@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 
-// Top bar, one per screen (shell.qml). Two islands, left (workspaces, title) and center (clock, notifications), and
-// on the right the readouts as a status line in words (StatusPart). New readouts go in the right row, a StatusSep
+// Top bar, one per screen (shell.qml). Two islands on the left, the clock (date, notifications) at the edge then the
+// workspaces and title, and on the right the readouts as a status line in words (StatusPart). New readouts go in the right row, a StatusSep
 // before each.
 PanelWindow {
     id: bar
@@ -89,12 +89,32 @@ PanelWindow {
             anchors.centerIn: parent
         }
 
-        // left: workspaces, window title
+        // left, from the screen edge: the clock island (weekday, date, bell, the telemetry badge), then the workspaces
+        // and the window title
+        Island {
+            id: center
+            spacing: 6
+            cutLeft: false
+            cutRight: false
+            anchors.left: parent.left
+            anchors.top: parent.top
+
+            Box {
+                cutLeft: false
+                cutRight: false
+                Clock {}
+            }
+
+            Status {
+                id: kanji
+            }
+        }
+
         Island {
             id: left
             animateWidth: false
             cutLeft: false
-            anchors.left: parent.left
+            anchors.left: center.right
             anchors.top: parent.top
 
             Workspaces {
@@ -106,11 +126,11 @@ PanelWindow {
                 visible: title.visible
             }
 
-            // takes the room up to the center island, elided
+            // takes the room up to the readouts, elided
             WindowTitle {
                 id: title
-                readonly property real room: center.x - left.x - 2 * left.padding - left.cut - workspaces.implicitWidth
-                    - 2 * left.spacing - 4 - 8
+                readonly property real room: right.x - left.x - 2 * left.padding - left.cut - workspaces.implicitWidth
+                    - 2 * left.spacing - 4 - 24
                 Layout.maximumWidth: Math.max(0, Math.min(640, room))
                 visible: text.length > 0 && room > 40
 
@@ -120,26 +140,6 @@ PanelWindow {
                     onClicked: Menus.dismiss()
                     onDoubleClicked: Quickshell.execDetached(Compositor.niri ? ["niri", "msg", "action", "toggle-window-floating"] : ["hyprctl", "dispatch", "hl.dsp.window.float({ action = \"toggle\" })"])
                 }
-            }
-        }
-
-        // center: weather, clock, notifications, rec dot; slides left if the right island grows into it
-        Island {
-            id: center
-            spacing: 6
-            cutLeft: false
-            cutRight: false
-            anchors.top: parent.top
-            x: Math.round(Math.min((bar.width - width) / 2, right.x - width - 8))
-
-            Box {
-                cutLeft: true
-                cutRight: false
-                Clock {}
-            }
-
-            Status {
-                id: kanji
             }
         }
 
