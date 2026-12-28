@@ -205,6 +205,9 @@ Scope {
             // white headlights, red taillights
             readonly property color color: Qt.rgba(1, 1, 1, 0.85)
             readonly property color color2: Qt.rgba(0.83, 0.1, 0.0, 0.8)
+            // wet roads: longer lights, each with its reflection under it
+            readonly property vector2d size: Qt.vector2d(width, height)
+            readonly property real wet: Sprawl.wet
             fragmentShader: Qt.resolvedUrl("shaders/traffic.frag.qsb")
             FrameAnimation {
                 // held while locked: the lock surface covers it
