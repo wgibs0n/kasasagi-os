@@ -83,8 +83,12 @@ Singleton {
     readonly property int iconLarge: 24     // a device or a weather symbol a panel is about
 
     // ------------------------------------------------------------------ metrics
-    // the status line: one terminal row, 24 px, with a 1 px rule under it (Bar.qml)
-    readonly property int barHeight: 24
+    // the status line, drawn on a grid of character cells: a cell is the bar font's advance at body size (8 px), a
+    // row its line height with a tenth of leading (17 px); the line is a row with 4 px above and below, and a 1 px rule
+    // under it (Bar.qml)
+    readonly property int cell: 8
+    readonly property int row: 17
+    readonly property int barHeight: row + 8
     // depth of the dithered header shading inside the bar panels (DitherShadow.qml)
     readonly property int dither: 40
 

@@ -97,31 +97,25 @@ PanelWindow {
             anchors.centerIn: parent
         }
 
-        // one status line, written like a terminal's: words and values with a bar between each, no icons or
-        // islands. Left: the system's block, the workspaces, the window title; center: the date and time; right: the
-        // modes while on, then the readouts, the telemetry word, the message count and exit
+        // one status line on a grid of character cells (Theme.cell, Theme.row), like a terminal's: parts three cells
+        // apart with a rule between, a cell in from each end, the row 4 px down. Left: the system's block, the
+        // workspaces, the window title; center: the date and time; right: the modes while on, then the readouts, the
+        // telemetry word, the message count and exit
 
         // left
         RowLayout {
             id: left
-            anchors.left: parent.left
-            anchors.leftMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+            x: Theme.cell
+            y: 4
+            height: Theme.row
+            spacing: 0
 
-            // the system's name in a filled block. Click: the cheat sheet
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                // a character's room each side, the row's height less a pixel above and below
-                implicitWidth: logo.implicitWidth + 16
-                implicitHeight: Theme.barHeight - 6
+            // the system's name written in reverse. Click: the cheat sheet
+            StatusPart {
+                value: "kasasagi"
+                filled: true
+                strong: true
                 color: Theme.accent
-                StatusText {
-                    id: logo
-                    anchors.centerIn: parent
-                    text: "kasasagi"
-                    color: Theme.bg
-                }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -139,13 +133,13 @@ PanelWindow {
             StatusSep {
                 visible: title.visible
             }
-            // takes the room up to the clock, elided
+            // takes the room up to the clock (48 characters at most), elided, in grey
             WindowTitle {
                 id: title
-                readonly property real room: center.x - left.x - workspaces.implicitWidth - 180
+                readonly property real room: center.x - left.x - workspaces.implicitWidth - 20 * Theme.cell
                 Layout.alignment: Qt.AlignVCenter
-                Layout.maximumWidth: Math.max(0, Math.min(640, room))
-                visible: text.length > 0 && room > 40
+                Layout.maximumWidth: Math.max(0, Math.min(48 * Theme.cell, room))
+                visible: text.length > 0 && room > 10 * Theme.cell
 
                 // double-click: toggle floating
                 MouseArea {
@@ -156,31 +150,30 @@ PanelWindow {
             }
         }
 
-        // center: the date and time; slides left if the right side grows into it
+        // center: the date and time on the grid's middle cell; slides left if the right side grows into it
         Clock {
             id: center
-            anchors.verticalCenter: parent.verticalCenter
-            x: Math.round(Math.min((bar.width - width) / 2, right.x - width - 24))
+            y: 4
+            x: Math.min(Math.round((bar.width / Theme.cell - width / Theme.cell) / 2) * Theme.cell, right.x - width - 3 * Theme.cell)
         }
 
         // right
         RowLayout {
             id: right
-            anchors.right: parent.right
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+            x: bar.width - width - Theme.cell
+            y: 4
+            height: Theme.row
+            spacing: 0
 
-            // the modes as words, shown only while on, in white: lucid, dive (server mode), veil (any tunnel up;
-            // accent and flashing while one connects), ice (paranoid mode)
-            StatusText {
+            // the modes as words, shown only while on: lucid, dive (server mode), veil (any tunnel up; accent and
+            // flashing while one connects), ice (paranoid mode)
+            StatusPart {
                 id: modes
                 readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
                 readonly property bool veil: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null
                 readonly property bool test: Watch.testing(1)
-                Layout.alignment: Qt.AlignVCenter
-                visible: text.length > 0
-                text: [Lucid.on || test ? "lucid" : "", ServerMode.on || test ? "dive" : "", veil || test ? "veil" : "",
+                visible: value.length > 0
+                value: [Lucid.on || test ? "lucid" : "", ServerMode.on || test ? "dive" : "", veil || test ? "veil" : "",
                     Paranoid.on || test ? "ice" : ""].filter(w => w).join(" ")
                 color: connecting && !test ? Theme.accent : Theme.fg
                 Pulse on opacity {
@@ -199,20 +192,20 @@ PanelWindow {
                 implicitHeight: signal.implicitHeight
             }
             StatusSep {}
-            // volume: grey until changed or hovered
+            Network {
+                id: netItem
+            }
+            StatusSep {}
+            // volume: accent while changing
             Volume {
                 id: volItem
-                Layout.alignment: Qt.AlignVCenter
                 property bool lit: false
-                color: Watch.testing(3) ? Theme.fg : muted ? Theme.muted : lit || volHover.hovered ? Theme.accent : Theme.fg
+                color: Watch.testing(3) ? Theme.fg : muted ? Theme.muted : lit ? Theme.accent : Theme.fg
                 onLevelChanged: if (visible) flash()
                 onMutedChanged: if (visible) flash()
                 function flash() {
                     lit = true;
                     volTimer.restart();
-                }
-                HoverHandler {
-                    id: volHover
                 }
                 Timer {
                     id: volTimer
@@ -228,34 +221,28 @@ PanelWindow {
                 Layout.alignment: Qt.AlignVCenter
             }
             StatusSep {}
-            Network {
-                id: netItem
-                Layout.alignment: Qt.AlignVCenter
-            }
-            StatusSep {}
             // the keyboard layout: white on the main (first) layout, accent on any other
             Language {
                 id: langItem
-                Layout.alignment: Qt.AlignVCenter
                 color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.fg
             }
             StatusSep {}
             // the battery (its colours are Battery.qml's)
-            Battery {
-                Layout.alignment: Qt.AlignVCenter
-            }
+            Battery {}
             StatusSep {}
             Status {
                 id: kanji
             }
             StatusSep {}
-            // unread notifications; blinks with the hourly chime (Watch.qml). Click: the calendar, notifications under it
-            StatusText {
+            // unread notifications, bold in accent while any wait; blinks with the hourly chime (Watch.qml). Click: the
+            // calendar, notifications under it
+            StatusPart {
                 id: msg
-                Layout.alignment: Qt.AlignVCenter
-                textFormat: Text.StyledText
-                text: "<font color='" + Theme.muted + "'>msg</font> " + (Watch.testing(0) ? 8 : Notifs.unseen)
-                color: Notifs.unseen > 0 || Watch.testing(0) ? Theme.accent : Theme.fg
+                readonly property int unread: Watch.testing(0) ? 8 : Notifs.unseen
+                name: "msg"
+                value: String(unread)
+                color: unread > 0 ? Theme.accent : Theme.muted
+                strong: unread > 0
                 opacity: Watch.blink ? 0.15 : 1
                 HitArea {
                     onClicked: Panels.calendar("toggle")
@@ -263,12 +250,10 @@ PanelWindow {
             }
             StatusSep {}
             // the power menu
-            StatusText {
-                Layout.alignment: Qt.AlignVCenter
-                text: "exit"
-                color: exitHit.containsMouse ? Theme.accent : Theme.muted
+            StatusPart {
+                value: "exit"
+                color: Theme.muted
                 HitArea {
-                    id: exitHit
                     onClicked: Quickshell.execDetached(["qs", "ipc", "call", "power", "toggle"])
                 }
             }

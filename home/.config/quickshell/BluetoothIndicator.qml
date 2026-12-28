@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 
-// Bar Bluetooth readout on the status line: bt off / on / the number connected. Click: BluetoothPanel; hover lists
+// Bar Bluetooth readout on the status line: bt and the connected device's name, on or off. Click: BluetoothPanel; hover lists
 // the devices.
 Item {
     id: bt
@@ -14,18 +14,18 @@ Item {
     // off ghosted like unlit LCD segments, white on, green with a device connected
     // the power-on test (Watch.qml): lit white with a figure
     readonly property bool test: Watch.testing(4)
-    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? Theme.muted : connected.length ? Theme.accent : Theme.fg
+    readonly property color tone: test || connected.length ? Theme.fg : Theme.muted
 
     visible: adapter !== null
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
-    // bt and its state: off, on, or the number connected
-    StatusText {
+    // bt and the first connected device's name (14 characters at most), on or off
+    StatusPart {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        textFormat: Text.StyledText
-        text: "<font color='" + Theme.muted + "'>bt</font> " + (bt.test ? "8" : !bt.adapter?.enabled ? "off" : bt.connected.length ? String(bt.connected.length) : "on")
+        name: "bt"
+        value: bt.test ? "8" : !bt.adapter?.enabled ? "off" : bt.connected.length ? String(bt.connected[0].name || bt.connected.length).slice(0, 14) : "on"
         color: bt.tone
     }
 

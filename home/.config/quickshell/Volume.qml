@@ -4,8 +4,8 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Bar volume readout. Click: AudioPanel · middle: mute · right: pavucontrol · scroll: volume. On the status line:
-// vol, a block gauge, the percent; mic off while the mic is muted.
-StatusText {
+// vol, its gauge, the percent; mic off while the mic is muted.
+StatusPart {
     id: vol
 
     readonly property var sink: Pipewire.defaultAudioSink
@@ -13,26 +13,15 @@ StatusText {
     readonly property real level: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
+    readonly property bool test: Watch.testing(3)
 
-    // vol, a block gauge to the level, the percent (mute while muted, then mic off while the mic is muted)
-    textFormat: Text.StyledText
-    text: "<font color='" + Theme.muted + "'>vol</font>" + "&nbsp;".repeat(gaugeRoom)
-        + (muted && !Watch.testing(3) ? "mute" : String(Watch.testing(3) ? 88 : Math.round(level * 100)).padStart(3, "\u00a0") + "%")
-        + (micMuted ? "<font color='" + Theme.muted + "'>&nbsp;mic off</font>" : "")
-    // the gauge sits in the gap after "vol" (whole characters, so the figures stay on the text's grid)
-    readonly property int gaugeRoom: Math.ceil((gauge.width + 8) / Math.max(1, metrics.averageCharacterWidth))
-    FontMetrics {
-        id: metrics
-        font: vol.font
-    }
-    StatusGauge {
-        id: gauge
-        x: metrics.advanceWidth("vol") + 4
-        anchors.verticalCenter: parent.verticalCenter
-        value: vol.muted ? 0 : vol.level
-        ink: vol.color
-    }
+    // vol, the gauge to the level (grey while muted), the percent or mute; mic off after it while the mic is muted
+    name: "vol"
+    gauge: test ? 0.88 : level
+    gaugeInk: muted && !test ? Theme.muted : Theme.accent
+    value: (muted && !test ? "mute" : String(test ? 88 : Math.round(level * 100)).padStart(2, "\u00a0") + "%") + (micMuted ? " mic off" : "")
     color: muted ? Theme.muted : Theme.fg
+
     PwObjectTracker {
         objects: [vol.sink, vol.source]
     }

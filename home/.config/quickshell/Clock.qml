@@ -14,14 +14,12 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // the day, then the time in accent: mon 28 dec  14:52
-    StatusText {
+    // the day and the time, bold: mon 28 dec  14:52
+    StatusPart {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        textFormat: Text.StyledText
-        text: Qt.locale("en_GB").toString(clock.date, "ddd d MMM").toLowerCase() + "&nbsp;&nbsp;<font color='"
-            + Theme.accent + "'>" + Qt.formatDateTime(clock.date, "HH:mm") + "</font>"
-        color: Theme.fg
+        value: Qt.locale("en_GB").toString(clock.date, "ddd d MMM").toLowerCase() + "\u00a0\u00a0" + Qt.formatDateTime(clock.date, "HH:mm")
+        strong: true
     }
 
     HitArea {

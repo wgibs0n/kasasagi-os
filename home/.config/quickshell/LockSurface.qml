@@ -56,7 +56,6 @@ WlSessionLockSurface {
 
             Language {
                 color: Theme.muted
-                font.pixelSize: Theme.textBody
             }
 
             Battery {

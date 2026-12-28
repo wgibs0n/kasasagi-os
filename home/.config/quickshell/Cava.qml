@@ -60,19 +60,16 @@ Item {
         }
     }
 
-    // the receiver on the status line: a transport mark (|> on air, || muted, [] off air), then sig and the band (YM /
+    // the receiver on the status line: sig, then a transport mark (|> on air, || muted, [] off air) and the band (YM /
     // ZM, tp for a tape, rx off air): always the same width, so the radio panel never shifts
-    StatusText {
+    StatusPart {
         id: meter
         anchors.centerIn: parent
         readonly property bool onAir: Radio.playing
         readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
         readonly property bool test: Watch.testing(2)
-        readonly property string band: test ? "88" : st ? (st.band || "rx").toLowerCase() : Radio.tape ? "tp" : "rx"
-        textFormat: Text.StyledText
-        text: "<font color='" + (onAir || test ? (Radio.muted ? Theme.muted : Theme.accent) : Theme.edge) + "'>"
-            + (!onAir && !test ? "[]" : Radio.muted ? "||" : "|&gt;") + "</font> "
-            + "<font color='" + Theme.muted + "'>sig</font> "
-            + "<font color='" + (onAir || test ? Theme.fg : Theme.edge) + "'>" + band + "</font>"
+        name: "sig"
+        value: (!onAir && !test ? "[]" : Radio.muted ? "||" : "|>") + " " + (test ? "88" : st ? (st.band || "rx").toLowerCase() : Radio.tape ? "tp" : "rx")
+        color: onAir || test ? (Radio.muted ? Theme.muted : Theme.accent) : Theme.muted
     }
 }

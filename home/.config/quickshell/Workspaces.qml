@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
 
-// Bar workspaces on the status line (Compositor.qml): their numbers, the focused one as a filled block with dark
-// ink, the rest grey; urgent ones blink in warn. Click one, or scroll over them.
+// Bar workspaces on the status line (Compositor.qml): their numbers side by side, the focused one filled in accent,
+// the rest grey; urgent ones blink in warn. Click one, or scroll over them.
 Item {
     id: root
     // empty: every workspace
@@ -29,11 +29,12 @@ Item {
 
     Row {
         id: row
-        spacing: 4
+        spacing: 0
 
         Repeater {
             model: root.shown
 
+            // a number with a cell of room each side, a row tall: the focused one filled in accent, bold
             Rectangle {
                 id: ws
                 required property string modelData
@@ -42,10 +43,9 @@ Item {
                 readonly property bool urgent: info.urgent ?? false
                 property bool flash: false
                 anchors.verticalCenter: parent.verticalCenter
-                // the logo block's measure: a character's room each side
-                width: label.implicitWidth + 16
-                height: Theme.barHeight - 6
-                color: flash ? Theme.warn : focused ? Theme.fg : "transparent"
+                width: label.implicitWidth + 2 * Theme.cell
+                height: Theme.row
+                color: focused ? Theme.accent : hit.containsMouse ? Qt.alpha(Theme.fg, Theme.faint) : "transparent"
 
                 Timer {
                     running: ws.urgent
@@ -59,11 +59,14 @@ Item {
                     id: label
                     anchors.centerIn: parent
                     text: Compositor.label(ws.modelData)
-                    color: ws.flash || ws.focused ? Theme.bg : Theme.muted
+                    color: ws.focused ? Theme.bg : ws.urgent && ws.flash ? Theme.warn : Theme.muted
+                    font.bold: ws.focused
                 }
 
                 MouseArea {
+                    id: hit
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         Menus.dismiss();

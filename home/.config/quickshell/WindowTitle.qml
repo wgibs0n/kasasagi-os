@@ -13,7 +13,7 @@ StatusText {
 
     readonly property bool searching: current.length === 0
 
-    color: takeover ? Theme.fg : haunt ? Theme.accent : searching ? Theme.muted : Theme.fg
+    color: takeover ? Theme.fg : haunt ? Theme.accent : Theme.muted
     elide: Text.ElideRight
     visible: text.length > 0
     leftPadding: takeover ? 6 : 0

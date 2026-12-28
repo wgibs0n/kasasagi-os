@@ -40,14 +40,16 @@ Item {
     Layout.alignment: Qt.AlignVCenter
 
     // sys at rest (the telemetry window), rec and the time while recording, share while the screen is shared
-    StatusText {
+    StatusPart {
         id: word
         anchors.verticalCenter: parent.verticalCenter
-        text: status.mode === "rec" ? "rec " + Math.floor(Recorder.elapsed / 60) + ":" + String(Recorder.elapsed % 60).padStart(2, "0")
+        name: status.mode === "rec" ? "rec" : ""
+        value: status.mode === "rec" ? String(Math.floor(Recorder.elapsed / 60)).padStart(2, "0") + ":" + String(Recorder.elapsed % 60).padStart(2, "0")
             : status.mode === "share" ? "share" : "sys"
         color: status.mode === "rec" ? Theme.accent : status.mode === "share" ? Theme.warn : status.idleInk
+        strong: status.mode === "rec"
         Pulse on opacity {
-            running: status.mode !== "idle"
+            running: status.mode === "share"
             onRunningChanged: if (!running) word.opacity = 1
         }
     }
