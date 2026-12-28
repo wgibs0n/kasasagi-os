@@ -80,7 +80,8 @@ Scope {
 
     DropPanel {
         title: "Power"
-        hatch: true
+        // its keys are on its own plate
+        keys: ""
         open: power.open
         screen: Theme.focusedScreen
         centered: true
