@@ -1,5 +1,5 @@
 #!/bin/sh
-# xdg-desktop-portal-termfilechooser wrapper: yazi as the Open/Save dialog, in the mode's theme (hypr/yazi.sh).
+# xdg-desktop-portal-termfilechooser wrapper: yazi as the Open/Save dialog.
 # Arguments (xdg-desktop-portal-termfilechooser(5)): multiple directory save path out debug, then TERMCMD's words.
 multiple="$1"
 directory="$2"
@@ -11,7 +11,7 @@ shift 6
 
 [ "$debug" = 1 ] && set -x
 
-yazi="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/yazi.sh"
+yazi=yazi
 
 if [ "$directory" = 1 ]; then
     # a folder: picked with Enter, or by quitting (q) inside it

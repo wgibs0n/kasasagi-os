@@ -9,6 +9,7 @@ k9s:
   portForwardAddress: localhost
   ui:
     enableMouse: false
+    skin: kasasagi-replika
     headless: false
     logoless: false
     crumbsless: false

@@ -1,6 +1,5 @@
-; Open/Save dialogs through the desktop portal: yazi in a floating kitty (hyprland.lua's "filepicker" rule), in the
-; mode's theme (yazi-picker.sh runs hypr/yazi.sh). Enter on a file picks it; in a folder dialog, q in the folder
-; picks it; Q cancels.
+; Open/Save dialogs through the desktop portal: yazi in a floating kitty (hyprland.lua's "filepicker" rule).
+; Enter on a file picks it; in a folder dialog, q in the folder picks it; Q cancels.
 [filechooser]
 cmd=yazi-picker.sh
 default_dir=$HOME

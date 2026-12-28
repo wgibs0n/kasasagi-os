@@ -1,6 +1,5 @@
--- Hyprland config (Lua, 0.55+). Quickshell draws the bar, lock, notifications and OSD; mode looks are applied
--- live by covert.sh over the Replika defaults here. Keys at the bottom; CheatSheet.qml mirrors
--- them by hand.
+-- Hyprland config (Lua, 0.55+). Quickshell draws the bar, lock, notifications and OSD. Keys at the bottom;
+-- CheatSheet.qml mirrors them by hand.
 
 local mod = "SUPER"
 local term = "kitty"
@@ -55,7 +54,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/monitors.py")
     hl.exec_cmd("~/.config/quickshell/run.sh")
     -- boot chime, once per session (after a moment so PipeWire is up)
-    hl.exec_cmd("sh -c 'sleep 2; [ \"$(cat ~/.local/state/quickshell/covert 2>/dev/null)\" = on ] || pw-play --volume=0.5 ~/.config/quickshell/sounds/boot.wav'")
+    hl.exec_cmd("sh -c 'sleep 2; pw-play --volume=0.5 ~/.config/quickshell/sounds/boot.wav'")
     hl.exec_cmd("sh -c 'command -v cliphist >/dev/null && wl-paste --type text --watch cliphist store'")
     hl.exec_cmd("sh -c 'command -v cliphist >/dev/null && wl-paste --type image --watch cliphist store'")
     hl.exec_cmd("hypridle")
@@ -72,10 +71,9 @@ end)
 hl.config({
     general = {
         border_size = 2,
-        -- windows edge to edge in Replika (covert.sh gives covert its gaps)
+        -- windows edge to edge
         gaps_in = 0,
         gaps_out = 0,
-        -- covert.sh mirrors these
         col = {
             active_border = "rgb(F34320)",
             inactive_border = "rgb(2a2a2a)",
@@ -153,8 +151,7 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "out" }
 hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "out" })
 hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "snap" })
 hl.animation({ leaf = "layers", enabled = true, speed = 4, bezier = "out", style = "slide" })
--- overlays fade instead of sliding. covert's see-through panels: blurred only where translucent (ignore_alpha)
-hl.layer_rule({ name = "blur-panels", match = { namespace = "^qs-(switcher|clipboard|cheatsheet|displays|panel|launcher|notifications)$" }, blur = true, ignore_alpha = 0.3 })
+-- overlays fade instead of sliding
 -- screenshot layers fade; the OSD, save screen and SSH alert animate themselves, so no Hyprland animation on them
 hl.layer_rule({ name = "instant", match = { namespace = "^qs-(osd|ssh-alert)$" }, no_anim = true })
 hl.layer_rule({ name = "fade-selection", match = { namespace = "^(selection|hyprpicker)$" }, animation = "fade" })
@@ -250,11 +247,10 @@ run(mod .. " + CTRL + A", "qs ipc call audio toggle")
 run(mod .. " + CTRL + T", "qs ipc call bluetooth toggle")
 run(mod .. " + CTRL + N", "qs ipc call network toggle")
 run(mod .. " + CTRL + B", "qs ipc call battery toggle")
-run(mod .. " + CTRL + X", "qs ipc call covert toggle")
 run(mod .. " + CTRL + W", "qs ipc call vpn toggle")
 run(mod .. " + P", "qs ipc call paranoid toggle")  -- ICE: arm / disarm paranoid mode (intrusion countermeasures)
 run(mod .. " + Return", term)
-run(mod .. " + N", term .. " -e " .. hypr_dir .. "/yazi.sh")  -- in the mode's yazi theme
+run(mod .. " + N", term .. " -e yazi")
 run(mod .. " + D", "qs ipc call launcher toggle")
 run(mod .. " + SHIFT + D", "qs ipc call displays toggle")
 

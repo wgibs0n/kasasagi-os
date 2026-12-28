@@ -57,9 +57,7 @@ eval "$(direnv hook zsh)"
 
 autoload -Uz colors && colors
 
-# Palette and prompt: Replika by default; covert (the stealth interface) while ~/.cache/kitty-covert.conf is non-empty
-# (hypr/covert.sh writes it).
-# precmd re-checks it, so open shells switch at their next prompt.
+# Palette and prompt: Replika's.
 typeset -A ZSH_HIGHLIGHT_STYLES
 # ls: folders anyone can write to (/tmp, shared mounts) as the usual bold blue, underlined, instead of GNU's blue or
 # black on a green block (unreadable in the terminal's palettes)
@@ -72,7 +70,6 @@ zstyle ':vcs_info:git:*' stagedstr '+'
 setopt PROMPT_SUBST
 
 _ssh_tag=''
-_palette_state=''
 # the prompt's path, shortened like fish's once it passes 40 characters: every folder but the last two cut to its first
 # letter (a dot folder keeps its dot), e.g. ~/D/d/h/.c/quickshell/fonts; % escaped so a folder name can't be read as a
 # prompt code
@@ -89,25 +86,14 @@ _shorten_pwd() {
   fi
   _short_pwd=${p//\%/%%}
 }
+# Replika's palette for the prompt and the highlighting, set once
 _apply_palette() {
-  local mode=replika chev gold frame user path branch warn ok fail sshbg cmd builtin str misc dim fn
-  [[ -s ${XDG_CACHE_HOME:-$HOME/.cache}/kitty-covert.conf ]] && mode=covert
-  [[ $mode == $_palette_state ]] && return
-  _palette_state=$mode
-  if [[ $mode == covert ]]; then
-    # Kanagawa Dragon (kanagawa.nvim's darkest variant), in its own roles: commands as its functions (blue), the shell's
-    # own as its keywords (violet), your aliases and functions as its identifiers (yellow), strings green, operators red,
-    # comments ash, errors samurai red; git in its own diff colours (yellow changed, green added)
-    frame='#625e5a' user='#a6a69c' path='#c5c9c5' branch='#8992a7' warn='#dca561' ok='#76946a' fail='#e82424' sshbg='#c34043'
-    cmd='#8ba4b0' builtin='#8992a7' str='#8a9a7b' misc='#c4746e' dim='#737c73' fn='#c4b28a' chev='#87a987' gold='#c4b28a'
-  else
-    frame='#4a4a4a' user='#8a9199' path='#ffffff' branch='#F34320' warn='#f0d22a' ok='#02b9ec' fail='#f07078' sshbg='#8E020F'
-    cmd='#b8cc52' builtin='#95e5cb' str='#f0d22a' misc='#f19618' dim='#5c6773'
-  fi
+  local frame='#4a4a4a' user='#8a9199' path='#ffffff' branch='#F34320' warn='#f0d22a' ok='#02b9ec' fail='#f07078'
+  local sshbg='#8E020F' cmd='#b8cc52' builtin='#95e5cb' str='#f0d22a' misc='#f19618' dim='#5c6773'
   ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$dim"
   ZSH_HIGHLIGHT_STYLES[command]="fg=$cmd,bold"
-  ZSH_HIGHLIGHT_STYLES[alias]="fg=${fn:-$cmd},bold"
-  ZSH_HIGHLIGHT_STYLES[function]="fg=${fn:-$cmd},bold"
+  ZSH_HIGHLIGHT_STYLES[alias]="fg=$cmd,bold"
+  ZSH_HIGHLIGHT_STYLES[function]="fg=$cmd,bold"
   ZSH_HIGHLIGHT_STYLES[builtin]="fg=$builtin,bold"
   ZSH_HIGHLIGHT_STYLES[precommand]="fg=$builtin,underline"
   ZSH_HIGHLIGHT_STYLES[unknown-token]="fg=$fail"
@@ -119,33 +105,14 @@ _apply_palette() {
   ZSH_HIGHLIGHT_STYLES[redirection]="fg=$misc"
   ZSH_HIGHLIGHT_STYLES[comment]="fg=$dim"
   [[ -n $SSH_CONNECTION ]] && _ssh_tag="%K{$sshbg}%F{#ffffff}%B SSH %b%f%k "
-  if [[ $mode == covert ]]; then
-    # covert: the deck layout (bartmoss's old prompt) in Kanagawa Dragon: ┌─[user@host] path  branch ● ✚, then └─◈❯;
-    # the frame grey, the user ash, the host blue, the path white, the branch violet with ● unstaged (orange) / ✚ staged
-    # (green); the diamond gold, the pointer green, red after a failed command
-    local host='#8ba4b0'
-    zstyle ':vcs_info:git:*' unstagedstr " %F{$warn}●"
-    zstyle ':vcs_info:git:*' stagedstr " %F{$ok}✚"
-    zstyle ':vcs_info:git:*' formats " %F{$branch} %b%u%c%f"
-    zstyle ':vcs_info:git:*' actionformats " %F{$branch} %b%f %F{$fail}(%a)%u%c%f"
-    PROMPT="%F{$frame}┌─[%f\${_ssh_tag}%F{$user}%n%F{$dim}@%F{$host}%m%F{$frame}]%f %F{$path}\${_short_pwd}%f\${vcs_info_msg_0_}
-%F{$frame}└─%F{$gold}◈%(?.%F{$chev}.%F{$fail})❯%f "
-  else
-    # git branch: branch name, * unstaged / + staged
-    zstyle ':vcs_info:git:*' unstagedstr '*'
-    zstyle ':vcs_info:git:*' stagedstr '+'
-    zstyle ':vcs_info:git:*' formats " %F{$frame}::%f %F{$branch}%b%F{$warn}%u%c%f"
-    zstyle ':vcs_info:git:*' actionformats " %F{$frame}::%f %F{$branch}%b|%a%F{$warn}%u%c%f"
-    # brutalist prompt: frame, SSH tag inside remote sessions, user@host, path, branch; the pointer turns to the fail colour after a failed command
-    PROMPT="%F{$frame}┏━%f \${_ssh_tag}%F{$user}\${(U)USER}@\${(U)\${HOST%%.*}}%f %F{$frame}::%f %B%F{$path}\${_short_pwd}%b%f\${vcs_info_msg_0_}
+  # git branch: branch name, * unstaged / + staged
+  zstyle ':vcs_info:git:*' formats " %F{$frame}::%f %F{$branch}%b%F{$warn}%u%c%f"
+  zstyle ':vcs_info:git:*' actionformats " %F{$frame}::%f %F{$branch}%b|%a%F{$warn}%u%c%f"
+  # brutalist prompt: frame, SSH tag inside remote sessions, user@host, path, branch; the pointer turns to the fail colour after a failed command
+  PROMPT="%F{$frame}┏━%f \${_ssh_tag}%F{$user}\${(U)USER}@\${(U)\${HOST%%.*}}%f %F{$frame}::%f %B%F{$path}\${_short_pwd}%b%f\${vcs_info_msg_0_}
 %F{$frame}┗━%(?.%F{$ok}.%F{$fail})■%f "
-  fi
 }
 _apply_palette
-# covert gets its own yazi theme: hypr/yazi.sh picks it (the Mod+N shortcut uses it too)
-yazi() { ~/.config/hypr/yazi.sh "$@" }
-# k9s in the mode's skin (k9s/skins/kasasagi-<mode>.yaml), read once at start; a K9S_SKIN already set wins
-k9s() { _apply_palette; K9S_SKIN=${K9S_SKIN:-kasasagi-$_palette_state} command k9s "$@" }
 # pfetch-rs reads its settings (and the Kasasagi logo) from ~/.config/pfetch
 export PF_SOURCE=~/.config/pfetch/pfetchrc
 # its os line comes from /etc/os-release, which says Kasasagi OS on NixOS; on another distro pfetch() puts Kasasagi OS
@@ -161,7 +128,7 @@ if ! (. /etc/os-release 2>/dev/null; [[ $NAME == Kasasagi* ]]); then
       awk -v a="$host" -v b="Kasasagi OS $v${c:+ (${(U)c})}" '!d && (i = index($0, a)) { $0 = substr($0, 1, i - 1) b substr($0, i + length(a)); d = 1 } 1'
   }
 fi
-precmd_functions+=(_apply_palette _shorten_pwd vcs_info)
+precmd_functions+=(_shorten_pwd vcs_info)
 
 # remember the last directory: every cd is saved, and a new terminal that starts in ~ (e.g. Mod+Enter)
 # jumps there. Terminals opened somewhere specific (a folder handed to kitty, yazi's shell) stay put.

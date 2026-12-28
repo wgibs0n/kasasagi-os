@@ -1,5 +1,5 @@
 # kasasagi-replika (k9s skin): Replika: black, white, red frames, cyan for what's live, the white block for selection.
-# Picked by the k9s() wrapper in ~/.zshrc from the KASASAGI mode in force (K9S_SKIN), read once at start.
+# Set in config.yaml (ui.skin).
 
 bg: &bg "#151515"
 fg: &fg "#ffffff"

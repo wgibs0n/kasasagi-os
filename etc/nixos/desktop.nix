@@ -331,7 +331,6 @@ in
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
     unscii
-    montserrat
     departure-mono
   ];
 
@@ -386,7 +385,7 @@ in
       # these run after linkGeneration: they need the links (ordered only after writeBoundary, they ran first)
 
       # a real file: herdr can't include files, so hypr/herdr-theme.sh writes it from hypr/herdr/ (the shared base plus
-      # the mode in force); covert.sh rewrites it on every mode change
+      # Replika's colours)
       home.activation.herdrConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
@@ -397,8 +396,8 @@ in
         )
       '';
 
-      # real files: zathura and imv can't include a mode's colours, so hypr/viewer-theme.sh writes their configs from
-      # hypr/viewers/ (the shared base plus the mode in force); covert.sh rewrites them on every mode change
+      # real files: zathura and imv can't include files, so hypr/viewer-theme.sh writes their configs from hypr/viewers/
+      # (the shared base plus Replika's colours)
       home.activation.viewerConfigs = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
@@ -409,8 +408,8 @@ in
         )
       '';
 
-      # real files: the GTK accent follows the mode (Replika's orange, covert GTK's own), so hypr/gtk-theme.sh writes
-      # gtk-3.0/gtk.css and gtk-4.0/gtk.css from hypr/gtk/; covert.sh rewrites them on every mode change
+      # real files: hypr/gtk-theme.sh writes Replika's orange GTK accent, gtk-3.0/gtk.css and gtk-4.0/gtk.css, from
+      # hypr/gtk/
       home.activation.gtkAccent = lib.hm.dag.entryAfter [ "linkGeneration" "dconfSettings" ] ''
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
@@ -440,11 +439,11 @@ in
         monospace-font-name = "MesloLGS Nerd Font 10";
       };
 
-      # folders (and archives, picked in their folder: Enter extracts) open in yazi, in the mode's theme
+      # folders (and archives, picked in their folder: Enter extracts) open in yazi
       xdg.desktopEntries.files = {
         name = "Files";
         genericName = "File manager";
-        exec = "kitty --class files ${config.home.homeDirectory}/.config/hypr/yazi.sh %f";
+        exec = "kitty --class files yazi %f";
         terminal = false;
         categories = [ "System" "FileManager" ];
         mimeType = [ "inode/directory" ];
