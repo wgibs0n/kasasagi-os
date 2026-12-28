@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-// Bar telemetry badge (監視), first on the status line. Click: the telemetry window. Doubles as the recording timer and the
-// share alert. Alarm colours come from Ssh, Sys and Privacy, below.
+// Bar telemetry badge (監視). Click: the telemetry window.
+// Doubles as the recording timer and the SHARING alert. Alarm colours come from Ssh, Sys and Privacy, below.
 Item {
     id: status
     property bool open: false
@@ -18,8 +18,8 @@ Item {
         onTriggered: status.alt = !status.alt
     }
 
-    // by alarm: cyan own SSH out, yellow failed logins / mic or camera in use, flashing for an incoming SSH session
-    // or a critical CPU temperature
+    // fill by alarm: red default, cyan own SSH out, yellow failed logins / mic or camera in use, flashing for an
+    // incoming SSH session or a critical CPU temperature (white)
     readonly property string alarm: Ssh.incoming.length > 0 || Sys.critical ? "critical"
         : Ssh.failed > 0 || (Paranoid.on && (Privacy.mic || Privacy.cam)) ? "warn"
         : Ssh.outgoing.length > 0 ? "info" : ""
@@ -31,28 +31,54 @@ Item {
         onTriggered: status.blink = !status.blink
         onRunningChanged: if (!running) status.blink = false
     }
-    // the word in the alarm's colour: accent, warn, cyan, white while the critical one blinks
-    readonly property color idleInk: alarm === "critical" ? (blink ? Theme.fg : Theme.accent)
+    readonly property color idleFill: alarm === "critical" ? (blink ? Theme.fg : Theme.accent)
         : alarm === "warn" ? Theme.warn : alarm === "info" ? Theme.cyan : Theme.accent
 
-    implicitWidth: word.implicitWidth
-    implicitHeight: word.implicitHeight
+    implicitWidth: box.implicitWidth
+    implicitHeight: box.implicitHeight
     Layout.alignment: Qt.AlignVCenter
 
-    // 監視 at rest (the telemetry window), rec and the time while recording, share while the screen is shared: written in
-    // reverse, in the alarm's colour (white while the panel is open)
-    StatusPart {
-        id: word
-        anchors.verticalCenter: parent.verticalCenter
-        filled: true
-        strong: status.mode !== "idle"
-        family: status.mode === "idle" ? Theme.fontCjk : ""
-        value: status.mode === "rec" ? "rec " + String(Math.floor(Recorder.elapsed / 60)).padStart(2, "0") + ":" + String(Recorder.elapsed % 60).padStart(2, "0")
-            : status.mode === "share" ? "share" : "監視"
-        color: status.mode === "rec" ? Theme.fg : status.mode === "share" ? Theme.warn : status.open ? Theme.fg : status.idleInk
-        Pulse on opacity {
-            running: status.mode !== "idle"
-            onRunningChanged: if (!running) word.opacity = 1
+    Box {
+        id: box
+        anchors.fill: parent
+        cutRight: true
+        fill: status.mode === "rec" ? Theme.fg : status.mode === "share" ? Theme.accent
+            : status.open ? Theme.fg : status.idleFill
+
+        BarText {
+            Layout.alignment: Qt.AlignHCenter
+            visible: status.mode === "idle"
+            text: "監視"
+            font.family: Theme.fontCjk
+            font.weight: Font.Medium
+            font.letterSpacing: 2
+            // dark on an alarm's or the open panel's fill
+            color: status.open || status.alarm !== "" ? Theme.bg : Theme.bg
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            visible: status.mode !== "idle"
+            spacing: 6
+
+            Rectangle {
+                id: dot
+                implicitWidth: 10
+                implicitHeight: 10
+                color: status.mode === "rec" ? Theme.bg : Theme.fg
+
+                Pulse on opacity {
+                    running: status.mode !== "idle"
+                    onRunningChanged: if (!running) dot.opacity = 1
+                }
+            }
+
+            BarText {
+                text: status.mode === "rec" ? Math.floor(Recorder.elapsed / 60) + ":" + String(Recorder.elapsed % 60).padStart(2, "0") : "Sharing"
+                color: status.mode === "rec" ? Theme.bg : Theme.fg
+                font.features: { "tnum": 1 }
+                renderType: Text.NativeRendering
+            }
         }
     }
 

@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button, first on the status line: the transport mark, sig and the band. Grey while off air.
+// Bar radio button, in the volume box: a receiver's display (band cell, frequency or track). Grey while off air.
 // Click: the radio panel.
 Item {
     id: root
@@ -60,16 +60,31 @@ Item {
         }
     }
 
-    // the receiver on the status line: sig, then a transport mark (|> on air, || muted, [] off air) and the band (YM /
-    // ZM, tp for a tape, rx off air): always the same width, so the radio panel never shifts
-    StatusPart {
+    // a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio icon and
+    // the band cell, YM / ZM on air, TP for a tape, RX off air, always two letters in the monospaced bar font, so the
+    // readout never changes width. Live colour on air, grey muted; off air it ghosts
+    Row {
         id: meter
         anchors.centerIn: parent
+        spacing: 6
         readonly property bool onAir: Radio.playing
         readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
+        // off air (or a paused tape) ghosts like unlit LCD segments; muted on air goes grey
+        // the power-on test (Watch.qml): every segment lit
         readonly property bool test: Watch.testing(2)
-        name: "sig"
-        value: (!onAir && !test ? "[]" : Radio.muted ? "||" : "|>") + " " + (test ? "88" : st ? (st.band || "rx").toLowerCase() : Radio.tape ? "tp" : "rx")
-        color: onAir || test ? (Radio.muted ? Theme.muted : Theme.accent) : Theme.muted
+        readonly property color tone: test ? Theme.fg : !onAir ? Theme.edge : Radio.muted ? Theme.muted : Theme.accent
+        LcdCell {
+            anchors.verticalCenter: parent.verticalCenter
+            icon: "radio--combat"
+            lit: meter.onAir || meter.test
+            tone: meter.tone
+        }
+        // the band in a lit cell (ghosted off air)
+        LcdCell {
+            anchors.verticalCenter: parent.verticalCenter
+            code: meter.test ? "88" : meter.st ? meter.st.band || "RX" : Radio.tape ? "TP" : "RX"
+            lit: meter.onAir || meter.test
+            tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.accent
+        }
     }
 }

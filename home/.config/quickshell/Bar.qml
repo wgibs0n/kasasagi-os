@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 
-// Top bar, one per screen (shell.qml): one status line in words, like a terminal's (after iNiR's ANSi family).
-// New readouts go in the right row, a StatusSep before each.
+// Top bar, one per screen (shell.qml). Three islands: left (workspaces, title), center (clock, notifications),
+// right (status tell-tales, readouts, battery). New readouts go in the right island's Box.
 PanelWindow {
     id: bar
     required property var modelData
@@ -25,21 +25,13 @@ PanelWindow {
     // hyprland.lua's layer rules match this
     WlrLayershell.namespace: "qs-bar"
 
-    // the strip: a terminal row on the panel face, a 1 px rule along its foot
-    Rectangle {
+    // the strip (no fill: over the city the backdrop hazes its own top, Backdrop.qml)
+    Item {
         id: strip
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theme.barHeight
-        color: Theme.bg
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 1
-            color: Theme.edge
-        }
     }
 
     IdleInhibitor {
@@ -89,49 +81,37 @@ PanelWindow {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theme.barHeight
-
-        // the SIGNAL button (click: the radio panel), one per bar, in its slot on the right
+        // the SIGNAL button (click: the radio panel), one per bar, in the readout box by the volume: the RX lamp
         Cava {
             id: signal
             parent: signalIn
             anchors.centerIn: parent
         }
 
-        // one status line on a grid of character cells (Theme.cell, Theme.row), like a terminal's: parts three cells
-        // apart with a rule between, a cell in from each end, the row 4 px down. Left: the telemetry badge, the
-        // workspaces, the window title; center: the date and time; right: the modes while on, then the readouts and the
-        // message count
-
-        // left
-        RowLayout {
+        // left: workspaces, window title
+        Island {
             id: left
-            x: Theme.cell
-            y: 4
-            height: Theme.row
-            spacing: 0
+            animateWidth: false
+            cutLeft: false
+            anchors.left: parent.left
+            anchors.top: parent.top
 
-            // the telemetry badge (監視) written in reverse, in its alarm's colour. Click: the monitoring panel
-            Status {
-                id: kanji
-            }
-            StatusSep {
-                visible: workspaces.shown.length > 0
-            }
             Workspaces {
                 id: workspaces
-                Layout.alignment: Qt.AlignVCenter
                 screenName: bar.screen?.name ?? ""
             }
-            StatusSep {
+
+            Divider {
                 visible: title.visible
             }
-            // takes the room up to the clock (48 characters at most), elided, in grey
+
+            // takes the room up to the center island, elided
             WindowTitle {
                 id: title
-                readonly property real room: center.x - left.x - workspaces.implicitWidth - 20 * Theme.cell
-                Layout.alignment: Qt.AlignVCenter
-                Layout.maximumWidth: Math.max(0, Math.min(48 * Theme.cell, room))
-                visible: text.length > 0 && room > 10 * Theme.cell
+                readonly property real room: center.x - left.x - 2 * left.padding - left.cut - workspaces.implicitWidth
+                    - 2 * left.spacing - 4 - 8
+                Layout.maximumWidth: Math.max(0, Math.min(640, room))
+                visible: text.length > 0 && room > 40
 
                 // double-click: toggle floating
                 MouseArea {
@@ -142,99 +122,147 @@ PanelWindow {
             }
         }
 
-        // center: the date and time on the grid's middle cell; slides left if the right side grows into it
-        Clock {
+        // center: weather, clock, notifications, rec dot; slides left if the right island grows into it
+        Island {
             id: center
-            y: 4
-            x: Math.min(Math.round((bar.width / Theme.cell - width / Theme.cell) / 2) * Theme.cell, right.x - width - 3 * Theme.cell)
+            spacing: 6
+            cutLeft: false
+            cutRight: false
+            anchors.top: parent.top
+            x: Math.round(Math.min((bar.width - width) / 2, right.x - width - 8))
+
+            Box {
+                cutLeft: true
+                cutRight: false
+                Clock {}
+            }
+
+            Status {
+                id: kanji
+            }
         }
 
-        // right
+        // right: status, readouts, battery
         RowLayout {
             id: right
-            x: bar.width - width - Theme.cell
-            y: 4
-            height: Theme.row
+            anchors.right: parent.right
+            anchors.top: parent.top
             spacing: 0
 
-            // the modes as words, shown only while on: lucid, dive (server mode), veil (any tunnel up; accent and
-            // flashing while one connects), ice (paranoid mode)
-            StatusPart {
-                id: modes
-                readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
-                readonly property bool veil: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null
-                readonly property bool test: Watch.testing(1)
-                visible: value.length > 0
-                value: [Lucid.on || test ? "lucid" : "", ServerMode.on || test ? "dive" : "", veil || test ? "veil" : "",
-                    Paranoid.on || test ? "ice" : ""].filter(w => w).join(" ")
-                color: connecting && !test ? Theme.accent : Theme.fg
-                Pulse on opacity {
-                    running: modes.connecting
-                    onRunningChanged: if (!running) modes.opacity = 1
+            Island {
+                id: firstRight
+                cutRight: false
+                // tell-tales, readouts and battery one even 14 px apart (4 + the readouts box's 10 inset)
+                spacing: 4
+
+                // the modes as a dashboard's tell-tales, shown only while on, lit white. LUCID (eye),
+                // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
+                // (paranoid mode, snowflake)
+                Row {
+                    visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1)
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 8
+                    LcdCell {
+                        visible: lit
+                        icon: "view"
+                        lit: Lucid.on || Watch.testing(1)
+                    }
+                    LcdCell {
+                        visible: lit
+                        icon: "chip"
+                        lit: ServerMode.on || Watch.testing(1)
+                    }
+                    LcdCell {
+                        id: veilLamp
+                        readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
+                        visible: lit
+                        icon: "vpn--connection"
+                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
+                        tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
+                        Pulse on opacity {
+                            running: veilLamp.connecting
+                            onRunningChanged: if (!running) veilLamp.opacity = 1
+                        }
+                    }
+                    LcdCell {
+                        visible: lit
+                        icon: "snowflake"
+                        lit: Paranoid.on || Watch.testing(1)
+                    }
                 }
-            }
-            StatusSep {
-                visible: modes.visible
-            }
-            // the SIGNAL button lives in this slot (the Cava item above is parented here)
-            Item {
-                id: signalIn
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: signal.implicitWidth
-                implicitHeight: signal.implicitHeight
-            }
-            StatusSep {}
-            Network {
-                id: netItem
-            }
-            StatusSep {}
-            // volume: accent while changing
-            Volume {
-                id: volItem
-                property bool lit: false
-                color: Watch.testing(3) ? Theme.fg : muted ? Theme.muted : lit ? Theme.accent : Theme.fg
-                onLevelChanged: if (visible) flash()
-                onMutedChanged: if (visible) flash()
-                function flash() {
-                    lit = true;
-                    volTimer.restart();
+
+                // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
+                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a mark between
+                Box {
+                    id: volBox
+                    cut: 6
+                    // no frame, the readouts sit straight on the bar
+                    outline: "transparent"
+                    spacing: 12
+                    padding: 8
+
+                    Item {
+                        id: signalIn
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: signal.implicitWidth
+                        implicitHeight: signal.implicitHeight
+                    }
+                    Volume {
+                        id: volItem
+                        property bool lit: false
+                        // lit green while in use
+                        // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
+                        color: Watch.testing(3) ? Theme.fg : muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
+                        onLevelChanged: if (visible) flash()
+                        onMutedChanged: if (visible) flash()
+                        function flash() {
+                            lit = true;
+                            volTimer.restart();
+                        }
+                        HoverHandler {
+                            id: volHover
+                        }
+                        Timer {
+                            id: volTimer
+                            interval: 2000
+                            onTriggered: volItem.lit = false
+                        }
+                    }
+                    // between the readout pairs (signal + volume | bluetooth + network): a square dot
+                    Rectangle {
+                        Layout.preferredWidth: 4
+                        Layout.preferredHeight: 4
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.border
+                    }
+                    BluetoothIndicator {
+                        id: btInd
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+                    Network {
+                        id: netItem
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.maximumWidth: 130
+                    }
+                    // between the readout pairs (bluetooth + network | keyboard + battery): a square dot
+                    Rectangle {
+                        Layout.preferredWidth: 4
+                        Layout.preferredHeight: 4
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Theme.border
+                    }
+                    // the keyboard layout, paired with the battery: grey on the main (first) layout, orange on any other
+                    Language {
+                        id: langItem
+                        Layout.alignment: Qt.AlignVCenter
+                        color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
+                    }
+                    // the battery, the row's last readout (its colours are Battery.qml's)
+                    Battery {
+                        Layout.alignment: Qt.AlignVCenter
+                    }
                 }
-                Timer {
-                    id: volTimer
-                    interval: 2000
-                    onTriggered: volItem.lit = false
-                }
-            }
-            StatusSep {
-                visible: btInd.visible
-            }
-            BluetoothIndicator {
-                id: btInd
-                Layout.alignment: Qt.AlignVCenter
-            }
-            StatusSep {}
-            // the keyboard layout: white on the main (first) layout, accent on any other
-            Language {
-                id: langItem
-                color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.fg
-            }
-            StatusSep {}
-            // the battery (its colours are Battery.qml's)
-            Battery {}
-            StatusSep {}
-            // unread notifications, bold in accent while any wait; blinks with the hourly chime (Watch.qml). Click: the
-            // calendar, notifications under it
-            StatusPart {
-                id: msg
-                readonly property int unread: Watch.testing(0) ? 8 : Notifs.unseen
-                name: "msg"
-                value: String(unread)
-                color: unread > 0 ? Theme.accent : Theme.muted
-                strong: unread > 0
-                opacity: Watch.blink ? 0.15 : 1
-                HitArea {
-                    onClicked: Panels.calendar("toggle")
-                }
+
             }
         }
     }

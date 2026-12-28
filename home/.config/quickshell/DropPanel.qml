@@ -2,10 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// A bar item's panel, drawn as a window on the status line's cell grid: a 1 px frame with the title written into its
-// top line and [x] at the right of it, the keys along the bottom line. It opens under the item (`centered` for
-// mid-screen); drag it by the top line and it stays there for the session (Panels.spots). Esc, [x] or a click outside
-// closes it.
+// The pop-up window under a bar item (`centered` for mid-screen). Esc or a click outside closes it.
 //   DropPanel {
 //       open: root.open; title: "Network"; anchorItem: <bar item>
 //       panelWidth: 340; panelHeight: content.implicitHeight + 24
@@ -39,16 +36,17 @@ Item {
     signal keyPressed(var event)
 
     property string title: ""
-    // the frame's top and bottom lines are a row of the cell grid each (Theme.row), the title and keys written in them
-    readonly property int titleHeight: Theme.row
-    readonly property int contentTop: titleHeight + 4
-    readonly property int footHeight: Theme.row
-    // the keys written in the bottom line
-    property string keys: "esc close  j k move  enter pick"
-    // the frame: the line grey at rest, accent while the pointer is over the window or it holds the keys
-    property color frameColor: Theme.border
-    property color frameHover: Theme.accent
-    property color surfaceColor: Theme.bg
+    readonly property int titleHeight: 28
+    property bool carbon: true
+    // the run program's checkered shadow down-right (HatchShadow.qml)
+    property bool hatch: false
+    // palette overrides for a panel with its own look
+    property color frameColor: Theme.accent
+    property color frameHover: Theme.fg
+    property color surfaceColor: "transparent"
+    property color pillColor: Theme.fg
+    property color pillText: Theme.bg
+    readonly property int contentTop: titleHeight + 34
 
     // the panel's name in Panels (its keybind)
     readonly property string tabKey: ({ Monitoring: "status", Calendar: "calendar", Signal: "media", Mixer: "audio",
@@ -167,28 +165,16 @@ Item {
     }
     property var screen: anchorItem?.QsWindow.window?.screen ?? null
 
-    // centred under the trigger, kept on screen, whole pixels; where it was dragged to, if it was
+    // centred under the trigger, kept on screen, whole pixels
     property real panelX: 0
-    property real panelY: Theme.barHeight + Theme.cell
-    readonly property var spot: Panels.spots[dp.title] ?? null
     function measure() {
-        const screenW = screen?.width ?? 1920, screenH = screen?.height ?? 1080;
-        if (dp.spot) {
-            panelX = Math.round(Math.max(0, Math.min(dp.spot.x, screenW - panelWidth)));
-            panelY = Math.round(Math.max(Theme.barHeight, Math.min(dp.spot.y, screenH - dp.contentTop - panelHeight - dp.footHeight)));
-            return;
-        }
-        panelY = Theme.barHeight + Theme.cell;
         if (!anchorItem)
             return;
         const cx = anchorItem.mapToItem(null, anchorItem.width / 2, 0).x;
-        const margin = Theme.cell;
+        const screenW = screen?.width ?? 1920;
+        const margin = 4;
         panelX = Math.round(Math.max(margin, Math.min(cx - panelWidth / 2, screenW - panelWidth - margin)));
     }
-
-    // a drag on the top line: the window follows, in screen pixels (the surface takes the whole screen while it lasts,
-    // so the pointer's coordinates hold still under it)
-    property bool dragging: false
 
     // re-centres if the width changes while open (also right after a first open: a panel built on demand lays out
     // its content, and so its width, a moment after `open` is set)
@@ -290,7 +276,7 @@ Item {
     // the surface is exactly the window, never over the bar: a full-screen masked surface gets Hyprland's pointer
     // before the mask lands, so a second click on the bar item went to it. Centered, dimmed and exclusive-keyboard
     // menus stay full-screen.
-    readonly property bool fullscreen: centered || dim || keyboardFocus === WlrKeyboardFocus.Exclusive || keyShape || dragging
+    readonly property bool fullscreen: centered || dim || keyboardFocus === WlrKeyboardFocus.Exclusive || keyShape
 
     // Hyprland doesn't re-check what's under a resting pointer when a surface maps or unmaps; warping the cursor
     // onto its own spot makes it look again (niri does, so nothing there)
@@ -312,9 +298,9 @@ Item {
             right: dp.fullscreen
         }
         margins.left: dp.fullscreen ? 0 : dp.panelX
-        margins.top: dp.fullscreen ? 0 : dp.panelY
+        margins.top: dp.fullscreen ? 0 : Theme.barHeight + 10
         implicitWidth: dp.panelWidth
-        implicitHeight: dp.contentTop + dp.panelHeight + dp.footHeight
+        implicitHeight: dp.contentTop + dp.panelHeight
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-panel"
@@ -348,10 +334,20 @@ Item {
             }
         }
 
-        // a centred window sits mid-screen until it is dragged
-        readonly property bool mid: dp.centered && !dp.spot && !dp.dragging
-        readonly property real baseX: !dp.fullscreen ? 0 : mid ? Math.round((width - win.width) / 2) : dp.panelX
-        readonly property real baseY: !dp.fullscreen ? 0 : mid ? Math.round((height - win.fullHeight) / 2) : dp.panelY
+        readonly property real baseX: !dp.fullscreen ? 0 : dp.centered ? Math.round((width - win.width) / 2) : dp.panelX
+        readonly property real baseY: !dp.fullscreen ? 0 : dp.centered ? Math.round((height - win.height) / 2) : Theme.barHeight + 10
+
+        // outside win, which clips while it unfolds
+        Item {
+            visible: dp.hatch
+            x: win.x
+            y: win.y
+            width: win.width
+            height: win.height
+            opacity: win.opacity
+            // a window (hatched) holds its colours: the frame lit, the shadow in the frame's resting colour
+            HatchShadow { color: dp.frameColor }
+        }
 
         Item {
             id: win
@@ -361,7 +357,7 @@ Item {
             x: surface.baseX
             y: surface.baseY
             width: dp.panelWidth
-            readonly property real fullHeight: dp.contentTop + dp.panelHeight + dp.footHeight
+            readonly property real fullHeight: dp.contentTop + dp.panelHeight
             height: Math.max(1, Math.round(fullHeight * dp.reveal))
             clip: true
             opacity: Math.min(1, dp.reveal * 2)
@@ -373,125 +369,100 @@ Item {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onTapped: Sound.play("click")
             }
-            // the window's face and its 1 px frame, the top line through the middle of the title row and the bottom
-            // one through the keys' row
-            readonly property color line: bodyHover.hovered || dp.viaKeys || dp.dragging ? dp.frameHover : dp.frameColor
-            Rectangle {
+            CarbonBg {
+                visible: dp.carbon && dp.surfaceColor.a === 0
+                x: 2
+                y: 2
+                width: parent.width - 4
+                height: win.fullHeight - 4
+            }
+
+            ChamferFrame {
+                id: frame
                 width: parent.width
                 height: win.fullHeight
-                color: dp.surfaceColor
-            }
-            Rectangle {
-                y: Math.floor(dp.titleHeight / 2)
-                width: parent.width
-                height: win.fullHeight - Math.floor(dp.titleHeight / 2) - Math.ceil(dp.footHeight / 2)
-                color: "transparent"
-                border.width: 1
-                border.color: win.line
-                Behavior on border.color {
+                cut: 0
+                fill: dp.surfaceColor.a > 0 ? dp.surfaceColor : dp.carbon ? "transparent" : Theme.bg
+                // a bar panel lights on hover; a window (hatched) is always lit, against its shadow, in a double rule
+                // (WindowFrame below) instead of this line
+                stroke: dp.hatch || bodyHover.hovered ? dp.frameHover : dp.frameColor
+                strokeWidth: dp.hatch ? 0 : 2
+                Behavior on stroke {
                     ColorAnimation { duration: Theme.fast }
                 }
             }
-            // the title, a cell in, on the face so the line stops either side of it; drag here to move the window
-            MouseArea {
-                id: grip
+
+            WindowFrame {
+                visible: dp.hatch
                 width: parent.width
-                height: dp.titleHeight
-                cursorShape: dp.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                property point from
-                property point start
-                onPressed: mouse => {
-                    // where the window stands now, in the screen's pixels
-                    start = Qt.point(dp.fullscreen ? win.x : dp.panelX, dp.fullscreen ? win.y : dp.panelY);
-                    from = Qt.point(mouse.x + start.x, mouse.y + start.y);
-                    dp.panelX = start.x;
-                    dp.panelY = start.y;
-                    dp.dragging = true;
+                height: win.fullHeight
+                color: dp.frameHover
+            }
+
+            // the header band in the frame's colour; a window (hatched) has none, only its [ESC] in the accent
+            Rectangle {
+                x: 2
+                y: 2
+                width: parent.width - 4
+                height: dp.titleHeight - 2
+                color: dp.hatch ? "transparent" : frame.stroke
+                opacity: Math.max(0, (dp.reveal - 0.3) / 0.7)
+                TitlePill {
+                    id: hatchTitle
+                    visible: dp.hatch
+                    boxed: false
+                    textColor: Theme.fg
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: dp.title
                 }
-                onPositionChanged: mouse => {
-                    if (!dp.dragging)
-                        return;
-                    // the window is at (panelX, panelY) on the whole-screen surface while dragging
-                    const at = Qt.point(mouse.x + win.x, mouse.y + win.y);
-                    const sw = dp.screen?.width ?? 1920, sh = dp.screen?.height ?? 1080;
-                    dp.panelX = Math.round(Math.max(0, Math.min(start.x + at.x - from.x, sw - dp.panelWidth)));
-                    dp.panelY = Math.round(Math.max(Theme.barHeight, Math.min(start.y + at.y - from.y, sh - win.fullHeight)));
+                WindowChevron {
+                    visible: hatchTitle.visible
+                    anchors.left: hatchTitle.right
+                    anchors.leftMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
                 }
-                onReleased: {
-                    const spots = Object.assign({}, Panels.spots);
-                    spots[dp.title] = { x: dp.panelX, y: dp.panelY };
-                    Panels.spots = spots;
-                    dp.dragging = false;
-                }
-                // a double click puts it back under its bar item
-                onDoubleClicked: {
-                    const spots = Object.assign({}, Panels.spots);
-                    delete spots[dp.title];
-                    Panels.spots = spots;
-                    dp.measure();
+                BarText {
+                    visible: dp.hatch
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "[ESC]"
+                    color: Theme.accent
+                    font.pixelSize: Theme.textBody
+                    font.letterSpacing: 1
                 }
             }
-            Rectangle {
-                x: Theme.cell
-                width: titleText.implicitWidth + 2 * Theme.cell
-                height: dp.titleHeight
-                color: dp.surfaceColor
-                StatusText {
-                    id: titleText
-                    x: Theme.cell
-                    text: dp.title.toLowerCase()
-                    color: win.line === dp.frameHover ? dp.frameHover : Theme.fg
-                    font.capitalization: Font.MixedCase
-                    font.bold: true
-                }
+            // a bar panel's header shades into the body in the dithered edge colour (DitherShadow.qml); centred
+            // panels stay plain
+            DitherShadow {
+                visible: !dp.centered
+                x: 2
+                y: dp.titleHeight
+                width: parent.width - 4
+                height: Theme.dither
+                color: Theme.edge
+                from: 0.9
+                opacity: Math.max(0, (dp.reveal - 0.3) / 0.7)
             }
-            // [x] at the right of the top line
-            Rectangle {
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.cell
-                width: closeText.implicitWidth + 2 * Theme.cell
-                height: dp.titleHeight
-                color: closeHit.containsMouse ? Qt.alpha(Theme.fg, Theme.faint) : dp.surfaceColor
-                StatusText {
-                    id: closeText
-                    x: Theme.cell
-                    text: "[x]"
-                    font.capitalization: Font.MixedCase
-                    color: closeHit.containsMouse ? Theme.accent : Theme.muted
-                }
-                MouseArea {
-                    id: closeHit
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: dp.closeRequested()
-                }
-            }
-            // the keys in the bottom line, a cell in
-            Rectangle {
-                visible: dp.keys.length > 0
-                x: Theme.cell
-                y: win.fullHeight - dp.footHeight
-                width: keysText.width + 2 * Theme.cell
-                height: dp.footHeight
-                color: dp.surfaceColor
-                // as much of it as fits between the corners, cut at a character
-                StatusText {
-                    id: keysText
-                    x: Theme.cell
-                    width: Math.min(implicitWidth, dp.panelWidth - 4 * Theme.cell)
-                    elide: Text.ElideRight
-                    text: dp.keys
-                    font.capitalization: Font.MixedCase
-                    color: Theme.muted
-                }
+
+            // a window (hatched) has its title in the header instead (TITLE >)
+            TitlePill {
+                visible: !dp.hatch
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: dp.titleHeight + 8 + (1 - dp.reveal) * -6
+                text: dp.title
+                boxColor: dp.pillColor
+                textColor: dp.pillText
+                opacity: Math.max(0, (dp.reveal - 0.4) / 0.6)
             }
 
             Item {
                 x: 2
                 y: dp.contentTop
                 width: dp.panelWidth - 4
-                height: dp.panelHeight
+                height: dp.panelHeight - 2
                 clip: true
 
                 Item {

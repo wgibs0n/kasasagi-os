@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 
-// Bar Bluetooth readout on the status line: bt and the connected device's name, on or off. Click: BluetoothPanel; hover lists
-// the devices.
+// Bar Bluetooth readout: off / on / n connected, the count only while something is; Replika draws the Carbon icon
+// (LcdCell, ghosted while off). Click: BluetoothPanel; hover lists the devices.
 Item {
     id: bt
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -14,19 +14,30 @@ Item {
     // off ghosted like unlit LCD segments, white on, green with a device connected
     // the power-on test (Watch.qml): lit white with a figure
     readonly property bool test: Watch.testing(4)
-    readonly property color tone: test || connected.length ? Theme.fg : Theme.muted
+    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? Theme.edge : connected.length ? Theme.accent : Theme.fg
 
     visible: adapter !== null
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
-    // bt and the first connected device's name (14 characters at most), on or off
-    StatusPart {
+    RowLayout {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        name: "bt"
-        value: bt.test ? "8" : !bt.adapter?.enabled ? "off" : bt.connected.length ? String(bt.connected[0].name || bt.connected.length).slice(0, 14) : "on"
-        color: bt.tone
+        spacing: 6
+
+        LcdCell {
+            Layout.alignment: Qt.AlignVCenter
+            icon: bt.adapter?.enabled || bt.test ? "bluetooth" : "bluetooth--off"
+            lit: (bt.adapter?.enabled ?? false) || bt.test
+            tone: bt.tone
+        }
+        // a figure only with devices connected
+        BarText {
+            visible: bt.connected.length > 0 || bt.test
+            color: bt.tone
+            font.features: { "tnum": 1 }
+            text: bt.test ? "8" : String(bt.connected.length)
+        }
     }
 
     HitArea {
