@@ -21,7 +21,8 @@ BarText {
     LcdCell {
         id: volCell
         anchors.verticalCenter: parent.verticalCenter
-        icon: vol.muted && !Watch.testing(3) ? "volume--mute" : "volume--up"
+        // Carbon's speaker by the level: muted or silent, down below half, up from half
+        icon: vol.muted && !Watch.testing(3) || vol.level <= 0 && !Watch.testing(3) ? "volume--mute" : vol.level < 0.5 && !Watch.testing(3) ? "volume--down" : "volume--up"
         lit: !vol.muted || Watch.testing(3)
         tone: vol.color
     }
