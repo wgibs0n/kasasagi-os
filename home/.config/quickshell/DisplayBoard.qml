@@ -1,12 +1,10 @@
 import QtQuick
 
-// The organizer's arrangement board: the grid at the layout's scale with the monitors as tiles. `org` is
-// Displays.qml. Style flags: `plus` (Signalis crosshairs), `phosphor` (Replika).
+// The organizer's arrangement board: a phosphor screen, the grid at the layout's scale as crosshairs, the monitors as
+// blueprint tiles. `org` is Displays.qml.
 Item {
     id: board
     required property var org
-    property bool plus: false
-    property bool phosphor: false
     // line ink, and the colour cut out of the solid one
     property color ph: "#e8e4da"
     property color phCut: "#050505"
@@ -20,60 +18,23 @@ Item {
         id: slots
         anchors.fill: parent
         readonly property var w: board.world
-        readonly property color ink: Theme.border
         onWChanged: requestPaint()
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
-        onInkChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
             const k = board.k, c = org.cell * k, nx = Math.round(w.w / org.cell), ny = Math.round(w.h / org.cell);
-            ctx.strokeStyle = String(ink);
             ctx.lineWidth = 1;
-            if (board.phosphor) {
-                ctx.strokeStyle = String(Qt.alpha(board.ph, 0.22));
-                ctx.beginPath();
-                for (let i = 0; i <= nx; i++)
-                    for (let j = 0; j <= ny; j++) {
-                        const px = Math.round(board.ox + i * c) + 0.5, py = Math.round(board.oy + j * c) + 0.5;
-                        ctx.moveTo(px - 3, py); ctx.lineTo(px + 3, py);
-                        ctx.moveTo(px, py - 3); ctx.lineTo(px, py + 3);
-                    }
-                ctx.stroke();
-                return;
-            }
-            // Signalis's board has only crosshairs
-            if (!board.plus) {
-            ctx.strokeRect(board.ox + 0.5, board.oy + 0.5, nx * c, ny * c);
+            ctx.strokeStyle = String(Qt.alpha(board.ph, 0.22));
             ctx.beginPath();
-            for (let i = 1; i < nx; i++) {
-                const x = Math.round(board.ox + i * c) + 0.5;
-                ctx.moveTo(x, board.oy); ctx.lineTo(x, board.oy + ny * c);
-            }
-            for (let j = 1; j < ny; j++) {
-                const y = Math.round(board.oy + j * c) + 0.5;
-                ctx.moveTo(board.ox, y); ctx.lineTo(board.ox + nx * c, y);
-            }
+            for (let i = 0; i <= nx; i++)
+                for (let j = 0; j <= ny; j++) {
+                    const px = Math.round(board.ox + i * c) + 0.5, py = Math.round(board.oy + j * c) + 0.5;
+                    ctx.moveTo(px - 3, py); ctx.lineTo(px + 3, py);
+                    ctx.moveTo(px, py - 3); ctx.lineTo(px, py + 3);
+                }
             ctx.stroke();
-            }
-            if (board.plus) {
-                ctx.strokeStyle = String(Theme.fg);
-                ctx.lineWidth = 2;
-                const t = Math.min(7, c / 6), step = 2 * c;
-                // on the grid's crossings, none cut off at the edges
-                const x0 = board.ox - Math.floor(board.ox / step) * step, y0 = board.oy - Math.floor(board.oy / step) * step;
-                ctx.beginPath();
-                for (let x = x0; x <= width - t; x += step)
-                    for (let y = y0; y <= height - t; y += step) {
-                        if (x < t || y < t)
-                            continue;
-                        const px = Math.round(x), py = Math.round(y);
-                        ctx.moveTo(px - t, py); ctx.lineTo(px + t, py);
-                        ctx.moveTo(px, py - t); ctx.lineTo(px, py + t);
-                    }
-                ctx.stroke();
-            }
         }
     }
 
@@ -88,7 +49,7 @@ Item {
             y: vert ? board.oy : Math.round(board.oy + (modelData.v - board.world.y) * board.k)
             width: vert ? 1 : board.world.w * board.k
             height: vert ? board.world.h * board.k : 1
-            color: board.phosphor ? board.ph : Theme.warn
+            color: board.ph
             opacity: 0.85
         }
     }
@@ -103,7 +64,7 @@ Item {
         height: r ? r.h * board.k : 0
         color: "transparent"
         border.width: 1
-        border.color: board.phosphor ? Qt.alpha(board.ph, 0.35) : Theme.dim
+        border.color: Qt.alpha(board.ph, 0.35)
     }
 
     Repeater {
@@ -136,47 +97,8 @@ Item {
                 height: parent.height
                 color: Qt.rgba(0, 0, 0, 0.45)
             }
-            Rectangle {
-                visible: !board.phosphor
-                anchors.fill: parent
-                color: tile.held ? Theme.surface : Theme.bg
-                border.width: tile.chosen ? 2 : 1
-                border.color: tile.chosen ? Theme.select : Theme.border
-            }
-            // a bar along its top edge, wherever rotation puts it
-            Rectangle {
-                visible: !board.phosphor
-                readonly property int t: tile.modelData.transform
-                color: tile.chosen ? Theme.select : Theme.muted
-                x: t === 3 ? parent.width - 5 : 0
-                y: t === 2 ? parent.height - 5 : 0
-                width: t % 2 ? 5 : parent.width
-                height: t % 2 ? parent.height : 5
-            }
-            Column {
-                visible: !board.phosphor
-                anchors.centerIn: parent
-                spacing: 2
-                BarText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: tile.modelData.name
-                    font.family: Theme.pixelFont
-                    font.pixelSize: Math.max(18, Math.min(36, tile.width / 6))
-                    color: Theme.fg
-                }
-                BarText {
-                    id: modeLine
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: implicitWidth < tile.width - 12
-                    text: tile.modelData.mode.split("@")[0].replace("x", "×") + " · " + Math.round(Number(tile.modelData.mode.split("@")[1])) + " HZ"
-                    color: Qt.alpha(Theme.fg, 0.75)
-                    font.family: Theme.pixelFont
-                    font.pixelSize: Math.max(17, Math.min(24, tile.width / 12))
-                }
-            }
-            // Replika: blueprint outlines, the chosen one solid with its lines cut out
+            // blueprint outlines, the chosen one solid with its lines cut out
             Canvas {
-                visible: board.phosphor
                 anchors.fill: parent
                 readonly property bool solid: tile.chosen
                 readonly property int turn: tile.modelData.transform
@@ -213,7 +135,6 @@ Item {
                 }
             }
             Text {
-                visible: board.phosphor
                 anchors.centerIn: parent
                 text: tile.modelData.name
                 color: tile.chosen ? board.phCut : board.ph
@@ -221,7 +142,7 @@ Item {
                 font.pixelSize: Math.max(16, Math.min(30, tile.width / 6))
             }
             Item {
-                visible: board.phosphor && tile.chosen
+                visible: tile.chosen
                 x: Math.round(tile.width * 0.2)
                 y: -30
                 Rectangle {
@@ -247,15 +168,6 @@ Item {
                     font.family: Theme.font
                     font.pixelSize: 15
                 }
-            }
-            Brackets {
-                anchors.fill: parent
-                visible: !board.phosphor
-                on: tile.chosen
-                out: 5
-                arm: 10
-                weight: 2
-                ink: Theme.select
             }
         }
     }

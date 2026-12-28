@@ -8,7 +8,7 @@ Rectangle {
     property bool boxed: true
     // for panels with their own palette
     property color boxColor: Theme.fg
-    property color textColor: boxed ? Theme.bg : Theme.bandTitle
+    property color textColor: boxed ? Theme.bg : Theme.bg
 
     implicitWidth: label.implicitWidth + (boxed ? 24 : 0)
     implicitHeight: 18

@@ -55,7 +55,7 @@ Item {
             anchors.fill: parent
             color: "transparent"
             border.width: 2
-            border.color: Theme.wsActive
+            border.color: Theme.fg
         }
         Repeater {
             model: 4
@@ -68,7 +68,7 @@ Item {
                 y: isBottom ? mark.halfH : 0
                 width: isRight ? mark.width - mark.halfW : mark.halfW
                 height: isBottom ? mark.height - mark.halfH : mark.halfH
-                color: Theme.wsActive
+                color: Theme.fg
             }
         }
     }
@@ -97,7 +97,7 @@ Item {
                 property bool ready: false
                 property bool wiping: false
                 readonly property bool outlined: info.visible && !focused && !flash
-                // Replika: the tile shown on another monitor (outlined) has its top-right corner cut
+                // the tile shown on another monitor (outlined) has its top-right corner cut
                 readonly property int cut: outlined ? 6 : 0
                 property real frac: 1
                 property bool fromLeft: true
@@ -115,7 +115,7 @@ Item {
                 onFocusedChanged: {
                     if (focused && ready) {
                         Sound.play("tick");
-                        // Replika: the old tile stays whole until the wipe takes it, so the new mark never shows early
+                        // the old tile stays whole until the wipe takes it, so the new mark never shows early
                         frac = 0;
                         wiping = true;
                         Qt.callLater(startWipe);
@@ -139,7 +139,7 @@ Item {
                     cut: ws.cut
                     cutTop: true
                     strokeWidth: 0
-                    fill: ws.outlined || ws.patterned ? "transparent" : ws.flash ? Theme.wsUrgent : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
+                    fill: ws.outlined || ws.patterned ? "transparent" : ws.flash ? Theme.warn : ws.focused && !ws.wiping ? Theme.fg : Theme.accent
                 }
 
                 ChamferFrame {
@@ -149,7 +149,7 @@ Item {
                     cutTop: true
                     strokeWidth: 2
                     fill: "transparent"
-                    stroke: Theme.wsAway
+                    stroke: Theme.accent
                 }
 
                 ChamferFrame {
@@ -180,13 +180,13 @@ Item {
                         height: ws.height
                         cut: 0
                         strokeWidth: 0
-                        fill: Theme.wsIdle
+                        fill: Theme.accent
                     }
                     BarText {
                         x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         text: ws.modelData
-                        color: Theme.wsIdleFg
+                        color: Theme.ink
                         font.family: Theme.font
                         font.weight: Font.Bold
                     }
@@ -211,14 +211,14 @@ Item {
                         height: ws.height
                         cut: 0
                         strokeWidth: 0
-                        fill: Theme.wsActive
+                        fill: Theme.fg
                     }
                     BarText {
                         visible: ws.faceBlock === null
                         x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         text: ws.modelData
-                        color: Theme.wsActiveFg
+                        color: Theme.ink
                         font.family: Theme.font
                         font.weight: Font.Bold
                     }
@@ -237,7 +237,7 @@ Item {
                     PropertyAction { target: ws; property: "wiping"; value: false }
                 }
 
-                // Replika: the focused tile IS its block graphic: framed, its lit quarters filled.
+                // the focused tile IS its block graphic: framed, its lit quarters filled.
                 // faceBlock is the face it turns to, focused yet or not (the wipe draws it)
                 readonly property var faceBlock: root.blocks[ws.modelData] ?? null
                 readonly property var block: ws.focused ? faceBlock : null
@@ -253,7 +253,7 @@ Item {
                     visible: !ws.wiping
                     opacity: ws.patterned ? 0 : 1
                     text: ws.modelData
-                    color: ws.flash ? "#000000" : ws.outlined ? Theme.wsAway : ws.focused ? Theme.wsActiveFg : Theme.wsIdleFg
+                    color: ws.flash ? "#000000" : ws.outlined ? Theme.accent : ws.focused ? Theme.ink : Theme.ink
                     font.family: Theme.font
                     font.weight: Font.Bold
                 }

@@ -162,28 +162,28 @@ Scope {
                             color: "#101010"
                             border.width: row.current ? 2 : 1
                             // a command palette's cells: the accent's outline, the current one lit
-                            border.color: row.current ? Theme.pickGlow : Theme.accent
+                            border.color: row.current ? Theme.fg : Theme.accent
                         }
                         Rectangle {
                             x: 1
                             y: 1
                             width: 54
                             height: parent.height - 2
-                            color: row.current ? Theme.pick : Theme.dim
+                            color: row.current ? Theme.fg : Theme.dim
                             Column {
                                 anchors.centerIn: parent
                                 spacing: 0
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: "№" + String(row.index + 1).padStart(3, "0")
-                                    color: row.current ? Theme.pickInk : Theme.muted
+                                    color: row.current ? Theme.bg : Theme.muted
                                     font.family: Theme.font
                                     font.pixelSize: Theme.fontSize - 3
                                 }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: row.modelData.image ? "IMG" : "TXT"
-                                    color: row.current ? Theme.pickInk : row.modelData.image ? Theme.cyan : Theme.border
+                                    color: row.current ? Theme.bg : row.modelData.image ? Theme.cyan : Theme.border
                                     font.pixelSize: Theme.fontSize - 5
                                     font.letterSpacing: 1
                                 }

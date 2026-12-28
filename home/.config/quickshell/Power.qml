@@ -415,7 +415,7 @@ Scope {
             }
 
             Row {
-                // Replika: a soft-key row, the boxes close together
+                // a soft-key row, the boxes close together
                 spacing: 6
                 KeyCap { key: "H L"; label: "TURN" }
                 KeyCap { key: "ENTER"; label: power.latched ? "EXECUTE" : "ARM" }

@@ -32,7 +32,7 @@ Item {
         onRunningChanged: if (!running) status.blink = false
     }
     readonly property color idleFill: alarm === "critical" ? (blink ? Theme.fg : Theme.accent)
-        : alarm === "warn" ? Theme.warn : alarm === "info" ? Theme.cyan : Theme.badge
+        : alarm === "warn" ? Theme.warn : alarm === "info" ? Theme.cyan : Theme.accent
 
     implicitWidth: box.implicitWidth
     implicitHeight: box.implicitHeight
@@ -53,7 +53,7 @@ Item {
             font.weight: Font.Medium
             font.letterSpacing: 2
             // dark on an alarm's or the open panel's fill
-            color: status.open || status.alarm !== "" ? Theme.bg : Theme.badgeFg
+            color: status.open || status.alarm !== "" ? Theme.bg : Theme.bg
         }
 
         RowLayout {

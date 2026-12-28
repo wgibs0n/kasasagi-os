@@ -435,7 +435,7 @@ Item {
 
             // yellow while boosted
             Rectangle {
-                readonly property color tone: strip.muted ? Theme.border : strip.level > 1.005 ? Theme.boost : Theme.level
+                readonly property color tone: strip.muted ? Theme.border : strip.level > 1.005 ? Theme.warn : Theme.accent
                 Layout.fillWidth: true
                 implicitHeight: 28
                 color: "transparent"
@@ -491,7 +491,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 26
                 text: strip.device
-                color: (devHover.hovered || strip.worked) && strip.kind ? Theme.level : Theme.muted
+                color: (devHover.hovered || strip.worked) && strip.kind ? Theme.accent : Theme.muted
                 font.pixelSize: Theme.fontSize - 5
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
@@ -558,14 +558,14 @@ Item {
             y: f.pad
             width: 6
             height: f.fullY - f.pad
-            color: Qt.alpha(Theme.boost, 0.18)
+            color: Qt.alpha(Theme.warn, 0.18)
         }
         Rectangle {
             x: f.width / 2 + 3
             y: Math.max(f.capY, f.fullY)
             width: 2
             height: f.pad + f.travel - y
-            color: f.dim ? Theme.muted : Theme.level
+            color: f.dim ? Theme.muted : Theme.accent
         }
         Rectangle {
             visible: f.capY < f.fullY
@@ -573,7 +573,7 @@ Item {
             y: f.capY
             width: 2
             height: f.fullY - f.capY
-            color: f.dim ? Theme.muted : Theme.boost
+            color: f.dim ? Theme.muted : Theme.warn
         }
         Rectangle {
             x: f.width / 2 + 4 - width / 2
@@ -624,7 +624,7 @@ Item {
                 y: Math.round(index * step)
                 width: lm.width
                 height: Math.max(1, Math.round(step) - 2)
-                color: fromBottom < lm.lit ? (fromBottom >= lm.blocks - 2 ? Theme.danger : fromBottom >= lm.blocks - 5 ? Theme.boost : Theme.fg) : Theme.dim
+                color: fromBottom < lm.lit ? (fromBottom >= lm.blocks - 2 ? Theme.danger : fromBottom >= lm.blocks - 5 ? Theme.warn : Theme.fg) : Theme.dim
             }
         }
     }

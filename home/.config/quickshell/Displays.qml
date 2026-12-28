@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 
 // Display organizer (Super+Shift+D, `qs ipc call displays toggle`). Logic only; the look is
-// DisplaysReplika.qml (it gets this as `org`), the board DisplayBoard.qml.
+// DisplaysScreen.qml (it gets this as `org`), the board DisplayBoard.qml.
 // Keys in onKey(): H J K L pick, Enter lifts / drops, R rotates, M / N mode, + / - scale, 1-0 assign a
 // workspace, D power, A apply (reverts after 15 s unless kept).
 // Kept layouts go to ~/.local/state/hypr/layouts.json, one per set of connected monitors (hypr/layouts.py, so home and
@@ -573,7 +573,7 @@ Scope {
         Loader {
             anchors.fill: parent
             active: root.open
-            sourceComponent: Component { DisplaysReplika { org: root } }
+            sourceComponent: Component { DisplaysScreen { org: root } }
         }
 
         // ---------------------------------------------------------------- keep it?

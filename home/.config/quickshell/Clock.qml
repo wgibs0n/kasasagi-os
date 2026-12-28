@@ -24,7 +24,7 @@ Item {
             spacing: 0
             BarText {
                 text: Qt.formatDateTime(clock.date, "HH")
-                color: Theme.clock
+                color: Theme.accent
                 font.family: Theme.font
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
@@ -33,7 +33,7 @@ Item {
             BarText {
                 id: colon
                 text: ":"
-                color: Theme.clock
+                color: Theme.accent
                 font.family: Theme.font
                 font.weight: Font.Medium
                 renderType: Text.NativeRendering
@@ -47,7 +47,7 @@ Item {
             }
             BarText {
                 text: Qt.formatDateTime(clock.date, "mm")
-                color: Theme.clock
+                color: Theme.accent
                 font.family: Theme.font
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
@@ -63,7 +63,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: wday.implicitWidth + 8
                 height: 16
-                color: Theme.clockDate
+                color: Theme.accent
                 BarText {
                     id: wday
                     anchors.centerIn: parent
@@ -78,7 +78,7 @@ Item {
             BarText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatDateTime(clock.date, "dd.MM")
-                color: Theme.clockDate
+                color: Theme.accent
                 font.family: Theme.font
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
@@ -94,7 +94,7 @@ Item {
             icon: Notifs.unseen > 0 || Watch.testing(0) ? "notification--new" : "notification"
             lit: true
             opacity: Watch.blink ? 0.15 : 1
-            tone: Theme.clockDate
+            tone: Theme.accent
         }
     }
 

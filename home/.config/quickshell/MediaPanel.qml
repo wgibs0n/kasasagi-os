@@ -435,7 +435,7 @@ Item {
                                         y: 9
                                         width: 2
                                         height: 13
-                                        color: Theme.signalInk
+                                        color: Theme.accent
                                     }
                                 }
 
@@ -463,7 +463,7 @@ Item {
                                     y: 9
                                     width: 2
                                     height: 13
-                                    color: Theme.signalInk
+                                    color: Theme.accent
                                 }
                             }
 
@@ -669,7 +669,7 @@ Item {
                                     required property var modelData
                                     width: tagText.implicitWidth + 16
                                     height: 20
-                                    color: modelData.on ? Theme.signalOn : "transparent"
+                                    color: modelData.on ? Theme.accent : "transparent"
                                     border.width: modelData.on ? 0 : 1
                                     border.color: Theme.border
                                     BarText {
@@ -748,7 +748,7 @@ Item {
                             implicitHeight: Radio.tapeView ? 112 : 92
                             color: "transparent"
                             border.width: Radio.tapeView ? 0 : 2
-                            border.color: Theme.signalFrame
+                            border.color: Theme.accent
 
                             Rectangle {
                                 visible: !Radio.tapeView
@@ -819,7 +819,7 @@ Item {
                                         y: deck.reelY - height / 2
                                         rotation: deck.turn
                                         words: Radio.tape ? ((index ? Radio.tape.artist : Radio.tape.album) + "  ·  ").toUpperCase() : ""
-                                        ink: deck.live ? Theme.signalInk : Theme.border
+                                        ink: deck.live ? Theme.accent : Theme.border
                                         fg: deck.live ? Theme.fg : Theme.border
                                         fontFamily: Theme.font
                                     }
@@ -834,7 +834,7 @@ Item {
                                         ctx.reset();
                                         const a = Radio.tape;
                                         const live = !!a;
-                                        const ink = String(live ? Theme.signalInk : Theme.border);
+                                        const ink = String(live ? Theme.accent : Theme.border);
                                         const fg = String(live ? Theme.fg : Theme.border);
                                         const dim = String(Theme.border);
                                         const w = width, h = height;
@@ -1045,7 +1045,7 @@ Item {
                                             anchors.centerIn: parent
                                             visible: parent.shade < 0
                                             text: parent.ch
-                                            color: (Radio.tapeView ? Radio.tape : radioBox.cur) ? Theme.signalInk : Theme.border
+                                            color: (Radio.tapeView ? Radio.tape : radioBox.cur) ? Theme.accent : Theme.border
                                             font.pixelSize: 40
                                             font.weight: Font.Light
                                             renderType: Text.CurveRendering
@@ -1055,7 +1055,7 @@ Item {
                                             anchors.topMargin: 3
                                             anchors.bottomMargin: 3
                                             visible: parent.shade >= 0
-                                            color: Theme.signalInk
+                                            color: Theme.accent
                                             opacity: [0.35, 0.2, 0.65, 1.0][Math.max(0, parent.shade)]
                                         }
                                     }
@@ -1107,14 +1107,14 @@ Item {
                                     DialCard {
                                         anchors.fill: parent
                                         lit: st.atCursor
-                                        fill: st.atCursor ? Theme.pick : Theme.dim
+                                        fill: st.atCursor ? Theme.fg : Theme.dim
                                     }
                                     BarText {
                                         anchors.centerIn: parent
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: st.tuned ? Theme.tuned : st.atCursor ? Theme.selectFg : Theme.fg
+                                        color: st.tuned ? Theme.accent : st.atCursor ? Theme.ink : Theme.fg
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }
@@ -1372,7 +1372,7 @@ Item {
                                         DialCard {
                                             anchors.fill: parent
                                             lit: tr.atCursor
-                                            fill: tr.atCursor ? Theme.pick : Theme.dim
+                                            fill: tr.atCursor ? Theme.fg : Theme.dim
                                         }
                                         // a cassette J-card's spine stripes at the card's right end, three bars in colours
                                         // drawn from the album (its key hashed into the theme's inks), so a tape keeps its stripes;
@@ -1397,7 +1397,7 @@ Item {
                                                     required property int index
                                                     width: index === 0 ? 4 : 2
                                                     height: tapeDial.rowH - 10
-                                                    color: tr.atCursor ? Theme.selectFg : parent.inks[Math.floor(parent.seed / Math.pow(5, index)) % 5]
+                                                    color: tr.atCursor ? Theme.ink : parent.inks[Math.floor(parent.seed / Math.pow(5, index)) % 5]
                                                 }
                                             }
                                         }
@@ -1409,7 +1409,7 @@ Item {
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
                                             font.capitalization: Font.AllUppercase
-                                            color: tr.modelData.on ? Theme.tuned : tr.atCursor ? Theme.selectFg : Theme.fg
+                                            color: tr.modelData.on ? Theme.accent : tr.atCursor ? Theme.ink : Theme.fg
                                             elide: Text.ElideRight
                                             // clear of the J-card stripes on both sides, so it stays centred
                                             width: Math.min(implicitWidth, parent.width - 72)
@@ -1437,7 +1437,7 @@ Item {
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: tr.atCursor ? Theme.selectFg : Theme.accent
+                                                color: tr.atCursor ? Theme.ink : Theme.accent
                                             }
                                             BarText {
                                                 x: rowLabel.x - matchMark.x
@@ -1468,18 +1468,18 @@ Item {
                             implicitHeight: 58
                             color: Theme.bg
                             border.width: 2
-                            border.color: Theme.signalFrame
+                            border.color: Theme.accent
 
                             Rectangle {
                                 x: 0
                                 y: 0
                                 width: parent.width
                                 height: 18
-                                color: Theme.signalStrip
+                                color: Theme.accent
                                 BarText {
                                     anchors.centerIn: parent
                                     text: "TRANSCRIPTION"
-                                    color: Theme.signalStripFg
+                                    color: Theme.bg
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 2
                                     font.weight: Font.DemiBold
@@ -1641,7 +1641,7 @@ Item {
         property bool red: false
         Layout.fillWidth: true
         implicitHeight: 20
-        color: red ? Theme.signalAlert : Theme.fg
+        color: red ? Theme.accent : Theme.fg
         BarText {
             anchors.left: parent.left
             anchors.leftMargin: 8

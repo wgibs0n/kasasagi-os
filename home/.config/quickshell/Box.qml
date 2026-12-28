@@ -9,7 +9,7 @@ Item {
     property int spacing: 8
     // transparent: outline only
     property color fill: "transparent"
-    property color outline: Theme.frame
+    property color outline: Theme.accent
     // which bottom corners are cut
     property bool cutLeft: false
     property bool cutRight: true

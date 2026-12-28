@@ -147,12 +147,12 @@ Scope {
             height: col.implicitHeight + 24
             color: Theme.bg
             border.width: 1
-            border.color: Theme.frame
+            border.color: Theme.accent
             MouseArea {
                 anchors.fill: parent
             }
             // a window: the shadow in the frame's colour, like the cheat sheet and the switcher
-            HatchShadow { color: Theme.frame }
+            HatchShadow { color: Theme.accent }
 
             ColumnLayout {
                 id: col
@@ -220,12 +220,12 @@ Scope {
                         readonly property bool chosen: root.sel === index
                         readonly property bool danger: !!modelData.danger
                         // the row's ink: on the selection block, or its own (the danger rows in the danger colour)
-                        readonly property color ink: chosen ? (danger ? Theme.fg : Theme.pickInk) : danger ? Theme.bad : Theme.fg
+                        readonly property color ink: chosen ? (danger ? Theme.fg : Theme.bg) : danger ? Theme.accent : Theme.fg
                         Layout.fillWidth: true
                         implicitHeight: 32
                         // the chosen row lit like the launcher's: a solid selection block, the danger colour's for a
                         // destructive one
-                        color: chosen ? (danger ? Theme.danger : Theme.pick) : "transparent"
+                        color: chosen ? (danger ? Theme.danger : Theme.fg) : "transparent"
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 8

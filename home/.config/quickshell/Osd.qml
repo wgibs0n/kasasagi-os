@@ -147,7 +147,7 @@ Scope {
                 v = Math.max(0, Math.min(maxV, v));
                 return v <= 1 ? v * full : full + (v - 1) / (maxV - 1) * (width - full);
             }
-            readonly property color ink: root.muted ? Theme.border : vol ? Theme.osdLine : Theme.fg
+            readonly property color ink: root.muted ? Theme.border : vol ? Theme.accent : Theme.fg
             // declarative, so it can't stick at 0 if the window gets its width after the sweep started
             property real level: target
             Behavior on level {
@@ -203,7 +203,7 @@ Scope {
                 y: 0
                 width: strip.width - strip.full
                 height: 4
-                color: Qt.alpha(Theme.boost, 0.18)
+                color: Qt.alpha(Theme.warn, 0.18)
             }
 
             Rectangle {
@@ -218,13 +218,13 @@ Scope {
                 y: 0
                 width: strip.head - strip.full
                 height: 4
-                color: root.muted ? Theme.border : Theme.boost
+                color: root.muted ? Theme.border : Theme.warn
             }
 
             // the readout block at the end of the fill
             Rectangle {
                 id: block
-                readonly property color tone: root.muted ? Theme.levelMuted : strip.head > strip.full && strip.vol ? Theme.boost : strip.vol ? Theme.osdLevel : strip.ink
+                readonly property color tone: root.muted ? Theme.accent : strip.head > strip.full && strip.vol ? Theme.warn : strip.vol ? Theme.accent : strip.ink
                 readonly property bool light: !root.muted
                 x: Math.max(0, Math.min(strip.width - width, strip.head - width))
                 y: 4
@@ -235,7 +235,7 @@ Scope {
                     id: readout
                     anchors.centerIn: parent
                     text: root.muted ? "MUTE" : (strip.vol ? root.route + " " : "BRT ") + String(Math.round(root.value * 100)).padStart(3, "0")
-                    color: !block.light ? Theme.fg : strip.vol && strip.head <= strip.full ? Theme.osdLevelFg : Theme.bg
+                    color: !block.light ? Theme.fg : strip.vol && strip.head <= strip.full ? Theme.bg : Theme.bg
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize - 1
                     font.letterSpacing: 1

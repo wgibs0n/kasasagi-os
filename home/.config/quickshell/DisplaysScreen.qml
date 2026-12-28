@@ -1,6 +1,6 @@
 import QtQuick
 
-// The organizer in Replika: a phosphor screen, edge to edge (DisplayBoard, the chosen display drawn and described,
+// The organizer: a phosphor screen, edge to edge (DisplayBoard, the chosen display drawn and described,
 // the keys on its foot), Replika's mark in its header. `org` is Displays.qml.
 Item {
     id: crt
@@ -122,7 +122,6 @@ Item {
                         y: content.mainY + 30
                         width: Math.round(content.width * 0.6)
                         height: content.height - y
-                        phosphor: true
                     }
                     Rectangle {
                         x: Math.round(content.width * 0.6) + 24

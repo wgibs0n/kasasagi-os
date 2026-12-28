@@ -10,7 +10,7 @@ Shape {
     property bool cutTopLeft: false   // also cut the top-left corner
     property bool cutTop: false   // put the cut corners at the top instead of the bottom
     property color fill: Theme.bg
-    property color stroke: Theme.frame
+    property color stroke: Theme.accent
     property real strokeWidth: 2
     readonly property real h: strokeWidth / 2
     // a cut never reaches past the stroke's inset line: cut 0 would put the corner's points on the outer edge and

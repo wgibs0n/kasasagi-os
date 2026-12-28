@@ -213,7 +213,7 @@ Item {
                     Layout.fillWidth: true
                     text: root.status
                     visible: root.status.length > 0
-                    color: root.statusBad ? Theme.bad : Theme.fg
+                    color: root.statusBad ? Theme.accent : Theme.fg
                     font.pixelSize: Theme.fontSize - 2
                     wrapMode: Text.Wrap
                 }

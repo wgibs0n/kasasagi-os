@@ -41,8 +41,8 @@ Item {
     // the run program's checkered shadow down-right (HatchShadow.qml)
     property bool hatch: false
     // palette overrides for a panel with its own look
-    property color frameColor: Theme.frame
-    property color frameHover: Theme.frameHot
+    property color frameColor: Theme.accent
+    property color frameHover: Theme.fg
     property color surfaceColor: "transparent"
     property color pillColor: Theme.fg
     property color pillText: Theme.bg
@@ -51,7 +51,6 @@ Item {
     // the panel's name in Panels (its keybind)
     readonly property string tabKey: ({ Monitoring: "status", Calendar: "calendar", Signal: "media", Mixer: "audio",
             Bluetooth: "bluetooth", Network: "network", Battery: "battery" })[title] ?? ""
-    readonly property int shadow: 0
 
     // opened by its keybind (Panels.keyed): takes the keyboard and puts the cursor on the first control
     property bool keyOpened: false
@@ -383,7 +382,7 @@ Item {
                 width: parent.width
                 height: win.fullHeight
                 cut: 0
-                fill: dp.surfaceColor.a > 0 ? dp.surfaceColor : dp.carbon ? "transparent" : Theme.panelBg
+                fill: dp.surfaceColor.a > 0 ? dp.surfaceColor : dp.carbon ? "transparent" : Theme.bg
                 // a bar panel lights on hover; a window (hatched) is always lit, against its shadow, in a double rule
                 // (WindowFrame below) instead of this line
                 stroke: dp.hatch || bodyHover.hovered ? dp.frameHover : dp.frameColor

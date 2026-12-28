@@ -12,7 +12,7 @@ BarText {
     readonly property int signal: NetState.signal
     readonly property int dbm: NetState.dbm
     readonly property bool error: NetState.error
-    // Replika: DNS going around the VPN (Exposure.qml) takes over the readout, LEAK flashing in orange
+    // DNS going around the VPN (Exposure.qml) takes over the readout, LEAK flashing in orange
     readonly property bool leak: Exposure.leak
     // the power-on test (Watch.qml): the full fan, lit white
     readonly property bool test: Watch.testing(5)

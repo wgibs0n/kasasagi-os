@@ -13,7 +13,7 @@ BarText {
 
     readonly property bool searching: current.length === 0
 
-    color: takeover ? Theme.danger : haunt ? Theme.accent : searching ? Theme.muted : Theme.windowTitle
+    color: takeover ? Theme.danger : haunt ? Theme.accent : searching ? Theme.muted : Theme.fg
     elide: Text.ElideRight
     visible: text.length > 0
 

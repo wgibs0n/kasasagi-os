@@ -18,7 +18,7 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 14 + (warn ? 12 : 0)
     implicitHeight: 26
-    color: kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.teal : Theme.warn
+    color: kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.cyan : Theme.warn
 
     Shape {
         visible: pill.warn

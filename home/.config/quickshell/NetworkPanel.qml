@@ -554,7 +554,7 @@ Item {
                     Layout.fillWidth: true
                     text: root.status
                     visible: root.status.length > 0
-                    color: root.statusBad ? Theme.bad : Theme.fg
+                    color: root.statusBad ? Theme.accent : Theme.fg
                     font.pixelSize: Theme.fontSize - 2
                     wrapMode: Text.Wrap
                 }
@@ -610,7 +610,7 @@ Item {
                             height: (row.expanded ? parent.height - 2 : 26) + 8
                             color: "transparent"
                             border.width: 2
-                            border.color: Theme.select
+                            border.color: Theme.fg
                             z: 5
                         }
 

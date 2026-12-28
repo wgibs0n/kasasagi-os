@@ -452,14 +452,14 @@ Item {
             spacing: 0
             BarText {
                 text: br.label
-                color: brSpot.boxed ? Theme.selectFg : br.on ? Theme.fg : Theme.muted
+                color: brSpot.boxed ? Theme.ink : br.on ? Theme.fg : Theme.muted
                 font.pixelSize: Theme.fontSize - 1
                 font.letterSpacing: 1
             }
             BarText {
                 Layout.fillWidth: true
                 text: br.note
-                color: brSpot.boxed ? Qt.alpha(Theme.selectFg, 0.65) : Theme.border
+                color: brSpot.boxed ? Qt.alpha(Theme.ink, 0.65) : Theme.border
                 font.pixelSize: Theme.fontSize - 5
                 font.letterSpacing: 1
                 elide: Text.ElideRight

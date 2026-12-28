@@ -72,7 +72,7 @@ Item {
         // off air (or a paused tape) ghosts like unlit LCD segments; muted on air goes grey
         // the power-on test (Watch.qml): every segment lit
         readonly property bool test: Watch.testing(2)
-        readonly property color tone: test ? Theme.fg : !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.live
+        readonly property color tone: test ? Theme.fg : !onAir ? "#3a3a3a" : Radio.muted ? Theme.muted : Theme.accent
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
             icon: "radio"
@@ -84,7 +84,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             code: meter.test ? "88" : meter.st ? (meter.st.band || "rx").toUpperCase() : Radio.tape ? "TP" : "RX"
             lit: meter.onAir || meter.test
-            tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.live
+            tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.accent
         }
     }
 }

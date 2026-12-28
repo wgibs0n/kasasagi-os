@@ -40,7 +40,7 @@ Scope {
     // the site plan's colours
     readonly property color mapRest: Theme.border
     readonly property color mapRestText: Theme.muted
-    readonly property color mapCursor: Theme.pickGlow
+    readonly property color mapCursor: Theme.fg
     // the plan's floors: a row per monitor top to bottom, five rooms to a line, scratchpads last
     readonly property var mapRows: {
         const decks = [];
@@ -63,7 +63,6 @@ Scope {
     }
     property int here: -1
     property var onScreen: []
-    readonly property int rows: Math.min(10, Math.max(all.length, all.reduce((n, g) => Math.max(n, g.wins.length), 1)))
 
     IpcHandler {
         target: "switcher"
@@ -508,7 +507,7 @@ Scope {
                 }
 
                 // a window: the frame lit, the shadow in the frame's resting colour
-                HatchShadow { color: Theme.frame }
+                HatchShadow { color: Theme.accent }
                 MenuFrame { id: mapFrame; w: 0; anchors.fill: parent }
                 WindowFrame { anchors.fill: parent }
 
@@ -871,7 +870,7 @@ Scope {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 text: root.appName(lrow.modelData.app)
                                                 elide: Text.ElideRight
-                                                color: lrow.picked ? Theme.pickGlow : lrow.modelData.focused ? Theme.accent : root.mapRestText
+                                                color: lrow.picked ? Theme.fg : lrow.modelData.focused ? Theme.accent : root.mapRestText
                                                 font.bold: lrow.picked
                                                 font.pixelSize: Theme.fontSize - 4
                                                 font.letterSpacing: 1
@@ -971,7 +970,7 @@ Scope {
                         Rectangle {
                             anchors.fill: parent
                             visible: wrow.current
-                            color: Theme.pick
+                            color: Theme.fg
                         }
                         Rectangle {
                             visible: !wrow.current
@@ -989,14 +988,14 @@ Scope {
                             BarText {
                                 Layout.preferredWidth: 22
                                 text: String(wrow.index + 1).padStart(2, "0")
-                                color: wrow.current ? Theme.pickInk : Theme.border
+                                color: wrow.current ? Theme.bg : Theme.border
                                 font.family: Theme.font
                                 font.pixelSize: Theme.fontSize - 2
                             }
                             BarText {
                                 Layout.preferredWidth: 110
                                 text: root.appName(wrow.modelData.app)
-                                color: wrow.current ? Theme.pickInk : wrow.modelData.focused ? Theme.accent : Theme.muted
+                                color: wrow.current ? Theme.bg : wrow.modelData.focused ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.fontSize - 2
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
@@ -1004,7 +1003,7 @@ Scope {
                             BarText {
                                 Layout.fillWidth: true
                                 text: wrow.modelData.title || wrow.modelData.app
-                                color: wrow.current ? Theme.pickInk : Theme.fg
+                                color: wrow.current ? Theme.bg : Theme.fg
                                 font.family: Theme.font
                                 font.capitalization: Font.MixedCase
                                 font.pixelSize: Theme.fontSize - 1
@@ -1013,13 +1012,13 @@ Scope {
                             BarText {
                                 visible: text.length > 0
                                 text: (wrow.modelData.marks ?? []).filter(m => m.length === 1).map(m => "'" + m).join(" ")
-                                color: wrow.current ? Theme.pickInk : Theme.teal
+                                color: wrow.current ? Theme.bg : Theme.cyan
                                 font.weight: Font.DemiBold
                             }
                             BarText {
                                 visible: wrow.modelData.floating
                                 text: "FLOAT"
-                                color: wrow.current ? Theme.pickInk : Theme.cyan
+                                color: wrow.current ? Theme.bg : Theme.cyan
                                 font.pixelSize: Theme.fontSize - 4
                                 font.letterSpacing: 1
                             }
@@ -1046,7 +1045,7 @@ Scope {
                     spacing: 6
 
                     Row {
-                        // Replika: a soft-key row, the boxes close together
+                        // a soft-key row, the boxes close together
                         spacing: 6
                         KeyCap { key: "H J K L"; label: "MOVE" }
                         KeyCap { key: "ENTER"; label: "JUMP" }
@@ -1057,7 +1056,7 @@ Scope {
 
                     // status: the filter, a pending prefix, or the actions
                     Row {
-                        // Replika: a soft-key row, the boxes close together
+                        // a soft-key row, the boxes close together
                         spacing: 6
                         visible: !root.status
                         opacity: root.level === 1 ? 1 : 0.4

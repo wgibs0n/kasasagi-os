@@ -15,8 +15,8 @@ PanelWindow {
         left: true
         right: true
     }
-    // taller than the bar by its shade; only the bar takes space and clicks
-    implicitHeight: Theme.barHeight + Theme.barShade
+    // only the bar takes space and clicks
+    implicitHeight: Theme.barHeight
     exclusiveZone: Theme.barHeight
     mask: Region {
         item: strip
@@ -25,29 +25,13 @@ PanelWindow {
     // hyprland.lua's layer rules match this
     WlrLayershell.namespace: "qs-bar"
 
-    // the strip
-    Rectangle {
+    // the strip (no fill: over the city the backdrop hazes its own top, Backdrop.qml)
+    Item {
         id: strip
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theme.barHeight
-        color: Theme.barFill
-    }
-
-    // over the city the backdrop hazes its own top (Backdrop.qml), so the bar draws no shade of its own
-
-    // the drop shadow
-    Rectangle {
-        visible: Theme.barShade > 0
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: strip.bottom
-        height: Theme.barShade
-        gradient: Gradient {
-            GradientStop { position: 0; color: Theme.barShadow }
-            GradientStop { position: 1; color: "transparent" }
-        }
     }
 
     IdleInhibitor {
@@ -168,10 +152,10 @@ PanelWindow {
             Island {
                 id: firstRight
                 cutRight: false
-                // tell-tales, readouts and battery one even 14 px apart (Replika: 4 + the readouts box's 10 inset)
+                // tell-tales, readouts and battery one even 14 px apart (4 + the readouts box's 10 inset)
                 spacing: 4
 
-                // Replika: the modes as a dashboard's tell-tales, shown only while on, lit white. LUCID (eye),
+                // the modes as a dashboard's tell-tales, shown only while on, lit white. LUCID (eye),
                 // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
                 // (paranoid mode, snowflake)
                 Row {
@@ -215,7 +199,7 @@ PanelWindow {
                 Box {
                     id: volBox
                     cut: 6
-                    // Replika: no frame, the readouts sit straight on the bar
+                    // no frame, the readouts sit straight on the bar
                     outline: "transparent"
                     spacing: 14
                     padding: 8
@@ -231,7 +215,7 @@ PanelWindow {
                         property bool lit: false
                         // lit green while in use
                         // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                        color: Watch.testing(3) ? Theme.fg : muted ? "#3a3a3a" : lit || volHover.hovered ? Theme.green : Theme.muted
+                        color: Watch.testing(3) ? Theme.fg : muted ? "#3a3a3a" : lit || volHover.hovered ? Theme.accent : Theme.muted
                         onLevelChanged: if (visible) flash()
                         onMutedChanged: if (visible) flash()
                         function flash() {

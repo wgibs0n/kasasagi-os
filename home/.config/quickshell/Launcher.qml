@@ -185,7 +185,7 @@ Scope {
                     visible: row.current
                     width: parent.width
                     height: 28
-                    color: Theme.pick
+                    color: Theme.fg
                 }
 
                 RowLayout {
@@ -197,13 +197,13 @@ Scope {
                         Layout.leftMargin: 8
                         Layout.preferredWidth: 22
                         text: String(row.index + 1).padStart(2, "0")
-                        color: row.current ? Theme.pickInk : Theme.border
+                        color: row.current ? Theme.bg : Theme.border
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize - 2
                     }
                     BarText {
                         text: row.modelData.name
-                        color: row.current ? Theme.pickInk : Theme.fg
+                        color: row.current ? Theme.bg : Theme.fg
                         font.pixelSize: Theme.fontSize + 1
                         font.letterSpacing: 1
                     }
@@ -211,14 +211,14 @@ Scope {
                         Layout.fillWidth: true
                         text: ". ".repeat(60)
                         clip: true
-                        color: row.current ? Theme.pickInk : Theme.dim
+                        color: row.current ? Theme.bg : Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize - 2
                     }
                     BarText {
                         Layout.rightMargin: 8
                         text: root.category(row.modelData)
-                        color: row.current ? Theme.pickInk : Theme.muted
+                        color: row.current ? Theme.bg : Theme.muted
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 1
                     }

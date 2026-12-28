@@ -6,7 +6,7 @@ Item {
     property color fill: Theme.bg
     // red outline
     property bool live: false
-    property color stroke: live ? Theme.frameLive : Theme.edge
+    property color stroke: live ? Theme.accent : Theme.edge
     property real w: 2
 
     CarbonBg { anchors.fill: parent }

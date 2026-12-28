@@ -31,11 +31,6 @@ Item {
         onTriggered: root.blink = !root.blink
     }
 
-    function clock(s) {
-        s = Math.max(0, Math.floor(s));
-        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    }
-
     Item {
         id: head
         anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -58,7 +53,7 @@ Item {
                 "": [Radio.on || Radio.tape ? "ACQUIRING" : "NO CARRIER", Theme.border]
             })[Radio.haunted ? "" : root.kind] ?? ["", Theme.border]
             text: Radio.haunted ? "INTERCEPT" : status[0]
-            color: Radio.haunted ? Theme.bad : status[1]
+            color: Radio.haunted ? Theme.accent : status[1]
             font.pixelSize: Theme.fontSize - 4
             font.letterSpacing: 2
         }
@@ -110,7 +105,7 @@ Item {
                 height: row.height
                 visible: row.live
                 text: ">"
-                color: Theme.signalInk
+                color: Theme.accent
                 font.pixelSize: line.font.pixelSize
                 verticalAlignment: Text.AlignTop
             }
@@ -157,7 +152,7 @@ Item {
                 required property int index
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: modelData
-                color: Theme.bad
+                color: Theme.accent
                 opacity: Math.max(0.15, 1 - (Radio.feedItems.length - 1 - index) * 0.25)
                 font.capitalization: Font.AllUppercase
                 font.pixelSize: Theme.fontSize
@@ -176,7 +171,7 @@ Item {
             readonly property string msg: Radio.haunted ? (Radio.feed || Radio.noise) : root.kind === "instrumental" ? "♪ INSTRUMENTAL ♪" : root.kind === "none" ? "NO TRANSCRIPT ON FILE" : root.kind === "search" ? "SCANNING LRCLIB" : Radio.on || Radio.tape ? "ACQUIRING" : "NO CARRIER"
             text: msg
             font.capitalization: Font.AllUppercase
-            color: Radio.haunted ? Theme.bad : root.kind === "none" ? Theme.warn : root.kind === "instrumental" || root.kind === "search" ? Theme.cyan : Theme.border
+            color: Radio.haunted ? Theme.accent : root.kind === "none" ? Theme.warn : root.kind === "instrumental" || root.kind === "search" ? Theme.cyan : Theme.border
             font.pixelSize: Theme.fontSize
             font.letterSpacing: 1
         }
@@ -228,7 +223,7 @@ Item {
             font.pixelSize: Theme.fontSize - 3
             lineHeightMode: Text.FixedHeight
             lineHeight: font.pixelSize + 5
-            color: Theme.signalInk
+            color: Theme.accent
             text: (hostStrip.host ? hostStrip.host + " ▸ " : "HOST ▸ ") + Radio.say.slice(0, hostStrip.typed) + "█"
         }
     }

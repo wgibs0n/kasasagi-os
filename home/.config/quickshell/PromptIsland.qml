@@ -45,7 +45,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         WlrLayershell.namespace: island.layerName
-        // room for Replika's shadow on both sides, so the card stays centred
+        // room for the shadow on both sides, so the card stays centred
         implicitWidth: card.width + shadow.offset * 2
         implicitHeight: card.height + shadow.offset
         color: "transparent"
@@ -65,7 +65,7 @@ Scope {
             }
 
             // a window: the frame lit, the shadow in the frame's resting colour
-            HatchShadow { id: shadow; color: Theme.frame }
+            HatchShadow { id: shadow; color: Theme.accent }
             MenuFrame { id: frame; w: 0; anchors.fill: parent }
             WindowFrame { anchors.fill: parent }
 
@@ -74,7 +74,7 @@ Scope {
                 anchors.leftMargin: 14
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 6
-                // Replika: a soft-key row, the boxes close together
+                // a soft-key row, the boxes close together
                 spacing: 6
                 Repeater {
                     model: island.keys

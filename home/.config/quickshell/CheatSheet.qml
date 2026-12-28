@@ -202,7 +202,7 @@ Scope {
             }
 
             // a window: the frame lit, the shadow in the frame's resting colour
-            HatchShadow { color: Theme.frame }
+            HatchShadow { color: Theme.accent }
             ChamferFrame {
                 id: frame
                 anchors.fill: parent
@@ -379,7 +379,7 @@ Scope {
                         ColumnLayout {
                             id: sect
                             required property var modelData
-                            // Replika: the section's number, from the layer (1 Super, 2 Super+Shift, 3 Super+Ctrl)
+                            // the section's number, from the layer (1 Super, 2 Super+Shift, 3 Super+Ctrl)
                             readonly property int num: root.layers.findIndex(l => l[0] === modelData[0]) + 1
                             Layout.fillWidth: true
                             spacing: 2
@@ -428,7 +428,7 @@ Scope {
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 2
                     }
-                    // Replika: X68000 leader-dot callouts, the key, dots, what it does
+                    // X68000 leader-dot callouts, the key, dots, what it does
                     Repeater {
                         model: root.hovered === "" ? root.extras : []
                         RowLayout {
@@ -536,7 +536,7 @@ Scope {
                                 x: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: (entry.index + 1) + ".  " + entry.modelData.name
-                                color: entry.chosen ? Theme.selectFg : Theme.fg
+                                color: entry.chosen ? Theme.ink : Theme.fg
                                 font.pixelSize: Theme.fontSize - 2
                                 font.bold: entry.chosen
                             }
@@ -545,7 +545,7 @@ Scope {
                                 anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: entry.modelData.open
-                                color: entry.chosen ? Theme.selectFg : Theme.muted
+                                color: entry.chosen ? Theme.ink : Theme.muted
                                 font.pixelSize: Theme.fontSize - 5
                             }
                             HoverHandler {
@@ -698,7 +698,7 @@ Scope {
                 anchors.leftMargin: 22
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 8
-                // Replika: a soft-key row, the boxes close together
+                // a soft-key row, the boxes close together
                 spacing: 6
                 KeyCap { key: root.panelsPage ? "J K" : "HOVER"; label: root.panelsPage ? "PANEL" : "DETAILS" }
                 KeyCap { key: "TAB"; label: "LAYER" }
@@ -722,7 +722,7 @@ Scope {
         visible: label !== "" || true
         color: label === "" ? "transparent" : held ? Theme.fg : modifier ? Theme.dim : "#101010"
         border.width: label === "" ? 0 : shown ? 1 : 1
-        border.color: hover.hovered && label !== "" ? Theme.select : shown ? root.layerInk : Theme.dim
+        border.color: hover.hovered && label !== "" ? Theme.fg : shown ? root.layerInk : Theme.dim
         opacity: label === "" ? 0 : 1
 
         // Replika prints the keys that have one with their keyboard legend (KeyGlyph), the rest with their name

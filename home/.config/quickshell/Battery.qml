@@ -15,7 +15,7 @@ BarText {
 
     property bool interactive: true
 
-    // Replika: colour only when it needs attention, like the bar's other readouts: grey full or on mains, white
+    // colour only when it needs attention, like the bar's other readouts: grey full or on mains, white
     // discharging or charging, orange at 20% and below
     // the power-on test (Watch.qml): the full battery and 88%, lit white
     readonly property bool test: Watch.testing(7)
@@ -46,10 +46,10 @@ BarText {
         }
     }
 
-    // Replika: a Carbon battery (charging, or filled by the charge) or plug ahead of the figure
+    // a Carbon battery (charging, or filled by the charge) or plug ahead of the figure
     readonly property string carbon: !present ? "plug" : test ? "battery--full" : charging ? "battery--charging" : full || pct >= 80 ? "battery--full"
         : pct >= 50 ? "battery--half" : pct >= 25 ? "battery--quarter" : pct >= 12 ? "battery--low" : "battery--empty"
-    // Replika: Carbon draws on a 32-unit grid with room round the art: a battery's body spans x 4 to 29 (16 tall), the
+    // Carbon draws on a 32-unit grid with room round the art: a battery's body spans x 4 to 29 (16 tall), the
     // plug's x 8 to 24 (28 tall). Drawn so the body is about 14 px tall, shifted left to sit flush, with the LCD
     // readouts' 6 px gap before the figure
     readonly property int carbonSize: present ? 28 : 16

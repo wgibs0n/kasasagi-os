@@ -54,7 +54,7 @@ Item {
                     tagOn: Notifs.dnd
                     onTagClicked: Notifs.setDnd(!Notifs.dnd)
                 }
-                // Replika: the clock's hourly chime (Watch.qml)
+                // the clock's hourly chime (Watch.qml)
                 StateTag {
                     text: "CHIME"
                     on: Settings.chime
@@ -106,13 +106,13 @@ Item {
                     HoverHandler {
                         id: hover
                     }
-                    // Replika: the key line inverted, drawn inside the line so nothing hits the clip
+                    // the key line inverted, drawn inside the line so nothing hits the clip
                     readonly property bool accented: keyOn
                     Rectangle {
                         visible: line.accented
                         anchors.fill: parent
                         anchors.bottomMargin: 1
-                        color: Theme.select
+                        color: Theme.fg
                         z: -1
                     }
 
@@ -138,21 +138,21 @@ Item {
                                     visible: line.modelData.urgency === "critical"
                                     glyph: "bang"
                                     size: 12
-                                    color: line.accented ? Theme.selectFg : Theme.accent
+                                    color: line.accented ? Theme.ink : Theme.accent
                                 }
                             }
                             BarText {
                                 Layout.preferredWidth: 40
                                 text: root.stamp(line.modelData.time)
                                 // critical in the bright red (the dark one vanishes as text), on-screen ones cyan
-                                color: line.accented ? Theme.selectFg : line.modelData.urgency === "critical" ? Theme.accent : line.live ? Theme.cyan : Theme.border
+                                color: line.accented ? Theme.ink : line.modelData.urgency === "critical" ? Theme.accent : line.live ? Theme.cyan : Theme.border
                                 font.family: Theme.font
                                 font.pixelSize: Theme.fontSize - 2
                             }
                             BarText {
                                 Layout.preferredWidth: 72
                                 text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
-                                color: line.accented ? Theme.selectFg : line.copied ? Theme.accent : Theme.muted
+                                color: line.accented ? Theme.ink : line.copied ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.fontSize - 3
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
@@ -164,13 +164,13 @@ Item {
                                 font.capitalization: Font.MixedCase
                                 font.family: Theme.font
                                 font.pixelSize: Theme.fontSize - 1
-                                color: line.accented ? Theme.selectFg : line.hot || line.unfolded ? Theme.fg : Qt.tint(Theme.fg, Qt.rgba(0, 0, 0, 0.25))
+                                color: line.accented ? Theme.ink : line.hot || line.unfolded ? Theme.fg : Qt.tint(Theme.fg, Qt.rgba(0, 0, 0, 0.25))
                                 elide: Text.ElideRight
                             }
                             ActionText {
                                 visible: line.live !== null
                                 code: 0xf0156
-                                ink: line.accented ? Theme.selectFg : "transparent"
+                                ink: line.accented ? Theme.ink : "transparent"
                                 font.pixelSize: Theme.fontSize - 1
                                 onClicked: Notifs.close(line.live, false)
                             }
@@ -187,7 +187,7 @@ Item {
                             font.family: Theme.font
                             font.pixelSize: Theme.fontSize - 2
                             wrapMode: Text.Wrap
-                            color: line.accented ? Qt.alpha(Theme.selectFg, 0.7) : Theme.muted
+                            color: line.accented ? Qt.alpha(Theme.ink, 0.7) : Theme.muted
                         }
                     }
 

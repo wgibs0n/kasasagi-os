@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// A keycap legend (Replika): a thin rounded box with a mark inside, drawn like the legends on an ISO keyboard's
+// A keycap legend: a thin rounded box with a mark inside, drawn like the legends on an ISO keyboard's
 // keys. `glyph`, boxed: "bang" (!), "query" (?), "delete" (X); open: "logout" (an arrow leaving its box through the
 // open right side), "return" (the hooked arrow), "tab" (an arrow to a bar), "shift" (the hollow arrow), "caps" (the hollow
 // arrow over a bar), "up", "down", "left", "right".

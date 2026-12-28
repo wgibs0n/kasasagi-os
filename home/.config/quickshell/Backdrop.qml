@@ -57,7 +57,7 @@ Scope {
         readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === root.modelData.name && w.visible)
         // tiled windows only: floating ones leave the backdrop up around them
         readonly property bool occupied: !!ws && ws.tiled > 0
-        // LSTR on air (Replika): the sheet stays up behind windows so its snow shows
+        // LSTR on air: the sheet stays up behind windows so its snow shows
         readonly property bool lstr: Radio.on && Radio.stationId === "lstr"
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
         // not the screen's (Qt rounds that up)
@@ -180,7 +180,7 @@ Scope {
             }
         }
 
-        // Replika: the site's render (pointcloud/<id>.jpg), drawn through cloudFx
+        // the site's render (pointcloud/<id>.jpg), drawn through cloudFx
         Image {
             id: cloud
             anchors.fill: parent

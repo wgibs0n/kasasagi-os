@@ -5,7 +5,7 @@ import QtQuick
 //   WindowFrame { anchors.fill: parent }
 Item {
     id: wf
-    property color color: Theme.frameHot
+    property color color: Theme.fg
     Rectangle {
         anchors.fill: parent
         color: "transparent"

@@ -24,7 +24,7 @@ Item {
         width: spot.width + spot.pad * 2
         height: spot.height + spot.pad * 2
         visible: spot.solid
-        color: Theme.select
+        color: Theme.fg
         opacity: spot.current ? 1 : 0
         Behavior on opacity {
             NumberAnimation { duration: 90 }
@@ -36,6 +36,6 @@ Item {
         out: spot.solid ? spot.pad + 3 : 3
         arm: 7
         weight: 2
-        ink: Theme.select
+        ink: Theme.fg
     }
 }

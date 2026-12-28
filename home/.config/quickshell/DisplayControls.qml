@@ -57,7 +57,7 @@ Item {
         spacing: 10
         Glyph {
             code: icon
-            ink: Theme.accentFg
+            ink: Theme.accent
             font.pixelSize: 16
             Layout.preferredWidth: 20
             horizontalAlignment: Text.AlignHCenter
@@ -213,7 +213,7 @@ Item {
             spacing: 10
             Glyph {
                 code: root.brightness < 40 ? 0xf00de : root.brightness < 75 ? 0xf00df : 0xf00e0
-                ink: Theme.accentFg
+                ink: Theme.accent
                 font.pixelSize: 16
                 Layout.preferredWidth: 20
                 horizontalAlignment: Text.AlignHCenter
@@ -250,7 +250,7 @@ Item {
             spacing: 10
             Glyph {
                 code: 0xf050f
-                ink: Theme.accentFg
+                ink: Theme.accent
                 font.pixelSize: 16
                 Layout.preferredWidth: 20
                 horizontalAlignment: Text.AlignHCenter

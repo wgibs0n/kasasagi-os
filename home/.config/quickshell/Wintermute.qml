@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The intercept (Replika, over the city): Wintermute takes over the bar's title and the city slowly smears. It comes
+// The intercept (over the city): Wintermute takes over the bar's title and the city slowly smears. It comes
 // when "The Sprawl" by Sonic Youth plays on any station between 16:00 and midnight with the city as the backdrop,
 // once a day, and lasts while the song does; then WindowTitle types the closing line and it lets go.
 // `qs ipc call wintermute trigger` forces it (two minutes, or until the song ends if it is on).

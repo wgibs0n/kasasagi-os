@@ -4,7 +4,7 @@ import QtQuick
 Item {
     id: meter
     property real value: 0
-    property color fill: Theme.accentFg
+    property color fill: Theme.accent
     property color track: Theme.border
     property int gap: 2
     readonly property int count: Math.max(1, Math.floor((width + gap) / 10))

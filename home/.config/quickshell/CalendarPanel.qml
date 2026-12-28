@@ -290,7 +290,7 @@ Item {
                                     anchors.margins: 2
                                     color: "transparent"
                                     border.width: 2
-                                    border.color: modelData.isToday ? Theme.bg : Theme.select
+                                    border.color: modelData.isToday ? Theme.bg : Theme.fg
                                     z: 5
                                 }
                                 BarText {
