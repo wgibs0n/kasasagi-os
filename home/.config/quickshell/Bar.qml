@@ -25,13 +25,21 @@ PanelWindow {
     // hyprland.lua's layer rules match this
     WlrLayershell.namespace: "qs-bar"
 
-    // the strip (no fill: over the city the backdrop hazes its own top, Backdrop.qml)
-    Item {
+    // the strip: a terminal row on the panel face, a 1 px rule along its foot
+    Rectangle {
         id: strip
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theme.barHeight
+        color: Theme.bg
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: Theme.edge
+        }
     }
 
     IdleInhibitor {
@@ -97,15 +105,16 @@ PanelWindow {
         RowLayout {
             id: left
             anchors.left: parent.left
-            anchors.leftMargin: 12
+            anchors.leftMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
             // the system's name in a filled block. Click: the cheat sheet
             Rectangle {
                 Layout.alignment: Qt.AlignVCenter
-                implicitWidth: logo.implicitWidth + 12
-                implicitHeight: logo.implicitHeight
+                // a character's room each side, the row's height less a pixel above and below
+                implicitWidth: logo.implicitWidth + 16
+                implicitHeight: Theme.barHeight - 6
                 color: Theme.accent
                 StatusText {
                     id: logo
@@ -158,7 +167,7 @@ PanelWindow {
         RowLayout {
             id: right
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 

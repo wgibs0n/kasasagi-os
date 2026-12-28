@@ -42,8 +42,9 @@ Item {
                 readonly property bool urgent: info.urgent ?? false
                 property bool flash: false
                 anchors.verticalCenter: parent.verticalCenter
-                width: label.implicitWidth + 8
-                height: label.implicitHeight
+                // the logo block's measure: a character's room each side
+                width: label.implicitWidth + 16
+                height: Theme.barHeight - 6
                 color: flash ? Theme.warn : focused ? Theme.fg : "transparent"
 
                 Timer {
