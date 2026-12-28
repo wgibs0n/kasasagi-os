@@ -55,8 +55,9 @@ Scope {
         id: win
         screen: root.modelData
         readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === root.modelData.name && w.visible)
-        // tiled windows only: floating ones leave the backdrop up around them
-        readonly property bool occupied: !!ws && ws.tiled > 0
+        // tiled windows that fill the screen only: floating ones, and niri columns narrower than the screen, leave
+        // the backdrop up around them
+        readonly property bool occupied: !!ws && ws.tiled > 0 && (ws.covered ?? true)
         // LSTR on air: the sheet stays up behind windows so its snow shows
         readonly property bool lstr: Radio.on && Radio.stationId === "lstr"
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
