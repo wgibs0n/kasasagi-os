@@ -49,12 +49,12 @@ layout {
     focus-ring {
         off
     }
-    // every window framed like a mounted module: a 1 px hairline, grey (Theme.edge) at rest and white (Theme.fg)
-    // on the focused one, which also lifts off the chassis on a hard accent plate (the window rule below)
+    // every window framed like a mounted module in a 3 px bevel lit from the top left: white into accent on the
+    // focused one, the border grey into black at rest
     border {
-        width 1
-        active-color "#ffffff"
-        inactive-color "#3a3a3a"
+        width 3
+        active-gradient from="#ffffff" to="#F34320" angle=135
+        inactive-gradient from="#4a4a4a" to="#000000" angle=135
         urgent-color "#8E020F"
     }
     // the chassis rim: the screen edge twice the seam between windows (gaps + struts = 16), under the bar just the gap
@@ -88,19 +88,6 @@ animations {
     window-close {
         duration-ms 120
         curve "ease-out-cubic"
-    }
-}
-
-// the focused window's plate: a solid accent block 6 px down and right, no blur
-window-rule {
-    match is-focused=true
-    shadow {
-        on
-        softness 0
-        spread 0
-        offset x=6 y=6
-        color "#F34320"
-        draw-behind-window true
     }
 }
 
