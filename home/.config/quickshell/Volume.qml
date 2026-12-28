@@ -15,15 +15,15 @@ BarText {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
 
-    text: (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  Mic off" : "")
+    text: (muted ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  Mic off" : "")
     font.features: { "tnum": 1 }
     leftPadding: volCell.width + 6
     LcdCell {
         id: volCell
         anchors.verticalCenter: parent.verticalCenter
         // Carbon's speaker by the level: muted or silent, down below half, up from half
-        icon: vol.muted && !Watch.testing(3) || vol.level <= 0 && !Watch.testing(3) ? "volume--mute" : vol.level < 0.5 && !Watch.testing(3) ? "volume--down" : "volume--up"
-        lit: !vol.muted || Watch.testing(3)
+        icon: vol.muted || vol.level <= 0 ? "volume--mute" : vol.level < 0.5 ? "volume--down" : "volume--up"
+        lit: !vol.muted
         tone: vol.color
     }
     color: muted ? Theme.muted : Theme.fg

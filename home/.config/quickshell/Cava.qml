@@ -70,21 +70,19 @@ Item {
         readonly property bool onAir: Radio.playing
         readonly property var st: Radio.on ? Radio.stations[Radio.current] : null
         // off air (or a paused tape) ghosts like unlit LCD segments; muted on air goes grey
-        // the power-on test (Watch.qml): every segment lit
-        readonly property bool test: Watch.testing(2)
-        readonly property color tone: test ? Theme.fg : !onAir ? Theme.edge : Radio.muted ? Theme.muted : Theme.accent
+        readonly property color tone: !onAir ? Theme.edge : Radio.muted ? Theme.muted : Theme.accent
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
             icon: "radio--combat"
-            lit: meter.onAir || meter.test
+            lit: meter.onAir
             tone: meter.tone
         }
         // the band in a lit cell (ghosted off air)
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            code: meter.test ? "88" : meter.st ? meter.st.band || "RX" : Radio.tape ? "TP" : "RX"
-            lit: meter.onAir || meter.test
-            tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.accent
+            code: meter.st ? meter.st.band || "RX" : Radio.tape ? "TP" : "RX"
+            lit: meter.onAir
+            tone: Radio.muted ? Theme.muted : Theme.accent
         }
     }
 }

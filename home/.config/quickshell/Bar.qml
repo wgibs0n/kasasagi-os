@@ -159,26 +159,26 @@ PanelWindow {
                 // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
                 // (paranoid mode, snowflake)
                 Row {
-                    visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1)
+                    visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 8
                     LcdCell {
                         visible: lit
                         icon: "view"
-                        lit: Lucid.on || Watch.testing(1)
+                        lit: Lucid.on
                     }
                     LcdCell {
                         visible: lit
                         icon: "chip"
-                        lit: ServerMode.on || Watch.testing(1)
+                        lit: ServerMode.on
                     }
                     LcdCell {
                         id: veilLamp
                         readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
                         visible: lit
                         icon: "vpn--connection"
-                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
-                        tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
+                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null
+                        tone: connecting ? Theme.accent : Theme.fg
                         Pulse on opacity {
                             running: veilLamp.connecting
                             onRunningChanged: if (!running) veilLamp.opacity = 1
@@ -187,12 +187,12 @@ PanelWindow {
                     LcdCell {
                         visible: lit
                         icon: "snowflake"
-                        lit: Paranoid.on || Watch.testing(1)
+                        lit: Paranoid.on
                     }
                 }
                 // after the tell-tales while any is lit
                 VRule {
-                    visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1)
+                    visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on
                 }
 
                 // readouts: signal, volume, bluetooth, network, keyboard, battery, a vertical rule between each. Volume and
@@ -217,7 +217,7 @@ PanelWindow {
                         property bool lit: false
                         // lit green while in use
                         // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                        color: Watch.testing(3) ? Theme.fg : muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
+                        color: muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
                         onLevelChanged: if (visible) flash()
                         onMutedChanged: if (visible) flash()
                         function flash() {
@@ -251,7 +251,7 @@ PanelWindow {
                     Language {
                         id: langItem
                         Layout.alignment: Qt.AlignVCenter
-                        color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
+                        color: Keymap.want > 0 ? Theme.accent : Theme.muted
                     }
                     VRule {}
                     // the battery, the row's last readout (its colours are Battery.qml's)

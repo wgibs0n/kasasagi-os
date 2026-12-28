@@ -89,9 +89,9 @@ Item {
         // the alarm bell after the date (Carbon's), with a dot while unread notifications wait
         LcdCell {
             Layout.alignment: Qt.AlignVCenter
-            // always lit; Carbon's dotted bell while something waits (and in the power-on test); flashes with the
+            // always lit; Carbon's dotted bell while something waits; flashes with the
             // hourly chime (Watch.qml)
-            icon: Notifs.unseen > 0 || Watch.testing(0) ? "notification--new" : "notification"
+            icon: Notifs.unseen > 0 ? "notification--new" : "notification"
             lit: true
             opacity: Watch.blink ? 0.15 : 1
             tone: Theme.accent
