@@ -8,8 +8,7 @@ Item {
     anchors.fill: parent
     readonly property var m: org.mons[org.sel] ?? null
     readonly property var r: m ? org.rect(m) : null
-    readonly property color ph: "#e8e4da"
-    readonly property color phDim: Qt.alpha(ph, 0.45)
+    readonly property color phDim: Qt.alpha(Theme.paper, 0.45)
     MouseArea {
         anchors.fill: parent
     }
@@ -39,12 +38,12 @@ Item {
     Rectangle {
         id: bezel
         anchors.fill: parent
-        color: "#050505"
+        color: Theme.well
 
         Rectangle {
             id: screen
             anchors.fill: parent
-            color: "#050505"
+            color: Theme.well
             clip: true
 
             Item {
@@ -68,7 +67,7 @@ Item {
                     anchors.margins: 28
                     color: "transparent"
                     border.width: 2
-                    border.color: crt.ph
+                    border.color: Theme.paper
                 }
 
                 Item {
@@ -82,7 +81,7 @@ Item {
                         spacing: 4
                         Text {
                             text: "DISPLAY ORGANIZER"
-                            color: crt.ph
+                            color: Theme.paper
                             font.family: Theme.pixelFont
                             font.pixelSize: 24
                             font.letterSpacing: 2
@@ -107,7 +106,7 @@ Item {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "KASASAGI"
-                            color: crt.ph
+                            color: Theme.paper
                             font.family: Theme.pixelFont
                             font.pixelSize: 40
                             font.letterSpacing: 2
@@ -154,7 +153,7 @@ Item {
                             text: crt.m ? "FIG. " + (org.sel + 1) + " · " + crt.m.name + " · " + org.makeModel(crt.m) : "NO DISPLAY"
                             width: parent.width
                             elide: Text.ElideRight
-                            color: crt.ph
+                            color: Theme.paper
                             font.family: Theme.pixelFont
                             font.pixelSize: 20
                         }
@@ -174,7 +173,7 @@ Item {
                                 g.reset();
                                 if (!mm)
                                     return;
-                                const ink = String(crt.ph), dim = String(crt.phDim), lap = org.builtin(mm);
+                                const ink = String(Theme.paper), dim = String(crt.phDim), lap = org.builtin(mm);
                                 const res = mm.mode.match(/^(\d+)x(\d+)/);
                                 g.strokeStyle = ink;
                                 g.fillStyle = ink;
@@ -206,7 +205,7 @@ Item {
                                 g.moveTo(dx - 5, y + h); g.lineTo(dx + 5, y + h);
                                 g.stroke();
                                 const tw = res ? res[1] : "", th = res ? res[2] : "";
-                                g.fillStyle = "#050505";
+                                g.fillStyle = String(Theme.well);
                                 const wW = g.measureText(tw).width;
                                 g.fillRect(x + w / 2 - wW / 2 - 4, dy - 8, wW + 8, 16);
                                 g.fillStyle = ink;
@@ -268,7 +267,7 @@ Item {
                                     required property var modelData
                                     required property int index
                                     text: modelData
-                                    color: index % 2 ? (modelData === "OFF" ? Theme.accent : crt.ph) : crt.phDim
+                                    color: index % 2 ? (modelData === "OFF" ? Theme.accent : Theme.paper) : crt.phDim
                                     font.family: Theme.font
                                     font.pixelSize: 15
                                 }
@@ -279,7 +278,7 @@ Item {
                             width: parent.width
                             height: Math.max(0, parent.height - y)
                             text: fig.where.slice(0, fig.typed)
-                            color: crt.ph
+                            color: Theme.paper
                             font.family: Theme.font
                             font.pixelSize: 16
                             wrapMode: Text.WordWrap
@@ -317,7 +316,7 @@ Item {
                                 Text {
                                     visible: !hint.legend
                                     text: hint.modelData[0]
-                                    color: crt.ph
+                                    color: Theme.paper
                                     font.family: Theme.font
                                     font.pixelSize: 15
                                 }
@@ -332,7 +331,7 @@ Item {
                                             glyph: modelData
                                             size: 15
                                             weight: 1.6
-                                            color: crt.ph
+                                            color: Theme.paper
                                         }
                                     }
                                 }
@@ -351,7 +350,7 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width * 0.9
                 height: 2
-                color: crt.ph
+                color: Theme.paper
                 visible: crt.pwr < 0.3
             }
 

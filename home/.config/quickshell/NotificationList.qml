@@ -138,7 +138,7 @@ Item {
                                     visible: line.modelData.urgency === "critical"
                                     glyph: "bang"
                                     size: 12
-                                    color: line.accented ? Theme.ink : Theme.fg
+                                    color: line.accented ? Theme.black : Theme.fg
                                 }
                             }
                             BarText {
@@ -146,7 +146,7 @@ Item {
                                 text: root.stamp(line.modelData.time)
                                 readonly property bool critical: line.modelData.urgency === "critical" && !line.accented
                                 // critical on the danger plate, on-screen ones cyan
-                                color: line.accented ? Theme.ink : critical ? Theme.fg : line.live ? Theme.cyan : Theme.border
+                                color: line.accented ? Theme.black : critical ? Theme.fg : line.live ? Theme.cyan : Theme.border
                                 leftPadding: critical ? 4 : 0
                                 rightPadding: critical ? 4 : 0
                                 Rectangle {
@@ -162,7 +162,7 @@ Item {
                             BarText {
                                 Layout.preferredWidth: 72
                                 text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
-                                color: line.accented ? Theme.ink : line.copied ? Theme.accent : Theme.muted
+                                color: line.accented ? Theme.black : line.copied ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.fontSize - 3
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
@@ -174,13 +174,13 @@ Item {
                                 font.capitalization: Font.MixedCase
                                 font.family: Theme.font
                                 font.pixelSize: Theme.fontSize - 1
-                                color: line.accented ? Theme.ink : line.hot || line.unfolded ? Theme.fg : Qt.tint(Theme.fg, Qt.rgba(0, 0, 0, 0.25))
+                                color: line.accented ? Theme.black : line.hot || line.unfolded ? Theme.fg : Qt.alpha(Theme.fg, Theme.high)
                                 elide: Text.ElideRight
                             }
                             ActionText {
                                 visible: line.live !== null
                                 code: 0xf0156
-                                ink: line.accented ? Theme.ink : "transparent"
+                                ink: line.accented ? Theme.black : "transparent"
                                 font.pixelSize: Theme.fontSize - 1
                                 onClicked: Notifs.close(line.live, false)
                             }
@@ -197,7 +197,7 @@ Item {
                             font.family: Theme.font
                             font.pixelSize: Theme.fontSize - 2
                             wrapMode: Text.Wrap
-                            color: line.accented ? Qt.alpha(Theme.ink, 0.7) : Theme.muted
+                            color: line.accented ? Qt.alpha(Theme.black, 0.7) : Theme.muted
                         }
                     }
 

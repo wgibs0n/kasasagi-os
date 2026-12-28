@@ -128,7 +128,7 @@ Item {
                         // px between beats: faster as it wears
                         beat: root.status === "CRITICAL" ? 46 : root.status === "DEGRADED" ? 70 : 104
                         // white, except black on yellow
-                        color: root.pct > 70 || root.low ? "#ffffff" : Theme.bg
+                        color: root.pct > 70 || root.low ? Theme.fg : Theme.bg
                         running: root.open && vitals.visible
                     }
                     Column {
@@ -452,14 +452,14 @@ Item {
             spacing: 0
             BarText {
                 text: br.label
-                color: brSpot.boxed ? Theme.ink : br.on ? Theme.fg : Theme.muted
+                color: brSpot.boxed ? Theme.black : br.on ? Theme.fg : Theme.muted
                 font.pixelSize: Theme.fontSize - 1
                 font.letterSpacing: 1
             }
             BarText {
                 Layout.fillWidth: true
                 text: br.note
-                color: brSpot.boxed ? Qt.alpha(Theme.ink, 0.65) : Theme.border
+                color: brSpot.boxed ? Qt.alpha(Theme.black, 0.65) : Theme.border
                 font.pixelSize: Theme.fontSize - 5
                 font.letterSpacing: 1
                 elide: Text.ElideRight

@@ -1114,7 +1114,7 @@ Item {
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: st.tuned ? Theme.accent : st.atCursor ? Theme.ink : Theme.fg
+                                        color: st.tuned ? Theme.accent : st.atCursor ? Theme.black : Theme.fg
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }
@@ -1405,7 +1405,7 @@ Item {
                                                     required property int index
                                                     width: index === 0 ? 4 : 2
                                                     height: tapeDial.rowH - 10
-                                                    color: tr.atCursor ? Theme.ink : parent.inks[Math.floor(parent.seed / Math.pow(5, index)) % 5]
+                                                    color: tr.atCursor ? Theme.black : parent.inks[Math.floor(parent.seed / Math.pow(5, index)) % 5]
                                                 }
                                             }
                                         }
@@ -1417,7 +1417,7 @@ Item {
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
                                             font.capitalization: Font.AllUppercase
-                                            color: tr.modelData.on ? Theme.accent : tr.atCursor ? Theme.ink : Theme.fg
+                                            color: tr.modelData.on ? Theme.accent : tr.atCursor ? Theme.black : Theme.fg
                                             elide: Text.ElideRight
                                             // clear of the J-card stripes on both sides, so it stays centred
                                             width: Math.min(implicitWidth, parent.width - 72)
@@ -1445,7 +1445,7 @@ Item {
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: tr.atCursor ? Theme.ink : Theme.accent
+                                                color: tr.atCursor ? Theme.black : Theme.accent
                                             }
                                             BarText {
                                                 x: rowLabel.x - matchMark.x

@@ -14,7 +14,7 @@ Rectangle {
 
     property bool triangle: false
     readonly property bool warn: triangle && (kind === "caution" || kind === "danger")
-    readonly property color ink: kind === "danger" ? Theme.fg : "#000000"
+    readonly property color ink: kind === "danger" ? Theme.fg : Theme.black
 
     implicitWidth: label.implicitWidth + 14 + (warn ? 12 : 0)
     implicitHeight: 26

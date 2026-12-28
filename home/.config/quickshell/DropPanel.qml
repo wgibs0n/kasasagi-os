@@ -316,7 +316,7 @@ Item {
         Rectangle {
             visible: dp.dim
             anchors.fill: parent
-            color: "#000000"
+            color: Theme.black
             opacity: 0.8 * dp.reveal
         }
 

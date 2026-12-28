@@ -88,7 +88,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: "#101010"
+                color: Theme.well
                 border.width: 1
                 border.color: feedHover.hovered ? Theme.fg : Theme.border
             }
@@ -235,7 +235,7 @@ Scope {
                     id: box
                     width: parent.width
                     implicitHeight: band.height + bodyRow.implicitHeight + 24
-                    color: "#121212"
+                    color: Theme.well
                     border.width: 2
                     border.color: Theme.danger
 

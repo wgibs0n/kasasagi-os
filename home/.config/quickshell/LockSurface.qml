@@ -11,7 +11,7 @@ WlSessionLockSurface {
     id: surface
     required property var lockState
 
-    color: "#161616"
+    color: Theme.bg
 
     SystemClock {
         id: clock

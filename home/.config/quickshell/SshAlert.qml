@@ -67,10 +67,10 @@ Scope {
                 anchors.fill: parent
                 gradient: Gradient {
                     orientation: Gradient.Vertical
-                    GradientStop { position: 0; color: Qt.rgba(0.56, 0.01, 0.06, 0.35) }
+                    GradientStop { position: 0; color: Qt.alpha(Theme.danger, Theme.low) }
                     GradientStop { position: 0.25; color: "transparent" }
                     GradientStop { position: 0.75; color: "transparent" }
-                    GradientStop { position: 1; color: Qt.rgba(0.56, 0.01, 0.06, 0.35) }
+                    GradientStop { position: 1; color: Qt.alpha(Theme.danger, Theme.low) }
                 }
             }
         }

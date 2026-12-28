@@ -149,7 +149,7 @@ Scope {
         screen: Theme.focusedScreen
         visible: root.open
         layerName: "qs-cheatsheet"
-        color: Qt.rgba(0, 0, 0, 0.72)
+        color: Theme.scrim
 
         // keys via a focused item, not Shortcuts: Qt 6.12 crashes tearing those down
         Item {
@@ -300,7 +300,7 @@ Scope {
                 y: board.y
                 width: 290
                 height: board.height
-                color: "#0c0c0c"
+                color: Theme.well
                 border.width: 1
                 border.color: Theme.border
 
@@ -536,7 +536,7 @@ Scope {
                                 x: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: (entry.index + 1) + ".  " + entry.modelData.name
-                                color: entry.chosen ? Theme.ink : Theme.fg
+                                color: entry.chosen ? Theme.black : Theme.fg
                                 font.pixelSize: Theme.fontSize - 2
                                 font.bold: entry.chosen
                             }
@@ -545,7 +545,7 @@ Scope {
                                 anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: entry.modelData.open
-                                color: entry.chosen ? Theme.ink : Theme.muted
+                                color: entry.chosen ? Theme.black : Theme.muted
                                 font.pixelSize: Theme.fontSize - 5
                             }
                             HoverHandler {
@@ -720,7 +720,7 @@ Scope {
         width: Math.round(units * win.unit + (units - 1) * win.gap)
         height: win.unit
         visible: label !== "" || true
-        color: label === "" ? "transparent" : held ? Theme.fg : modifier ? Theme.dim : "#101010"
+        color: label === "" ? "transparent" : held ? Theme.fg : modifier ? Theme.dim : Theme.well
         border.width: label === "" ? 0 : shown ? 1 : 1
         border.color: hover.hovered && label !== "" ? Theme.fg : shown ? root.layerInk : Theme.dim
         opacity: label === "" ? 0 : 1

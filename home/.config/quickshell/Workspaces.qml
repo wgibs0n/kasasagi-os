@@ -186,7 +186,7 @@ Item {
                         x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         text: ws.modelData
-                        color: Theme.ink
+                        color: Theme.black
                         font.family: Theme.font
                         font.weight: Font.Bold
                     }
@@ -218,7 +218,7 @@ Item {
                         x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         text: ws.modelData
-                        color: Theme.ink
+                        color: Theme.black
                         font.family: Theme.font
                         font.weight: Font.Bold
                     }
@@ -253,7 +253,7 @@ Item {
                     visible: !ws.wiping
                     opacity: ws.patterned ? 0 : 1
                     text: ws.modelData
-                    color: ws.flash ? "#000000" : ws.outlined ? Theme.accent : ws.focused ? Theme.ink : Theme.ink
+                    color: ws.flash ? Theme.black : ws.outlined ? Theme.accent : ws.focused ? Theme.black : Theme.black
                     font.family: Theme.font
                     font.weight: Font.Bold
                 }

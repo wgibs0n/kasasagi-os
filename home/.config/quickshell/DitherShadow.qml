@@ -5,7 +5,7 @@ import QtQuick
 //   DitherShadow { width: panel.width; height: 28; color: Theme.bg }
 Canvas {
     id: ds
-    property color color: "#000000"
+    property color color: Theme.black
     property int dot: 2
     property real from: 0.85
     renderStrategy: Canvas.Cooperative

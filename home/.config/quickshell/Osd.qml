@@ -184,7 +184,7 @@ Scope {
                 y: 0
                 width: parent.width
                 height: 4
-                color: "#141414"
+                color: Theme.bg
             }
             Repeater {
                 model: strip.vol ? 16 : 11

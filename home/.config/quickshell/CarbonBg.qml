@@ -14,7 +14,7 @@ Item {
     // Replika
     Rectangle {
         anchors.fill: parent
-        color: "#161616"
+        color: Theme.bg
         Tile { source: Qt.resolvedUrl("textures/grain-panel.png") }
         Tile { source: Qt.resolvedUrl("textures/scan.png") }
     }

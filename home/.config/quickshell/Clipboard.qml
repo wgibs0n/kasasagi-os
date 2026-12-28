@@ -159,7 +159,7 @@ Scope {
 
                         Rectangle {
                             anchors.fill: parent
-                            color: "#101010"
+                            color: Theme.well
                             border.width: row.current ? 2 : 1
                             // a command palette's cells: the accent's outline, the current one lit
                             border.color: row.current ? Theme.fg : Theme.accent
@@ -232,7 +232,7 @@ Scope {
                 Layout.preferredWidth: 220
                 Layout.preferredHeight: list.implicitHeight
                 Layout.alignment: Qt.AlignTop
-                color: "#0c0c0c"
+                color: Theme.well
                 border.width: 1
                 border.color: Theme.border
 

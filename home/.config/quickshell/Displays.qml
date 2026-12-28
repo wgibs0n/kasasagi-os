@@ -550,7 +550,7 @@ Scope {
         screen: root.home
         visible: root.open
         layerName: "qs-displays"
-        color: Qt.rgba(0, 0, 0, 0.72)
+        color: Theme.scrim
 
         Item {
             id: keyCatcher

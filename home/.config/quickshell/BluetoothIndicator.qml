@@ -14,7 +14,7 @@ Item {
     // off ghosted like unlit LCD segments, white on, green with a device connected
     // the power-on test (Watch.qml): lit white with a figure
     readonly property bool test: Watch.testing(4)
-    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? "#3a3a3a" : connected.length ? Theme.accent : Theme.fg
+    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? Theme.edge : connected.length ? Theme.accent : Theme.fg
 
     visible: adapter !== null
     implicitWidth: row.implicitWidth

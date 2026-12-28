@@ -26,19 +26,28 @@ Singleton {
 
     // ------------------------------------------------------------------ colours
     // greys, darkest to lightest
-    readonly property color ink: "#000000"       // text on a white or accent block
-    readonly property color bg: "#151515"        // panels, glass, text on a light fill
-    readonly property color surface: "#1b1b1b"   // a raised field inside a panel
-    readonly property color dim: "#262626"       // unlit segments, tracks, faint rules
-    readonly property color edge: "#3a3a3a"      // dividers
-    readonly property color border: "#4a4a4a"    // outlines
-    readonly property color muted: "#7e7f7c"     // secondary text
-    readonly property color fg: "#ffffff"        // text, the selection block
-    // signal colours
-    readonly property color accent: "#F34320"    // Replika red: frames, titles, what's live or tuned
-    readonly property color cyan: "#02b9ec"      // information, healthy readings
-    readonly property color warn: "#f0d22a"      // Kestrel Seimitsu's danger yellow (the game's NEED KEY plates)
-    readonly property color danger: "#8E020F"    // alarms, armed controls
+    readonly property color black: "#000000"     // bevel shadows, ink on white or red
+    readonly property color well: "#0c0c0c"      // recessed areas: screens, slots, tracks
+    readonly property color bg: "#151515"        // the panel face
+    readonly property color surface: "#1b1b1b"   // a raised area
+    readonly property color dim: "#262626"       // unlit LCD segments, quiet fills
+    readonly property color edge: "#3a3a3a"      // hairlines, unlit icons
+    readonly property color border: "#4a4a4a"    // frames, the bevel's highlight
+    readonly property color muted: "#7e7f7c"     // secondary text; muted or off
+    readonly property color fg: "#ffffff"        // text, the selection
+    readonly property color paper: "#e8e4da"     // the display organizer's drawings
+    // signals: each means one thing everywhere
+    readonly property color accent: "#F34320"    // the machine itself: frames, live, on. Never "wrong"
+    readonly property color cyan: "#02b9ec"      // healthy, charging, cool
+    readonly property color warn: "#f0d22a"      // needs attention soon
+    readonly property color danger: "#8E020F"    // critical, intrusion, destructive: only ever a fill, fg text on it
+
+    // ------------------------------------------------------------------ transparency
+    readonly property real faint: 0.1
+    readonly property real low: 0.3
+    readonly property real mid: 0.55
+    readonly property real high: 0.85
+    readonly property color scrim: Qt.alpha(black, 0.72)   // behind full-screen overlays
 
     // ------------------------------------------------------------------ motion
     readonly property int motionMs: 230

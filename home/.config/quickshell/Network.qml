@@ -16,7 +16,7 @@ BarText {
     readonly property bool leak: Exposure.leak
     // the power-on test (Watch.qml): the full fan, lit white
     readonly property bool test: Watch.testing(5)
-    readonly property color tone: test ? Theme.fg : kind === "none" ? "#3a3a3a" : leak ? Theme.warn : error ? Theme.fg : Theme.accent
+    readonly property color tone: test ? Theme.fg : kind === "none" ? Theme.edge : leak ? Theme.warn : error ? Theme.fg : Theme.accent
     textFormat: Text.PlainText
     color: tone
     text: kind === "none" ? "" : leak ? "LEAK" : error ? "ERR" : kind === "ethernet" ? "LAN" : ""

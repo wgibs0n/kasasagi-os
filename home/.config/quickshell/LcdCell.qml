@@ -16,8 +16,8 @@ Rectangle {
     property color tone: Theme.fg
 
     // the unlit segments' shades: the cell's ground and its ink
-    readonly property color ghost: "#202020"
-    readonly property color ghostInk: "#3a3a3a"
+    readonly property color ghost: Theme.dim
+    readonly property color ghostInk: Theme.edge
 
     implicitWidth: icon ? 16 : label.implicitWidth + 8
     implicitHeight: 16

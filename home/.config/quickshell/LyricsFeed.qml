@@ -246,7 +246,7 @@ Item {
             Rectangle {
                 width: root.width
                 height: 1
-                color: "#000000"
+                color: Theme.black
                 opacity: 0.18
             }
         }

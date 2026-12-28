@@ -215,7 +215,7 @@ PanelWindow {
                         property bool lit: false
                         // lit green while in use
                         // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                        color: Watch.testing(3) ? Theme.fg : muted ? "#3a3a3a" : lit || volHover.hovered ? Theme.accent : Theme.muted
+                        color: Watch.testing(3) ? Theme.fg : muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
                         onLevelChanged: if (visible) flash()
                         onMutedChanged: if (visible) flash()
                         function flash() {

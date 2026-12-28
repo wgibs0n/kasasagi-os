@@ -241,7 +241,7 @@ Scope {
                         width: 88
                         height: 88
                         radius: 44
-                        color: "#141414"
+                        color: Theme.bg
                         border.width: 2
                         border.color: power.latched ? Theme.accent : Theme.border
                         rotation: dial.angles[power.sel]
@@ -257,7 +257,7 @@ Scope {
                                 width: 2
                                 height: 6
                                 rotation: index * 30
-                                color: "#2a2a2a"
+                                color: Theme.dim
                             }
                         }
                         Rectangle {
@@ -306,7 +306,7 @@ Scope {
                         height: 150
                         cut: 12
                         strokeWidth: 2
-                        fill: "#0e0e0e"
+                        fill: Theme.well
                         stroke: power.latched ? Theme.accent : Theme.dim
                     }
                     BarText {
@@ -329,9 +329,9 @@ Scope {
                         y: plate.y + 18
                         width: 14
                         height: 110
-                        color: "#050505"
+                        color: Theme.well
                         border.width: 1
-                        border.color: "#262626"
+                        border.color: Theme.dim
                     }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -350,7 +350,7 @@ Scope {
                                 Rectangle {
                                     width: 24
                                     height: 2
-                                    color: Qt.rgba(0, 0, 0, 0.45)
+                                    color: Qt.alpha(Theme.black, Theme.mid)
                                 }
                             }
                         }
@@ -390,7 +390,7 @@ Scope {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 30
-                color: power.latched ? Theme.danger : "#0b0b0b"
+                color: power.latched ? Theme.danger : Theme.well
                 border.width: 1
                 border.color: power.latched ? Theme.accent : Theme.dim
 

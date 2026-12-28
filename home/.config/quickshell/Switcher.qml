@@ -402,7 +402,7 @@ Scope {
         screen: Theme.focusedScreen
         visible: root.open
         layerName: "qs-switcher"
-        color: Qt.rgba(0, 0, 0, 0.72)
+        color: Theme.scrim
 
         MouseArea {
             anchors.fill: parent
@@ -709,7 +709,7 @@ Scope {
                                 cut: 10
                                 strokeWidth: 1
                                 stroke: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : root.mapRest
-                                fill: "#0c0c0c"
+                                fill: Theme.well
                             }
                             Canvas {
                                 visible: tile.vacant

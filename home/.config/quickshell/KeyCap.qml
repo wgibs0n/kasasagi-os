@@ -25,7 +25,7 @@ Item {
     // the soft key's label box
     Rectangle {
         anchors.fill: parent
-        color: "#0c0c0c"
+        color: Theme.well
         border.width: 1
         border.color: Theme.border
     }

@@ -5,9 +5,6 @@ import QtQuick
 Item {
     id: board
     required property var org
-    // line ink, and the colour cut out of the solid one
-    property color ph: "#e8e4da"
-    property color phCut: "#050505"
 
     readonly property var world: org.field
     readonly property real k: Math.min(width / world.w, height / world.h)
@@ -26,7 +23,7 @@ Item {
             ctx.reset();
             const k = board.k, c = org.cell * k, nx = Math.round(w.w / org.cell), ny = Math.round(w.h / org.cell);
             ctx.lineWidth = 1;
-            ctx.strokeStyle = String(Qt.alpha(board.ph, 0.22));
+            ctx.strokeStyle = String(Qt.alpha(Theme.paper, 0.22));
             ctx.beginPath();
             for (let i = 0; i <= nx; i++)
                 for (let j = 0; j <= ny; j++) {
@@ -49,7 +46,7 @@ Item {
             y: vert ? board.oy : Math.round(board.oy + (modelData.v - board.world.y) * board.k)
             width: vert ? 1 : board.world.w * board.k
             height: vert ? board.world.h * board.k : 1
-            color: board.ph
+            color: Theme.paper
             opacity: 0.85
         }
     }
@@ -64,7 +61,7 @@ Item {
         height: r ? r.h * board.k : 0
         color: "transparent"
         border.width: 1
-        border.color: Qt.alpha(board.ph, 0.35)
+        border.color: Qt.alpha(Theme.paper, 0.35)
     }
 
     Repeater {
@@ -95,7 +92,7 @@ Item {
                 y: 6
                 width: parent.width
                 height: parent.height
-                color: Qt.rgba(0, 0, 0, 0.45)
+                color: Qt.alpha(Theme.black, Theme.mid)
             }
             // blueprint outlines, the chosen one solid with its lines cut out
             Canvas {
@@ -109,7 +106,7 @@ Item {
                 onPaint: {
                     const g = getContext("2d");
                     g.reset();
-                    const w = width, h = height, ink = String(board.ph), cut = String(board.phCut);
+                    const w = width, h = height, ink = String(Theme.paper), cut = String(Theme.well);
                     if (solid) {
                         g.fillStyle = ink;
                         g.fillRect(0, 0, w, h);
@@ -137,7 +134,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: tile.modelData.name
-                color: tile.chosen ? board.phCut : board.ph
+                color: tile.chosen ? Theme.well : Theme.paper
                 font.family: Theme.pixelFont
                 font.pixelSize: Math.max(16, Math.min(30, tile.width / 6))
             }
@@ -150,21 +147,21 @@ Item {
                     y: 18
                     width: 1
                     height: 12
-                    color: board.ph
+                    color: Theme.paper
                 }
                 Rectangle {
                     x: 0
                     y: 18
                     width: leaderText.implicitWidth + 6
                     height: 1
-                    color: board.ph
+                    color: Theme.paper
                 }
                 Text {
                     id: leaderText
                     x: 6
                     y: 0
                     text: tile.modelData.mode.split("@")[0].replace("x", " × ") + " · " + Math.round(Number(tile.modelData.mode.split("@")[1])) + " HZ"
-                    color: board.ph
+                    color: Theme.paper
                     font.family: Theme.font
                     font.pixelSize: 15
                 }

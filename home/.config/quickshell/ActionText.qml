@@ -31,12 +31,12 @@ BarText {
         Item {
             id: plate
             anchors.fill: parent
-            readonly property color hi: tap.pressed ? "#000000" : Theme.border
-            readonly property color lo: tap.pressed ? Theme.border : "#000000"
+            readonly property color hi: tap.pressed ? Theme.black : Theme.border
+            readonly property color lo: tap.pressed ? Theme.border : Theme.black
             Rectangle {
                 anchors.fill: parent
                 // the arm colour while pressed
-                color: tap.pressed ? "#1c1c1c" : Theme.dim
+                color: tap.pressed ? Theme.surface : Theme.dim
             }
             // the bevel, 2 px: top and left in one light, bottom and right in the other
             Rectangle {
