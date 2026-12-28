@@ -613,7 +613,7 @@ Scope {
                         y: mapView.dragAt.y - height / 2
                         width: Math.max(24, mapView.dragSize.width)
                         height: Math.max(16, mapView.dragSize.height)
-                        color: Qt.alpha(Theme.accent, 0.25)
+                        color: Qt.alpha(Theme.accent, Theme.low)
                         border.width: 1
                         border.color: Theme.accent
                     }
@@ -797,7 +797,7 @@ Scope {
                             BarText {
                                 visible: !tile.vacant
                                 anchors.right: parent.right
-                                anchors.rightMargin: 14
+                                anchors.rightMargin: 16
                                 y: 3
                                 text: String(tile.modelData.wins.length)
                                 color: Theme.border
@@ -844,7 +844,7 @@ Scope {
                                     visible: !tile.modelData.scratch
                                     anchors.centerIn: parent
                                     width: parent.width - 16
-                                    spacing: 5
+                                    spacing: 4
                                     readonly property int cap: Math.max(1, Math.floor(parent.height / 19))
                                     readonly property bool over: tile.modelData.wins.length > cap
                                     Repeater {
@@ -862,7 +862,7 @@ Scope {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 width: Math.min(parent.width, 70)
                                                 height: 1
-                                                color: Qt.alpha(root.mapRest, 0.55)
+                                                color: Qt.alpha(root.mapRest, Theme.mid)
                                             }
                                             BarText {
                                                 anchors.centerIn: parent
@@ -1039,7 +1039,7 @@ Scope {
 
                 Column {
                     anchors.left: parent.left
-                    anchors.leftMargin: 22
+                    anchors.leftMargin: 24
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 8
                     spacing: 6

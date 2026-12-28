@@ -41,7 +41,7 @@ WlSessionLockSurface {
                     width: lines.width
                     height: 1 / lines.dpr
                     color: Theme.fg
-                    opacity: 0.035
+                    opacity: 0.035 // raw: the grain texture over the lock screen
                 }
             }
         }
@@ -49,9 +49,9 @@ WlSessionLockSurface {
         // keyboard layout (matters for passwords) and battery
         RowLayout {
             anchors.right: parent.right
-            anchors.rightMargin: 80
+            anchors.rightMargin: 80 // raw: the lock screen corners sit 80 px in
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 30
+            anchors.bottomMargin: 30 // raw: the lock screen corners sit 30 px up
             spacing: 16
 
             Language {
@@ -68,9 +68,9 @@ WlSessionLockSurface {
         // remote sessions, so you notice them before unlocking
         Column {
             anchors.left: parent.left
-            anchors.leftMargin: 80
+            anchors.leftMargin: 80 // raw: the lock screen corners sit 80 px in
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 30
+            anchors.bottomMargin: 30 // raw: the lock screen corners sit 30 px up
             spacing: 6
             visible: Ssh.active
 
@@ -122,7 +122,7 @@ WlSessionLockSurface {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.topMargin: 40
+                anchors.topMargin: 40 // raw: the lock screen clock sits 40 px below its label
                 anchors.leftMargin: 24
                 anchors.rightMargin: 24
                 spacing: 6
@@ -176,7 +176,7 @@ WlSessionLockSurface {
                 Rectangle {
                     id: field
                     Layout.fillWidth: true
-                    Layout.topMargin: 22
+                    Layout.topMargin: 24
                     implicitHeight: 46
                     color: "transparent"
 
@@ -236,8 +236,8 @@ WlSessionLockSurface {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 14
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 16
                         spacing: 12
 
                         Item {
@@ -280,7 +280,7 @@ WlSessionLockSurface {
                             Row {
                                 anchors.centerIn: parent
                                 visible: !field.flash
-                                spacing: 5
+                                spacing: 4
 
                                 Repeater {
                                     model: Math.min(input.text.length, 24)

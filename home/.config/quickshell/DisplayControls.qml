@@ -275,7 +275,7 @@ Item {
             text: "19:00–07:00 until the weather finds your location"
             color: Theme.muted
             font.pixelSize: Theme.textBody
-            Layout.leftMargin: 30
+            Layout.leftMargin: 30 // raw: lines up under the slider (icon 20 + gap 10)
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
         }

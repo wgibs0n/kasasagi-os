@@ -126,7 +126,7 @@ Scope {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 14
+            spacing: 12
             visible: list.count > 0
 
             ListView {
@@ -192,7 +192,7 @@ Scope {
                         Column {
                             x: 58
                             y: 3
-                            spacing: 3
+                            spacing: 4
                             Repeater {
                                 model: 9
                                 Rectangle {

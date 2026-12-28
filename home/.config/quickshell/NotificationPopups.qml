@@ -271,7 +271,7 @@ Scope {
                                 Layout.fillWidth: true
                                 text: (card.n?.appName || "SYSTEM").toUpperCase()
                                 color: Theme.fg
-                                opacity: 0.8
+                                opacity: Theme.high
                                 font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
@@ -279,7 +279,7 @@ Scope {
                             BarText {
                                 text: card.stamp
                                 color: Theme.fg
-                                opacity: 0.8
+                                opacity: Theme.high
                                 font.pixelSize: Theme.textBody
                             }
                             // the delete key's legend: an X in a box
@@ -303,7 +303,7 @@ Scope {
                         x: 14
                         y: band.y + band.height + 12
                         width: parent.width - 28
-                        spacing: 14
+                        spacing: 12
 
                         Image {
                             Layout.preferredWidth: 40
@@ -354,7 +354,7 @@ Scope {
                             Flow {
                                 Layout.fillWidth: true
                                 visible: card.actions.length > 0
-                                spacing: 14
+                                spacing: 12
                                 Repeater {
                                     model: card.actions
                                     ActionText {

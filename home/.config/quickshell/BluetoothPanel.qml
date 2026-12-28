@@ -236,7 +236,7 @@ Item {
 
                 Grid {
                     visible: root.enabled && root.paired.length > 0
-                    Layout.margins: 5
+                    Layout.margins: 4
                     columns: 3
                     spacing: 10
                     Repeater {
@@ -266,7 +266,7 @@ Item {
                     readonly property bool scanning: (root.adapter?.discovering ?? false) && root.open
                     property real beamY: -40
                     Layout.fillWidth: true
-                    Layout.margins: 5
+                    Layout.margins: 4
                     implicitHeight: nearbyGrid.implicitHeight + 1
 
                     Grid {
@@ -315,7 +315,7 @@ Item {
                             height: 36
                             gradient: Gradient {
                                 GradientStop { position: 0; color: "transparent" }
-                                GradientStop { position: 1; color: Qt.alpha(Theme.cyan, 0.22) }
+                                GradientStop { position: 1; color: Qt.alpha(Theme.cyan, Theme.low) }
                             }
                         }
                         Rectangle {
@@ -449,7 +449,7 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 6
-            spacing: 1
+            spacing: 1 // raw: 1 px hairline gaps between the battery cells
             Repeater {
                 model: 5
                 Rectangle {

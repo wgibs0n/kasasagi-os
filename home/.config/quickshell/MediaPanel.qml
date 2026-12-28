@@ -365,7 +365,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: 14
+                anchors.margins: 16
                 spacing: 12
 
                 // two columns: spectrum and controls left; receiver, dial, transcription right
@@ -482,7 +482,7 @@ Item {
                                     id: coverArt
                                     visible: false
                                     anchors.fill: parent
-                                    anchors.margins: 22
+                                    anchors.margins: 24
                                     source: Radio.cover ? "file://" + Radio.cover : ""
                                     fillMode: Image.PreserveAspectFit
                                     asynchronous: true
@@ -634,13 +634,13 @@ Item {
                                     }
                                 }
                                 BarText {
-                                    anchors { left: parent.left; bottom: parent.bottom; margins: 3 }
+                                    anchors { left: parent.left; bottom: parent.bottom; margins: 4 }
                                     text: parent.coverUp ? "ART" : Radio.showLyrics ? "TXT" : "FFT"
                                     color: Theme.border
                                     font.pixelSize: Theme.textMicro
                                 }
                                 BarText {
-                                    anchors { right: parent.right; bottom: parent.bottom; margins: 3 }
+                                    anchors { right: parent.right; bottom: parent.bottom; margins: 4 }
                                     text: parent.coverUp ? "" : Radio.showLyrics ? (Radio.on && Radio.lyricsDur > 0 ? root.time(Radio.songPos) + " / " + root.time(Radio.lyricsDur) : "--:--") : "KHZ"
                                     color: Theme.border
                                     font.pixelSize: Theme.textMicro
@@ -1055,8 +1055,8 @@ Item {
                                         }
                                         Rectangle {
                                             anchors.fill: parent
-                                            anchors.topMargin: 3
-                                            anchors.bottomMargin: 3
+                                            anchors.topMargin: 4
+                                            anchors.bottomMargin: 4
                                             visible: parent.shade >= 0
                                             color: Theme.accent
                                             opacity: [0.35, 0.2, 0.65, 1.0][Math.max(0, parent.shade)]
@@ -1142,7 +1142,7 @@ Item {
                             Layout.fillWidth: true
                             // dial height minus what the deck's receiver adds (112 vs 92), so the panel keeps its size
                             Layout.preferredHeight: stationDial.implicitHeight - 20
-                            spacing: 3
+                            spacing: 4
                             // the search line: a prompt slab with a counter
                             Rectangle {
                                 id: searchSlab
@@ -1285,7 +1285,7 @@ Item {
                                     Column {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width
-                                        spacing: 5
+                                        spacing: 4
                                         Repeater {
                                             model: emptyLog.lines
                                             Row {
@@ -1392,7 +1392,7 @@ Item {
                                         Row {
                                             visible: tr.modelData.kind !== "artist"
                                             anchors.right: parent.right
-                                            anchors.rightMargin: 20
+                                            anchors.rightMargin: 24
                                             anchors.verticalCenter: parent.verticalCenter
                                             spacing: 2
                                             readonly property var inks: [Theme.accent, Theme.warn, Theme.cyan, Theme.fg, Theme.muted]

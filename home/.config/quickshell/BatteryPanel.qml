@@ -122,7 +122,7 @@ Item {
 
                     EcgTrace {
                         anchors.fill: parent
-                        anchors.margins: 3
+                        anchors.margins: 4
                         cut: vitals.cut - 2
                         // px between beats: faster as it wears
                         beat: root.status === "CRITICAL" ? 46 : root.status === "DEGRADED" ? 70 : 104
@@ -227,7 +227,7 @@ Item {
                     }
                     EcgTrace {
                         anchors.fill: parent
-                        anchors.margins: 3
+                        anchors.margins: 4
                         cut: mains.cut - 2
                         beat: mains.beat
                         lift: mains.lift
@@ -304,7 +304,7 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 18
+                    spacing: 16
 
                     Selector {
                         Layout.alignment: Qt.AlignTop
@@ -386,7 +386,7 @@ Item {
             y: sel.cy - 22
             width: 44
             height: 44
-            radius: 22
+            radius: 22 // raw: the profile knob is round
             color: Theme.dim
             border.width: 2
             border.color: Theme.border
@@ -463,7 +463,7 @@ Item {
             BarText {
                 Layout.fillWidth: true
                 text: br.note
-                color: brSpot.boxed ? Qt.alpha(Theme.black, 0.65) : Theme.border
+                color: brSpot.boxed ? Qt.alpha(Theme.black, Theme.mid) : Theme.border
                 font.pixelSize: Theme.textMicro
                 font.letterSpacing: 1
                 elide: Text.ElideRight

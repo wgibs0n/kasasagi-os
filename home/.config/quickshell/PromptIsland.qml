@@ -71,7 +71,7 @@ Scope {
 
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: 14
+                anchors.leftMargin: 16
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 6
                 // a soft-key row, the boxes close together
@@ -137,7 +137,7 @@ Scope {
                 anchors.right: parent.right
                 anchors.top: titleBar.bottom
                 anchors.margins: 16
-                anchors.topMargin: 14
+                anchors.topMargin: 16
                 spacing: 6
 
                 RowLayout {

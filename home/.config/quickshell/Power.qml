@@ -138,11 +138,11 @@ Scope {
             anchors.margins: 16
             anchors.leftMargin: 24
             anchors.rightMargin: 24
-            spacing: 14
+            spacing: 12
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 20
+                spacing: 24
 
                 // five positions on a 220° arc
                 Item {
@@ -240,7 +240,7 @@ Scope {
                         y: dial.cy - 44
                         width: 88
                         height: 88
-                        radius: 44
+                        radius: 44 // raw: the power dial is round
                         color: Theme.bg
                         border.width: 2
                         border.color: power.latched ? Theme.accent : Theme.border
@@ -264,7 +264,7 @@ Scope {
                             anchors.centerIn: parent
                             width: 56
                             height: 56
-                            radius: 28
+                            radius: 28 // raw: the power dial is round
                             color: Theme.dim
                         }
                         Rectangle {
@@ -344,7 +344,7 @@ Scope {
                         color: power.latched ? Theme.accent : Theme.fg
                         Column {
                             anchors.centerIn: parent
-                            spacing: 3
+                            spacing: 4
                             Repeater {
                                 model: 3
                                 Rectangle {
@@ -358,7 +358,7 @@ Scope {
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: plate.y + plate.height + 10
-                        spacing: 5
+                        spacing: 4
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 8

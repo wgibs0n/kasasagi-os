@@ -198,7 +198,7 @@ PanelWindow {
                     cut: 6
                     // no frame, the readouts sit straight on the bar
                     outline: "transparent"
-                    spacing: 14
+                    spacing: 12
                     padding: 8
 
                     Item {

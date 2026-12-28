@@ -391,7 +391,7 @@ Item {
 
                 Flow {
                     Layout.fillWidth: true
-                    Layout.margins: 5
+                    Layout.margins: 4
                     spacing: 10
                     Repeater {
                         // ScriptModel here and below: polls hand over fresh arrays, and a plain model rebuilds every delegate
@@ -515,7 +515,7 @@ Item {
                         StateTag {
                             required property string modelData
                             text: "+ " + modelData.split("/").pop().replace(/\.ovpn$/i, "")
-                            opacity: 0.7
+                            opacity: Theme.high
                             clickable: !Ovpn.connecting
                             onClicked: Ovpn.importFile(modelData)
                         }
@@ -854,7 +854,7 @@ Item {
                 visible: lamp.key === "ts"
                 anchors.centerIn: parent
                 columns: 3
-                spacing: 3
+                spacing: 4
                 Repeater {
                     model: 9
                     Rectangle {
@@ -862,7 +862,7 @@ Item {
                         width: 5
                         height: 5
                         color: lamp.on && (index >= 3 && index <= 5 || index === 7) ? Theme.accent
-                            : lamp.on ? Qt.alpha(Theme.accent, 0.3) : lamp.ink
+                            : lamp.on ? Qt.alpha(Theme.accent, Theme.low) : lamp.ink
                     }
                 }
             }

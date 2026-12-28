@@ -317,7 +317,7 @@ Item {
             visible: dp.dim
             anchors.fill: parent
             color: Theme.black
-            opacity: 0.8 * dp.reveal
+            opacity: Theme.high * dp.reveal
         }
 
         MouseArea {

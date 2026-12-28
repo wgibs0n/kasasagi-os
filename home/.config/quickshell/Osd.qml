@@ -203,7 +203,7 @@ Scope {
                 y: 0
                 width: strip.width - strip.full
                 height: 4
-                color: Qt.alpha(Theme.warn, 0.18)
+                color: Qt.alpha(Theme.warn, Theme.faint)
             }
 
             Rectangle {

@@ -60,7 +60,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 color: "transparent"
-                border.width: 10
+                border.width: 10 // raw: the alarm's band round the screen edge
                 border.color: Theme.danger
             }
             Rectangle {

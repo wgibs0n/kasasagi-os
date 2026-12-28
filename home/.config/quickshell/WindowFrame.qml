@@ -18,6 +18,6 @@ Item {
         color: "transparent"
         border.width: 1
         border.color: wf.color
-        opacity: 0.55
+        opacity: Theme.mid
     }
 }

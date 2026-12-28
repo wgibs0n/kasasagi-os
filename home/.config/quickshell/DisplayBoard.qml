@@ -23,7 +23,7 @@ Item {
             ctx.reset();
             const k = board.k, c = org.cell * k, nx = Math.round(w.w / org.cell), ny = Math.round(w.h / org.cell);
             ctx.lineWidth = 1;
-            ctx.strokeStyle = String(Qt.alpha(Theme.paper, 0.22));
+            ctx.strokeStyle = String(Qt.alpha(Theme.paper, Theme.low));
             ctx.beginPath();
             for (let i = 0; i <= nx; i++)
                 for (let j = 0; j <= ny; j++) {
@@ -47,7 +47,7 @@ Item {
             width: vert ? 1 : board.world.w * board.k
             height: vert ? board.world.h * board.k : 1
             color: Theme.paper
-            opacity: 0.85
+            opacity: Theme.high
         }
     }
 
@@ -61,7 +61,7 @@ Item {
         height: r ? r.h * board.k : 0
         color: "transparent"
         border.width: 1
-        border.color: Qt.alpha(Theme.paper, 0.35)
+        border.color: Qt.alpha(Theme.paper, Theme.low)
     }
 
     Repeater {

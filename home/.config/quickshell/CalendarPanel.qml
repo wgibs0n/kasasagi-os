@@ -296,8 +296,8 @@ Item {
                                 BarText {
                                     anchors.left: parent.left
                                     anchors.top: parent.top
-                                    anchors.leftMargin: 5
-                                    anchors.topMargin: 3
+                                    anchors.leftMargin: 4
+                                    anchors.topMargin: 4
                                     visible: modelData.inMonth
                                     text: modelData.day
                                     font.family: Theme.font

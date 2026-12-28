@@ -263,7 +263,7 @@ Scope {
                                 visible: row.chosen && root.running < 0
                                 text: "ENTER"
                                 color: row.ink
-                                opacity: 0.7
+                                opacity: Theme.high
                                 font.pixelSize: Theme.textBody
                             }
                         }
@@ -293,7 +293,7 @@ Scope {
                     Layout.fillWidth: true
                     text: "J / K SELECT · 1-" + root.actions.length + " RUN · ESC CLOSE"
                     color: Theme.muted
-                    opacity: 0.7
+                    opacity: Theme.high
                     font.pixelSize: Theme.textBody
                 }
             }

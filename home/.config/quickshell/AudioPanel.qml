@@ -469,8 +469,8 @@ Item {
                     visible: strip.meter
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
-                    anchors.topMargin: 7
-                    anchors.bottomMargin: 7
+                    anchors.topMargin: 8
+                    anchors.bottomMargin: 8
                     anchors.right: parent.right
                     anchors.rightMargin: 2
                     width: 12
@@ -558,7 +558,7 @@ Item {
             y: f.pad
             width: 6
             height: f.fullY - f.pad
-            color: Qt.alpha(Theme.warn, 0.18)
+            color: Qt.alpha(Theme.warn, Theme.faint)
         }
         Rectangle {
             x: f.width / 2 + 3
@@ -635,7 +635,7 @@ Item {
         required property string kind
         property var ports: []
         property string activePort: ""
-        spacing: 3
+        spacing: 4
 
         onEnabledChanged: if (!enabled) ports = []
 

@@ -79,7 +79,7 @@ Item {
         visible: (root.kind === "timed" || root.kind === "plain") && !Radio.haunted
         model: root.lines
         interactive: false
-        spacing: 3
+        spacing: 4
         currentIndex: Math.max(0, root.at)
         // the current line sits a bit above the middle
         highlightRangeMode: ListView.StrictlyEnforceRange
@@ -152,7 +152,7 @@ Item {
     Column {
         id: hauntRows
         anchors.centerIn: list
-        spacing: 5
+        spacing: 4
         visible: Radio.haunted && Radio.feedItems.length > 0
         Repeater {
             model: Radio.feedItems
@@ -247,7 +247,7 @@ Item {
                 width: root.width
                 height: 1
                 color: Theme.black
-                opacity: 0.18
+                opacity: Theme.faint
             }
         }
     }

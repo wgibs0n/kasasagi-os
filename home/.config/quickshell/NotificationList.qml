@@ -111,7 +111,7 @@ Item {
                     Rectangle {
                         visible: line.accented
                         anchors.fill: parent
-                        anchors.bottomMargin: 1
+                        anchors.bottomMargin: 1 // raw: a 1 px hairline under each line
                         color: Theme.fg
                         z: -1
                     }
@@ -124,7 +124,7 @@ Item {
                         anchors.topMargin: 4
                         anchors.leftMargin: 4
                         anchors.rightMargin: 4
-                        spacing: 3
+                        spacing: 4
 
                         RowLayout {
                             Layout.fillWidth: true
@@ -189,7 +189,7 @@ Item {
                         BarText {
                             visible: line.unfolded && line.body.length > 0
                             Layout.fillWidth: true
-                            Layout.leftMargin: 48
+                            Layout.leftMargin: 48 // raw: lines up under the text column (the time column is 48)
                             Layout.bottomMargin: 2
                             text: line.body
                             textFormat: Text.PlainText
@@ -197,7 +197,7 @@ Item {
                             font.family: Theme.font
                             font.pixelSize: Theme.textBody
                             wrapMode: Text.Wrap
-                            color: line.accented ? Qt.alpha(Theme.black, 0.7) : Theme.muted
+                            color: line.accented ? Qt.alpha(Theme.black, Theme.high) : Theme.muted
                         }
                     }
 
@@ -222,7 +222,7 @@ Item {
             Row {
                 visible: Notifs.history.length === 0
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 14
+                Layout.topMargin: 16
                 Layout.bottomMargin: 10
                 spacing: 6
                 BarText {

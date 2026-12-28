@@ -17,7 +17,7 @@ Item {
     Item {
         id: lines
         anchors.fill: parent
-        anchors.margins: 1
+        anchors.margins: 1 // raw: a 1 px hairline inset
         clip: true
         readonly property real diag: Math.sqrt(width * width + height * height)
         readonly property real ang: Math.atan2(height, width)

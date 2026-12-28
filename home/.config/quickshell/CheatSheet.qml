@@ -328,7 +328,7 @@ Scope {
                             ColumnLayout {
                                 Layout.alignment: Qt.AlignBottom
                                 Layout.bottomMargin: 2
-                                spacing: 1
+                                spacing: 1 // raw: 1 px hairline gaps between the bars
                                 BarText {
                                     text: "KEY MAP"
                                     color: Theme.muted
@@ -410,7 +410,7 @@ Scope {
                             }
                             BarText {
                                 Layout.fillWidth: true
-                                Layout.leftMargin: 22
+                                Layout.leftMargin: 24
                                 text: modelData[1][1]
                                 color: Theme.fg
                                 font.family: Theme.font
@@ -434,7 +434,7 @@ Scope {
                         RowLayout {
                             required property var modelData
                             Layout.fillWidth: true
-                            Layout.leftMargin: 22
+                            Layout.leftMargin: 24
                             spacing: 4
                             BarText {
                                 text: modelData[0]
@@ -633,7 +633,7 @@ Scope {
                     x: manual.side ? plate.x + plate.width + manual.tableGap : manual.artX
                     y: manual.side ? manual.artY : caption.y + manual.capH - 8
                     width: manual.side ? manual.tableMin : manual.width - manual.artX
-                    spacing: 18
+                    spacing: 16
                     readonly property real blockW: manual.side ? width : Math.floor((width - 2 * spacing) / 3)
                     Repeater {
                         model: manual.p.parts
@@ -695,7 +695,7 @@ Scope {
 
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: 22
+                anchors.leftMargin: 24
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 8
                 // a soft-key row, the boxes close together
@@ -775,7 +775,7 @@ Scope {
         BarText {
             visible: !!key.shown
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 3
+            anchors.bottomMargin: 4
             x: 4
             width: parent.width - 8
             text: key.shown ? key.shown[0] : ""

@@ -8,7 +8,7 @@ Item {
     anchors.fill: parent
     readonly property var m: org.mons[org.sel] ?? null
     readonly property var r: m ? org.rect(m) : null
-    readonly property color phDim: Qt.alpha(Theme.paper, 0.45)
+    readonly property color phDim: Qt.alpha(Theme.paper, Theme.mid)
     MouseArea {
         anchors.fill: parent
     }
@@ -64,7 +64,7 @@ Item {
                 Rectangle {
                     id: frameLine
                     anchors.fill: parent
-                    anchors.margins: 28
+                    anchors.margins: 24
                     color: "transparent"
                     border.width: 2
                     border.color: Theme.paper
@@ -73,8 +73,8 @@ Item {
                 Item {
                     id: content
                     anchors.fill: frameLine
-                    anchors.margins: 22
-                    anchors.bottomMargin: 22 + foot.height + 18
+                    anchors.margins: 24
+                    anchors.bottomMargin: 24 + foot.height + 18
 
                     Column {
                         id: head
@@ -296,7 +296,7 @@ Item {
                     anchors.left: frameLine.left
                     anchors.right: frameLine.right
                     anchors.bottom: frameLine.bottom
-                    anchors.margins: 22
+                    anchors.margins: 24
                     height: hints.height + 14
                     Rectangle {
                         width: parent.width
@@ -306,7 +306,7 @@ Item {
                     Row {
                         id: hints
                         y: 14
-                        spacing: 26
+                        spacing: 24
                         Repeater {
                             model: [["H J K L", "PICK"], ["ENTER", "LIFT / DROP"], ["R", "ROTATE"], ["M N", "MODE"],
                                 ["+ -", "SCALE"], ["1-0", "WORKSPACE"], ["D", "POWER"], ["A", "APPLY"], ["ESC", "CLOSE"]]
@@ -326,7 +326,7 @@ Item {
                                 Row {
                                     visible: !!hint.legend
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 1
+                                    spacing: 1 // raw: 1 px between the keycap legends
                                     Repeater {
                                         model: hint.legend ?? []
                                         KeyGlyph {
