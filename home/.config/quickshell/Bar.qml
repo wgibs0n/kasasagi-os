@@ -142,6 +142,58 @@ PanelWindow {
             }
         }
 
+        // a grey arrow across the gap, pointing from the readouts at the clock and status island: a double chevron
+        // head on the left, a square dot on the right, a 2 px shaft between
+        Item {
+            id: pointer
+            readonly property int inset: 12
+            x: center.x + center.width + inset
+            width: right.x - x - inset
+            height: 10
+            anchors.verticalCenter: parent.verticalCenter
+            visible: width > 48
+            readonly property color ink: Theme.border
+            readonly property int stroke: 2
+            // a chevron head pointing left, 5 wide and 9 tall in whole-pixel steps
+            component Head: Item {
+                width: 5
+                height: 9
+                Repeater {
+                    model: 5
+                    Rectangle {
+                        required property int index
+                        x: index
+                        y: 4 - index
+                        width: 1
+                        height: 1 + 2 * index
+                        color: pointer.ink
+                    }
+                }
+            }
+            Head {
+                x: 0
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Head {
+                x: 7
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Rectangle {
+                x: 11
+                width: parent.width - x - 4
+                height: pointer.stroke
+                anchors.verticalCenter: parent.verticalCenter
+                color: pointer.ink
+            }
+            Rectangle {
+                x: parent.width - 6
+                width: 6
+                height: 6
+                anchors.verticalCenter: parent.verticalCenter
+                color: pointer.ink
+            }
+        }
+
         // right: status, readouts, battery
         RowLayout {
             id: right
@@ -155,111 +207,115 @@ PanelWindow {
                 // tell-tales, readouts and battery one even 14 px apart (4 + the readouts box's 10 inset)
                 spacing: 4
 
-                // the modes as a dashboard's tell-tales, shown only while on, lit white. LUCID (eye),
-                // DIVE (server mode, chip), VEIL (any tunnel up, a padlock with the tunnel through it; orange and flashing while one connects), ICE
-                // (paranoid mode, snowflake)
+                // the modes as a dashboard's tell-tales, shown only while on, lit white, each in its brackets: LUCID,
+                // DIVE (server mode), VEIL (any tunnel up; orange and flashing while one connects), ICE (paranoid mode)
                 Row {
                     visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1)
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 8
-                    LcdCell {
-                        visible: lit
-                        icon: "view"
-                        lit: Lucid.on || Watch.testing(1)
-                    }
-                    LcdCell {
-                        visible: lit
-                        icon: "chip"
-                        lit: ServerMode.on || Watch.testing(1)
-                    }
-                    LcdCell {
-                        id: veilLamp
-                        readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
-                        visible: lit
-                        icon: "vpn--connection"
-                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
-                        tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
-                        Pulse on opacity {
-                            running: veilLamp.connecting
-                            onRunningChanged: if (!running) veilLamp.opacity = 1
+                    Bracketed {
+                        LcdCell {
+                            visible: lit
+                            code: "LUCID"
+                            lit: Lucid.on || Watch.testing(1)
                         }
                     }
-                    LcdCell {
-                        visible: lit
-                        icon: "snowflake"
-                        lit: Paranoid.on || Watch.testing(1)
+                    Bracketed {
+                        LcdCell {
+                            visible: lit
+                            code: "DIVE"
+                            lit: ServerMode.on || Watch.testing(1)
+                        }
+                    }
+                    Bracketed {
+                        LcdCell {
+                            id: veilLamp
+                            readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
+                            visible: lit
+                            code: "VEIL"
+                            lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
+                            tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
+                            Pulse on opacity {
+                                running: veilLamp.connecting
+                                onRunningChanged: if (!running) veilLamp.opacity = 1
+                            }
+                        }
+                    }
+                    Bracketed {
+                        LcdCell {
+                            visible: lit
+                            code: "ICE"
+                            lit: Paranoid.on || Watch.testing(1)
+                        }
                     }
                 }
 
-                // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
-                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a mark between
+                // readouts, each in its brackets: signal, volume, bluetooth, network, keyboard, battery. Volume and the
+                // keyboard stay grey until changed or hovered
                 Box {
                     id: volBox
                     cut: 6
                     // no frame, the readouts sit straight on the bar
                     outline: "transparent"
-                    spacing: 12
+                    spacing: 10
                     padding: 8
 
-                    Item {
-                        id: signalIn
+                    Bracketed {
                         Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: signal.implicitWidth
-                        implicitHeight: signal.implicitHeight
-                    }
-                    Volume {
-                        id: volItem
-                        property bool lit: false
-                        // lit green while in use
-                        // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                        color: Watch.testing(3) ? Theme.fg : muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
-                        onLevelChanged: if (visible) flash()
-                        onMutedChanged: if (visible) flash()
-                        function flash() {
-                            lit = true;
-                            volTimer.restart();
-                        }
-                        HoverHandler {
-                            id: volHover
-                        }
-                        Timer {
-                            id: volTimer
-                            interval: 2000
-                            onTriggered: volItem.lit = false
+                        Item {
+                            id: signalIn
+                            implicitWidth: signal.implicitWidth
+                            implicitHeight: signal.implicitHeight
                         }
                     }
-                    // between the readout pairs (signal + volume | bluetooth + network): a square dot
-                    Rectangle {
-                        Layout.preferredWidth: 4
-                        Layout.preferredHeight: 4
+                    Bracketed {
                         Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
+                        Volume {
+                            id: volItem
+                            property bool lit: false
+                            // lit green while in use
+                            // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
+                            color: Watch.testing(3) ? Theme.fg : muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
+                            onLevelChanged: if (visible) flash()
+                            onMutedChanged: if (visible) flash()
+                            function flash() {
+                                lit = true;
+                                volTimer.restart();
+                            }
+                            HoverHandler {
+                                id: volHover
+                            }
+                            Timer {
+                                id: volTimer
+                                interval: 2000
+                                onTriggered: volItem.lit = false
+                            }
+                        }
                     }
-                    BluetoothIndicator {
-                        id: btInd
+                    Bracketed {
                         Layout.alignment: Qt.AlignVCenter
+                        BluetoothIndicator {
+                            id: btInd
+                        }
                     }
-                    Network {
-                        id: netItem
+                    Bracketed {
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.maximumWidth: 130
+                        Network {
+                            id: netItem
+                        }
                     }
-                    // between the readout pairs (bluetooth + network | keyboard + battery): a square dot
-                    Rectangle {
-                        Layout.preferredWidth: 4
-                        Layout.preferredHeight: 4
+                    // the keyboard layout: grey on the main (first) layout, orange on any other
+                    Bracketed {
                         Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
-                    // the keyboard layout, paired with the battery: grey on the main (first) layout, orange on any other
-                    Language {
-                        id: langItem
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
+                        Language {
+                            id: langItem
+                            color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
+                        }
                     }
                     // the battery, the row's last readout (its colours are Battery.qml's)
-                    Battery {
+                    Bracketed {
                         Layout.alignment: Qt.AlignVCenter
+                        Battery {}
                     }
                 }
 

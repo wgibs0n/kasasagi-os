@@ -3,9 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 
 // Bar network readout (state in NetState). Click: NetworkPanel (Wi-Fi, WireGuard, OpenVPN, Tailscale); right
-// click: nm-connection-editor. Replika reads like a device display: a Carbon icon (LcdCell), the Wi-Fi fan lit to
-// the signal over its ghosted rest, then LAN on ethernet, ERR without internet, LEAK flashing when DNS skips the
-// VPN; offline the icon ghosts.
+// click: nm-connection-editor. Reads like a device display: a WF cell on Wi-Fi (the signal in percent after it) or
+// ET on ethernet (LcdCell), ERR without internet, LEAK flashing when DNS skips the VPN; offline the cell ghosts.
 BarText {
     id: net
     readonly property string kind: NetState.kind
@@ -19,16 +18,13 @@ BarText {
     readonly property color tone: test ? Theme.fg : kind === "none" ? Theme.edge : leak ? Theme.warn : error ? Theme.fg : Theme.accent
     textFormat: Text.PlainText
     color: tone
-    text: kind === "none" ? "" : leak ? "Leak" : error ? "ERR" : kind === "ethernet" ? "LAN" : ""
+    text: test ? "88" : kind === "none" ? "" : leak ? "Leak" : error ? "ERR" : kind === "wifi" ? String(signal).padStart(2, "0") : ""
     font.features: { "tnum": 1 }
     leftPadding: netCell.width + (text ? 6 : 0)
     LcdCell {
         id: netCell
         anchors.verticalCenter: parent.verticalCenter
-        // Wi-Fi: the fan lit to the signal over its unlit rest
-        icon: net.test ? "wifi" : net.kind === "ethernet" ? "network--3" : net.kind === "none" ? "wifi--off"
-            : net.dbm > -55 ? "wifi" : net.dbm > -67 ? "wifi--2" : net.dbm > -75 ? "wifi--1" : "wifi--0"
-        ghostIcon: net.kind === "wifi" ? "wifi" : ""
+        code: net.kind === "ethernet" ? "ET" : "WF"
         lit: net.kind !== "none" || net.test
         tone: net.tone
     }

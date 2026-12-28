@@ -60,9 +60,9 @@ Item {
         }
     }
 
-    // a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio icon and
-    // the band cell, YM / ZM on air, TP for a tape, RX off air, always two letters in the monospaced bar font, so the
-    // readout never changes width. Live colour on air, grey muted; off air it ghosts
+    // a receiver's display in the bar's LCD language: a SIG cell (LcdCell) and the band, YM / ZM on air, TP for a
+    // tape, RX off air, always two letters in the monospaced bar font, so the readout never changes width. Live
+    // colour on air, grey muted; off air it ghosts
     Row {
         id: meter
         anchors.centerIn: parent
@@ -75,16 +75,15 @@ Item {
         readonly property color tone: test ? Theme.fg : !onAir ? Theme.edge : Radio.muted ? Theme.muted : Theme.accent
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            icon: "radio--combat"
+            code: "SIG"
             lit: meter.onAir || meter.test
             tone: meter.tone
         }
-        // the band in a lit cell (ghosted off air)
-        LcdCell {
+        // the band (ghosted off air, like unlit segments)
+        BarText {
             anchors.verticalCenter: parent.verticalCenter
-            code: meter.test ? "88" : meter.st ? meter.st.band || "RX" : Radio.tape ? "TP" : "RX"
-            lit: meter.onAir || meter.test
-            tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.accent
+            text: meter.test ? "88" : meter.st ? meter.st.band || "RX" : Radio.tape ? "TP" : "RX"
+            color: meter.onAir || meter.test ? meter.tone : Theme.edge
         }
     }
 }

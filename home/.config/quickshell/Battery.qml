@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 
-// Bar battery readout: a Carbon battery icon by the charge + percent. Click: BatteryPanel.
-// No battery (desktop, VM) shows a plug. Colours and thresholds are the properties below.
+// Bar battery readout: a BA cell (CH while charging) and the percent. Click: BatteryPanel. No battery (desktop, VM)
+// shows an AC cell alone. Colours and thresholds are the properties below.
 BarText {
     id: bat
     readonly property var dev: UPower.displayDevice
@@ -46,25 +46,15 @@ BarText {
         }
     }
 
-    // a Carbon battery (charging, or filled by the charge) or plug ahead of the figure
-    readonly property string carbon: !present ? "plug" : test ? "battery--full" : charging ? "battery--charging" : full || pct >= 80 ? "battery--full"
-        : pct >= 50 ? "battery--half" : pct >= 25 ? "battery--quarter" : pct >= 12 ? "battery--low" : "battery--empty"
-    // Carbon draws on a 32-unit grid with room round the art: a battery's body spans x 4 to 29 (16 tall), the
-    // plug's x 8 to 24 (28 tall). Drawn so the body is about 14 px tall, shifted left to sit flush, with the LCD
-    // readouts' 6 px gap before the figure
-    readonly property int carbonSize: present ? 28 : Theme.iconBar // raw: the battery body is drawn to fill the bar cell, its charge laid over it
-    readonly property int carbonLeft: Math.round(carbonSize * (present ? 4 : 8) / 32)
-    readonly property int carbonSpan: Math.round(carbonSize * (present ? 25 : 16) / 32)
-    leftPadding: carbonSpan + 6
-    text: !present ? "AC" : test ? "88%" : full ? "full" : Math.round(pct) + "%"
+    leftPadding: batCell.width + (text ? 6 : 0)
+    text: !present ? "" : test ? "88%" : full ? "Full" : Math.round(pct) + "%"
     color: lcdTone
 
-    CarbonIcon {
-        x: -bat.carbonLeft
+    LcdCell {
+        id: batCell
         anchors.verticalCenter: parent.verticalCenter
-        name: bat.carbon
-        size: bat.carbonSize
-        color: bat.color
+        code: !bat.present ? "AC" : bat.charging && !bat.test ? "CH" : "BA"
+        tone: bat.color
     }
 
     // blinks below 15% while discharging

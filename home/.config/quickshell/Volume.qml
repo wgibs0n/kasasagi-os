@@ -4,8 +4,8 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Bar volume readout. Click: AudioPanel · middle: mute · right: pavucontrol · scroll: volume. Shows MIC OFF
-// while the mic is muted. Replika reads like a hi-fi display: a lit VL cell (LcdCell,
-// ghosted while muted, digits too) and the level in three digits.
+// while the mic is muted. Reads like a hi-fi display: a lit VL cell (LcdCell, ghosted while muted, digits too) and
+// the level in three digits.
 BarText {
     id: vol
 
@@ -21,7 +21,7 @@ BarText {
     LcdCell {
         id: volCell
         anchors.verticalCenter: parent.verticalCenter
-        icon: vol.muted && !Watch.testing(3) ? "volume--mute" : "volume--up"
+        code: "VL"
         lit: !vol.muted || Watch.testing(3)
         tone: vol.color
     }
