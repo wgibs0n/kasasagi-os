@@ -4,9 +4,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// THE SPRAWL's district of the day (netmap/index.json, rotated on Survey's day) and the rain falling on it now:
-// Open-Meteo's current rain and showers at the district's centre (only those coordinates go out), fetched while the
-// city is on screen and every 15 minutes after. `qs ipc call sprawl rain <mm/h|off>` sets the rate by hand.
+// THE SPRAWL's district of the day (netmap/index.json, rotated on Survey's day) and the weather falling on it now:
+// Open-Meteo's current rain, showers and snowfall at the district's centre (only those coordinates go out), fetched
+// while the city is on screen and every 15 minutes after. By hand: `qs ipc call sprawl rain <mm/h|off>`,
+// `snow <cm/h|off>`, `showers <0..1|off>`.
 Singleton {
     id: root
 
@@ -14,12 +15,40 @@ Singleton {
     readonly property var district: districts.length ? districts[((Survey.day + Survey.shift) % districts.length + districts.length) % districts.length] : null
     readonly property string id: district?.id ?? ""
 
-    // mm of rain an hour; NaN: by hand off
-    property real liveRate: 0
-    property real rateOverride: NaN
-    readonly property real rate: isNaN(rateOverride) ? liveRate : rateOverride
-    // 0 dry .. 1 a downpour (10 mm/h and up), on a square root so drizzle still shows
-    readonly property real strength: Math.max(0, Math.min(1, Math.sqrt(rate / 10)))
+    // the live values: rain and showers in mm an hour, snow in cm an hour
+    property real liveRain: 0
+    property real liveShowers: 0
+    property real liveSnow: 0
+    // by hand, NaN for the live value
+    property real rainOverride: NaN
+    property real snowOverride: NaN
+    property real showeryOverride: NaN
+
+    // mm of rain an hour; cm of snow an hour
+    readonly property real rate: isNaN(rainOverride) ? liveRain + liveShowers : rainOverride
+    readonly property real snowRate: isNaN(snowOverride) ? liveSnow : snowOverride
+    // snow wins when both fall: the flakes read better than the streaks
+    readonly property bool snowing: snowRate > 0
+    readonly property bool falling: snowing || rate > 0
+    // 0 steady .. 1 all showers: how patchy it comes
+    readonly property real showery: isNaN(showeryOverride) ? (rate > 0 && isNaN(rainOverride) ? liveShowers / rate : 0) : showeryOverride
+    // 0 dry .. 1 a downpour (10 mm/h) or heavy snow (2 cm/h), on a square root so a drizzle still shows
+    readonly property real strength: Math.max(0, Math.min(1, snowing ? Math.sqrt(snowRate / 2) : Math.sqrt(rate / 10)))
+
+    // how wet the streets are: soaks in over about a minute of rain, dries over about ten once it stops (snow
+    // leaves them dry)
+    property real wet: 0
+    Timer {
+        interval: 1000
+        running: Scenery.city && (root.wet > 0.001 || (root.rate > 0 && !root.snowing))
+        repeat: true
+        onTriggered: {
+            const target = root.snowing ? 0 : Math.min(1, root.rate > 0 ? 0.4 + 0.6 * root.strength : 0);
+            root.wet += (target - root.wet) * (target > root.wet ? 0.05 : 0.005);
+            if (root.wet < 0.001)
+                root.wet = 0;
+        }
+    }
 
     FileView {
         path: Quickshell.env("HOME") + "/.config/quickshell/netmap/index.json"
@@ -39,7 +68,10 @@ Singleton {
                 try {
                     const c = JSON.parse(text).current;
                     // the current values are sums over the last `interval` seconds (15 min)
-                    root.liveRate = ((c.rain ?? 0) + (c.showers ?? 0)) * 3600 / (c.interval || 900);
+                    const perHour = 3600 / (c.interval || 900);
+                    root.liveRain = (c.rain ?? 0) * perHour;
+                    root.liveShowers = (c.showers ?? 0) * perHour;
+                    root.liveSnow = (c.snowfall ?? 0) * perHour;
                 } catch (e) {}
             }
         }
@@ -50,11 +82,13 @@ Singleton {
             return;
         fetch.command = ["curl", "-sf", "--proto", "=https", "--max-time", "10",
             "https://api.open-meteo.com/v1/forecast?latitude=" + d.lat.toFixed(2) + "&longitude=" + d.lon.toFixed(2)
-            + "&current=rain,showers"];
+            + "&current=rain,showers,snowfall"];
         fetch.running = true;
     }
     onIdChanged: {
-        liveRate = 0;
+        liveRain = 0;
+        liveShowers = 0;
+        liveSnow = 0;
         refresh();
     }
     Connections {
@@ -70,12 +104,24 @@ Singleton {
         onTriggered: root.refresh()
     }
 
+    function amount(v: string): real {
+        const n = parseFloat(v);
+        return /^off$/i.test(v) || v === "" || isNaN(n) ? NaN : Math.max(0, n);
+    }
     IpcHandler {
         target: "sprawl"
-        // mm an hour (2: steady rain, 10: a downpour), or "off" for the live rate
+        // mm an hour (0.4 a drizzle, 3 steady rain, 12 a downpour), or "off" for the live rate
         function rain(rate: string): void {
-            const v = parseFloat(rate);
-            root.rateOverride = /^off$/i.test(rate) || rate === "" || isNaN(v) ? NaN : Math.max(0, v);
+            root.rainOverride = root.amount(rate);
+        }
+        // cm an hour (0.2 light, 2 heavy), or "off"
+        function snow(rate: string): void {
+            root.snowOverride = root.amount(rate);
+        }
+        // 0 steady .. 1 showers, or "off"
+        function showers(share: string): void {
+            const v = root.amount(share);
+            root.showeryOverride = isNaN(v) ? NaN : Math.min(1, v);
         }
     }
 }

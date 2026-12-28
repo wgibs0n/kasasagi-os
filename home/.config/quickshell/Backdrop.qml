@@ -86,7 +86,8 @@ Scope {
             opacity: win.sheet
             property real time: 0
             readonly property vector2d size: Qt.vector2d(width, height)
-            readonly property color color: Qt.rgba(0.73, 0.71, 0.65, 0.22)
+            // thicker while the streets are wet
+            readonly property color color: Qt.rgba(0.73, 0.71, 0.65, 0.22 + 0.18 * Sprawl.wet)
             property color color2: "transparent"
             property real slant: 0
             property real scale: 0.6
@@ -96,6 +97,46 @@ Scope {
                 running: streetMist.visible && !Panels.locked
                 onTriggered: streetMist.time += frameTime * 0.5
             }
+        }
+        // where the weather lands, painted once with the city: blue = open ground, green = a street (wet sheen), red = a
+        // roof, black = a wall, which catches nothing. Read by shaders/cityrain.frag, never shown
+        Canvas {
+            id: landMap
+            anchors.fill: parent
+            property var roads: []
+            // [0 wall | 1 roof, x, y, ...] in drawing order
+            property var surfaces: []
+            onSurfacesChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.fillStyle = "rgb(0,0,255)";
+                ctx.fillRect(0, 0, width, height);
+                ctx.strokeStyle = "rgb(0,255,255)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (const r of roads) {
+                    ctx.moveTo(r.pts[0], r.pts[1]);
+                    for (let i = 2; i < r.pts.length; i += 2)
+                        ctx.lineTo(r.pts[i], r.pts[i + 1]);
+                }
+                ctx.stroke();
+                for (const s of surfaces) {
+                    ctx.fillStyle = s[0] ? "rgb(255,0,0)" : "rgb(0,0,0)";
+                    ctx.beginPath();
+                    ctx.moveTo(s[1], s[2]);
+                    for (let i = 3; i < s.length; i += 2)
+                        ctx.lineTo(s[i], s[i + 1]);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+        }
+        ShaderEffectSource {
+            id: landTex
+            sourceItem: landMap
+            hideSource: true
+            visible: false
         }
         // the traffic's road map, painted once with the city: red = distance along the road (mod 256 px),
         // green = which road. Read by shaders/traffic.frag, never shown
@@ -484,6 +525,8 @@ Scope {
                         ctx.stroke();
                     };
                     let helipads = 0;
+                    // what the weather lands on, in drawing order (landMap): [0 wall | 1 roof, x, y, ...]
+                    const surf = [];
                     for (let bi = 0; bi < order.length; bi++) {
                         const b = order[bi][1];
                         // [height, base, x0, y0, ...]
@@ -506,6 +549,7 @@ Scope {
                         for (let wi = 0; wi < walls.length; wi++) {
                             const [, ax, ay, bx, by] = walls[wi];
                             const a0 = P(ax, ay, z0), b0 = P(bx, by, z0), a1 = P(ax, ay, z), b1 = P(bx, by, z);
+                            surf.push([0, a0[0], a0[1], b0[0], b0[1], b1[0], b1[1], a1[0], a1[1]]);
                             ctx.beginPath();
                             ctx.moveTo(a0[0], a0[1]); ctx.lineTo(b0[0], b0[1]); ctx.lineTo(b1[0], b1[1]); ctx.lineTo(a1[0], a1[1]);
                             ctx.closePath();
@@ -610,11 +654,14 @@ Scope {
                                 ctx.fill();
                             }
                         }
+                        const roof = [1];
                         ctx.beginPath();
                         for (let i = 0; i < n; i++) {
                             const [x, y] = pt(i), r = P(x, y, z);
                             i ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]);
+                            roof.push(r[0], r[1]);
                         }
+                        surf.push(roof);
                         ctx.closePath();
                         ctx.fillStyle = navy;
                         ctx.fill();
@@ -751,6 +798,8 @@ Scope {
                             roads.push({ pts, cum, len });
                     }
                     roadMap.roads = roads;
+                    landMap.roads = roads;
+                    landMap.surfaces = surf;
                 }
             }
         }
@@ -784,12 +833,24 @@ Scope {
             }
         }
 
-        // the district's live rain (Sprawl.qml), straight down over the city; drops sized in the drawing's metres (a
-        // streak 10 m long in a drizzle to 18 m in a downpour, columns 9 to 5 m apart), so they match the towers
+        // heavy weather greys the district out a little, as the air fills
+        Rectangle {
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: city.opacity
+            color: Qt.alpha(Theme.bg, Sprawl.falling ? 0.22 * Sprawl.strength : 0)
+            Behavior on color {
+                ColorAnimation { duration: 4000 }
+            }
+        }
+        // the district's live rain or snow (Sprawl.qml, shaders/cityrain.frag), straight down, landing on the roofs and
+        // the ground and never on a wall. Sized in the drawing's metres (m px each) so it matches the towers: bigger
+        // drops fall faster, from 3 m/s in a drizzle to 9 m/s in a downpour, their streaks 2 m per m/s; drop columns
+        // 9 to 5 m apart; snow at about 1 m/s
         ShaderEffect {
             id: cityRain
             anchors.fill: parent
-            property real level: Scenery.city && root.isomap !== null && Sprawl.rate > 0 ? 1 : 0
+            property real level: Scenery.city && root.isomap !== null && (Sprawl.falling || Sprawl.wet > 0.01) ? 1 : 0
             Behavior on level {
                 NumberAnimation { duration: 1200; easing.type: Easing.InOutQuad }
             }
@@ -797,13 +858,22 @@ Scope {
             opacity: level * city.opacity
             readonly property real t: Sprawl.strength
             readonly property real m: root.cityScale
+            readonly property real fallMs: Sprawl.snowing ? 1 + 0.4 * t : 3 + 6 * t
             property real time: 0
             readonly property vector2d size: Qt.vector2d(width, height)
-            readonly property color color: Qt.rgba(0.78, 0.76, 0.71, 0.55 + 0.3 * t)
+            readonly property color color: Qt.rgba(0.8, 0.78, 0.73, 0.7 + 0.25 * t)
             readonly property real gap: Math.max(3, Math.round((9 - 4 * t) * m))
-            readonly property real len: (10 + 8 * t) * m
-            readonly property real speed: 420 * m
-            readonly property real density: 0.2 + 0.8 * t
+            readonly property real len: 2 * fallMs * m
+            readonly property real fall: 110 * m
+            // the city's rain runs 45x real speed, so the fall reads at this scale
+            readonly property real speed: 45 * fallMs * m
+            readonly property real density: Sprawl.falling ? 0.35 + 0.65 * t : 0
+            readonly property real splash: Sprawl.snowing ? 1.2 : 0.22
+            readonly property real snow: Sprawl.snowing ? 1 : 0
+            readonly property real showery: Sprawl.showery
+            readonly property real wet: Sprawl.wet
+            readonly property real scale: m
+            property variant land: landTex
             fragmentShader: Qt.resolvedUrl("shaders/cityrain.frag.qsb")
             FrameAnimation {
                 // held while locked: the lock surface covers it
