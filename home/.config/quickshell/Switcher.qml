@@ -64,9 +64,18 @@ Scope {
     property int here: -1
     property var onScreen: []
 
+    // under niri the map is niri's own overview, and the last window niri's focus-window-previous
+    function niriAct(action: string): void {
+        Quickshell.execDetached(["niri", "msg", "action", action]);
+    }
+
     IpcHandler {
         target: "switcher"
         function toggle(): void {
+            if (Compositor.niri) {
+                root.niriAct("toggle-overview");
+                return;
+            }
             // a second tap right after the first flips to the previous window
             if (query.running) {
                 root.quick = true;
@@ -79,15 +88,23 @@ Scope {
             }
         }
         function last(): void {
-            root.focusLast();
+            if (Compositor.niri)
+                root.niriAct("focus-window-previous");
+            else
+                root.focusLast();
         }
         // swipe up / down: only opens / only closes
         function reveal(): void {
-            if (!root.open)
+            if (Compositor.niri)
+                root.niriAct("open-overview");
+            else if (!root.open)
                 root.show();
         }
         function dismiss(): void {
-            root.open = false;
+            if (Compositor.niri)
+                root.niriAct("close-overview");
+            else
+                root.open = false;
         }
     }
 
@@ -107,7 +124,7 @@ Scope {
 
     // the last two focused windows, from Hyprland's events
     Connections {
-        target: Hyprland
+        target: Compositor.niri ? null : Hyprland
         function onRawEvent(ev): void {
             const id = "0x" + ev.data;
             if (ev.name === "activewindowv2" && ev.data && id !== root.curId) {

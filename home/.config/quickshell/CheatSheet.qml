@@ -5,7 +5,8 @@ import Quickshell.Io
 
 // Keybind cheat sheet (Super+F1, `qs ipc call cheatsheet toggle`): a keyboard schematic (`binds`, `rows`, `extras`),
 // every bound key outlined with what it does; Tab or a click on Shift / Ctrl flips the layer, hovering a key lists its
-// bindings. Written by hand from hypr/hyprland.lua: update `binds` when the binds change.
+// bindings. Written by hand from hypr/hyprland.lua, with niri's differences (niri/config.kdl) in `niriBinds`: update
+// them when the binds change.
 Scope {
     id: root
     property bool open: false
@@ -34,7 +35,8 @@ Scope {
     // the PANELS page: each panel as a photographed plate (manual/<shot>.png, taken by tools/panel-shots.sh) beside a
     // key table grouped by part, as a computer manual prints it. Written by hand from the panels, like `binds`:
     // [part, [[keys, what they do], ...]]
-    readonly property var panels: [
+    readonly property var panels: Compositor.niri ? allPanels.filter(p => !p.hyprOnly) : allPanels
+    readonly property var allPanels: [
         { name: "SIGNAL", open: "SUPER M", shot: "signal", parts: [
             ["STATION DIAL", [["J K", "SELECT A STATION"], ["ENTER", "TUNE IN"]]],
             ["TAPE DECK", [["T", "OPEN THE TAPE DECK"], ["H", "BACK"], ["/", "SEARCH"], ["A", "SORT"]]],
@@ -59,11 +61,11 @@ Scope {
         { name: "CALENDAR", open: "SUPER CTRL C", shot: "calendar", parts: [
             ["MONTH", [["H L", "DAY"], ["J K", "WEEK"], ["TAB", "MONTH"]]],
             ["INBOX", [["T", "OPEN THE INBOX"], ["J K", "PICK A MESSAGE"], ["ENTER", "COPY"], ["C", "CLEAR"]]]] },
-        { name: "SWITCHER", open: "SUPER TAB", shot: "switcher", parts: [
+        { name: "SWITCHER", open: "SUPER TAB", shot: "switcher", hyprOnly: true, parts: [
             ["SITE PLAN", [["H J K L", "MOVE"], ["ENTER", "JUMP"], ["TAB", "LEVEL"]]],
             ["FILTER", [["/", "FILTER"]]],
             ["WINDOW", [["X", "CLOSE"], ["M", "SEND / MARK"], ["'", "GO TO MARK"]]]] },
-        { name: "DISPLAYS", open: "SUPER SHIFT D", shot: "displays", parts: [
+        { name: "DISPLAYS", open: "SUPER SHIFT D", shot: "displays", hyprOnly: true, parts: [
             ["MONITORS", [["H J K L", "PICK"], ["ENTER", "LIFT"]]],
             ["LIFTED", [["R", "ROTATE"], ["M N", "MODE"], ["+ -", "SCALE"]]],
             ["APPLY", [["A", "APPLY"]]]] }
@@ -116,13 +118,50 @@ Scope {
         "↑": { s: ["FOCUS", "Focus by arrow"], ss: ["MOVE", "Move the window by arrow"] },
         "→": { s: ["FOCUS", "Focus by arrow"], ss: ["MOVE", "Move the window by arrow"] }
     })
+    // what changes under niri (config.kdl): per key, the layers it binds differently; null where niri binds nothing
+    readonly property var niriBinds: ({
+        "C": { ss: ["SHELL", "Restart the shell (niri reloads its own config on save)"] },
+        "A": { s: ["CENTER", "Center the column"] },
+        "B": { s: ["EXPEL", "Take the window out of its column"] },
+        "V": { s: ["STACK", "Stack the window into the column on its left"] },
+        "E": { s: ["HEIGHT", "Next window height (presets)"] },
+        "R": { s: ["WIDTH", "Next column width: 1/3, 1/2, 2/3, full"] },
+        "W": { s: ["TABS", "Show the column as tabs (Super+S next tab, Super+Alt+H / L pulls a neighbour in or out)"],
+            ss: ["EXPEL", "Take the window out of its column"] },
+        "S": { s: ["TAB ↓", "Next window in the column, wrapping"] },
+        "F": { ss: ["WIDE", "Maximize the column"] },
+        "X": { s: null, ss: ["PARK", "Park the window on the empty workspace at the bottom (find it in the overview)"] },
+        "D": { ss: null },
+        "TAB": { s: ["OVERVIEW", "The overview: every workspace and window"], ss: ["PREV", "The previous window"] },
+        "H": { s: ["COL ←", "Focus the column to the left"], ss: ["MOVE ←", "Move the column left"] },
+        "L": { s: ["COL →", "Focus the column to the right"], ss: ["MOVE →", "Move the column right"] },
+        "J": { s: ["DOWN", "The window below, then the workspace below"], ss: ["MOVE ↓", "Move the window down, then to the workspace below"] },
+        "K": { s: ["UP", "The window above, then the workspace above"], ss: ["MOVE ↑", "Move the window up, then to the workspace above"] },
+        "<": { s: ["WS ↑", "The workspace above on this monitor"] },
+        ">": { s: ["WS ↓", "The workspace below on this monitor"] }
+    })
+    // under niri the extras: no Alt-drag, no right-drag resize
+    readonly property var niriExtras: ({
+        "SUPER + DRAG": ["SUPER + DRAG", "Move a window", "MOVE"],
+        "SUPER + R-DRAG": null,
+        "SUPER + WHEEL": ["SUPER + WHEEL", "Column width (Shift: window height)", "SIZE"]
+    })
+    readonly property var shownExtras: Compositor.niri ? extras.map(x => x[0] in niriExtras ? niriExtras[x[0]] : x).filter(x => x) : extras
     // the number row: 0 is the tenth workspace
     function bindOf(k) {
         if (/^[0-9]$/.test(k)) {
             const n = k === "0" ? 10 : Number(k);
-            return { s: ["WS " + n, "Go to workspace " + n], ss: ["→ " + n, "Send the window to workspace " + n] };
+            return { s: ["WS " + n, "Go to workspace " + n], ss: ["→ " + n, "Send the " + (Compositor.niri ? "column" : "window") + " to workspace " + n] };
         }
-        return binds[k] ?? null;
+        const b = binds[k] ?? null;
+        const d = Compositor.niri ? niriBinds[k] : undefined;
+        if (!d)
+            return b;
+        const m = Object.assign({}, b ?? {}, d);
+        for (const l in m)
+            if (m[l] === null)
+                delete m[l];
+        return Object.keys(m).length ? m : null;
     }
 
     // rows of [label, width in key units]
@@ -430,7 +469,7 @@ Scope {
                     }
                     // X68000 leader-dot callouts, the key, dots, what it does
                     Repeater {
-                        model: root.hovered === "" ? root.extras : []
+                        model: root.hovered === "" ? root.shownExtras : []
                         RowLayout {
                             required property var modelData
                             Layout.fillWidth: true

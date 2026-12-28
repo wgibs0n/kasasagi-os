@@ -117,7 +117,7 @@ PanelWindow {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: Menus.dismiss()
-                    onDoubleClicked: Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.window.float({ action = \"toggle\" })"])
+                    onDoubleClicked: Quickshell.execDetached(Compositor.niri ? ["niri", "msg", "action", "toggle-window-floating"] : ["hyprctl", "dispatch", "hl.dsp.window.float({ action = \"toggle\" })"])
                 }
             }
         }

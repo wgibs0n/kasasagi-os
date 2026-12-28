@@ -144,6 +144,7 @@ let
 
     # session tools
     hypridle
+    xwayland-satellite   # X11 apps under niri
     grimblast
     grim slurp wf-recorder
     wl-clipboard
@@ -238,7 +239,8 @@ in
     '';
   };
 
-  # the greeter's keyboard; Hyprland reads the same list from ~/.config/kasasagi/keyboard (below)
+  # the greeter's keyboard; Hyprland reads the same list from ~/.config/kasasagi/keyboard, niri from niri/nixos.kdl
+  # (both below)
   services.xserver.xkb = {
     layout = config.kasasagi.keyboard;
     options = "grp:win_space_toggle";
@@ -253,6 +255,15 @@ in
   programs.hyprlock.enable = true;
   # hyprlock's own hypridle service would double the one hyprland.lua starts
   services.hypridle.enable = lib.mkForce false;
+
+  # ---------------------------------------------------------------- niri (second session, picked at the login)
+  # home/.config/niri/config.kdl; the module adds the session, its portal (GNOME's, for screen sharing) and the
+  # keyring. X11 apps run through xwayland-satellite, which niri starts when it is on PATH
+  programs.niri = {
+    enable = true;
+    # Open/Save dialogs are yazi's (termfilechooser), so no Nautilus
+    useNautilus = false;
+  };
 
   # react to the lid soon after a wake (default: 30 s)
   services.logind.settings.Login.HoldoffTimeoutSec = 2;
@@ -283,6 +294,15 @@ in
       "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
       "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];
       "org.freedesktop.impl.portal.Screenshot" = [ "hyprland" ];
+      "org.freedesktop.impl.portal.Inhibit" = [ "none" ];
+    };
+    # niri: GNOME's portal shares the screen, the rest as under Hyprland
+    config.niri = lib.mkForce {
+      default = [ "gnome" "gtk" ];
+      "org.freedesktop.impl.portal.Access" = [ "gtk" ];
+      "org.freedesktop.impl.portal.Notification" = [ "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
       "org.freedesktop.impl.portal.Inhibit" = [ "none" ];
     };
   };
@@ -347,6 +367,18 @@ in
         "nom/config.yml".source = link ".config/nom/config.yml";
         "opencode/opencode.jsonc".source = link ".config/opencode/opencode.jsonc";
         "kasasagi/keyboard".text = keyboard + "\n";
+        # niri reads config.kdl from the repo and includes this (it can't read the keyboard file itself)
+        "niri/config.kdl".source = link ".config/niri/config.kdl";
+        "niri/nixos.kdl".text = ''
+          input {
+              keyboard {
+                  xkb {
+                      layout "${keyboard}"
+                  }
+              }
+          }
+          spawn-at-startup "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent"
+        '';
         # (herdr's config.toml is a real file: see home.activation.herdrConfig)
       };
 

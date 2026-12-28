@@ -38,14 +38,16 @@ Scope {
 
     Process {
         id: probe
-        command: ["hyprctl", "-j", "activewindow"]
+        command: Compositor.niri ? ["niri", "msg", "--json", "focused-window"] : ["hyprctl", "-j", "activewindow"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     const w = JSON.parse(text);
-                    if (!w || !w.address)
+                    // niri: { id, app_id, title, pid }
+                    const address = w?.address ?? (w?.id !== undefined ? String(w.id) : "");
+                    if (!address)
                         return;
-                    root.target = { address: w.address, cls: (w.class || "?").toUpperCase(), title: w.title || "", pid: w.pid };
+                    root.target = { address: address, cls: (w.class || w.app_id || "?").toUpperCase(), title: w.title || "", pid: w.pid };
                     root.sel = 0;
                     root.progress = 0;
                     root.running = -1;
@@ -59,8 +61,22 @@ Scope {
     function hypr(dsp: string): void {
         Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp." + dsp]);
     }
+    function niriAct(args): void {
+        Quickshell.execDetached(["niri", "msg", "action", ...args]);
+    }
     function fire(i: int): void {
         const t = target, a = "address:" + t.address;
+        if (Compositor.niri && i !== 1 && i !== 2) {
+            if (i === 0)
+                niriAct(["close-window", "--id", t.address]);
+            else if (i === 3)
+                niriAct(["toggle-window-floating", "--id", t.address]);
+            else if (i === 4)
+                niriAct(["fullscreen-window", "--id", t.address]);
+            else if (i === 5)
+                Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scratch.sh", "park", t.address]);
+            return;
+        }
         if (i === 0)
             hypr("window.close({ window = \"" + a + "\" })");
         else if (i === 1)

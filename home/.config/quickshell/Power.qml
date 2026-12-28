@@ -15,7 +15,7 @@ Scope {
     readonly property var actions: [
         { icon: "locked", de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
         { icon: "asleep", de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
-        { icon: "exit", key: "logout", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: "exit", key: "logout", de: "ABMELDEN", danger: true, cmd: Compositor.niri ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
         { icon: "restart", de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
         { icon: "power", de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
     ]

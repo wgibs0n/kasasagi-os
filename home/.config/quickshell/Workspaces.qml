@@ -185,7 +185,7 @@ Item {
                     BarText {
                         x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
                         anchors.verticalCenter: parent.verticalCenter
-                        text: ws.modelData
+                        text: Compositor.label(ws.modelData)
                         color: Theme.black
                         font.family: Theme.font
                         font.weight: Font.Bold
@@ -217,7 +217,7 @@ Item {
                         visible: ws.faceBlock === null
                         x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
                         anchors.verticalCenter: parent.verticalCenter
-                        text: ws.modelData
+                        text: Compositor.label(ws.modelData)
                         color: Theme.black
                         font.family: Theme.font
                         font.weight: Font.Bold
@@ -239,7 +239,7 @@ Item {
 
                 // the focused tile IS its block graphic: framed, its lit quarters filled.
                 // faceBlock is the face it turns to, focused yet or not (the wipe draws it)
-                readonly property var faceBlock: root.blocks[ws.modelData] ?? null
+                readonly property var faceBlock: root.blocks[Compositor.label(ws.modelData)] ?? null
                 readonly property var block: ws.focused ? faceBlock : null
                 readonly property bool patterned: block !== null && !wiping && !flash
                 BlockMark {
@@ -252,7 +252,7 @@ Item {
                     anchors.centerIn: parent
                     visible: !ws.wiping
                     opacity: ws.patterned ? 0 : 1
-                    text: ws.modelData
+                    text: Compositor.label(ws.modelData)
                     color: ws.flash ? Theme.black : ws.outlined ? Theme.accent : ws.focused ? Theme.black : Theme.black
                     font.family: Theme.font
                     font.weight: Font.Bold

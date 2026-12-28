@@ -1,0 +1,283 @@
+// niri config: the second session beside Hyprland, picked at the login screen. Quickshell draws the bar, lock,
+// notifications and OSD as it does under Hyprland (Compositor.qml talks to whichever is running). The keys follow
+// hyprland.lua where niri has the same idea; niri's own ideas (scrolling columns, tabbed columns, the overview) take
+// the keys of the Hyprland features it has no equivalent for (dwindle splits, groups, the resize submap).
+
+// the keyboard layouts and the NixOS-only autostart, written by desktop.nix from the kasasagi.keyboard option
+include optional=true "nixos.kdl"
+
+// ---------------------------------------------------------------- monitors
+output "eDP-1" {
+    scale 1.2
+}
+
+// ---------------------------------------------------------------- startup
+spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE NIRI_SOCKET"
+spawn-sh-at-startup "~/.config/quickshell/run.sh"
+// boot chime, once per session (after a moment so PipeWire is up)
+spawn-sh-at-startup "sleep 2; pw-play --volume=0.5 ~/.config/quickshell/sounds/boot.wav"
+spawn-sh-at-startup "command -v cliphist >/dev/null && wl-paste --type text --watch cliphist store"
+spawn-sh-at-startup "command -v cliphist >/dev/null && wl-paste --type image --watch cliphist store"
+spawn-sh-at-startup "hypridle"
+spawn-sh-at-startup "command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// ---------------------------------------------------------------- look
+prefer-no-csd
+
+cursor {
+    xcursor-theme "Bibata-Modern-Ice"
+    xcursor-size 24
+}
+
+layout {
+    // 8 px between windows and round the screen edge, on the shell's spacing set
+    gaps 8
+    // see-through, so the wallpaper (in the backdrop, below) shows behind the windows
+    background-color "transparent"
+    center-focused-column "never"
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+    default-column-width { proportion 0.5; }
+    focus-ring {
+        off
+    }
+    // every window framed like a mounted module: a 1 px hairline, grey (Theme.edge) at rest and white (Theme.fg)
+    // on the focused one, which also lifts off the chassis on a hard accent plate (the window rule below)
+    border {
+        width 1
+        active-color "#ffffff"
+        inactive-color "#3a3a3a"
+        urgent-color "#8E020F"
+    }
+    // the chassis rim: the screen edge twice the seam between windows (gaps + struts = 16), under the bar just the gap
+    struts {
+        left 8
+        right 8
+        bottom 8
+    }
+    shadow {
+        off
+    }
+    // tabbed columns (Super+W) take the place of Hyprland's groups: yellow tabs, like the group bar
+    tab-indicator {
+        width 4
+        gap 0
+        position "left"
+        active-color "#f0d22a"
+        inactive-color "#4d430d"
+    }
+}
+
+overview {
+    backdrop-color "#000000"
+}
+
+animations {
+    window-open {
+        duration-ms 240
+        curve "ease-out-cubic"
+    }
+    window-close {
+        duration-ms 120
+        curve "ease-out-cubic"
+    }
+}
+
+// the focused window's plate: a solid accent block 6 px down and right, no blur
+window-rule {
+    match is-focused=true
+    shadow {
+        on
+        softness 0
+        spread 0
+        offset x=6 y=6
+        color "#F34320"
+        draw-behind-window true
+    }
+}
+
+// the wallpaper stays put in the overview
+layer-rule {
+    match namespace="^qs-backdrop$"
+    place-within-backdrop true
+}
+
+// ---------------------------------------------------------------- input
+input {
+    keyboard {
+        numlock
+    }
+    touchpad {
+        tap
+        natural-scroll
+        click-method "clickfinger"
+    }
+    mouse {
+        natural-scroll
+    }
+    focus-follows-mouse
+}
+
+// ---------------------------------------------------------------- window rules
+window-rule {
+    match app-id="^org.pulseaudio.pavucontrol$"
+    match app-id="^hyprpolkitagent$"
+    open-floating true
+}
+// Open/Save dialogs: yazi in kitty, through the termfilechooser portal (xdg-desktop-portal-termfilechooser/). kitty
+// names its window too late for these two rules, so hypr/float.sh applies them; they stay for any app that is quicker
+window-rule {
+    match app-id="^filepicker$"
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.6; }
+}
+// drop-down terminal (scratch.sh), parked on the monitor's empty last workspace while hidden
+window-rule {
+    match app-id="^scratchterm$"
+    open-floating true
+    default-column-width { proportion 0.9; }
+    default-window-height { proportion 0.45; }
+}
+
+// ---------------------------------------------------------------- keys
+binds {
+    Mod+F1 { spawn-sh "qs ipc call cheatsheet toggle"; }
+    // the overview takes the place of the Super+Tab map; Super+Shift+Tab is the last window
+    Mod+Tab repeat=false { toggle-overview; }
+    Mod+Shift+Tab { focus-window-previous; }
+    Mod+Shift+V { spawn-sh "qs ipc call clipboard toggle"; }
+    Mod+M { spawn-sh "qs ipc call media toggle"; }
+    Mod+Space allow-when-locked=true { spawn-sh "qs ipc call layout next || niri msg action switch-layout next"; }
+    Mod+I { spawn-sh "qs ipc call status toggle"; }
+    Mod+Ctrl+S { spawn-sh "qs ipc call backdrop alt"; }
+    // the bar's panels, one key each: opened this way they take the keyboard (J / K, Enter, H / L, Esc)
+    Mod+Ctrl+C { spawn-sh "qs ipc call calendar toggle"; }
+    Mod+Ctrl+A { spawn-sh "qs ipc call audio toggle"; }
+    Mod+Ctrl+T { spawn-sh "qs ipc call bluetooth toggle"; }
+    Mod+Ctrl+N { spawn-sh "qs ipc call network toggle"; }
+    Mod+Ctrl+B { spawn-sh "qs ipc call battery toggle"; }
+    Mod+Ctrl+W { spawn-sh "qs ipc call vpn toggle"; }
+    Mod+P { spawn-sh "qs ipc call paranoid toggle"; }
+    Mod+Return { spawn "kitty"; }
+    Mod+N { spawn "kitty" "-e" "yazi"; }
+    Mod+D { spawn-sh "qs ipc call launcher toggle"; }
+
+    Mod+Shift+S { spawn-sh "~/.config/hypr/screenshot.sh area"; }
+    Mod+Shift+A { spawn-sh "~/.config/hypr/screenshot.sh edit"; }
+    Print { spawn-sh "~/.config/hypr/screenshot.sh output"; }
+    Mod+Shift+R { spawn-sh "~/.config/hypr/record.sh"; }
+
+    Mod+Escape allow-inhibiting=false { spawn-sh "~/.config/quickshell/lock.sh"; }
+    Mod+Ctrl+L allow-inhibiting=false { spawn-sh "~/.config/quickshell/lock.sh"; }
+
+    Mod+Shift+Q repeat=false { close-window; }
+    // niri reloads this file on save; this restarts the shell (run.sh brings it back)
+    Mod+Shift+C { spawn-sh "qs kill"; }
+    Mod+Shift+E { spawn-sh "qs ipc call power toggle"; }
+    Mod+Q { spawn-sh "qs ipc call eingriff toggle"; }
+
+    // focus / move: H and L walk the columns, J and K the windows in a column, then the workspaces
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Down { focus-window-or-workspace-down; }
+    Mod+Up { focus-window-or-workspace-up; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Down { move-window-down-or-to-workspace-down; }
+    Mod+Shift+Up { move-window-up-or-to-workspace-up; }
+
+    // workspaces (per monitor, stacked top to bottom)
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+0 { focus-workspace 10; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Shift+0 { move-column-to-workspace 10; }
+    // the previous / next workspace on this monitor
+    Mod+Comma { focus-workspace-up; }
+    Mod+Period { focus-workspace-down; }
+
+    // columns: V stacks the window into the column on its left, B puts it back out on its own; R and E step the
+    // column's width and the window's height through the presets
+    Mod+V { consume-or-expel-window-left; }
+    Mod+B { expel-window-from-column; }
+    Mod+R { switch-preset-column-width; }
+    Mod+E { switch-preset-window-height; }
+    Mod+A { center-column; }
+    // tabs: W makes the column tabbed, S steps through its windows; Alt + H / L pulls the window into the column on
+    // that side or out of it, Shift+W takes it out
+    Mod+W { toggle-column-tabbed-display; }
+    Mod+S { focus-window-down-or-top; }
+    Mod+Alt+H { consume-or-expel-window-left; }
+    Mod+Alt+L { consume-or-expel-window-right; }
+    Mod+Shift+W { expel-window-from-column; }
+    Mod+F { fullscreen-window; }
+    Mod+Shift+F { maximize-column; }
+    Mod+Shift+Space { toggle-window-floating; }
+
+    // the drop-down terminal, and parking a window out of the way (scratch.sh); niri has no scratchpad to show
+    // again, so a parked window is found in the overview
+    Mod+Z { spawn-sh "~/.config/hypr/scratch.sh"; }
+    Mod+Shift+X { spawn-sh "~/.config/hypr/scratch.sh park"; }
+
+    // Super + scroll grows / shrinks the focused window
+    Mod+WheelScrollUp { set-column-width "+40"; }
+    Mod+WheelScrollDown { set-column-width "-40"; }
+    Mod+Shift+WheelScrollUp { set-window-height "+40"; }
+    Mod+Shift+WheelScrollDown { set-window-height "-40"; }
+
+    // brightness, volume (boost past 100%), media
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "brightnessctl -q set 5%- && qs ipc call osd brightness"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "brightnessctl -q set +5% && qs ipc call osd brightness"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    // Super + '+' / '-' volume, + Shift brightness. '+' is its own key on latam, Shift+'=' on us: both bound
+    Mod+Plus allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    Mod+Equal allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    Mod+KP_Add allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    Mod+Shift+Plus allow-when-locked=true { spawn-sh "brightnessctl -q set +5% && qs ipc call osd brightness"; }
+    Mod+Shift+Equal allow-when-locked=true { spawn-sh "brightnessctl -q set +5% && qs ipc call osd brightness"; }
+    Mod+Shift+KP_Add allow-when-locked=true { spawn-sh "brightnessctl -q set +5% && qs ipc call osd brightness"; }
+    Mod+Minus allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    Mod+KP_Subtract allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    Mod+Shift+Minus allow-when-locked=true { spawn-sh "brightnessctl -q set 5%- && qs ipc call osd brightness"; }
+    Mod+Shift+KP_Subtract allow-when-locked=true { spawn-sh "brightnessctl -q set 5%- && qs ipc call osd brightness"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioPause allow-when-locked=true { spawn-sh "playerctl pause"; }
+}

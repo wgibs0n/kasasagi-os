@@ -279,11 +279,11 @@ Item {
     readonly property bool fullscreen: centered || dim || keyboardFocus === WlrKeyboardFocus.Exclusive || keyShape
 
     // Hyprland doesn't re-check what's under a resting pointer when a surface maps or unmaps; warping the cursor
-    // onto its own spot makes it look again
+    // onto its own spot makes it look again (niri does, so nothing there)
     Timer {
         id: repoint
         interval: 60
-        onTriggered: Quickshell.execDetached(["sh", "-c", "p=$(hyprctl cursorpos) && hyprctl dispatch \"hl.dsp.cursor.move({ x = ${p%%,*}, y = ${p##*, } })\" >/dev/null"])
+        onTriggered: if (!Compositor.niri) Quickshell.execDetached(["sh", "-c", "p=$(hyprctl cursorpos) && hyprctl dispatch \"hl.dsp.cursor.move({ x = ${p%%,*}, y = ${p##*, } })\" >/dev/null"])
     }
 
     PanelWindow {
