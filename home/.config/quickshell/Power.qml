@@ -11,11 +11,11 @@ Scope {
     id: power
     property bool open: false
 
-    // de: the label shown; danger: ends the session; key: a KeyGlyph legend on the Replika dial instead of the icon
+    // de: the label shown; danger: ends the session
     readonly property var actions: [
         { icon: "locked", de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
         { icon: "asleep", de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
-        { icon: "exit", key: "logout", de: "ABMELDEN", danger: true, cmd: Compositor.niri ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: "logout", de: "ABMELDEN", danger: true, cmd: Compositor.niri ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
         { icon: "restart", de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
         { icon: "power", de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
     ]
@@ -195,25 +195,10 @@ Scope {
                                 spacing: 2
                                 readonly property color ink: pos.chosen ? (power.latched ? Theme.accent : pos.tone) : Theme.border
                                 Glyph {
-                                    visible: !pos.modelData.key
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     icon: pos.modelData.icon
                                     ink: tag.ink
                                     size: Theme.icon
-                                }
-                                // a keycap legend instead of the icon font's glyph (`key` in the action)
-                                Item {
-                                    visible: !!pos.modelData.key
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    width: 22
-                                    height: 26
-                                    KeyGlyph {
-                                        anchors.centerIn: parent
-                                        glyph: pos.modelData.key ?? ""
-                                        size: Theme.icon
-                                        weight: 1.4
-                                        color: tag.ink
-                                    }
                                 }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
