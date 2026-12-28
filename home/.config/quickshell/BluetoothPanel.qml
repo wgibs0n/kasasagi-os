@@ -28,9 +28,6 @@ Item {
     property string status: ""
     property bool statusBad: false
 
-    property var hovered: null
-    readonly property var focusDev: hovered ?? keyDev ?? paired.find(d => d.connected) ?? null
-
     readonly property bool keyed: btPanel.viaKeys
     property int sec: 0          // 0 paired, 1 nearby
     property int idx: 0
@@ -114,10 +111,6 @@ Item {
         }
         e.accepted = true;
     }
-    function kindOf(d) {
-        return ({ [0xf02cb]: "HEADSET", [0xf04c3]: "SPEAKER", [0xf037d]: "MOUSE", [0xf030c]: "KEYBOARD", [0xf011c]: "PHONE",
-                  [0xf0379]: "COMPUTER", [0xf0eb5]: "CONTROLLER" })[iconFor(d)] ?? "DEVICE";
-    }
     function iconFor(d) {
         const i = d.icon ?? "";
         if (/headset|headphone|earbud/.test(i)) return 0xf02cb;
@@ -175,7 +168,6 @@ Item {
     DropPanel {
         id: btPanel
         onKeyPressed: e => root.key(e)
-        shards: true
         title: "Bluetooth"
         open: root.open
         anchorItem: root.anchor
@@ -198,9 +190,9 @@ Item {
                 width: parent.width
                 spacing: 10
 
-                // the adapter switch rides the inventory's caption in Replika; covert keeps its own Adapter row
+                // the adapter switch rides the inventory's caption
                 PanelHeading {
-                    text: Theme.icons ? "Adapter" : root.enabled ? "Inventory  " + root.paired.filter(d => d.connected).length + "/" + root.paired.length : "Inventory"
+                    text: root.enabled ? "Inventory  " + root.paired.filter(d => d.connected).length + "/" + root.paired.length : "Inventory"
                     tag: root.enabled ? "ON" : "OFF"
                     tagOn: root.enabled
                     onTagClicked: {
@@ -231,11 +223,6 @@ Item {
                     visible: !root.enabled
                 }
 
-                SummaryBar {
-                    visible: Theme.icons && root.enabled
-                    label: "INVENTORY"
-                    value: root.paired.filter(d => d.connected).length + "/" + root.paired.length
-                }
                 Grid {
                     visible: root.enabled && root.paired.length > 0
                     Layout.margins: 5
@@ -257,13 +244,8 @@ Item {
                     }
                 }
 
-                SummaryBar {
-                    visible: Theme.icons && root.enabled
-                    label: (root.adapter?.discovering ?? false) ? "NEARBY  ·  SCANNING" : "NEARBY"
-                    value: String(root.nearby.length)
-                }
                 SlotLabel {
-                    visible: root.enabled && !Theme.icons
+                    visible: root.enabled
                     text: "Nearby  ·  " + root.nearby.length + ((root.adapter?.discovering ?? false) ? "  ·  Scanning" : "")
                 }
                 // not clipped: the hover square reaches 4 px past the slots
@@ -320,108 +302,14 @@ Item {
                             height: 36
                             gradient: Gradient {
                                 GradientStop { position: 0; color: "transparent" }
-                                GradientStop { position: 1; color: Qt.alpha(Theme.icons ? Theme.soft : Theme.cyan, Theme.icons ? 0.14 : 0.22) }   // covert: light grey
+                                GradientStop { position: 1; color: Qt.alpha(Theme.cyan, 0.22) }
                             }
                         }
                         Rectangle {
                             y: scanArea.beamY
                             width: parent.width
                             height: 2
-                            color: Theme.icons ? Theme.fg : Theme.cyan
-                        }
-                    }
-                }
-
-                // covert: the description pane
-                Rectangle {
-                    visible: Theme.icons && root.enabled
-                    Layout.fillWidth: true
-                    Layout.topMargin: 4
-                    implicitHeight: detail.implicitHeight + 24
-                    color: Qt.alpha(Theme.chip, 0.9)
-                    border.width: 1
-                    border.color: Qt.alpha(Theme.fg, 0.12)
-                    readonly property var d: root.focusDev
-                    readonly property bool near: !!d && !d.paired && !d.bonded
-                    readonly property bool busy: !!d && (d.pairing || d.state === BluetoothDeviceState.Connecting || d.state === BluetoothDeviceState.Disconnecting)
-                    readonly property real battery: d?.batteryAvailable ? d.battery * (d.battery <= 1 ? 1 : 0.01) : -1
-                    Column {
-                        id: detail
-                        x: 14
-                        y: 12
-                        width: parent.width - 28
-                        spacing: 6
-                        Text {
-                            width: parent.width
-                            elide: Text.ElideRight
-                            text: parent.parent.d?.name ?? "NO DEVICE SELECTED"
-                            color: parent.parent.d ? Theme.fg : Theme.muted
-                            font.family: Theme.font
-                            font.pixelSize: 14
-                            font.weight: Font.DemiBold
-                        }
-                        Row {
-                            visible: !!parent.parent.d
-                            spacing: 8
-                            Text {
-                                text: parent.parent.parent.d ? root.kindOf(parent.parent.parent.d) : ""
-                                color: Theme.muted
-                                font.family: Theme.font
-                                font.pixelSize: 10
-                                font.letterSpacing: 1.5
-                            }
-                            Text {
-                                readonly property var p: parent.parent.parent
-                                text: p.busy ? "CONNECTING…" : p.d?.connected ? "CONNECTED" : p.near ? "IN RANGE" : "PAIRED"
-                                color: p.busy ? Theme.caution : p.d?.connected ? Theme.good : p.near ? Theme.cyan : Theme.muted
-                                font.family: Theme.font
-                                font.pixelSize: 10
-                                font.weight: Font.DemiBold
-                                font.letterSpacing: 1.5
-                            }
-                        }
-                        Row {
-                            readonly property var p: parent.parent
-                            visible: p.battery >= 0
-                            spacing: 10
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "BATTERY"
-                                color: Theme.muted
-                                font.family: Theme.font
-                                font.pixelSize: 10
-                                font.letterSpacing: 1.5
-                            }
-                            Item {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 180
-                                height: 2
-                                Rectangle { anchors.fill: parent; color: Theme.lift }
-                                Rectangle {
-                                    width: parent.width * Math.max(0, Math.min(1, parent.parent.p.battery))
-                                    height: 2
-                                    color: parent.parent.p.battery <= 0.15 ? Theme.bad : parent.parent.p.battery <= 0.4 ? Theme.caution : Theme.soft
-                                }
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Math.round(parent.p.battery * 100) + "%"
-                                color: Theme.fg
-                                font.family: Theme.font
-                                font.pixelSize: 11
-                            }
-                        }
-                        Text {
-                            readonly property var p: parent.parent
-                            visible: !!p.d
-                            textFormat: Text.StyledText
-                            text: "<font color='" + Theme.accent + "'>[CLICK]</font> "
-                                + (p.near ? "PAIR" : p.d?.connected ? "DISCONNECT" : "CONNECT")
-                                + (p.near ? "" : "&nbsp;&nbsp;&nbsp;<font color='" + Theme.accent + "'>[✕]</font> FORGET")
-                            color: Theme.soft
-                            font.family: Theme.font
-                            font.pixelSize: 10
-                            font.letterSpacing: 1
+                            color: Theme.cyan
                         }
                     }
                 }
@@ -440,7 +328,7 @@ Item {
         }
     }
 
-    // (Replika only) a group caption over the slots
+    // a group caption over the slots
     component SlotLabel: GroupRule {
         Layout.fillWidth: true
         Layout.topMargin: 2
@@ -472,62 +360,16 @@ Item {
         width: 112
         height: 100
 
-        // covert: inventory cell
-        Rectangle {
-            visible: Theme.icons && (!slot.dashed || !!slot.d)
-            anchors.fill: parent
-            color: slot.lit && !!slot.d ? Theme.lift : Qt.alpha(Theme.chip, 0.85)
-            border.width: 1
-            border.color: slot.lit && !!slot.d ? Theme.fg : Qt.alpha(Theme.fg, 0.12)
-            Behavior on color {
-                ColorAnimation { duration: 120 }
-            }
-            SequentialAnimation on opacity {
-                running: slot.busy && Theme.icons
-                loops: Animation.Infinite
-                onRunningChanged: if (!running) parent.opacity = 1
-                NumberAnimation { to: 0.4; duration: 300 }
-                NumberAnimation { to: 1; duration: 300 }
-            }
-        }
-        Rectangle {
-            visible: Theme.icons && slot.connected
-            x: 7
-            y: 7
-            width: 6
-            height: 6
-            color: Theme.accent
-        }
-        Text {
-            visible: Theme.icons && slot.connected && slot.battery >= 0 && !slot.lit
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 6
-            text: Math.round(slot.battery * 100) + "%"
-            color: slot.battery <= 0.15 ? Theme.bad : slot.battery <= 0.4 ? Theme.caution : Theme.soft
-            font.family: Theme.font
-            font.pixelSize: 10
-            font.features: { "tnum": 1 }
-        }
-        Rectangle {
-            visible: Theme.icons && slot.connected && slot.battery >= 0
-            x: 6
-            y: slot.height - 5
-            width: (slot.width - 12) * Math.max(0, Math.min(1, slot.battery))
-            height: 2
-            color: slot.battery <= 0.15 ? Theme.bad : slot.battery <= 0.4 ? Theme.caution : Theme.soft
-        }
-
         Rectangle {
             anchors.fill: parent
             anchors.margins: -4
             color: "transparent"
             border.width: 2
             border.color: Theme.fg
-            visible: slot.lit && !!slot.d && !Theme.icons
+            visible: slot.lit && !!slot.d
         }
         Rectangle {
-            visible: !slot.dashed && !Theme.icons
+            visible: !slot.dashed
             anchors.fill: parent
             color: "transparent"
             border.width: slot.connected ? 2 : 1
@@ -541,7 +383,7 @@ Item {
             }
         }
         Shape {
-            visible: slot.dashed && !Theme.icons
+            visible: slot.dashed
             anchors.fill: parent
             ShapePath {
                 strokeColor: slot.swept ? Theme.cyan : slot.d ? Theme.muted : Theme.dim
@@ -558,24 +400,8 @@ Item {
             }
         }
 
-        Shape {
-            visible: Theme.icons && slot.dashed && !slot.d
-            anchors.fill: parent
-            ShapePath {
-                strokeColor: slot.swept ? Qt.alpha(Theme.fg, 0.55) : Qt.alpha(Theme.fg, 0.1)
-                strokeWidth: 1
-                fillColor: Qt.alpha(Theme.chip, 0.5)
-                PathSvg { path: "M0.5 0.5H" + (slot.width - 0.5) + "V" + (slot.height - 0.5) + "H0.5Z" }
-            }
-            ShapePath {
-                strokeColor: slot.swept ? Qt.alpha(Theme.fg, 0.45) : Qt.alpha(Theme.fg, 0.07)
-                strokeWidth: 1
-                fillColor: "transparent"
-                PathSvg { path: "M0 0L" + slot.width + " " + slot.height + "M" + slot.width + " 0L0 " + slot.height }
-            }
-        }
         BarText {
-            visible: slot.dashed && !slot.d && !Theme.icons
+            visible: slot.dashed && !slot.d
             anchors.centerIn: parent
             text: "· · ·"
             color: slot.swept ? Theme.cyan : Theme.dim
@@ -612,7 +438,7 @@ Item {
         }
         // battery notches: yellow from 40%, red from 15%
         Row {
-            visible: slot.connected && slot.battery >= 0 && !Theme.icons
+            visible: slot.connected && slot.battery >= 0
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 6
@@ -629,8 +455,7 @@ Item {
         }
         ActionText {
             visible: slot.lit && !slot.dashed && !!slot.d
-            anchors.left: Theme.icons ? undefined : parent.left
-            anchors.right: Theme.icons ? parent.right : undefined
+            anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: 4
             code: 0xf0156
@@ -641,12 +466,6 @@ Item {
         HoverHandler {
             id: hover
             cursorShape: slot.d ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onHoveredChanged: {
-                if (hovered && slot.d)
-                    root.hovered = slot.d;
-                else if (root.hovered === slot.d)
-                    root.hovered = null;
-            }
         }
         TapHandler {
             enabled: !!slot.d && !slot.busy

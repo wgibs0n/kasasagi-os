@@ -37,13 +37,12 @@ Item {
                 font.family: Theme.font
                 font.weight: Font.Medium
                 renderType: Text.NativeRendering
-                // the colon blinks, except in covert
+                // the colon blinks
                 Timer {
-                    running: !Theme.icons
+                    running: true
                     interval: 1000
                     repeat: true
                     onTriggered: colon.opacity = colon.opacity > 0.5 ? 0.15 : 1
-                    onRunningChanged: if (!running) colon.opacity = 1
                 }
             }
             BarText {
@@ -57,7 +56,6 @@ Item {
         }
 
         Row {
-            visible: !Theme.icons
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
             // the weekday's LCD cell: two letters, lit
@@ -69,7 +67,7 @@ Item {
                 BarText {
                     id: wday
                     anchors.centerIn: parent
-                    text: (Theme.english ? Qt.locale("en_US") : Qt.locale("de_DE")).toString(clock.date, "ddd").slice(0, 2)
+                    text: Qt.locale("de_DE").toString(clock.date, "ddd").slice(0, 2)
                     color: Theme.bg
                     font.family: Theme.font
                     font.weight: Font.Bold
@@ -79,7 +77,7 @@ Item {
             }
             BarText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Theme.english ? Qt.formatDateTime(clock.date, "MM-dd") : Qt.formatDateTime(clock.date, "dd.MM")
+                text: Qt.formatDateTime(clock.date, "dd.MM")
                 color: Theme.clockDate
                 font.family: Theme.font
                 font.weight: Font.Medium
@@ -90,7 +88,6 @@ Item {
 
         // the alarm bell after the date (Carbon's), with a dot while unread notifications wait
         LcdCell {
-            visible: !Theme.icons
             Layout.alignment: Qt.AlignVCenter
             // always lit; Carbon's dotted bell while something waits (and in the power-on test); flashes with the
             // hourly chime (Watch.qml)
@@ -99,19 +96,9 @@ Item {
             opacity: Watch.blink ? 0.15 : 1
             tone: Theme.clockDate
         }
-
-        BarText {
-            visible: Theme.icons
-            text: Theme.english ? Qt.locale("en_US").toString(clock.date, "dddd, MMM d") : Qt.locale("de_DE").toString(clock.date, "dddd, d. MMM")
-            color: Theme.clockDate
-            font.family: Theme.font
-            font.weight: Font.Medium
-            renderType: Text.NativeRendering
-        }
     }
 
     HitArea {
-        id: tipArea
         padX: 0
         padY: 0
         onClicked: calendar.open = !calendar.open
@@ -133,13 +120,5 @@ Item {
             const here = root.QsWindow.window?.screen?.name === Theme.focusedScreen?.name;
             calendar.open = here && !calendar.open;
         }
-    }
-
-    // covert: hover tooltip
-    HoverTip {
-        suppress: calendar.open
-        target: tipArea
-        text: "Calendar" + (Notifs.unseen > 0 ? " · " + Notifs.unseen + " NEW" : "")
-        hints: [["CLICK", "Calendar and inbox"]]
     }
 }

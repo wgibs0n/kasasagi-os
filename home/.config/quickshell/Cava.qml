@@ -1,19 +1,16 @@
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.Mpris
 
-// Bar radio button, in the volume box: Replika a receiver's display (band cell, frequency or track),
-// covert the Infolink ear. Grey while off air. Click: the radio panel.
+// Bar radio button, in the volume box: a receiver's display (band cell, frequency or track). Grey while off air.
+// Click: the radio panel.
 Item {
     id: root
 
-    readonly property bool idle: !Radio.playing
-    implicitWidth: Theme.icons ? 22 : meter.width
-    implicitHeight: Theme.icons ? 18 : meter.height
+    implicitWidth: meter.width
+    implicitHeight: meter.height
 
     HitArea {
-        id: tipArea
         padX: 6
         onClicked: media.open = !media.open
     }
@@ -63,12 +60,11 @@ Item {
         }
     }
 
-    // Replika: a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio icon and
+    // a receiver's display in the volume box, in the bar's LCD language (LcdCell): the radio icon and
     // the band cell, YM / ZM on air, TP for a tape, RX off air, always two letters in the monospaced bar font, so the
     // readout never changes width. Live colour on air, grey muted; off air it ghosts
     Row {
         id: meter
-        visible: !Theme.icons
         anchors.centerIn: parent
         spacing: 6
         readonly property bool onAir: Radio.playing
@@ -90,58 +86,5 @@ Item {
             lit: meter.onAir || meter.test
             tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.live
         }
-    }
-
-    Shape {
-        id: mark
-        visible: Theme.icons
-        anchors.centerIn: parent
-        width: 22
-        height: 18
-        preferredRendererType: Shape.CurveRenderer
-        readonly property color ink: root.idle ? Theme.muted : Theme.live
-        // the implant's nodes pulse while the radio plays
-        property real pulse: 1
-        SequentialAnimation on pulse {
-            running: mark.visible && !root.idle
-            loops: Animation.Infinite
-            onRunningChanged: if (!running) mark.pulse = 1
-            NumberAnimation { to: 0.25; duration: 900; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
-        }
-        ShapePath {
-            strokeColor: mark.ink
-            strokeWidth: 1.4
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            PathSvg { path: "M7.6 16.2C5.2 16.2 4.4 13.6 5.4 12C6.3 10.6 4.8 9.4 4.8 7C4.8 3.8 7.4 1.4 10.6 1.4C13.4 1.4 15.6 3.4 15.9 6" }
-        }
-        ShapePath {
-            strokeColor: mark.ink
-            strokeWidth: 1.4
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            PathSvg { path: "M8.2 7.2C8.2 5.5 9.3 4.4 10.7 4.4C12 4.4 12.9 5.4 12.9 6.6C12.9 7.9 11.7 8.4 11.1 9.2C10.5 10 10.9 11.2 9.8 12" }
-        }
-        ShapePath {
-            strokeColor: mark.ink
-            strokeWidth: 1.1
-            fillColor: "transparent"
-            joinStyle: ShapePath.MiterJoin
-            PathSvg { path: "M15.9 6L15.9 9L19 9M13.6 11.6L16 14L19 14" }
-        }
-        ShapePath {
-            strokeColor: "transparent"
-            fillColor: Qt.alpha(mark.ink, mark.pulse)
-            PathSvg { path: "M19 9A1.4 1.4 0 1 0 21.8 9A1.4 1.4 0 1 0 19 9M19 14A1.4 1.4 0 1 0 21.8 14A1.4 1.4 0 1 0 19 14" }
-        }
-    }
-
-    // covert: hover tooltip
-    HoverTip {
-        suppress: media.open
-        target: tipArea
-        text: Radio.on ? "SIGNAL · " + (Radio.title || Radio.label(Radio.stations[Radio.current])) : Radio.tape ? "SIGNAL · TAPE · " + (Radio.title || Radio.tape.album) : "SIGNAL · OFF AIR"
-        hints: [["CLICK", "Radio"]]
     }
 }

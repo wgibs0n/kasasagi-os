@@ -1,9 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 
-// Bar telemetry badge (監視; covert: a triangle, filled while paranoid). Click: the telemetry window.
+// Bar telemetry badge (監視). Click: the telemetry window.
 // Doubles as the recording timer and the SHARING alert. Alarm colours come from Ssh, Sys and Privacy, below.
 Item {
     id: status
@@ -26,7 +25,7 @@ Item {
         : Ssh.outgoing.length > 0 ? "info" : ""
     property bool blink: false
     Timer {
-        running: status.alarm === "critical" && !status.open && !Theme.icons
+        running: status.alarm === "critical" && !status.open
         interval: 450
         repeat: true
         onTriggered: status.blink = !status.blink
@@ -43,38 +42,14 @@ Item {
         id: box
         anchors.fill: parent
         cutRight: true
-        // covert: boxed only for the timer and SHARING
-        fill: status.mode === "rec" ? Theme.fg : status.mode === "share" ? Theme.accent : Theme.icons ? "transparent"
+        fill: status.mode === "rec" ? Theme.fg : status.mode === "share" ? Theme.accent
             : status.open ? Theme.fg : status.idleFill
-
-        // covert: the gold triangle, filled while paranoid
-        Shape {
-            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-            visible: status.mode === "idle" && Theme.icons
-            implicitWidth: 16
-            implicitHeight: 14
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeColor: status.open ? Theme.fg : Theme.badgeFg
-                strokeWidth: 1.6
-                fillColor: Paranoid.on ? strokeColor : "transparent"
-                Behavior on fillColor {
-                    ColorAnimation { duration: 260; easing.type: Easing.OutQuad }
-                }
-                joinStyle: ShapePath.MiterJoin
-                startX: 8
-                startY: 1
-                PathLine { x: 15; y: 13 }
-                PathLine { x: 1; y: 13 }
-                PathLine { x: 8; y: 1 }
-            }
-        }
 
         BarText {
             Layout.alignment: Qt.AlignHCenter
-            visible: status.mode === "idle" && !Theme.icons
-            text: Theme.english ? "MONITOR" : "監視"
-            font.family: Theme.english ? Theme.font : "Noto Sans CJK JP"
+            visible: status.mode === "idle"
+            text: "監視"
+            font.family: "Noto Sans CJK JP"
             font.weight: Font.Medium
             font.letterSpacing: 2
             // dark on an alarm's or the open panel's fill
@@ -111,7 +86,6 @@ Item {
     }
 
     HitArea {
-        id: tipArea
         padX: 0
         padY: 0
         // while recording, a click stops it
@@ -134,7 +108,6 @@ Item {
         onOpenChanged: if (status.open !== open) status.open = open
         DropPanel {
             title: "Monitoring"
-            shards: true
             panelWidth: telemetry.implicitWidth + 4
             panelHeight: telemetry.implicitHeight + 2
             // its own `open`: LazyPanel passes the change back out to status.open
@@ -157,13 +130,5 @@ Item {
         property: "anchorItem"
         value: status
         when: monitor.ready
-    }
-
-    // covert: hover tooltip
-    HoverTip {
-        suppress: status.open
-        target: tipArea
-        text: status.mode === "rec" ? "Recording" : "Monitoring"
-        hints: status.mode === "rec" ? [["CLICK", "Stop"]] : [["CLICK", "System and security"]]
     }
 }

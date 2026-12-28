@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// The mark between items on the bar: Replika a crosshair (none in covert).
+// The mark between items on the bar: a crosshair.
 Item {
     Layout.preferredWidth: 9
     Layout.preferredHeight: 9

@@ -6,7 +6,7 @@ import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 
 // Volume / brightness OSD: a line across the screen under the bar, filling to the level (volume boost past 100%
-// in yellow); the readout names the output (AudioRoute). Covert: a small chip at the bottom centre instead.
+// in yellow); the readout names the output (AudioRoute).
 // Brightness keys call `qs ipc call osd brightness` (hyprland.lua); volume is watched on the default sink.
 Scope {
     id: root
@@ -115,129 +115,10 @@ Scope {
         }
     }
 
-    // covert's chip
-    PanelWindow {
-        id: covertWin
-        screen: Theme.focusedScreen
-        visible: root.windowUp && Theme.icons
-        anchors.bottom: true
-        margins.bottom: 72
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "qs-osd"
-        mask: Region {}
-        implicitWidth: 340
-        implicitHeight: 52
-        color: "transparent"
-
-        Rectangle {
-            id: cChip
-            anchors.fill: parent
-            color: Qt.alpha(Theme.chip, 0.92)
-            border.width: 1
-            border.color: Theme.frame
-            opacity: root.shown ? 1 : 0
-            Behavior on opacity {
-                NumberAnimation { duration: 160 }
-            }
-            readonly property bool vol: root.kind === "volume"
-            readonly property real maxV: vol ? 1.5 : 1
-            property real shownV: Math.max(0, Math.min(maxV, root.value))
-            Behavior on shownV {
-                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
-            }
-
-            Glyph {
-                id: cIcon
-                x: 16
-                anchors.verticalCenter: parent.verticalCenter
-                code: !cChip.vol ? 0xf00df : root.muted ? 0xf0581 : 0xf057e
-                font.family: Theme.iconFont
-                font.pixelSize: 20
-                ink: root.muted ? Theme.bad : Theme.fg
-            }
-
-            Item {
-                id: cTrack
-                anchors.left: cIcon.right
-                anchors.leftMargin: 14
-                anchors.right: cReadout.left
-                anchors.rightMargin: 14
-                anchors.verticalCenter: parent.verticalCenter
-                height: 12
-                // 100% at the end for brightness, at 2/3 for volume (boost to 150%)
-                function xOf(v) {
-                    return width * v / cChip.maxV;
-                }
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width
-                    height: 2
-                    color: Theme.lift
-                }
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: cTrack.xOf(Math.min(1, cChip.shownV))
-                    height: 2
-                    color: root.muted ? Theme.border : Theme.soft
-                }
-                Rectangle {
-                    visible: cChip.vol && cChip.shownV > 1
-                    x: cTrack.xOf(1)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: cTrack.xOf(cChip.shownV) - x
-                    height: 2
-                    color: root.muted ? Theme.border : Theme.boost
-                }
-                Rectangle {
-                    visible: cChip.vol
-                    x: Math.round(cTrack.xOf(1))
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: 10
-                    color: Theme.border
-                }
-                Rectangle {
-                    x: Math.round(cTrack.xOf(cChip.shownV) - width / 2)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 8
-                    height: 8
-                    color: root.muted ? Theme.border : cChip.vol && cChip.shownV > 1 ? Theme.boost : Theme.fg
-                }
-            }
-
-            Column {
-                id: cReadout
-                anchors.right: parent.right
-                anchors.rightMargin: 16
-                anchors.verticalCenter: parent.verticalCenter
-                width: 70
-                spacing: 1
-                Text {
-                    anchors.right: parent.right
-                    text: root.muted ? "MUTED" : Math.round(root.value * 100) + "%"
-                    color: root.muted ? Theme.bad : cChip.vol && root.value > 1 ? Theme.boost : Theme.fg
-                    font.family: Theme.font
-                    font.pixelSize: root.muted ? 11 : 15
-                    font.weight: Font.DemiBold
-                    font.features: { "tnum": 1 }
-                }
-                Text {
-                    anchors.right: parent.right
-                    text: cChip.vol ? root.route : "BRIGHTNESS"
-                    color: Theme.muted
-                    font.family: Theme.font
-                    font.pixelSize: 9
-                    font.letterSpacing: 1
-                }
-            }
-        }
-    }
-
     PanelWindow {
         id: osdWin
         screen: Theme.focusedScreen
-        visible: root.windowUp && !Theme.icons
+        visible: root.windowUp
         anchors.top: true
         anchors.left: true
         anchors.right: true

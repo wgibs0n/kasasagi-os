@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 
 // Bar workspaces (Compositor.qml): numerals, the focused one as a ZX Spectrum block graphic; click one, or scroll over them. Switching
-// wipes the block graphic in over the numeral tile from the old workspace's side in four hard steps (covert fades). Urgent ones
+// wipes the block graphic in over the numeral tile from the old workspace's side in four hard steps. Urgent ones
 // blink yellow.
 Item {
     id: root
@@ -98,7 +98,7 @@ Item {
                 property bool wiping: false
                 readonly property bool outlined: info.visible && !focused && !flash
                 // Replika: the tile shown on another monitor (outlined) has its top-right corner cut
-                readonly property int cut: !Theme.icons && outlined ? 6 : 0
+                readonly property int cut: outlined ? 6 : 0
                 property real frac: 1
                 property bool fromLeft: true
                 Component.onCompleted: ready = true
@@ -116,10 +116,8 @@ Item {
                     if (focused && ready) {
                         Sound.play("tick");
                         // Replika: the old tile stays whole until the wipe takes it, so the new mark never shows early
-                        if (Theme.glitch) {
-                            frac = 0;
-                            wiping = true;
-                        }
+                        frac = 0;
+                        wiping = true;
                         Qt.callLater(startWipe);
                     } else if (!focused && wiping) {
                         // left again mid-wipe
@@ -130,8 +128,7 @@ Item {
                 }
                 function startWipe() {
                     fromLeft = Compositor.names.indexOf(root.prevName) < Compositor.names.indexOf(modelData);
-                    // covert fades its fill instead (below)
-                    if (Theme.glitch && focused)
+                    if (focused)
                         wipe.restart();
                 }
 
@@ -142,18 +139,7 @@ Item {
                     cut: ws.cut
                     cutTop: true
                     strokeWidth: 0
-                    fill: ws.outlined || ws.patterned || (Theme.icons && ws.focused && !ws.flash) ? "transparent" : ws.flash ? Theme.wsUrgent : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
-                }
-
-                // covert: crossfade between old and new
-                Rectangle {
-                    anchors.fill: parent
-                    visible: Theme.icons
-                    color: Theme.wsActive
-                    opacity: ws.focused && !ws.flash ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
-                    }
+                    fill: ws.outlined || ws.patterned ? "transparent" : ws.flash ? Theme.wsUrgent : ws.focused && !ws.wiping ? Theme.wsActive : Theme.wsIdle
                 }
 
                 ChamferFrame {
@@ -251,9 +237,9 @@ Item {
                     PropertyAction { target: ws; property: "wiping"; value: false }
                 }
 
-                // Replika: the focused tile IS its block graphic: framed, its lit quarters filled (covert keeps numerals).
+                // Replika: the focused tile IS its block graphic: framed, its lit quarters filled.
                 // faceBlock is the face it turns to, focused yet or not (the wipe draws it)
-                readonly property var faceBlock: !Theme.english ? root.blocks[ws.modelData] ?? null : null
+                readonly property var faceBlock: root.blocks[ws.modelData] ?? null
                 readonly property var block: ws.focused ? faceBlock : null
                 readonly property bool patterned: block !== null && !wiping && !flash
                 BlockMark {
@@ -268,10 +254,6 @@ Item {
                     opacity: ws.patterned ? 0 : 1
                     text: ws.modelData
                     color: ws.flash ? "#000000" : ws.outlined ? Theme.wsAway : ws.focused ? Theme.wsActiveFg : Theme.wsIdleFg
-                    Behavior on color {
-                        enabled: Theme.icons
-                        ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }
-                    }
                     font.family: Theme.font
                     font.weight: Font.Bold
                 }

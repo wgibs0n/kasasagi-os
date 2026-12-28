@@ -50,17 +50,6 @@ Item {
     // tape lists: by artist (artist > albums > tracks) or by album; positions kept by name for Backspace
     property string tapeSort: "artist"
     property string tapeQuery: ""
-    // covert's archive answers only once typing stops
-    property bool tapeSettled: true
-    onTapeQueryChanged: {
-        tapeSettled = false;
-        settleTimer.restart();
-    }
-    Timer {
-        id: settleTimer
-        interval: 300
-        onTriggered: root.tapeSettled = true
-    }
     property bool tapeSearching: false
     property int tapeLevel: 0              // 0: the top list (or the search's results), 1: an artist's albums, 2: an album's tracks
     property string tapeArtistName: ""
@@ -231,9 +220,6 @@ Item {
 
     DropPanel {
         title: "Signal"
-        // covert: what's tuned after the title
-        subtitle: !root.onSignal ? "" : Radio.tapeView || !Radio.on && Radio.tape ? "Tape · " + (Radio.tape ? Radio.tape.album : "no tape") : (Radio.on && Radio.stations[Radio.current] ? (Radio.stations[Radio.current].freq ? Radio.stations[Radio.current].freq.toFixed(3) + " " : "") + Radio.stations[Radio.current].name : "OFF AIR")
-        rule: root.onSignal
         open: root.open
         anchorItem: root.anchor
         panelWidth: 660
@@ -410,7 +396,6 @@ Item {
                                 id: ruler
                                 Item {
                                     anchors.fill: parent
-                                    visible: !Theme.icons
                                     readonly property bool timeline: ruler.timeline
                                     // the song's ruler keeps its 4 x 10; the band meter has a major tick per label and 5 steps between
                                     readonly property int majors: timeline ? 4 : Math.max(1, Radio.meterLabels.length - 1)
@@ -453,70 +438,6 @@ Item {
                                         color: Theme.signalInk
                                     }
                                 }
-                                // covert: labels over a line, the song as a time track
-                                Item {
-                                    anchors.fill: parent
-                                    visible: Theme.icons
-                                    readonly property real pos: Math.max(0, Math.min(1, Radio.songPos / Math.max(1, Radio.lyricsDur)))
-                                    Repeater {
-                                        model: ruler.timeline ? [] : Radio.meterLabels
-                                        Text {
-                                            required property var modelData
-                                            x: Math.round(modelData[1] * (parent.width - 1)) - (modelData[1] === 0 ? 0 : modelData[1] === 1 ? width : width / 2)
-                                            y: 0
-                                            text: modelData[0]
-                                            color: Theme.muted
-                                            font.family: Theme.font
-                                            font.pixelSize: 10
-                                            font.letterSpacing: 0.5
-                                        }
-                                    }
-                                    Rectangle {
-                                        visible: !ruler.timeline
-                                        y: 17
-                                        width: parent.width
-                                        height: 1
-                                        color: Theme.lift
-                                    }
-                                    Text {
-                                        id: elapsed
-                                        visible: ruler.timeline
-                                        anchors.left: parent.left
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: root.time(Radio.songPos)
-                                        color: Theme.soft
-                                        font.family: Theme.font
-                                        font.pixelSize: 11
-                                    }
-                                    Text {
-                                        id: total
-                                        visible: ruler.timeline
-                                        anchors.right: parent.right
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: root.time(Radio.lyricsDur)
-                                        color: Theme.muted
-                                        font.family: Theme.font
-                                        font.pixelSize: 11
-                                    }
-                                    Item {
-                                        visible: ruler.timeline
-                                        anchors.left: elapsed.right
-                                        anchors.right: total.left
-                                        anchors.leftMargin: 12
-                                        anchors.rightMargin: 12
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        height: 2
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            color: Theme.lift
-                                        }
-                                        Rectangle {
-                                            width: parent.width * parent.parent.pos
-                                            height: 2
-                                            color: Theme.soft
-                                        }
-                                    }
-                                }
 
                                 // band meter pointers: the tuned station fixed on its number, the dial's cursor gliding to
                                 // whichever station it sits on. The tuned one is drawn last, so it caps the cursor when they meet.
@@ -528,8 +449,8 @@ Item {
                                     y: 11
                                     width: 2
                                     height: 11
-                                    // covert: the accent; Replika: cyan, apart from the tuned station's orange
-                                    color: Theme.icons ? Theme.accent : Theme.cyan
+                                    // cyan, apart from the tuned station's orange
+                                    color: Theme.cyan
                                     Behavior on x {
                                         NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                     }
@@ -542,7 +463,7 @@ Item {
                                     y: 9
                                     width: 2
                                     height: 13
-                                    color: Theme.icons ? Theme.tuned : Theme.signalInk
+                                    color: Theme.signalInk
                                 }
                             }
 
@@ -551,45 +472,11 @@ Item {
                                 Layout.fillHeight: true
                                 Layout.minimumHeight: 200
                                 color: "transparent"
-                                // covert: corner brackets instead of the frame
-                                border.width: Theme.icons ? 0 : 1
+                                border.width: 1
                                 border.color: Theme.border
-                                Brackets {
-                                    anchors.fill: parent
-                                    on: true
-                                    arm: 12
-                                    ink: Theme.muted
-                                }
-
-                                // covert: host lines and empty tape searches come in as Infolink calls over the spectrum
-                                readonly property bool archiveCall: Theme.icons && Radio.tapeView && root.tapeQuery.length > 0
-                                    && !root.tapeRows.length && root.tapeSettled
-                                readonly property bool infolink: Theme.icons && (archiveCall || Radio.hostSpeaking && !!radioBox.cur?.host)
-                                InfolinkView {
-                                    visible: parent.infolink && parent.archiveCall
-                                    anchors.fill: parent
-                                    anchors.margins: 12
-                                    anchors.bottomMargin: 18
-                                    host: "Archive"
-                                    origin: "TAPE DECK · " + Radio.albums.length + " REELS SCANNED"
-                                    channel: "LOCAL"
-                                    words: "No records match \u201C" + root.tapeQuery + "\u201D. Whatever you're looking for, it was never filed here."
-                                    levels: sigScope.amp
-                                }
-                                InfolinkView {
-                                    visible: parent.infolink && !parent.archiveCall
-                                    anchors.fill: parent
-                                    anchors.margins: 12
-                                    anchors.bottomMargin: 18
-                                    host: radioBox.cur?.host ?? ""
-                                    station: radioBox.cur?.name ?? ""
-                                    channel: radioBox.cur ? Radio.band.toUpperCase() + " " + (radioBox.cur.freq ? radioBox.cur.freq.toFixed(3) : "") : ""
-                                    words: Radio.say
-                                    levels: sigScope.amp
-                                }
-                                readonly property bool coverUp: Radio.showCover && !infolink
-                                // Replika: off air with no tape, the box is an empty module slot
-                                readonly property bool slotEmpty: !Theme.icons && !Radio.on && !Radio.tape
+                                readonly property bool coverUp: Radio.showCover
+                                // off air with no tape, the box is an empty module slot
+                                readonly property bool slotEmpty: !Radio.on && !Radio.tape
                                 // cover art dithered in blocks (shaders/dither.frag), like Signalis's pictures
                                 Image {
                                     id: coverArt
@@ -607,7 +494,7 @@ Item {
                                 }
                                 ShaderEffect {
                                     id: coverFx
-                                    visible: parent.coverUp && coverArt.status === Image.Ready && !Theme.icons && !emptySlot.visible
+                                    visible: parent.coverUp && coverArt.status === Image.Ready && !emptySlot.visible
                                     anchors.fill: coverArt
                                     property variant source: coverArt
                                     property size size: Qt.size(width, height)
@@ -635,69 +522,6 @@ Item {
                                         }
                                     }
                                 }
-                                // covert: the cover opens from a line at its centre
-                                Item {
-                                    id: covertCover
-                                    visible: parent.coverUp && coverArt.status === Image.Ready && Theme.icons
-                                    anchors.fill: coverArt
-                                    readonly property real pw: coverArt.paintedWidth
-                                    readonly property real ph: coverArt.paintedHeight
-                                    readonly property real px: (width - pw) / 2
-                                    readonly property real py: (height - ph) / 2
-                                    property real opening: 1
-                                    onVisibleChanged: if (visible)
-                                        projectIn.restart()
-                                    Connections {
-                                        target: coverArt
-                                        function onStatusChanged() {
-                                            if (coverArt.status === Image.Ready && covertCover.visible)
-                                                projectIn.restart();
-                                        }
-                                    }
-                                    NumberAnimation {
-                                        id: projectIn
-                                        target: covertCover
-                                        property: "opening"
-                                        from: 0
-                                        to: 1
-                                        duration: 520
-                                        easing.type: Easing.OutQuint
-                                    }
-                                    Item {
-                                        id: opened
-                                        x: covertCover.px + covertCover.pw * (1 - covertCover.opening) / 2
-                                        y: covertCover.py
-                                        width: Math.max(1, covertCover.pw * covertCover.opening)
-                                        height: covertCover.ph
-                                        clip: true
-                                        opacity: Math.min(1, 0.25 + covertCover.opening)
-                                        Image {
-                                            x: covertCover.px - opened.x
-                                            y: covertCover.py - opened.y
-                                            width: covertCover.pw
-                                            height: covertCover.ph
-                                            source: coverArt.source
-                                            fillMode: Image.Stretch
-                                            asynchronous: true
-                                            smooth: true
-                                            mipmap: true
-                                            sourceSize.width: 512
-                                            sourceSize.height: 512
-                                        }
-                                    }
-                                    Repeater {
-                                        model: 2
-                                        Rectangle {
-                                            required property int index
-                                            x: index === 0 ? opened.x - 1 : opened.x + opened.width - 1
-                                            y: covertCover.py - 4
-                                            width: 2
-                                            height: covertCover.ph + 8
-                                            color: Theme.accent
-                                            opacity: 1 - covertCover.opening
-                                        }
-                                    }
-                                }
                                 BarText {
                                     visible: parent.coverUp && coverArt.status !== Image.Ready && !emptySlot.visible
                                     anchors.centerIn: parent
@@ -705,15 +529,8 @@ Item {
                                     color: Theme.border
                                     font.letterSpacing: 2
                                 }
-                                VoiceTrace {
-                                    visible: !Radio.showLyrics && !parent.coverUp && Theme.icons && !parent.infolink
-                                    anchors.fill: parent
-                                    anchors.margins: 8
-                                    anchors.bottomMargin: 16
-                                    levels: sigScope.amp
-                                }
                                 SegSpectrum {
-                                    visible: !Radio.showLyrics && !parent.coverUp && !Theme.icons && !emptySlot.visible
+                                    visible: !Radio.showLyrics && !parent.coverUp && !emptySlot.visible
                                     anchors.fill: parent
                                     anchors.margins: 8
                                     anchors.bottomMargin: 16
@@ -727,7 +544,7 @@ Item {
                                 }
                                 LyricsFeed {
                                     active: root.open
-                                    visible: Radio.showLyrics && !parent.infolink && !emptySlot.visible
+                                    visible: Radio.showLyrics && !emptySlot.visible
                                     anchors.fill: parent
                                     anchors.margins: 8
                                     anchors.bottomMargin: 16
@@ -816,20 +633,20 @@ Item {
                                 }
                                 BarText {
                                     anchors { left: parent.left; bottom: parent.bottom; margins: 3 }
-                                    text: parent.infolink ? "LINK" : parent.coverUp ? "ART" : Radio.showLyrics ? "TXT" : "FFT"
+                                    text: parent.coverUp ? "ART" : Radio.showLyrics ? "TXT" : "FFT"
                                     color: Theme.border
                                     font.pixelSize: Theme.fontSize - 5
                                 }
                                 BarText {
                                     anchors { right: parent.right; bottom: parent.bottom; margins: 3 }
-                                    text: parent.infolink || parent.coverUp ? "" : Radio.showLyrics ? (Radio.on && Radio.lyricsDur > 0 ? root.time(Radio.songPos) + " / " + root.time(Radio.lyricsDur) : "--:--") : "KHZ"
+                                    text: parent.coverUp ? "" : Radio.showLyrics ? (Radio.on && Radio.lyricsDur > 0 ? root.time(Radio.songPos) + " / " + root.time(Radio.lyricsDur) : "--:--") : "KHZ"
                                     color: Theme.border
                                     font.pixelSize: Theme.fontSize - 5
                                 }
                                 ScopeViz {
                                     id: sigScope
                                     visible: false
-                                    active: root.open && root.onSignal && (!Radio.showLyrics || parent.infolink)
+                                    active: root.open && root.onSignal && !Radio.showLyrics
                                 }
                             }
                         }
@@ -841,8 +658,8 @@ Item {
                             Repeater {
                                 model: [
                                     // lit while SIGNAL makes sound, radio or tape; with a tape in (radio off) it pauses / plays the tape
-                                    { label: Theme.say("EIN", "ON"), on: Radio.playing, act: () => Radio.tape && !Radio.on ? Radio.tapePause() : Radio.power() },
-                                    { label: Theme.say("STUMM", "MUTE"), on: Radio.muted, act: () => Radio.toggleMute() },
+                                    { label: "EIN", on: Radio.playing, act: () => Radio.tape && !Radio.on ? Radio.tapePause() : Radio.power() },
+                                    { label: "STUMM", on: Radio.muted, act: () => Radio.toggleMute() },
                                     { label: "YM", on: Radio.band === "ym", act: () => { if (Radio.band !== "ym") Radio.nextBand(); } },
                                     { label: "ZM", on: Radio.band === "zm", act: () => { if (Radio.band !== "zm") Radio.nextBand(); } },
                                     // no tag for the tape's sort: the list shows it
@@ -882,7 +699,7 @@ Item {
 
                             BarText {
                                 Layout.preferredWidth: 48
-                                text: Theme.say("PEGEL", "LEVEL")
+                                text: "PEGEL"
                                 color: Theme.muted
                                 font.letterSpacing: 1
                             }
@@ -893,51 +710,12 @@ Item {
                                 opacity: Radio.muted ? 0.45 : 1
 
                                 RulerMeter {
-                                    visible: !Theme.icons
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width
                                     value: Radio.volume / 100
                                 }
-                                // covert: track and handle
-                                Item {
-                                    id: levelTrack
-                                    visible: Theme.icons
-                                    anchors.fill: parent
-                                    readonly property real v: Math.max(0, Math.min(1, Radio.volume / 100))
-                                    readonly property bool hot: levelMouse.containsMouse || levelMouse.pressed
-                                    Rectangle {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: parent.width
-                                        height: 2
-                                        color: Theme.lift
-                                    }
-                                    Rectangle {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: parent.width * levelTrack.v
-                                        height: 2
-                                        color: Theme.soft
-                                        Behavior on width {
-                                            enabled: !levelMouse.pressed
-                                            NumberAnimation { duration: 120; easing.type: Easing.OutQuint }
-                                        }
-                                    }
-                                    Rectangle {
-                                        property real s: levelTrack.hot ? 12 : 8
-                                        x: Math.round(parent.width * levelTrack.v - s / 2)
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: s
-                                        height: s
-                                        color: Theme.fg
-                                        Behavior on s {
-                                            NumberAnimation { duration: 120; easing.type: Easing.OutQuint }
-                                        }
-                                    }
-                                }
                                 MouseArea {
-                                    id: levelMouse
                                     anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Theme.icons ? Qt.PointingHandCursor : Qt.ArrowCursor
                                     onPressed: e => Radio.setVolume(e.x / width * 100)
                                     onPositionChanged: e => {
                                         if (pressed)
@@ -968,22 +746,12 @@ Item {
                             Layout.fillWidth: true
                             // on the tape the machine takes the heading's room too
                             implicitHeight: Radio.tapeView ? 112 : 92
-                            color: Theme.icons && !Radio.tapeView ? Qt.alpha(Theme.chip, 0.9) : "transparent"
-                            border.width: Radio.tapeView ? 0 : Theme.icons ? 1 : 2
-                            border.color: Theme.icons ? Theme.frame : Theme.signalFrame
+                            color: "transparent"
+                            border.width: Radio.tapeView ? 0 : 2
+                            border.color: Theme.signalFrame
 
-                            Text {
-                                visible: Theme.icons && !Radio.tapeView
-                                x: 10
-                                y: 8
-                                text: "RECEIVER"
-                                color: Theme.muted
-                                font.family: Theme.font
-                                font.pixelSize: 10
-                                font.letterSpacing: 1.5
-                            }
                             Rectangle {
-                                visible: !Theme.icons && !Radio.tapeView
+                                visible: !Radio.tapeView
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: 6
                                 implicitWidth: rxLabel.implicitWidth + 28
@@ -1022,8 +790,8 @@ Item {
                             }
                             // the tape machine: two reels (TapeReel.qml, album and artist on the labels) drawn once and turned on
                             // the GPU while it plays, under one Canvas for the tape path, nameplate, counter windows, track place
-                            // and PLAY / PAUSE lamps, repainted only when those change. Replika's counter is a deck's 3-digit
-                            // mechanical one rolling on top (`counter`); covert's is mm:ss into the track, painted once a second
+                            // and PLAY / PAUSE lamps, repainted only when those change. The counter is a deck's 3-digit
+                            // mechanical one rolling on top (`counter`)
                             Item {
                                 id: deck
                                 visible: Radio.tapeView
@@ -1051,8 +819,7 @@ Item {
                                         y: deck.reelY - height / 2
                                         rotation: deck.turn
                                         words: Radio.tape ? ((index ? Radio.tape.artist : Radio.tape.album) + "  ·  ").toUpperCase() : ""
-                                        covert: Theme.icons
-                                        ink: deck.live ? (Theme.icons ? Theme.soft : Theme.signalInk) : Theme.border
+                                        ink: deck.live ? Theme.signalInk : Theme.border
                                         fg: deck.live ? Theme.fg : Theme.border
                                         fontFamily: Theme.font
                                     }
@@ -1060,18 +827,14 @@ Item {
                                 Canvas {
                                     id: machine
                                     anchors.fill: parent
-                                    // covert's mm:ss repaints each second; Replika's counter rolls by itself
-                                    readonly property int sec: deck.live && Theme.icons ? Math.max(0, Math.floor(Radio.songPos)) : 0
-                                    readonly property string look: [deck.live, Radio.tape?.at, Radio.tape?.count, Radio.tape?.paused, Theme.icons, width, height].join("|")
-                                    onSecChanged: requestPaint()
+                                    readonly property string look: [deck.live, Radio.tape?.at, Radio.tape?.count, Radio.tape?.paused, width, height].join("|")
                                     onLookChanged: requestPaint()
                                     onPaint: {
                                         const ctx = getContext("2d");
                                         ctx.reset();
                                         const a = Radio.tape;
                                         const live = !!a;
-                                        const covert = Theme.icons;
-                                        const ink = String(live ? (covert ? Theme.soft : Theme.signalInk) : Theme.border);
+                                        const ink = String(live ? Theme.signalInk : Theme.border);
                                         const fg = String(live ? Theme.fg : Theme.border);
                                         const dim = String(Theme.border);
                                         const w = width, h = height;
@@ -1080,7 +843,7 @@ Item {
                                             ctx.beginPath();
                                             ctx.arc(x, y, r, 0, Math.PI * 2);
                                         };
-                                        ctx.lineWidth = covert ? 1 : 1.2;
+                                        ctx.lineWidth = 1.2;
                                         ctx.strokeStyle = ink;
                                         ctx.fillStyle = ink;
 
@@ -1101,38 +864,20 @@ Item {
                                         ctx.lineTo(reels[1], cy + R * 0.62);
                                         ctx.stroke();
                                         const fx = reels[0] + R + 8, fw = reels[1] - R - 8 - fx, fcx = fx + fw / 2;
-                                        ctx.fillStyle = covert && live ? String(Theme.select) : ink;
+                                        ctx.fillStyle = ink;
                                         ctx.textAlign = "center";
                                         ctx.fillRect(fcx - 50, 3, 100, 21);
-                                        ctx.fillStyle = String(covert ? Theme.selectFg : Theme.bg);
+                                        ctx.fillStyle = String(Theme.bg);
                                         ctx.font = "bold " + font(14);
                                         ctx.fillText("TAPE DECK", fcx, 18.5);
                                         const dw = 21, dh = 33, dy = 31;
                                         ctx.strokeStyle = ink;
-                                        if (covert) {
-                                            const pos = machine.sec;
-                                            const digits = String(Math.min(99, Math.floor(pos / 60))).padStart(2, "0") + String(pos % 60).padStart(2, "0");
-                                            const dx = fcx - (4 * dw + 4) / 2;
-                                            ctx.strokeRect(dx - 2, dy - 2, 4 * dw + 8, dh + 4);
-                                            ctx.font = "bold " + font(26);
-                                            for (let i = 0; i < 4; i++) {
-                                                const x = dx + i * dw + (i > 1 ? 4 : 0);
-                                                ctx.fillStyle = String(Theme.bg);
-                                                ctx.fillRect(x, dy, dw - 1, dh);
-                                                ctx.fillStyle = fg;
-                                                ctx.fillText(digits[i], x + (dw - 1) / 2, dy + dh - 7);
-                                            }
-                                            ctx.fillStyle = ink;
-                                            ctx.fillRect(dx + 2 * dw + 0.5, dy + 10, 3, 3);
-                                            ctx.fillRect(dx + 2 * dw + 0.5, dy + 19, 3, 3);
-                                        } else {
-                                            // the mechanical counter's three windows; its wheels roll in `counter` above
-                                            const dx = counter.x;
-                                            ctx.strokeRect(dx - 2, dy - 2, 3 * dw + 3, dh + 4);
-                                            ctx.fillStyle = String(Theme.bg);
-                                            for (let i = 0; i < 3; i++)
-                                                ctx.fillRect(dx + i * dw, dy, dw - 1, dh);
-                                        }
+                                        // the mechanical counter's three windows; its wheels roll in `counter` above
+                                        const dx = counter.x;
+                                        ctx.strokeRect(dx - 2, dy - 2, 3 * dw + 3, dh + 4);
+                                        ctx.fillStyle = String(Theme.bg);
+                                        for (let i = 0; i < 3; i++)
+                                            ctx.fillRect(dx + i * dw, dy, dw - 1, dh);
                                         ctx.font = font(12);
                                         ctx.fillStyle = live ? fg : dim;
                                         ctx.fillText(live ? "TRK " + String(a.at + 1).padStart(2, "0") + " / " + String(a.count).padStart(2, "0") : "TRK -- / --", fcx, 83);
@@ -1147,17 +892,17 @@ Item {
                                             ctx.fillText(label, x + 8, 102);
                                             ctx.textAlign = "center";
                                         };
-                                        lamp(fcx - 52, "PLAY", live && !a.paused, covert ? String(Theme.good) : ink);
-                                        lamp(fcx + 6, "PAUSE", live && a.paused, covert ? String(Theme.soft) : ink);
+                                        lamp(fcx - 52, "PLAY", live && !a.paused, ink);
+                                        lamp(fcx + 6, "PAUSE", live && a.paused, ink);
                                     }
                                 }
                             }
-                            // Replika: a deck's 3-digit tape counter over the canvas's windows, counting from the album's start
+                            // a deck's 3-digit tape counter over the canvas's windows, counting from the album's start
                             // (one count every two seconds of tape) and wrapping at 999. The units wheel turns all the time;
                             // the tens and hundreds roll over only while the wheel below goes from 9 to 0, as on the real thing
                             Item {
                                 id: counter
-                                visible: deck.visible && !Theme.icons
+                                visible: deck.visible
                                 readonly property int dw: 21
                                 readonly property int dh: 33
                                 x: Math.round(deck.width / 2 - 3 * dw / 2 + 1)
@@ -1358,33 +1103,18 @@ Item {
                                     }
                                     // the cursor row lit, the rest fading with distance: readable at a glance, you never lose your place
                                     opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
-                                    // cursor row: selection colour; covert: gold cell, the tuned one marked mint
-                                    color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : "transparent"
-                                    border.width: Theme.icons && !atCursor ? 1 : 0
-                                    border.color: Theme.frame
+                                    color: "transparent"
                                     DialCard {
                                         anchors.fill: parent
-                                        visible: !Theme.icons
                                         lit: st.atCursor
                                         fill: st.atCursor ? Theme.pick : Theme.dim
-                                    }
-                                    // covert: the tuned station's lamp (Replika says it with the name's orange, white card or not)
-                                    Rectangle {
-                                        visible: st.tuned && Theme.icons
-                                        x: Theme.icons ? 10 : 15
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 6
-                                        height: 6
-                                        color: Theme.tuned
-                                        border.width: st.atCursor ? 1 : 0
-                                        border.color: Theme.selectFg
                                     }
                                     BarText {
                                         anchors.centerIn: parent
                                         text: (st.station.glyph ? st.station.glyph + "  " : "") + Radio.label(st.station)
                                         font.family: Theme.font
                                         font.bold: st.atCursor || st.tuned
-                                        color: Theme.icons ? (st.atCursor ? Theme.selectFg : Theme.fg) : st.tuned ? Theme.tuned : st.atCursor ? Theme.selectFg : Theme.fg
+                                        color: st.tuned ? Theme.tuned : st.atCursor ? Theme.selectFg : Theme.fg
                                         elide: Text.ElideRight
                                         width: Math.min(implicitWidth, parent.width - 24)
                                     }
@@ -1410,73 +1140,10 @@ Item {
                             // dial height minus what the deck's receiver adds (112 vs 92), so the panel keeps its size
                             Layout.preferredHeight: stationDial.implicitHeight - 20
                             spacing: 3
-                            // the search line: Replika a prompt slab with a counter; covert one quiet line
-                            Item {
-                                id: searchLine
-                                visible: Theme.icons && (root.tapeSearching || root.tapeQuery.length > 0)
-                                Layout.fillWidth: true
-                                implicitHeight: 24
-                                Text {
-                                    id: covertLabel
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    anchors.verticalCenterOffset: -1
-                                    text: "SEARCH"
-                                    color: Theme.muted
-                                    font.family: Theme.font
-                                    font.pixelSize: 10
-                                    font.letterSpacing: 1.5
-                                }
-                                Text {
-                                    id: covertQuery
-                                    anchors.left: covertLabel.right
-                                    anchors.leftMargin: 12
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    anchors.verticalCenterOffset: -1
-                                    width: Math.min(implicitWidth, covertCount.x - x - 16)
-                                    text: root.tapeQuery
-                                    color: Theme.fg
-                                    elide: Text.ElideLeft
-                                    font.family: Theme.font
-                                    font.pixelSize: 13
-                                }
-                                Rectangle {
-                                    visible: root.tapeSearching
-                                    x: covertQuery.x + covertQuery.width + 2
-                                    anchors.verticalCenter: covertQuery.verticalCenter
-                                    width: 1.5
-                                    height: 15
-                                    color: Theme.accent
-                                    SequentialAnimation on opacity {
-                                        running: root.tapeSearching
-                                        loops: Animation.Infinite
-                                        PropertyAction { value: 1 }
-                                        PauseAnimation { duration: 520 }
-                                        PropertyAction { value: 0 }
-                                        PauseAnimation { duration: 400 }
-                                    }
-                                }
-                                Text {
-                                    id: covertCount
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    anchors.verticalCenterOffset: -1
-                                    text: root.tapeQuery.length ? root.tapeRows.length + (root.tapeRows.length === 1 ? " RESULT" : " RESULTS") : ""
-                                    color: Theme.muted
-                                    font.family: Theme.font
-                                    font.pixelSize: 10
-                                    font.letterSpacing: 1.5
-                                }
-                                Rectangle {
-                                    anchors.bottom: parent.bottom
-                                    width: parent.width
-                                    height: 1
-                                    color: root.tapeSearching ? Theme.muted : Theme.lift
-                                }
-                            }
+                            // the search line: a prompt slab with a counter
                             Rectangle {
                                 id: searchSlab
-                                visible: !Theme.icons && (root.tapeSearching || root.tapeQuery.length > 0)
+                                visible: root.tapeSearching || root.tapeQuery.length > 0
                                 readonly property color ink: root.tapeSearching ? Theme.accent : Theme.border
                                 property real hits: root.tapeRows.length
                                 Behavior on hits {
@@ -1496,9 +1163,9 @@ Item {
                                     BarText {
                                         id: chipText
                                         anchors.centerIn: parent
-                                        text: Theme.english ? "SEARCH" : "検索"
+                                        text: "検索"
                                         color: Theme.bg
-                                        font.family: Theme.english ? Theme.font : "Noto Sans CJK JP"
+                                        font.family: "Noto Sans CJK JP"
                                         font.bold: true
                                         font.pixelSize: Theme.fontSize - 1
                                     }
@@ -1538,7 +1205,7 @@ Item {
                                     anchors.right: parent.right
                                     anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + Theme.say(" TREFFER", " HITS")
+                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + " TREFFER"
                                     color: root.tapeRows.length ? (root.tapeSearching ? Theme.fg : Theme.muted) : Theme.danger
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
@@ -1550,7 +1217,7 @@ Item {
                                 Layout.fillHeight: true
                                 readonly property int rowH: 24
                                 readonly property int step: rowH + 3
-                                readonly property int shown: searchLine.visible || searchSlab.visible ? 7 : 8
+                                readonly property int shown: searchSlab.visible ? 7 : 8
                                 // a window onto the list (no wrap), the cursor kept a few rows in
                                 readonly property int first: Math.max(0, Math.min(root.tapeCursor - 3, root.tapeRows.length - shown))
                                 implicitHeight: shown * step - 3
@@ -1561,10 +1228,10 @@ Item {
                                     text: Radio.albums.length ? "" : "NO ALBUMS"
                                     color: Theme.border
                                 }
-                                // Replika: no hits types out an error log (after a beat, so it doesn't stutter mid-typing)
+                                // no hits types out an error log (after a beat, so it doesn't stutter mid-typing)
                                 Item {
                                     id: emptyLog
-                                    visible: !Theme.icons && !root.tapeRows.length && root.tapeQuery.length > 0
+                                    visible: !root.tapeRows.length && root.tapeQuery.length > 0
                                     anchors.fill: parent
                                     anchors.margins: 10
                                     property int typed: 0
@@ -1670,7 +1337,7 @@ Item {
                                         required property int index
                                         readonly property int rel: index - root.tapeCursor
                                         readonly property bool atCursor: rel === 0
-                                        // Replika: each key scrambles the row ~120 ms
+                                        // each key scrambles the row ~120 ms
                                         property int scramble: 0
                                         readonly property string shownLabel: {
                                             if (!scramble)
@@ -1690,24 +1357,9 @@ Item {
                                         Connections {
                                             target: root
                                             function onTapeQueryChanged() {
-                                                if (Theme.glitch)
-                                                    tr.scramble = 4;
-                                                else
-                                                    enterAnim.restart();
+                                                tr.scramble = 4;
                                             }
                                         }
-                                        // covert: rows ease in instead
-                                        property real enter: 1
-                                        NumberAnimation {
-                                            id: enterAnim
-                                            target: tr
-                                            property: "enter"
-                                            from: 0
-                                            to: 1
-                                            duration: Theme.motionMs
-                                            easing.type: Easing.OutQuint
-                                        }
-                                        transform: Translate { y: (1 - tr.enter) * 4 }
                                         visible: index >= tapeDial.first - 1 && index <= tapeDial.first + tapeDial.shown
                                         width: tapeDial.width
                                         height: tapeDial.rowH
@@ -1715,21 +1367,18 @@ Item {
                                         Behavior on y {
                                             NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                                         }
-                                        opacity: (1 - Math.min(1, Math.abs(rel) / 4) * 0.7) * enter
-                                        color: Theme.icons ? (atCursor ? Theme.accent : Qt.alpha(Theme.chip, 0.9)) : "transparent"
-                                        border.width: Theme.icons && !atCursor ? 1 : 0
-                                        border.color: Theme.frame
+                                        opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
+                                        color: "transparent"
                                         DialCard {
                                             anchors.fill: parent
-                                            visible: !Theme.icons
                                             lit: tr.atCursor
                                             fill: tr.atCursor ? Theme.pick : Theme.dim
                                         }
-                                        // Replika: a cassette J-card's spine stripes at the card's right end, three bars in colours
+                                        // a cassette J-card's spine stripes at the card's right end, three bars in colours
                                         // drawn from the album (its key hashed into the theme's inks), so a tape keeps its stripes;
                                         // its tracks wear them too. Black on the cursor card
                                         Row {
-                                            visible: !Theme.icons && tr.modelData.kind !== "artist"
+                                            visible: tr.modelData.kind !== "artist"
                                             anchors.right: parent.right
                                             anchors.rightMargin: 20
                                             anchors.verticalCenter: parent.verticalCenter
@@ -1752,45 +1401,23 @@ Item {
                                                 }
                                             }
                                         }
-                                        // covert: the playing row's lamp (Replika says it with the name's orange, white card or not)
-                                        Rectangle {
-                                            visible: tr.modelData.on && Theme.icons
-                                            x: Theme.icons ? 10 : 15
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: 6
-                                            height: 6
-                                            color: Theme.tuned
-                                            border.width: tr.atCursor ? 1 : 0
-                                            border.color: Theme.selectFg
-                                        }
                                         BarText {
                                             id: rowLabel
                                             anchors.centerIn: parent
-                                            // covert: the match in gold
-                                            readonly property int covertAt: Theme.icons && root.tapeLevel === 0 && root.tapeQuery.length
-                                                ? tr.modelData.label.toLowerCase().indexOf(root.tapeQuery.toLowerCase()) : -1
-                                            function esc(t) {
-                                                return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-                                            }
-                                            textFormat: covertAt >= 0 ? Text.StyledText : Text.PlainText
-                                            text: covertAt < 0 ? tr.shownLabel
-                                                : esc(tr.modelData.label.slice(0, covertAt))
-                                                  + (tr.atCursor ? "<u>" : "<font color=\"" + Theme.accent + "\">")
-                                                  + esc(tr.modelData.label.substr(covertAt, root.tapeQuery.length))
-                                                  + (tr.atCursor ? "</u>" : "</font>")
-                                                  + esc(tr.modelData.label.slice(covertAt + root.tapeQuery.length))
+                                            textFormat: Text.PlainText
+                                            text: tr.shownLabel
                                             font.family: Theme.font
                                             font.bold: tr.atCursor || tr.modelData.on
-                                            font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
-                                            color: Theme.icons ? (tr.atCursor ? Theme.selectFg : Theme.fg) : tr.modelData.on ? Theme.tuned : tr.atCursor ? Theme.selectFg : Theme.fg
+                                            font.capitalization: Font.AllUppercase
+                                            color: tr.modelData.on ? Theme.tuned : tr.atCursor ? Theme.selectFg : Theme.fg
                                             elide: Text.ElideRight
-                                            // Replika: clear of the J-card stripes on both sides, so it stays centred
-                                            width: Math.min(implicitWidth, parent.width - (Theme.icons ? 24 : 72))
+                                            // clear of the J-card stripes on both sides, so it stays centred
+                                            width: Math.min(implicitWidth, parent.width - 72)
                                         }
-                                        // Replika: the match inverted
+                                        // the match inverted
                                         Item {
                                             id: matchMark
-                                            readonly property int at: !Theme.icons && root.tapeLevel === 0 && root.tapeQuery.length
+                                            readonly property int at: root.tapeLevel === 0 && root.tapeQuery.length
                                                 ? tr.modelData.label.toLowerCase().indexOf(root.tapeQuery.toLowerCase()) : -1
                                             visible: at >= 0 && !tr.scramble
                                             x: rowLabel.x + matchBefore.advanceWidth - 1
@@ -1839,32 +1466,11 @@ Item {
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: 58
-                            color: Theme.icons ? Qt.alpha(Theme.chip, 0.9) : Theme.bg
-                            border.width: Theme.icons ? 1 : 2
-                            border.color: Theme.icons ? Theme.frame : Theme.signalFrame
+                            color: Theme.bg
+                            border.width: 2
+                            border.color: Theme.signalFrame
 
-                            // covert: a caption, a square lit while on air
-                            Row {
-                                visible: Theme.icons
-                                x: 10
-                                y: 8
-                                spacing: 7
-                                Rectangle {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 6
-                                    height: 6
-                                    color: (Radio.tapeView ? Radio.tape && !Radio.tape.paused : radioBox.cur) && !Radio.muted ? Theme.live : Theme.border
-                                }
-                                Text {
-                                    text: Radio.muted ? "MUTED" : Radio.tapeView ? (!Radio.tape ? "NO TAPE" : Radio.tape.paused ? "PAUSED" : "NOW PLAYING") : radioBox.cur ? "NOW PLAYING" : "OFF AIR"
-                                    color: Theme.muted
-                                    font.family: Theme.font
-                                    font.pixelSize: 10
-                                    font.letterSpacing: 1.5
-                                }
-                            }
                             Rectangle {
-                                visible: !Theme.icons
                                 x: 0
                                 y: 0
                                 width: parent.width
@@ -1887,22 +1493,22 @@ Item {
                                 width: parent.width - 20
                                 height: feedText.implicitHeight
                                 clip: true
-                                readonly property string speaking: Radio.hostSpeaking && radioBox.cur?.host && !Theme.icons ? "HOST SPEAKING - " + radioBox.cur.host : ""
-                                readonly property string lq: Theme.icons ? "" : "「"
-                                readonly property string rq: Theme.icons ? "" : "」"
-                                readonly property string msg: Radio.tapeView ? lq + (Radio.tape ? Radio.nowPlaying || Radio.tape.album + " — " + Radio.tape.artist : (Theme.icons ? "No tape in the deck" : "NO TAPE IN THE DECK")) + rq
-                                    : radioBox.cur ? lq + (Radio.haunted ? (Radio.feed || Radio.noise) : speaking || Radio.flash || Radio.nowPlaying || radioBox.cur.tagline) + rq : lq + (Theme.icons ? "No data feed" : "NO DATA FEED") + rq
+                                readonly property string speaking: Radio.hostSpeaking && radioBox.cur?.host ? "HOST SPEAKING - " + radioBox.cur.host : ""
+                                readonly property string lq: "「"
+                                readonly property string rq: "」"
+                                readonly property string msg: Radio.tapeView ? lq + (Radio.tape ? Radio.nowPlaying || Radio.tape.album + " — " + Radio.tape.artist : "NO TAPE IN THE DECK") + rq
+                                    : radioBox.cur ? lq + (Radio.haunted ? (Radio.feed || Radio.noise) : speaking || Radio.flash || Radio.nowPlaying || radioBox.cur.tagline) + rq : lq + "NO DATA FEED" + rq
                                 // the haunt's line (the word or digit group being spoken, glitching) is typed in place, so it never scrolls
                                 readonly property bool scrolls: !Radio.haunted && feedText.implicitWidth > width
                                 readonly property real gap: 48
 
                                 BarText {
                                     id: feedText
-                                    x: feedClip.scrolls || Theme.icons ? 0 : (feedClip.width - implicitWidth) / 2
+                                    x: feedClip.scrolls ? 0 : (feedClip.width - implicitWidth) / 2
                                     text: feedClip.msg
                                     color: (Radio.tapeView ? Radio.tape : radioBox.cur) ? Theme.fg : Theme.border
-                                    font.pixelSize: Theme.icons ? Theme.fontSize + 1 : Theme.fontSize - 1
-                                    font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
+                                    font.pixelSize: Theme.fontSize - 1
+                                    font.capitalization: Font.AllUppercase
                                 }
                                 BarText {
                                     visible: feedClip.scrolls
@@ -1915,7 +1521,7 @@ Item {
                                 SequentialAnimation {
                                     running: feedClip.scrolls && root.open
                                     loops: Animation.Infinite
-                                    onRunningChanged: if (!running) feedText.x = Qt.binding(() => feedClip.scrolls || Theme.icons ? 0 : (feedClip.width - feedText.implicitWidth) / 2)
+                                    onRunningChanged: if (!running) feedText.x = Qt.binding(() => feedClip.scrolls ? 0 : (feedClip.width - feedText.implicitWidth) / 2)
                                     PauseAnimation { duration: 1500 }
                                     NumberAnimation {
                                         target: feedText

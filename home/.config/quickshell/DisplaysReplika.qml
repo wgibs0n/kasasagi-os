@@ -25,7 +25,7 @@ Item {
     Connections {
         target: org
         function onOpenChanged() {
-            if (org.open && !Theme.icons)
+            if (org.open)
                 powerOn.restart();
         }
         function onSelChanged() {

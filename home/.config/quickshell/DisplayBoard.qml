@@ -1,8 +1,7 @@
 import QtQuick
 
-// The organizer's arrangement board in both designs: the grid at the layout's scale with the monitors as
-// tiles. `org` is Displays.qml. Style flags: `plus` (Signalis crosshairs), `phosphor` (Replika); covert is the
-// default.
+// The organizer's arrangement board: the grid at the layout's scale with the monitors as tiles. `org` is
+// Displays.qml. Style flags: `plus` (Signalis crosshairs), `phosphor` (Replika).
 Item {
     id: board
     required property var org
@@ -21,7 +20,7 @@ Item {
         id: slots
         anchors.fill: parent
         readonly property var w: board.world
-        readonly property color ink: Theme.icons ? Qt.alpha(Theme.fg, 0.16) : Theme.border
+        readonly property color ink: Theme.border
         onWChanged: requestPaint()
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
@@ -44,14 +43,8 @@ Item {
                 ctx.stroke();
                 return;
             }
-            // the full grid is covert's; Signalis's board has only crosshairs
+            // Signalis's board has only crosshairs
             if (!board.plus) {
-            if (Theme.icons) {
-                ctx.fillStyle = "rgba(255,255,255,0.035)";
-                for (let i = 0; i < nx; i++)
-                    for (let j = 0; j < ny; j++)
-                        ctx.fillRect(Math.round(board.ox + i * c) + 2, Math.round(board.oy + j * c) + 2, Math.round(c) - 3, Math.round(c) - 3);
-            }
             ctx.strokeRect(board.ox + 0.5, board.oy + 0.5, nx * c, ny * c);
             ctx.beginPath();
             for (let i = 1; i < nx; i++) {
@@ -95,7 +88,7 @@ Item {
             y: vert ? board.oy : Math.round(board.oy + (modelData.v - board.world.y) * board.k)
             width: vert ? 1 : board.world.w * board.k
             height: vert ? board.world.h * board.k : 1
-            color: board.phosphor ? board.ph : Theme.icons ? Theme.accent : Theme.warn
+            color: board.phosphor ? board.ph : Theme.warn
             opacity: 0.85
         }
     }
@@ -110,7 +103,7 @@ Item {
         height: r ? r.h * board.k : 0
         color: "transparent"
         border.width: 1
-        border.color: Theme.icons ? Qt.alpha(Theme.fg, 0.3) : board.phosphor ? Qt.alpha(board.ph, 0.35) : Theme.dim
+        border.color: board.phosphor ? Qt.alpha(board.ph, 0.35) : Theme.dim
     }
 
     Repeater {
@@ -146,24 +139,22 @@ Item {
             Rectangle {
                 visible: !board.phosphor
                 anchors.fill: parent
-                color: Theme.icons ? (tile.chosen ? Qt.rgba(0.75, 0.77, 0.78, tile.held ? 0.42 : 0.3) : Qt.rgba(1, 1, 1, 0.04))
-                    : tile.held ? Theme.surface : Theme.bg
-                border.width: Theme.icons ? 1 : tile.chosen ? 2 : 1
-                border.color: Theme.icons ? Qt.alpha(Theme.fg, tile.chosen ? 0.5 : 0.18)
-                    : tile.chosen ? Theme.select : Theme.border
+                color: tile.held ? Theme.surface : Theme.bg
+                border.width: tile.chosen ? 2 : 1
+                border.color: tile.chosen ? Theme.select : Theme.border
             }
             // a bar along its top edge, wherever rotation puts it
             Rectangle {
-                visible: !Theme.icons && !board.phosphor
+                visible: !board.phosphor
                 readonly property int t: tile.modelData.transform
-                color: tile.chosen ? (Theme.icons ? Theme.accent : Theme.select) : Theme.muted
+                color: tile.chosen ? Theme.select : Theme.muted
                 x: t === 3 ? parent.width - 5 : 0
                 y: t === 2 ? parent.height - 5 : 0
                 width: t % 2 ? 5 : parent.width
                 height: t % 2 ? parent.height : 5
             }
             Column {
-                visible: !Theme.icons && !board.phosphor
+                visible: !board.phosphor
                 anchors.centerIn: parent
                 spacing: 2
                 BarText {
@@ -171,104 +162,16 @@ Item {
                     text: tile.modelData.name
                     font.family: Theme.pixelFont
                     font.pixelSize: Math.max(18, Math.min(36, tile.width / 6))
-                    color: tile.chosen ? (Theme.icons ? Theme.accent : Theme.fg) : Theme.fg
+                    color: Theme.fg
                 }
                 BarText {
                     id: modeLine
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: implicitWidth < tile.width - 12
                     text: tile.modelData.mode.split("@")[0].replace("x", "×") + " · " + Math.round(Number(tile.modelData.mode.split("@")[1])) + " HZ"
-                    color: Theme.icons ? Theme.muted : Qt.alpha(Theme.fg, 0.75)
+                    color: Qt.alpha(Theme.fg, 0.75)
                     font.family: Theme.pixelFont
                     font.pixelSize: Math.max(17, Math.min(24, tile.width / 12))
-                }
-            }
-            // covert: the screen in line work, name and Hz in the corners, a gold workspace badge
-            Canvas {
-                visible: Theme.icons
-                anchors.fill: parent
-                anchors.margins: Math.max(10, Math.min(tile.width, tile.height) * 0.16)
-                anchors.bottomMargin: Math.max(26, tile.height * 0.22)
-                readonly property real aspect: tile.r.w / tile.r.h
-                readonly property int turn: tile.modelData.transform
-                readonly property color ink: tile.chosen ? Theme.fg : Qt.alpha(Theme.fg, 0.7)
-                onAspectChanged: requestPaint()
-                onTurnChanged: requestPaint()
-                onInkChanged: requestPaint()
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.reset();
-                    let h = height - 8, w = h * aspect;
-                    if (w > width) { w = width; h = w / aspect; }
-                    const x = (width - w) / 2, y = (height - 8 - h) / 2;
-                    ctx.strokeStyle = String(ink);
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(x, y, w, h);
-                    ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
-                    ctx.fillStyle = String(ink);
-                    if (turn % 2) ctx.fillRect(turn === 1 ? x : x + w - 3, y, 3, h);
-                    else ctx.fillRect(x, turn === 2 ? y + h - 3 : y, w, 3);
-                    ctx.fillRect(width / 2 - 1, y + h, 2, 6);
-                    ctx.fillRect(width / 2 - 10, y + h + 6, 20, 1.5);
-                }
-            }
-            Text {
-                visible: Theme.icons
-                anchors.left: parent.left
-                anchors.bottom: parent.bottom
-                anchors.margins: 8
-                text: tile.modelData.name
-                color: Theme.fg
-                font.family: Theme.font
-                font.pixelSize: 15
-                font.weight: Font.DemiBold
-            }
-            Text {
-                visible: Theme.icons
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.margins: 8
-                text: Math.round(Number(tile.modelData.mode.split("@")[1]))
-                color: Theme.fg
-                font.family: Theme.font
-                font.pixelSize: 15
-            }
-            Rectangle {
-                readonly property var ws: Object.values(Compositor.workspaces).find(w => w.output === tile.modelData.name && w.visible)
-                visible: Theme.icons && !!ws
-                x: 6
-                y: 6
-                width: 20
-                height: 20
-                color: Theme.accent
-                Text {
-                    anchors.centerIn: parent
-                    text: parent.ws ? parent.ws.num : ""
-                    color: Theme.bg
-                    font.family: Theme.font
-                    font.pixelSize: 13
-                    font.weight: Font.Bold
-                }
-            }
-            Rectangle {
-                visible: Theme.icons && tile.chosen
-                anchors.bottom: parent.top
-                anchors.bottomMargin: 6
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: tag.implicitWidth + 16
-                height: 24
-                color: Qt.rgba(0.92, 0.93, 0.93, 0.95)
-                z: 3
-                Text {
-                    id: tag
-                    anchors.centerIn: parent
-                    text: tile.modelData.name + " · " + org.brand(tile.modelData) + (tile.modelData.model ? " " + tile.modelData.model : "")
-                    color: Theme.bg
-                    font.family: Theme.font
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
                 }
             }
             // Replika: blueprint outlines, the chosen one solid with its lines cut out
@@ -347,13 +250,12 @@ Item {
             }
             Brackets {
                 anchors.fill: parent
-                always: true
-                visible: !Theme.icons && !board.phosphor
+                visible: !board.phosphor
                 on: tile.chosen
                 out: 5
                 arm: 10
                 weight: 2
-                ink: Theme.icons ? Theme.fg : Theme.select
+                ink: Theme.select
             }
         }
     }

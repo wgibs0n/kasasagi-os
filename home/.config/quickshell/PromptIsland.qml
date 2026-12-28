@@ -58,15 +58,15 @@ Scope {
             opacity: island.open ? 1 : 0
             scale: island.open ? 1 : 0.96
             Behavior on opacity {
-                NumberAnimation { duration: Theme.glitch ? 140 : 240 }
+                NumberAnimation { duration: 140 }
             }
             Behavior on scale {
-                NumberAnimation { duration: Theme.glitch ? 200 : Theme.motionMs; easing.type: Theme.motionEase }
+                NumberAnimation { duration: 200; easing.type: Theme.motionEase }
             }
 
             // a window: the frame lit, the shadow in the frame's resting colour
             HatchShadow { id: shadow; color: Theme.frame }
-            MenuFrame { id: frame; w: 0; shards: true; anchors.fill: parent }
+            MenuFrame { id: frame; w: 0; anchors.fill: parent }
             WindowFrame { anchors.fill: parent }
 
             Row {
@@ -75,7 +75,7 @@ Scope {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 6
                 // Replika: a soft-key row, the boxes close together
-                spacing: Theme.icons ? 16 : 6
+                spacing: 6
                 Repeater {
                     model: island.keys
                     KeyCap {
@@ -92,12 +92,12 @@ Scope {
                 y: 2
                 width: parent.width - 4
                 height: 26
-                // no band: the title as text, TITLE > (covert keeps its dark band)
-                color: Theme.icons ? Theme.frameLive : "transparent"
+                // no band: the title as text, TITLE >
+                color: "transparent"
                 TitlePill {
                     id: titleText
                     boxed: false
-                    textColor: Theme.icons ? Theme.bandTitle : Theme.fg
+                    textColor: Theme.fg
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
@@ -105,27 +105,25 @@ Scope {
                 }
                 WindowChevron {
                     id: titleChevron
-                    visible: !Theme.icons
                     anchors.left: titleText.right
-                    anchors.leftMargin: Theme.icons ? 0 : 8
-                    width: Theme.icons ? 0 : implicitWidth
+                    anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 BarText {
                     anchors.left: titleChevron.right
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: island.titleNote !== "" && !Theme.english
+                    visible: island.titleNote !== ""
                     text: island.titleNote
                     font.family: "Noto Sans CJK JP"
-                    color: Theme.icons ? Theme.bandFg : Theme.muted
+                    color: Theme.muted
                     font.pixelSize: Theme.fontSize - 1
                 }
                 BarText {
                     anchors.right: parent.right
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: island.titleCount !== "" && !Theme.icons
+                    visible: island.titleCount !== ""
                     text: "[" + island.titleCount + "]"
                     color: Theme.accent
                     font.pixelSize: Theme.fontSize - 3
@@ -191,20 +189,20 @@ Scope {
                                 e.accepted = true;
                             }
                         }
-                        // covert: a thin line that breathes instead of the block
+                        // the cursor: a blinking block
                         Rectangle {
                             x: search.text.length ? search.width + 2 : 0
                             anchors.verticalCenter: parent.verticalCenter
-                            width: Theme.glitch ? 11 : 2
+                            width: 11
                             height: 20
                             color: Theme.fg
                             SequentialAnimation on opacity {
                                 running: island.open
                                 loops: Animation.Infinite
-                                NumberAnimation { to: 1; duration: Theme.glitch ? 0 : 420; easing.type: Easing.InOutSine }
-                                PauseAnimation { duration: Theme.glitch ? 530 : 220 }
-                                NumberAnimation { to: 0; duration: Theme.glitch ? 0 : 420; easing.type: Easing.InOutSine }
-                                PauseAnimation { duration: Theme.glitch ? 530 : 220 }
+                                NumberAnimation { to: 1; duration: 0 }
+                                PauseAnimation { duration: 530 }
+                                NumberAnimation { to: 0; duration: 0 }
+                                PauseAnimation { duration: 530 }
                             }
                         }
                         BarText {
@@ -218,7 +216,7 @@ Scope {
                         }
                     }
                     BarText {
-                        visible: island.count !== "" && !Theme.icons
+                        visible: island.count !== ""
                         text: island.count
                         color: Theme.cyan
                         font.pixelSize: Theme.fontSize - 3

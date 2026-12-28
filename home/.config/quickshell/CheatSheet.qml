@@ -9,10 +9,9 @@ import Quickshell.Io
 Scope {
     id: root
     property bool open: false
-    // 0 Super, 1 Super+Shift, 2 Super+Ctrl; Replika adds 3, the panels' manual page (`panels`)
+    // 0 Super, 1 Super+Shift, 2 Super+Ctrl, 3 the panels' manual page (`panels`)
     property int layer: 0
-    readonly property var layers: Theme.icons ? [["SUPER", "s"], ["SUPER + SHIFT", "ss"], ["SUPER + CTRL", "sc"]]
-        : [["SUPER", "s"], ["SUPER + SHIFT", "ss"], ["SUPER + CTRL", "sc"], ["PANELS", "p"]]
+    readonly property var layers: [["SUPER", "s"], ["SUPER + SHIFT", "ss"], ["SUPER + CTRL", "sc"], ["PANELS", "p"]]
     readonly property bool panelsPage: layer === 3
     readonly property color layerInk: layer === 3 ? Theme.accent : layer === 2 ? Theme.warn : layer === 1 ? Theme.fg : Theme.cyan
     // the panel shown on the PANELS page
@@ -84,8 +83,7 @@ Scope {
             sc: ["BATTERY", "Battery and display. J K through the controls (corner brackets), Enter uses one, H L adjusts it"] },
         "W": { s: ["GROUP", "Group windows as tabs (Super+Alt+H J K L pulls a neighbour in, Super+S next tab)"], ss: ["UNGROUP", "Take the window out of its group"],
             sc: ["WIREGUARD", "WireGuard: the selected tunnel up / down"] },
-        "X": { s: ["SCRATCH", "Show the scratchpad"], ss: ["→ SCR", "Send the window to the scratchpad"],
-            sc: ["COVERT", "Covert mode on / off"] },
+        "X": { s: ["SCRATCH", "Show the scratchpad"], ss: ["→ SCR", "Send the window to the scratchpad"] },
         "L": { s: ["FOCUS →", "Focus the window to the right"], ss: ["MOVE →", "Move the window right"], sc: ["LOCK", "Lock the screen"] },
         // no Super needed: same on both layers
         "PRINT": { s: ["SCREEN", "Screenshot of the whole monitor (no Super needed)"], ss: ["SCREEN", "Screenshot of the whole monitor (no Super needed)"] },
@@ -205,16 +203,11 @@ Scope {
 
             // a window: the frame lit, the shadow in the frame's resting colour
             HatchShadow { color: Theme.frame }
-            CarbonBg {
-                visible: Theme.icons
-                anchors.fill: parent
-                shards: true
-            }
             ChamferFrame {
                 id: frame
                 anchors.fill: parent
                 cut: 0
-                fill: Theme.icons ? "transparent" : Theme.bg
+                fill: Theme.bg
                 strokeWidth: 0
             }
             WindowFrame { anchors.fill: parent }
@@ -224,20 +217,19 @@ Scope {
                 y: 2
                 width: parent.width - 4
                 height: 26
-                // no band: the title as text, TITLE > (covert keeps its dark band)
-                color: Theme.icons ? Theme.frame : "transparent"
+                // no band: the title as text, TITLE >
+                color: "transparent"
 
                 TitlePill {
                     id: sheetTitle
                     boxed: false
-                    textColor: Theme.icons ? Theme.bandTitle : Theme.fg
+                    textColor: Theme.fg
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: "KEY MAP"
                 }
                 WindowChevron {
-                    visible: !Theme.icons
                     anchors.left: sheetTitle.right
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
@@ -255,14 +247,14 @@ Scope {
                             readonly property bool chosen: root.layer === index
                             width: layerText.implicitWidth + 14
                             height: 18
-                            color: chosen ? (Theme.icons ? Theme.bandFg : Theme.fg) : "transparent"
+                            color: chosen ? Theme.fg : "transparent"
                             border.width: 1
-                            border.color: Theme.icons ? Theme.bandFg : chosen ? Theme.fg : Theme.accent
+                            border.color: chosen ? Theme.fg : Theme.accent
                             BarText {
                                 id: layerText
                                 anchors.centerIn: parent
                                 text: modelData[0]
-                                color: Theme.icons ? (parent.chosen ? Theme.bandInk : Theme.bandFg) : parent.chosen ? Theme.bg : Theme.accent
+                                color: parent.chosen ? Theme.bg : Theme.accent
                                 font.pixelSize: Theme.fontSize - 4
                                 font.letterSpacing: 1
                             }
@@ -322,7 +314,6 @@ Scope {
                     spacing: 10
 
                     ColumnLayout {
-                        visible: !Theme.icons
                         Layout.fillWidth: true
                         spacing: 4
                         RowLayout {
@@ -396,7 +387,6 @@ Scope {
                                 Layout.fillWidth: true
                                 spacing: 0
                                 BarText {
-                                    visible: !Theme.icons
                                     Layout.preferredWidth: 22
                                     text: sect.num + "."
                                     color: modelData[2]
@@ -411,7 +401,6 @@ Scope {
                                 }
                                 // the QL manual's rule running out from a section heading
                                 Rectangle {
-                                    visible: !Theme.icons
                                     Layout.fillWidth: true
                                     Layout.leftMargin: 8
                                     Layout.alignment: Qt.AlignVCenter
@@ -421,7 +410,7 @@ Scope {
                             }
                             BarText {
                                 Layout.fillWidth: true
-                                Layout.leftMargin: Theme.icons ? 0 : 22
+                                Layout.leftMargin: 22
                                 text: modelData[1][1]
                                 color: Theme.fg
                                 font.family: Theme.font
@@ -434,14 +423,14 @@ Scope {
 
                     BarText {
                         visible: root.hovered === ""
-                        text: (Theme.icons ? "" : "0.  ") + "OFF THE KEYBOARD"
+                        text: "0.  OFF THE KEYBOARD"
                         color: Theme.cyan
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 2
                     }
                     // Replika: X68000 leader-dot callouts, the key, dots, what it does
                     Repeater {
-                        model: root.hovered === "" && !Theme.icons ? root.extras : []
+                        model: root.hovered === "" ? root.extras : []
                         RowLayout {
                             required property var modelData
                             Layout.fillWidth: true
@@ -473,37 +462,9 @@ Scope {
                             }
                         }
                     }
-                    Repeater {
-                        model: root.hovered === "" && Theme.icons ? root.extras : []
-                        ColumnLayout {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            spacing: 0
-                            BarText {
-                                text: modelData[0]
-                                color: Theme.fg
-                                font.pixelSize: Theme.fontSize - 3
-                                font.letterSpacing: 1
-                            }
-                            BarText {
-                                Layout.fillWidth: true
-                                text: modelData[1]
-                                color: Theme.muted
-                                font.family: Theme.font
-                                font.capitalization: Font.MixedCase
-                                font.pixelSize: Theme.fontSize - 2
-                                elide: Text.ElideRight
-                            }
-                        }
-                    }
                     Item {
                         Layout.fillHeight: true
                         Layout.fillWidth: true
-                        XGrid {
-                            anchors.fill: parent
-                            anchors.topMargin: 10
-                            step: 24
-                        }
                     }
                 }
             }
@@ -738,7 +699,7 @@ Scope {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 8
                 // Replika: a soft-key row, the boxes close together
-                spacing: Theme.icons ? 16 : 6
+                spacing: 6
                 KeyCap { key: root.panelsPage ? "J K" : "HOVER"; label: root.panelsPage ? "PANEL" : "DETAILS" }
                 KeyCap { key: "TAB"; label: "LAYER" }
                 KeyCap { key: "ESC"; label: "CLOSE" }
@@ -765,13 +726,13 @@ Scope {
         opacity: label === "" ? 0 : 1
 
         // Replika prints the keys that have one with their keyboard legend (KeyGlyph), the rest with their name
-        readonly property string legend: Theme.icons ? "" : ({
+        readonly property string legend: ({
             "TAB": "tab", "CAPS": "caps", "ENTER": "return", "SHIFT": "shift",
             "←": "left", "↑": "up", "↓": "down", "→": "right"
         })[label] ?? ""
         // Replika greys an unbound key the Lisa way: its legend in full ink under a 1-bit 50% checker of the key's own
         // colour (`dither`), not a flat grey
-        readonly property bool dimmed: !Theme.icons && !key.shown && !key.held && !key.modifier && key.label !== ""
+        readonly property bool dimmed: !key.shown && !key.held && !key.modifier && key.label !== ""
         readonly property color ink: key.held ? Theme.bg : key.shown || key.dimmed ? Theme.fg : Theme.muted
         BarText {
             visible: !key.legend

@@ -30,8 +30,7 @@ Item {
         cutRight: parent.cutRight && parent.cut > 0
         cutTopLeft: parent.cutTopLeft && parent.cut > 0
         fill: parent.fill
-        // outline-only boxes disappear where the mode draws none (covert)
-        stroke: parent.ring ? Theme.fg : parent.fill.a > 0 ? parent.fill : Theme.boxed ? parent.outline : "transparent"
+        stroke: parent.ring ? Theme.fg : parent.fill.a > 0 ? parent.fill : parent.outline
     }
 
     RowLayout {

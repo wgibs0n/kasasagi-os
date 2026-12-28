@@ -19,8 +19,6 @@ Singleton {
         return settled <= i;
     }
     function selfTest() {
-        if (Theme.icons)
-            return;
         settled = 0;
         settle.stop();
         hold.restart();
@@ -72,7 +70,7 @@ Singleton {
         }
     }
     function chime() {
-        if (Theme.icons || !Settings.chime || Notifs.dnd || Panels.locked)
+        if (!Settings.chime || Notifs.dnd || Panels.locked)
             return;
         Sound.play("chime");
         blinks = 6;

@@ -39,7 +39,7 @@ ShellRoot {
     // login drone once per session (marker in the runtime dir, wiped at logout)
     Item {
         Component.onCompleted: Quickshell.execDetached(["sh", "-c",
-            "f=\"${XDG_RUNTIME_DIR:-/tmp}/qs-login-sound\"; [ -e \"$f\" ] || { touch \"$f\"; [ \"$(cat \"${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/covert\" 2>/dev/null)\" = on ] || pw-play --volume=\"$1\" \"$2\"; }",
+            "f=\"${XDG_RUNTIME_DIR:-/tmp}/qs-login-sound\"; [ -e \"$f\" ] || { touch \"$f\"; pw-play --volume=\"$1\" \"$2\"; }",
             "sh", String(Sound.volume), Sound.dir + "drone.wav"])
     }
 
@@ -49,13 +49,6 @@ ShellRoot {
     }
 
     BatterySounds {}
-
-    // bound here so the saved covert state applies at start
-    Binding {
-        target: Theme
-        property: "covert"
-        value: Covert.on
-    }
 
     Lock {}
 

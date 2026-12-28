@@ -62,7 +62,6 @@ Singleton {
     function toggle() {
         if (connecting || !selected)
             return;
-        Sound.cue(activeTunnel ? "off" : "on");
         setTunnel(selected, !activeTunnel);
     }
 

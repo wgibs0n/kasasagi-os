@@ -7,7 +7,7 @@ import Quickshell.Services.Notifications
 
 // The notification daemon: popups, do-not-disturb, and a history that survives restarts
 // (~/.local/state/quickshell/notifications.json). Volume / brightness notifications are dropped: the OSD
-// shows those. Views: NotificationPopups, CovertToasts, NotificationList.
+// shows those. Views: NotificationPopups, NotificationList.
 Singleton {
     id: root
 
@@ -21,16 +21,9 @@ Singleton {
     property bool loaded: false
     // ids restart at 1 after a restart, so replacing (same id) only applies within this run
     readonly property real session: Date.now()
-    // unseen since the calendar last opened (covert's count)
+    // unseen since the calendar last opened
     property real seenAt: Date.now()
     readonly property int unseen: history.filter(h => h.time > seenAt).length
-    // only covert shows the count; the others' popups count as seen
-    Connections {
-        target: Theme
-        function onIconsChanged() {
-            root.seenAt = Date.now();
-        }
-    }
 
     readonly property string stateDir: UserDirs.stateDir
 
@@ -58,7 +51,6 @@ Singleton {
         if (sharing || (dnd && n.urgency !== NotificationUrgency.Critical))
             return;
         popups = [n, ...popups.filter(p => p.id !== n.id)];
-        Sound.cue("chirp");
         n.closed.connect(() => root.popups = root.popups.filter(p => p !== n));
     }
 
@@ -117,7 +109,6 @@ Singleton {
 
     function setDnd(on) {
         dnd = on;
-        Sound.cue(on ? "on" : "off");
         if (on)
             popups = popups.filter(p => p.urgency === NotificationUrgency.Critical);
         save();

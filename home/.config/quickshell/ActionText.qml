@@ -2,13 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 
 // A word action (CONNECT, FORGET, ...): grey caps, accent on hover. `boxed`: a panel's footer button out to a deeper
-// tool: covert's bordered box; Replika's a CDE / Motif push button, raised by a light top-left and a black bottom-right
+// tool: a CDE / Motif push button, raised by a light top-left and a black bottom-right
 // bevel; as on Motif it ignores hover, and while pressed the bevel swaps and the face takes the darker arm colour.
 BarText {
     id: action
     signal clicked
     property bool boxed: false
-    readonly property bool bevel: boxed && !Theme.icons
     readonly property bool box: boxed
     // forced colour (e.g. on a highlighted row); transparent: its own
     property color ink: "transparent"
@@ -29,16 +28,8 @@ BarText {
         visible: action.box
         z: -1
         anchors.fill: parent
-        Rectangle {
-            visible: !action.bevel
-            anchors.fill: parent
-            color: hover.hovered ? Theme.lift : Qt.alpha(Theme.chip, 0.85)
-            border.width: 1
-            border.color: hover.hovered ? Theme.fg : Qt.alpha(Theme.fg, 0.3)
-        }
         Item {
             id: plate
-            visible: action.bevel
             anchors.fill: parent
             readonly property color hi: tap.pressed ? "#000000" : Theme.border
             readonly property color lo: tap.pressed ? Theme.border : "#000000"

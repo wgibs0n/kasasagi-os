@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 
 // The Nerd Font codepoints the shell draws its icons with, mapped onto IBM Carbon icons (icons/carbon) for Replika.
-// name(code): the Carbon icon, or "" where Replika keeps the font glyph (and always in covert).
+// name(code): the Carbon icon, or "" where Replika keeps the font glyph.
 Singleton {
     readonly property var map: ({
         // weather (Weather.qml)
@@ -34,6 +34,6 @@ Singleton {
         0xf01a3: "center--circle", 0xf0208: "view", 0xf04b3: "awake"
     })
     function name(code: int): string {
-        return Theme.icons ? "" : (map[code] ?? "");
+        return map[code] ?? "";
     }
 }

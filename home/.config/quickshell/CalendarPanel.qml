@@ -17,9 +17,7 @@ Item {
     property int year: today.getFullYear()
     property int month: today.getMonth()
 
-    readonly property var monthNames: Theme.english
-        ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-        : ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+    readonly property var monthNames: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
     readonly property var dayNames: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     // not "onToday": on<Capital> names read as signal handlers
     readonly property bool showingToday: year === today.getFullYear() && month === today.getMonth()
@@ -157,8 +155,7 @@ Item {
         title: "Calendar"
         open: root.open
         anchorItem: root.anchor
-        // covert: wider, for the title beside the tabs
-        panelWidth: Theme.icons ? 384 : 340
+        panelWidth: 340
         panelHeight: content.implicitHeight + 28
         onCloseRequested: root.open = false
         hoverOpen: false
@@ -175,101 +172,7 @@ Item {
                 anchors.margins: 16
                 spacing: 12
 
-                // covert: the menu header instead of the tiles
-                RowLayout {
-                    visible: Theme.icons
-                    Layout.fillWidth: true
-                    spacing: 12
-                    Text {
-                        text: String(root.today.getDate()).padStart(2, "0")
-                        color: Theme.fg
-                        font.family: Theme.pixelFont
-                        font.pixelSize: 44
-                        font.weight: Font.Medium
-                        font.variableAxes: { "wght": 500 }
-                    }
-                    ColumnLayout {
-                        spacing: 2
-                        BarText {
-                            text: root.dayNames[root.today.getDay()]
-                            font.letterSpacing: 2
-                        }
-                        BarText {
-                            text: root.monthNames[root.today.getMonth()] + " " + root.today.getFullYear()
-                            color: Theme.muted
-                            font.pixelSize: Theme.fontSize - 2
-                            font.letterSpacing: 2
-                        }
-                    }
-                    Item {
-                        Layout.fillWidth: true
-                    }
-                    ColumnLayout {
-                        spacing: 2
-                        BarText {
-                            Layout.alignment: Qt.AlignRight
-                            text: "Week " + root.week
-                            color: Theme.muted
-                            font.pixelSize: Theme.fontSize - 2
-                            font.letterSpacing: 1
-                        }
-                        BarText {
-                            Layout.alignment: Qt.AlignRight
-                            text: "Day " + root.dayOfYear
-                            color: Theme.muted
-                            font.pixelSize: Theme.fontSize - 2
-                            font.letterSpacing: 1
-                        }
-                    }
-                }
-                Rectangle {
-                    visible: Theme.icons
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    color: Qt.alpha(Theme.fg, 0.12)
-                }
-                // covert: the weather cell
-                Rectangle {
-                    visible: Theme.icons && Weather.ready
-                    Layout.fillWidth: true
-                    implicitHeight: 34
-                    color: Qt.alpha(Theme.chip, 0.85)
-                    border.width: 1
-                    border.color: Qt.alpha(Theme.fg, 0.12)
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 8
-                        Glyph {
-                            code: Weather.icon(Weather.code, Weather.night)
-                            font.family: Theme.iconFont
-                            font.pixelSize: Theme.fontSize + 3
-                        }
-                        BarText {
-                            text: Weather.temp + "°"
-                        }
-                        BarText {
-                            text: Weather.desc
-                            color: Theme.muted
-                            font.pixelSize: Theme.fontSize - 2
-                            font.letterSpacing: 1
-                        }
-                        Item {
-                            Layout.fillWidth: true
-                        }
-                        BarText {
-                            text: (Weather.days.length ? "H " + Weather.days[0].max + "°  L " + Weather.days[0].min + "°" : "")
-                                + (Weather.area ? "  ·  " + Weather.area : "")
-                            color: Theme.muted
-                            font.pixelSize: Theme.fontSize - 2
-                            font.letterSpacing: 1
-                        }
-                    }
-                }
-
                 Row {
-                    visible: !Theme.icons
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 6
                     FlapTile {
@@ -287,7 +190,6 @@ Item {
                     }
                 }
                 BarText {
-                    visible: !Theme.icons
                     Layout.alignment: Qt.AlignHCenter
                     text: root.dayNames[root.today.getDay()] + "  ·  WEEK " + root.week + "  ·  DAY " + root.dayOfYear
                     color: Theme.muted
@@ -295,7 +197,7 @@ Item {
                     font.letterSpacing: 1
                 }
                 RowLayout {
-                    visible: Weather.ready && !Theme.icons
+                    visible: Weather.ready
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 8
                     Glyph {
@@ -348,14 +250,11 @@ Item {
                 Column {
                     Layout.fillWidth: true
                     spacing: 0
-                    // covert: separate cells
-                    readonly property int gap: Theme.icons ? 3 : 0
-                    readonly property real cw: (width - 6 * gap) / 7
+                    readonly property real cw: width / 7
 
                     Row {
-                        spacing: parent.gap
                         Repeater {
-                            model: Theme.english ? ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] : ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
+                            model: ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
                             BarText {
                                 required property string modelData
                                 required property int index
@@ -372,7 +271,6 @@ Item {
                     Grid {
                         id: card
                         columns: 7
-                        spacing: card.parent.gap
                         Repeater {
                             model: root.cells
                             Rectangle {
@@ -382,29 +280,18 @@ Item {
                                     && modelData.date.toDateString() === root.picked.toDateString()
                                 width: card.parent.cw
                                 height: 30
-                                color: Theme.icons
-                                    ? (modelData.isToday || picked ? Theme.lift : modelData.inMonth ? Qt.alpha(Theme.chip, 0.85) : "transparent")
-                                    : modelData.isToday ? Theme.accent : "transparent"
-                                border.width: Theme.icons && !modelData.inMonth ? 0 : 1
-                                border.color: Theme.icons ? (modelData.isToday || picked ? Theme.fg : Qt.alpha(Theme.fg, 0.12)) : Theme.dim
-                                // Replika: the key box inside the cell
+                                color: modelData.isToday ? Theme.accent : "transparent"
+                                border.width: 1
+                                border.color: Theme.dim
+                                // the key box inside the cell
                                 Rectangle {
-                                    visible: dayCell.picked && !Theme.icons
+                                    visible: dayCell.picked
                                     anchors.fill: parent
                                     anchors.margins: 2
                                     color: "transparent"
                                     border.width: 2
                                     border.color: modelData.isToday ? Theme.bg : Theme.select
                                     z: 5
-                                }
-                                Rectangle {
-                                    visible: Theme.icons && modelData.isToday
-                                    anchors.right: parent.right
-                                    anchors.top: parent.top
-                                    anchors.margins: 5
-                                    width: 5
-                                    height: 5
-                                    color: Theme.accent
                                 }
                                 BarText {
                                     anchors.left: parent.left
@@ -416,7 +303,7 @@ Item {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.fontSize - 1
                                     font.bold: modelData.isToday
-                                    color: modelData.isToday ? (Theme.icons ? Theme.fg : Theme.bg) : modelData.weekend ? (Theme.icons ? Theme.muted : Theme.border) : Theme.fg
+                                    color: modelData.isToday ? Theme.bg : modelData.weekend ? Theme.border : Theme.fg
                                 }
                             }
                         }

@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Display organizer (Super+Shift+D, `qs ipc call displays toggle`). Logic only; the looks are
-// DisplaysCovert / DisplaysReplika.qml (each gets this as `org`), the board DisplayBoard.qml.
+// Display organizer (Super+Shift+D, `qs ipc call displays toggle`). Logic only; the look is
+// DisplaysReplika.qml (it gets this as `org`), the board DisplayBoard.qml.
 // Keys in onKey(): H J K L pick, Enter lifts / drops, R rotates, M / N mode, + / - scale, 1-0 assign a
 // workspace, D power, A apply (reverts after 15 s unless kept).
 // Kept layouts go to ~/.local/state/hypr/layouts.json, one per set of connected monitors (hypr/layouts.py, so home and
@@ -29,8 +29,6 @@ Scope {
     property bool carrying: false
     property var lifted: null          // the carried monitor as it was, for Esc
     property int confirm: 0            // seconds left to keep an applied layout; 0 none
-    // lit in the designs' action menus
-    property string lastAct: ""
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/hypr/monitors.lua"
 
     IpcHandler {
@@ -48,7 +46,6 @@ Scope {
             // instead of the applied layout staying live but never written
             if (confirm > 0)
                 return;
-            lastAct = "LIFT";
             query.running = true;
         }
     }
@@ -129,7 +126,6 @@ Scope {
         const m = mons[sel];
         if (!m)
             return;
-        lastAct = "POWER";
         if (m.off) {
             change(sel, x => x.off = false);
             settle(sel);
@@ -313,8 +309,8 @@ Scope {
     }
     // `hyprctl eval` reconfigures monitors that are on, but can't bring a disabled one back: only a reload can.
     // So turning one on writes the saved file (the old one kept as .keep for revert) and reloads; workspace rules
-    // go in again after (a reload clears them), and Covert.qml restores the mode's Hyprland look. Returns whether
-    // it reloaded.
+    // go in again after (a reload clears them). The reload also resets Hyprland to hyprland.lua's settings, which are
+    // Replika's look, so nothing else needs restoring. Returns whether it reloaded.
     function push(list) {
         const wake = list.some(m => !m.off && liveOff.includes(m.name));
         liveOff = list.filter(m => m.off).map(m => m.name);
@@ -482,7 +478,6 @@ Scope {
         if (carrying) {
             if (dir) {
                 const step = shift ? 10 : cell;
-                lastAct = "MOVE";
                 change(sel, m => {
                     const r = rect(m), f = field;
                     const ox = m.x, oy = m.y;
@@ -495,11 +490,9 @@ Scope {
                 });
                 Sound.play("tick");
             } else if (k === Qt.Key_R) {
-                lastAct = "ROTATE";
                 change(sel, m => m.transform = (m.transform + 1) % 4);
                 Sound.play("knob");
             } else if (k === Qt.Key_M || k === Qt.Key_N) {
-                lastAct = "RESOLUTION";
                 change(sel, m => {
                     if (!m.modes.length)
                         return;
@@ -508,7 +501,6 @@ Scope {
                 });
                 Sound.play("knob");
             } else if (k === Qt.Key_Plus || k === Qt.Key_Equal || k === Qt.Key_Minus) {
-                lastAct = "SCALE";
                 change(sel, m => {
                     const up = k !== Qt.Key_Minus;
                     const next = up ? scales.find(s => s > m.scale + 0.001) : scales.slice().reverse().find(s => s < m.scale - 0.001);
@@ -519,7 +511,6 @@ Scope {
             } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
                 carrying = false;
                 settle(sel);
-                lastAct = "LIFT";
                 Sound.play("latch");
             } else if (k === Qt.Key_Escape) {
                 const ms = mons.slice();
@@ -540,18 +531,15 @@ Scope {
         } else if ((k === Qt.Key_Return || k === Qt.Key_Enter) && !mons[sel].off) {
             lifted = Object.assign({}, mons[sel]);
             carrying = true;
-            lastAct = "MOVE";
             Sound.play("click");
         } else if (k >= Qt.Key_0 && k <= Qt.Key_9) {
             const n = k === Qt.Key_0 ? 10 : k - Qt.Key_0, map = Object.assign({}, wsMap);
-            lastAct = "WORKSPACE";
             if (map[n] === mons[sel].name || mons[sel].off)
                 return true;
             map[n] = mons[sel].name;
             wsMap = map;
             Sound.play("knob");
         } else if (k === Qt.Key_A) {
-            lastAct = "APPLY";
             apply();
         } else if (k === Qt.Key_Escape)
             open = false;
@@ -581,15 +569,10 @@ Scope {
             onClicked: if (root.confirm === 0) root.open = false
         }
 
-        // each design built only while open in its mode
+        // built only while open
         Loader {
             anchors.fill: parent
-            active: root.open && Theme.icons
-            sourceComponent: Component { DisplaysCovert { org: root } }
-        }
-        Loader {
-            anchors.fill: parent
-            active: root.open && !Theme.icons
+            active: root.open
             sourceComponent: Component { DisplaysReplika { org: root } }
         }
 
@@ -599,9 +582,9 @@ Scope {
             anchors.centerIn: parent
             width: 420
             height: 110
-            color: Theme.icons ? Qt.alpha(Theme.bg, 0.92) : Theme.bg
+            color: Theme.bg
             border.width: 2
-            border.color: Theme.icons ? Theme.accent : Theme.warn
+            border.color: Theme.warn
             Column {
                 anchors.centerIn: parent
                 spacing: 8
@@ -610,7 +593,7 @@ Scope {
                     text: "KEEP THIS LAYOUT?"
                     font.family: Theme.pixelFont
                     font.pixelSize: 24
-                    color: Theme.icons ? Theme.accent : Theme.warn
+                    color: Theme.warn
                 }
                 BarText {
                     anchors.horizontalCenter: parent.horizontalCenter

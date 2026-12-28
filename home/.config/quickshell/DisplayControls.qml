@@ -127,9 +127,7 @@ Item {
         readonly property real part: (width - 4) / Math.max(1, options.length)
         implicitHeight: 26
         radius: 0
-        color: Theme.icons ? Qt.alpha(Theme.chip, 0.85) : Theme.bg
-        border.width: Theme.icons ? 1 : 0
-        border.color: Qt.alpha(Theme.fg, 0.1)
+        color: Theme.bg
 
         Rectangle {
             x: 2 + seg.index * seg.part
@@ -178,31 +176,11 @@ Item {
         implicitHeight: 20
 
         SegMeter {
-            visible: !Theme.icons
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             value: sl.value
             fill: sl.fill
             track: sl.track
-        }
-        // covert: twenty cells
-        Row {
-            visible: Theme.icons
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            spacing: 2
-            Repeater {
-                model: 20
-                Rectangle {
-                    required property int index
-                    width: (sl.width - 38) / 20
-                    height: 10
-                    color: index < Math.round(sl.value * 20) ? sl.fill : Qt.alpha(Theme.fg, 0.08)
-                    Behavior on color {
-                        ColorAnimation { duration: 100 }
-                    }
-                }
-            }
         }
         MouseArea {
             id: drag
@@ -228,12 +206,7 @@ Item {
         anchors.top: parent.top
         spacing: 10
 
-        Heading { visible: !Theme.icons; text: "Display" }
-        SummaryBar {
-            Layout.topMargin: 8
-            label: "DISPLAY"
-            value: root.brightness + "%"
-        }
+        Heading { text: "Display" }
 
         RowLayout {
             Layout.fillWidth: true
@@ -248,7 +221,7 @@ Item {
             Slider {
                 Layout.fillWidth: true
                 value: root.brightness / 100
-                fill: Theme.icons ? Theme.soft : Theme.fg
+                fill: Theme.fg
                 onMoved: v => root.setBrightness(v * 100)
             }
             BarText {
@@ -286,7 +259,7 @@ Item {
             Slider {
                 Layout.fillWidth: true
                 value: (6000 - Settings.nightTemp) / 3500
-                fill: Theme.icons ? Theme.caution : Theme.warn
+                fill: Theme.warn
                 onMoved: v => Settings.setNightTemp(6000 - v * 3500)
             }
             BarText {

@@ -13,7 +13,7 @@ Singleton {
     readonly property string download: dirs.DOWNLOAD ?? home + "/Downloads"
     readonly property string music: dirs.MUSIC ?? home + "/Music"
     readonly property string pictures: dirs.PICTURES ?? home + "/Pictures"
-    // the shell's saved state (run.sh, covert.sh and lock.sh use the same folder)
+    // the shell's saved state (run.sh and lock.sh use the same folder)
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || home + "/.local/state") + "/quickshell"
 
     function tilde(p: string): string {

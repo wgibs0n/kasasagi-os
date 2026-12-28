@@ -10,7 +10,6 @@ Canvas {
     property string words: ""
     property color ink
     property color fg
-    property bool covert: false
     property string fontFamily: ""
     // drawn at twice the size and shown at half: a turned texture resamples, and the extra pixels keep the thin
     // rings and the label crisp
@@ -22,7 +21,7 @@ Canvas {
     smooth: true
 
     // repainted only when what it shows changes
-    readonly property string look: [r, side, words, ink, fg, covert, fontFamily, Theme.bg].join("|")
+    readonly property string look: [r, side, words, ink, fg, fontFamily, Theme.bg].join("|")
     onLookChanged: requestPaint()
 
     onPaint: {
@@ -35,17 +34,17 @@ Canvas {
             ctx.beginPath();
             ctx.arc(cx, cyy, rr, 0, Math.PI * 2);
         };
-        ctx.lineWidth = covert ? 1 : 1.2;
+        ctx.lineWidth = 1.2;
         ctx.strokeStyle = ink;
         ctx.fillStyle = ink;
         const turn = side * 0.7;
         circle(x, cy, R);
-        ctx.globalAlpha = covert ? 0.04 : 0.07;
+        ctx.globalAlpha = 0.07;
         ctx.fill();
         ctx.globalAlpha = 1;
         ctx.stroke();
         circle(x, cy, R * 0.62);
-        ctx.globalAlpha = covert ? 0.14 : 0.28;
+        ctx.globalAlpha = 0.28;
         ctx.fill();
         ctx.globalAlpha = 1;
         ctx.stroke();

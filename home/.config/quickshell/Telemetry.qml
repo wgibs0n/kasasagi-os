@@ -1,11 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 
 // The monitoring window's content (opened from Status.qml): an instrument rack of CPU / MEM, temperature,
 // network, SSH and the privacy watch (armed in paranoid mode). Data from Sys, Ssh, Privacy.
-// Colours: cyan primary, white secondary, yellow thresholds, red alarms. Covert: stat rows instead.
+// Colours: cyan primary, white secondary, yellow thresholds, red alarms.
 Item {
     id: win
     readonly property int pad: 16
@@ -39,24 +38,11 @@ Item {
 
     readonly property real netPeak: Math.max(262144, ...Sys.downHistory, ...Sys.upHistory)
 
-    // covert: vertical section rails at the left
-    readonly property int rail: Theme.icons ? 28 : 0
-    FileView {
-        id: kernel
-        path: "/proc/sys/kernel/osrelease"
-        blockLoading: true
-        printErrors: false
-    }
-    Rail { label: "SYSTEMS"; fromY: cpuRow.y; toY: (tempRow.visible ? tempRow : memRow).y + (tempRow.visible ? tempRow : memRow).height }
-    Rail { label: "NETWORK"; fromY: downRow.y; toY: upRow.y + upRow.height }
-    Rail { label: "LINKS"; fromY: sshTiles.y; toY: iceHead.y - iceHead.Layout.topMargin - content.spacing }
-    Rail { label: "ICE"; fromY: iceHead.y; toY: iceTiles.y + iceTiles.height }
-
     ColumnLayout {
         id: content
-        x: win.pad + win.rail
+        x: win.pad
         y: win.pad
-        width: win.w - win.rail
+        width: win.w
         spacing: 8
 
         RowLayout {
@@ -69,7 +55,6 @@ Item {
                 font.letterSpacing: 1
             }
             BarText {
-                visible: !Theme.icons   // covert: in the footer line
                 text: Sys.uptime > 0 ? "UP " + win.uptime(Sys.uptime) : ""
                 color: Theme.muted
                 font.pixelSize: Theme.fontSize - 3
@@ -79,19 +64,14 @@ Item {
 
         // ---------------------------------------------------------- CPU / MEM
         PanelHeading {
-            visible: !Theme.icons
             Layout.topMargin: 6
             text: "CPU / Memory"
         }
-        StatRow { id: cpuRow; Layout.topMargin: Theme.icons ? 6 : 0; icon: 0xf0ee0; label: "CPU"; value: Math.round(Sys.cpu * 100) + "%"; level: Sys.cpu; warnAt: 0.6; critAt: 0.8 }
-        StatRow { id: memRow; icon: 0xf035b; label: "MEMORY"; value: Math.round(Sys.mem * 100) + "%"; level: Sys.mem; warnAt: 0.6; critAt: 0.8 }
         Legend {
-            visible: !Theme.icons
             items: [[Theme.cyan, "CPU", Math.round(Sys.cpu * 100) + "%"], [Theme.fg, "MEM", Math.round(Sys.mem * 100) + "%"]]
             note: "48 S"
         }
         Recorder {
-            visible: !Theme.icons
             Layout.fillWidth: true
             Layout.preferredHeight: 96
             series: [Sys.cpuHistory, Sys.memHistory]
@@ -101,24 +81,18 @@ Item {
 
         // ---------------------------------------------------------- temperature
         PanelHeading {
-            visible: Sys.temp > 0 && !Theme.icons
+            visible: Sys.temp > 0
             Layout.topMargin: 10
             text: "Temperature"
         }
-        // 30-100 °C: orange from 60, red from 80
-        StatRow {
-            id: tempRow
-            visible: Sys.temp > 0 && Theme.icons
-            icon: 0xf050f; label: "CORE TEMP"; value: Math.round(Sys.temp) + "°C"
-            level: (Sys.temp - 30) / 70; warnAt: 30 / 70; critAt: 50 / 70
-        }
         Legend {
-            visible: Sys.temp > 0 && !Theme.icons
+            visible: Sys.temp > 0
             items: [[Sys.critical ? Theme.danger : Sys.hot ? Theme.warn : Theme.cyan, "CPU", Math.round(Sys.temp) + "°C"]]
             note: "WARN 60  ·  CRIT 80"
         }
+        // 30-100 °C: orange from 60, red from 80
         ThermoScale {
-            visible: Sys.temp > 0 && !Theme.icons
+            visible: Sys.temp > 0
             Layout.fillWidth: true
             Layout.preferredHeight: 30
             value: Sys.temp
@@ -126,19 +100,14 @@ Item {
 
         // ---------------------------------------------------------- network
         PanelHeading {
-            visible: !Theme.icons
             Layout.topMargin: 10
             text: "Network"
         }
-        StatRow { id: downRow; Layout.topMargin: Theme.icons ? 14 : 0; icon: 0xf01da; label: "DOWNLINK"; value: Sys.rate(Sys.down); level: Sys.down / win.netPeak }
-        StatRow { id: upRow; icon: 0xf0552; label: "UPLINK"; value: Sys.rate(Sys.up); level: Sys.up / win.netPeak }
         Legend {
-            visible: !Theme.icons
             items: [[Theme.cyan, "DOWN", Sys.rate(Sys.down)], [Theme.fg, "UP", Sys.rate(Sys.up)]]
             note: "SCALE " + Sys.rate(win.netPeak)
         }
         Recorder {
-            visible: !Theme.icons
             Layout.fillWidth: true
             Layout.preferredHeight: 76
             series: [Sys.downHistory.map(v => v / win.netPeak), Sys.upHistory.map(v => v / win.netPeak)]
@@ -147,16 +116,13 @@ Item {
 
         // ---------------------------------------------------------- SSH
         PanelHeading {
-            visible: !Theme.icons
             Layout.topMargin: 10
             text: "SSH"
         }
         Row {
-            id: sshTiles
             Layout.fillWidth: true
-            Layout.topMargin: Theme.icons ? 14 : 0
             spacing: 6
-            readonly property real tw: (win.w - win.rail - 2 * spacing) / 3
+            readonly property real tw: (win.w - 2 * spacing) / 3
             // watched only in paranoid mode (Ssh.qml)
             Tile { width: parent.tw; label: "IN"; alarm: Ssh.incoming.length > 0; count: Ssh.incoming.length; blink: true; armed: Paranoid.on }
             // your own outgoing session: info, not an alarm
@@ -195,9 +161,8 @@ Item {
 
         // ---------------------------------------------------------- the privacy watch (paranoid mode)
         PanelHeading {
-            id: iceHead
-            Layout.topMargin: Theme.icons ? 14 : 10
-            text: Theme.icons ? "" : "ICE"
+            Layout.topMargin: 10
+            text: "ICE"
             tag: Paranoid.on ? "ARMED" : "OFF"
             tagOn: Paranoid.on
             onTagClicked: {
@@ -205,34 +170,13 @@ Item {
             }
         }
         Row {
-            id: iceTiles
             Layout.fillWidth: true
             spacing: 6
-            readonly property real tw: (win.w - win.rail - 3 * spacing) / 4
+            readonly property real tw: (win.w - 3 * spacing) / 4
             Tile { width: parent.tw; label: "MIC"; alarm: Privacy.mic; armed: Paranoid.on; warning: true }
             Tile { width: parent.tw; label: "CAM"; alarm: Privacy.cam; armed: Paranoid.on; warning: true }
             Tile { width: parent.tw; label: "USB"; alarm: win.usbRecent; armed: Paranoid.on; warning: true }
             Tile { width: parent.tw; label: "NET"; armed: Paranoid.on; warning: true }
-        }
-        // covert: footer stat line
-        Row {
-            visible: Theme.icons
-            Layout.topMargin: 12
-            spacing: 18
-            Repeater {
-                model: [["UPTIME", Sys.uptime > 0 ? win.uptime(Sys.uptime).toLowerCase().replace(/ /g, " ") : "—"],
-                        ["KERNEL", kernel.text().trim() || "—"],
-                        ["LOAD", Math.round(Sys.cpuLoad * 100) + "%"]]
-                Text {
-                    required property var modelData
-                    textFormat: Text.StyledText
-                    text: modelData[0] + "&nbsp;&nbsp;<font color='" + Theme.accent + "'>" + modelData[1] + "</font>"
-                    color: Theme.fg
-                    font.family: Theme.font
-                    font.pixelSize: 11
-                    font.letterSpacing: 1
-                }
-            }
         }
     }
 
@@ -442,26 +386,15 @@ Item {
         property bool blink: false
         property int count: 0
 
-        readonly property color hue: warning ? Theme.caution : Theme.bad
-        height: Theme.icons ? 40 : 34
-        color: Theme.icons ? (alarm ? Qt.alpha(hue, 0.16) : Qt.alpha(Theme.chip, 0.85)) : alarm ? (warning ? Theme.warn : Theme.danger) : Theme.dim
+        height: 34
+        color: alarm ? (warning ? Theme.warn : Theme.danger) : Theme.dim
         border.width: 1
-        border.color: Theme.icons ? (alarm ? hue : active ? Theme.cyan : Qt.alpha(Theme.fg, 0.12))
-            : alarm ? color : active ? Theme.cyan : armed ? Theme.fg : Theme.dim
-        Rectangle {
-            visible: Theme.icons && tile.armed && !tile.alarm
-            x: 6
-            y: 6
-            width: 5
-            height: 5
-            color: Theme.accent
-        }
+        border.color: alarm ? color : active ? Theme.cyan : armed ? Theme.fg : Theme.dim
 
         BarText {
             anchors.centerIn: parent
             text: tile.label + ((tile.alarm || tile.active) && tile.count > 1 ? " ×" + tile.count : "")
-            color: Theme.icons ? (tile.alarm ? tile.hue : tile.active || tile.armed ? Theme.fg : Theme.muted)
-                : tile.alarm ? (tile.warning ? Theme.bg : Theme.fg) : tile.active || tile.armed ? Theme.fg : Theme.muted
+            color: tile.alarm ? (tile.warning ? Theme.bg : Theme.fg) : tile.active || tile.armed ? Theme.fg : Theme.muted
             font.pixelSize: Theme.fontSize - 3
             font.letterSpacing: 1
         }
@@ -471,87 +404,6 @@ Item {
             onRunningChanged: if (!running) tile.opacity = 1
             NumberAnimation { to: 0.35; duration: 450 }
             NumberAnimation { to: 1; duration: 450 }
-        }
-    }
-
-    component Rail: Rectangle {
-        property string label: ""
-        property real fromY: 0
-        property real toY: 0
-        visible: Theme.icons && toY > fromY
-        x: win.pad
-        y: content.y + fromY
-        width: 18
-        height: toY - fromY
-        color: Qt.alpha(Theme.fg, 0.05)
-        Text {
-            anchors.centerIn: parent
-            rotation: -90
-            text: parent.label
-            color: Theme.muted
-            font.family: Theme.font
-            font.pixelSize: 9
-            font.letterSpacing: 2
-        }
-    }
-
-    // covert: icon, name, ten cells to the level, value
-    component StatRow: RowLayout {
-        id: stat
-        property int icon: 0
-        property string label: ""
-        property string value: ""
-        property real level: 0
-        property real warnAt: 2
-        property real critAt: 2
-        visible: Theme.icons
-        Layout.fillWidth: true
-        spacing: 10
-        Glyph {
-            Layout.preferredWidth: 18
-            code: stat.icon
-            ink: Theme.muted
-            font.family: Theme.iconFont
-            font.pixelSize: 15
-        }
-        Text {
-            Layout.preferredWidth: 84
-            text: stat.label
-            color: Theme.soft
-            font.family: Theme.font
-            font.pixelSize: 11
-            font.letterSpacing: 1.5
-        }
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: 10
-            Row {
-                anchors.fill: parent
-                spacing: 3
-                Repeater {
-                    model: 10
-                    Rectangle {
-                        required property int index
-                        readonly property real at: (index + 1) / 10
-                        readonly property bool lit: index < Math.round(Math.max(0, Math.min(1, stat.level)) * 10)
-                        width: (parent.width - 27) / 10
-                        height: 10
-                        color: !lit ? Qt.alpha(Theme.fg, 0.08) : at > stat.critAt ? Theme.bad : at > stat.warnAt ? Theme.caution : Theme.soft
-                        Behavior on color {
-                            ColorAnimation { duration: 140 }
-                        }
-                    }
-                }
-            }
-        }
-        Text {
-            Layout.preferredWidth: 70
-            horizontalAlignment: Text.AlignRight
-            text: stat.value
-            color: Theme.fg
-            font.family: Theme.font
-            font.pixelSize: 12
-            font.features: { "tnum": 1 }
         }
     }
 

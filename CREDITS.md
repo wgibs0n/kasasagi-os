@@ -10,8 +10,7 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under
 ## Maps
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the
-[Open Database Licence](https://opendatacommons.org/licenses/odbl/). Used for Replika's city maps (`netmap/`) and
-the covert Prague wallpaper.
+[Open Database Licence](https://opendatacommons.org/licenses/odbl/). Used for Replika's city maps (`netmap/`).
 
 ## Snow cover
 
@@ -46,8 +45,8 @@ Synced lyrics come from [LRCLIB](https://lrclib.net/), on request into your own 
 
 IBM Plex Mono and IBM Plex Sans Condensed, © 2017 IBM Corp., under the SIL Open Font License 1.1, used from the system
 `ibm-plex` package (not bundled).
-Orbitron (The Orbitron Project Authors) and Rubik Mono One (The Rubik Project Authors) are under the same licence, texts
-beside the fonts in `home/.config/quickshell/fonts/`.
+Rubik Mono One (The Rubik Project Authors) is under the same licence, its text beside the font in
+`home/.config/quickshell/fonts/`.
 
 ## Icons
 

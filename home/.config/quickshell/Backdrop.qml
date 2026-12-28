@@ -5,7 +5,7 @@ import Quickshell.Wayland
 
 // The desktop background, one per screen. Replika: the day's glaciated range as a point cloud (Survey.qml,
 // pointcloud/) under its live weather, six crosses and the title block, or an isometric city district (netmap/,
-// tools/isomap.py) with traffic driven by network throughput; `backdrop alt` switches between the city and the range (Scenery.qml). Covert: CovertBackdrop.qml.
+// tools/isomap.py) with traffic driven by network throughput; `backdrop alt` switches between the city and the range (Scenery.qml).
 // A workspace with windows fades the sheet to bare charcoal; radio stations can add weather behind windows.
 Scope {
     id: root
@@ -58,7 +58,7 @@ Scope {
         // tiled windows only: floating ones leave the backdrop up around them
         readonly property bool occupied: !!ws && ws.tiled > 0
         // LSTR on air (Replika): the sheet stays up behind windows so its snow shows
-        readonly property bool lstr: Radio.on && Radio.stationId === "lstr" && !Theme.covert
+        readonly property bool lstr: Radio.on && Radio.stationId === "lstr"
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
         // not the screen's (Qt rounds that up)
         readonly property int decodeW: Math.min(2560, Math.ceil(Math.max(width, height * 16 / 9) * devicePixelRatio))
@@ -72,19 +72,13 @@ Scope {
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "qs-backdrop"
         mask: Region {}
-        color: Theme.covert ? "#05070a" : "#151515"
+        color: "#151515"
 
-        CovertBackdrop {
-            anchors.fill: parent
-            visible: Theme.covert
-            dim: win.occupied
-        }
-
-        // grain over the window's charcoal, under everything; hidden while the site's render shows, which covers it
-        // (covert has its own desktop, CovertBackdrop.qml). A tile from tools/grain.qml.
+        // grain over the window's charcoal, under everything; hidden while the site's render shows, which covers it.
+        // A tile from tools/grain.qml.
         Image {
             id: surface
-            visible: !Theme.covert && !cloud.visible
+            visible: !cloud.visible
             anchors.fill: parent
             fillMode: Image.Tile
             horizontalAlignment: Image.AlignLeft
@@ -190,7 +184,7 @@ Scope {
         Image {
             id: cloud
             anchors.fill: parent
-            visible: ready && !Scenery.city && !Theme.covert
+            visible: ready && !Scenery.city
             readonly property bool ready: status === Image.Ready
             source: Survey.currentId ? Qt.resolvedUrl("pointcloud/" + Survey.currentId + ".jpg") : ""
             fillMode: Image.PreserveAspectCrop
@@ -290,7 +284,7 @@ Scope {
 
         // the six crosses (the range only): a 3 x 2 lattice between the bar and the title block
         Repeater {
-            model: !Theme.covert ? 6 : 0
+            model: 6
             delegate: Item {
                 id: mark
                 required property int index
@@ -814,7 +808,6 @@ Scope {
         // scanlines: every third row darkened, from the top (Tile centres by default)
         Image {
             id: scan
-            visible: !Theme.covert   // covert has its own desktop (CovertBackdrop.qml)
             anchors.fill: parent
             fillMode: Image.Tile
             horizontalAlignment: Image.AlignLeft
@@ -826,7 +819,6 @@ Scope {
         // has some, so it shows in the bar and gaps
         Item {
             id: weather
-            visible: !Theme.covert   // covert has its own desktop (CovertBackdrop.qml)
             anchors.fill: parent
             // extras kept here: a sync replaces a station's entry
             readonly property var extras: ({
@@ -906,7 +898,7 @@ Scope {
                 return d ? d + "D " + hr % 24 + "H" : hr ? hr + "H " + m % 60 + "M" : m + "M";
             }
             opacity: win.sheet
-            visible: opacity > 0 && !Theme.covert
+            visible: opacity > 0
             // [label, value]; " ▪ " in a value draws a small square dot
             readonly property var siteCells: {
                 const iso = root.isomap;
@@ -919,10 +911,10 @@ Scope {
             // the NixOS build and generation get cells of their own, only on NixOS
             readonly property var sysCells: [["HOST", (Sys.host || "--").toUpperCase()]].concat(Sys.build ? [["BUILD", Sys.build.split(".").slice(0, 3).join(".")]] : [], Sys.gen ? [["GEN", String(Sys.gen)]] : [], [
                 ["KERNEL", Sys.kernel || "--"],
-                [Theme.say("LAUFZEIT", "UPTIME"), upText]
+                ["LAUFZEIT", upText]
             ])
             readonly property var ws: win.ws
-            readonly property var cells: [[Theme.say("BLATT", "SHEET"), block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)
+            readonly property var cells: [["BLATT", block.ws ? String(block.ws.num).padStart(2, "0") : "--"]].concat(siteCells, sysCells)
             readonly property int logoW: 190
             // cells sized to their text (monospace, measured once), spare room shared out, scaled down on narrow screens
             TextMetrics {

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 
 // Notification log (under the calendar in CalendarPanel; Notifs is the daemon). One line per message, newest
-// first; click to unfold and copy, ✕ dismisses one still on screen. Covert: inventory cells.
+// first; click to unfold and copy, ✕ dismisses one still on screen.
 Item {
     id: root
     // false while the panel holding it is closed: the empty-log cursor rests
@@ -56,7 +56,6 @@ Item {
                 }
                 // Replika: the clock's hourly chime (Watch.qml)
                 StateTag {
-                    visible: !Theme.icons
                     text: "CHIME"
                     on: Settings.chime
                     clickable: true
@@ -95,83 +94,9 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.topMargin: index === 0 ? 6 : 0
-                    implicitHeight: Theme.icons ? ccol.implicitHeight + 14 + 3 : col.implicitHeight + 8
+                    implicitHeight: col.implicitHeight + 8
 
                     Rectangle {
-                        visible: Theme.icons
-                        anchors.fill: parent
-                        anchors.bottomMargin: 3
-                        color: line.hot || line.unfolded ? Theme.lift : Qt.alpha(Theme.chip, 0.85)
-                        border.width: 1
-                        border.color: line.hot || line.unfolded ? Theme.fg : Qt.alpha(Theme.fg, 0.12)
-                        Behavior on color {
-                            ColorAnimation { duration: 120 }
-                        }
-                    }
-                    ColumnLayout {
-                        id: ccol
-                        visible: Theme.icons
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        anchors.topMargin: 7
-                        spacing: 3
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-                            Rectangle {
-                                visible: line.live !== null || line.modelData.urgency === "critical"
-                                implicitWidth: 5
-                                implicitHeight: 5
-                                color: line.modelData.urgency === "critical" ? Theme.bad : Theme.accent
-                            }
-                            BarText {
-                                Layout.fillWidth: true
-                                text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
-                                color: Theme.muted
-                                font.pixelSize: Theme.fontSize - 3
-                                font.letterSpacing: 1
-                                elide: Text.ElideRight
-                            }
-                            BarText {
-                                text: root.stamp(line.modelData.time)
-                                color: Theme.muted
-                                font.pixelSize: Theme.fontSize - 3
-                                font.letterSpacing: 1
-                            }
-                            ActionText {
-                                visible: line.live !== null
-                                code: 0xf0156
-                                font.pixelSize: Theme.fontSize - 2
-                                onClicked: Notifs.close(line.live, false)
-                            }
-                        }
-                        BarText {
-                            Layout.fillWidth: true
-                            text: line.modelData.summary || line.body
-                            textFormat: Text.PlainText
-                            font.capitalization: Font.MixedCase
-                            font.pixelSize: Theme.fontSize - 1
-                            color: Theme.fg
-                            elide: Text.ElideRight
-                        }
-                        BarText {
-                            visible: line.unfolded && line.body.length > 0
-                            Layout.fillWidth: true
-                            text: line.body
-                            textFormat: Text.PlainText
-                            font.capitalization: Font.MixedCase
-                            font.pixelSize: Theme.fontSize - 2
-                            wrapMode: Text.Wrap
-                            color: Theme.muted
-                        }
-                    }
-
-                    Rectangle {
-                        visible: !Theme.icons
                         anchors.bottom: parent.bottom
                         width: parent.width
                         height: 1
@@ -182,7 +107,7 @@ Item {
                         id: hover
                     }
                     // Replika: the key line inverted, drawn inside the line so nothing hits the clip
-                    readonly property bool accented: keyOn && !Theme.icons
+                    readonly property bool accented: keyOn
                     Rectangle {
                         visible: line.accented
                         anchors.fill: parent
@@ -193,7 +118,6 @@ Item {
 
                     ColumnLayout {
                         id: col
-                        visible: !Theme.icons
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
@@ -284,7 +208,7 @@ Item {
                 }
             }
 
-            // empty log: a blinking cursor (not in covert)
+            // empty log: a blinking cursor
             Row {
                 visible: Notifs.history.length === 0
                 Layout.alignment: Qt.AlignHCenter
@@ -292,13 +216,12 @@ Item {
                 Layout.bottomMargin: 10
                 spacing: 6
                 BarText {
-                    text: Theme.icons ? "NO MESSAGES" : "— NO MESSAGES —"
+                    text: "— NO MESSAGES —"
                     color: Theme.muted
                     font.pixelSize: Theme.fontSize - 2
                     font.letterSpacing: 1
                 }
                 Rectangle {
-                    visible: !Theme.icons
                     anchors.verticalCenter: parent.verticalCenter
                     width: 8
                     height: 13

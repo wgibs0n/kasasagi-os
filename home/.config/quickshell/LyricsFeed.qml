@@ -2,7 +2,7 @@ import QtQuick
 
 // SIGNAL's transcript (L on the radio panel): synced lyrics typed out at a cursor like a teleprompter,
 // plain lyrics rolled over the song, host lines along the bottom. All data from Radio (radiod reads the
-// lyrics from disk, see tools/lyrics.py). Covert: a plain ebook page.
+// lyrics from disk, see tools/lyrics.py).
 Item {
     id: root
     clip: true
@@ -36,53 +36,10 @@ Item {
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     }
 
-    readonly property bool page: Theme.icons
-    Item {
-        id: pageHead
-        visible: root.page
-        anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: visible ? pageTitle.implicitHeight + pageBy.implicitHeight + 12 : 0
-        Text {
-            id: pageTitle
-            anchors { left: parent.left; right: pageStatus.left; rightMargin: 10; top: parent.top }
-            text: Radio.haunted ? "Intercept" : Radio.title || (Radio.on || Radio.tape ? "Untitled" : "No carrier")
-            color: Theme.fg
-            font.family: Theme.font
-            font.pixelSize: 15
-            font.weight: Font.DemiBold
-            elide: Text.ElideRight
-        }
-        Text {
-            id: pageBy
-            anchors { left: parent.left; right: parent.right; top: pageTitle.bottom; topMargin: 2 }
-            text: Radio.haunted ? "" : Radio.artist
-            color: Theme.muted
-            font.family: Theme.font
-            font.pixelSize: 12
-            elide: Text.ElideRight
-        }
-        Text {
-            id: pageStatus
-            anchors { right: parent.right; verticalCenter: pageTitle.verticalCenter }
-            text: head.statusText
-            color: Radio.haunted ? Theme.bad : Theme.muted
-            font.family: Theme.font
-            font.pixelSize: 10
-            font.letterSpacing: 1.5
-        }
-        Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 1
-            color: Theme.lift
-        }
-    }
-
     Item {
         id: head
-        visible: !root.page
         anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: visible ? 18 : 0
-        readonly property string statusText: Radio.haunted ? "INTERCEPT" : headStatus.status[0]
+        height: 18
         BarText {
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
             text: "TRANSCRIPT"
@@ -91,7 +48,6 @@ Item {
             font.letterSpacing: 2
         }
         BarText {
-            id: headStatus
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             readonly property var status: ({
                 "timed": [root.at < 0 && root.lines.length ? "SYNC LOCK  T-" + Math.ceil(root.lines[0][0] - root.pos) : "SYNC LOCK", Theme.cyan],
@@ -115,7 +71,7 @@ Item {
 
     ListView {
         id: list
-        anchors { left: parent.left; right: parent.right; top: root.page ? pageHead.bottom : head.bottom; bottom: hostStrip.top; topMargin: root.page ? 10 : 6; bottomMargin: 4; rightMargin: root.page ? 14 : 0 }
+        anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: hostStrip.top; topMargin: 6; bottomMargin: 4 }
         visible: (root.kind === "timed" || root.kind === "plain") && !Radio.haunted
         model: root.lines
         interactive: false
@@ -138,7 +94,7 @@ Item {
             // typed fast, done well before the next line
             readonly property real next: index + 1 < root.lines.length ? root.lines[index + 1][0] : modelData[0] + 6
             readonly property real perChar: Math.min(0.035, Math.max(0.008, (next - modelData[0]) * 0.55 / Math.max(1, words.length)))
-            readonly property int shown: live && !root.page ? Math.max(0, Math.min(words.length, Math.floor((root.pos - modelData[0]) / perChar) + 1)) : words.length
+            readonly property int shown: live ? Math.max(0, Math.min(words.length, Math.floor((root.pos - modelData[0]) / perChar) + 1)) : words.length
             width: list.width
             // the whole line is laid out from the start and the cursor drawn over it, so wrapping never changes mid-type
             height: line.implicitHeight
@@ -150,9 +106,9 @@ Item {
 
             BarText {
                 id: prompt
-                width: root.page ? 0 : 14
+                width: 14
                 height: row.height
-                visible: row.live && !root.page
+                visible: row.live
                 text: ">"
                 color: Theme.signalInk
                 font.pixelSize: line.font.pixelSize
@@ -169,9 +125,8 @@ Item {
                 textFormat: TextEdit.RichText
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize - 1
-                // covert: as written; the others in capitals
-                font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
-                color: row.live ? Theme.fg : row.rel < 0 ? Theme.muted : root.page ? Theme.soft : Theme.border
+                font.capitalization: Font.AllUppercase
+                color: row.live ? Theme.fg : row.rel < 0 ? Theme.muted : Theme.border
                 text: row.live && row.shown < row.words.length
                     ? row.esc(row.words.slice(0, row.shown)) + "<span style='color:transparent'>" + row.esc(row.words.slice(row.shown)) + "</span>"
                     : row.esc(row.words)
@@ -179,7 +134,7 @@ Item {
             Rectangle {
                 // clamped: during a line change `shown` can run past the text
                 readonly property rect at: row.live ? line.positionToRectangle(Math.min(row.shown, line.length)) : Qt.rect(0, 0, 0, 0)
-                visible: row.live && !root.page && (row.shown < row.words.length || root.blink)
+                visible: row.live && (row.shown < row.words.length || root.blink)
                 x: line.x + at.x + (row.shown >= row.words.length ? 2 : 0)
                 y: line.y + at.y + 1
                 width: Math.round(line.font.pixelSize * 0.6)
@@ -218,16 +173,16 @@ Item {
         BarText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !hauntRows.visible
-            readonly property string msg: Radio.haunted ? (Radio.feed || Radio.noise) : root.kind === "instrumental" ? (root.page ? "Instrumental" : "♪ INSTRUMENTAL ♪") : root.kind === "none" ? (root.page ? "No words on file" : "NO TRANSCRIPT ON FILE") : root.kind === "search" ? (root.page ? "Searching LRCLIB…" : "SCANNING LRCLIB") : Radio.on || Radio.tape ? (root.page ? "Acquiring…" : "ACQUIRING") : (root.page ? "No carrier" : "NO CARRIER")
+            readonly property string msg: Radio.haunted ? (Radio.feed || Radio.noise) : root.kind === "instrumental" ? "♪ INSTRUMENTAL ♪" : root.kind === "none" ? "NO TRANSCRIPT ON FILE" : root.kind === "search" ? "SCANNING LRCLIB" : Radio.on || Radio.tape ? "ACQUIRING" : "NO CARRIER"
             text: msg
-            font.capitalization: root.page && !Radio.haunted ? Font.MixedCase : Font.AllUppercase
-            color: Radio.haunted ? Theme.bad : root.page ? Theme.muted : root.kind === "none" ? Theme.warn : root.kind === "instrumental" || root.kind === "search" ? Theme.cyan : Theme.border
+            font.capitalization: Font.AllUppercase
+            color: Radio.haunted ? Theme.bad : root.kind === "none" ? Theme.warn : root.kind === "instrumental" || root.kind === "search" ? Theme.cyan : Theme.border
             font.pixelSize: Theme.fontSize
             font.letterSpacing: 1
         }
         BarText {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: !Radio.haunted && !root.page && (root.kind === "instrumental" || root.kind === "none")
+            visible: !Radio.haunted && (root.kind === "instrumental" || root.kind === "none")
             text: (root.kind === "instrumental" ? "NO VOICE ON THIS CARRIER" : Radio.lyricsAsked ? "NOTHING ON LRCLIB" : "SCANNING LRCLIB") + (root.blink ? " █" : "  ")
             color: Theme.muted
             font.pixelSize: Theme.fontSize - 4
@@ -269,7 +224,7 @@ Item {
             visible: hostStrip.up
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
-            font.capitalization: Theme.icons ? Font.MixedCase : Font.AllUppercase
+            font.capitalization: Font.AllUppercase
             font.pixelSize: Theme.fontSize - 3
             lineHeightMode: Text.FixedHeight
             lineHeight: font.pixelSize + 5
@@ -278,31 +233,8 @@ Item {
         }
     }
 
-    // covert's page scroll indicator
-    Item {
-        visible: root.page && list.visible && root.lines.length > 0
-        anchors { right: parent.right; top: list.top; bottom: list.bottom }
-        width: 2
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.lift
-        }
-        Rectangle {
-            readonly property real frac: Math.min(1, Math.max(0.08, list.height / Math.max(1, list.contentHeight)))
-            readonly property real at: root.lines.length > 1 ? Math.max(0, root.at) / (root.lines.length - 1) : 0
-            width: parent.width
-            height: parent.height * frac
-            y: (parent.height - height) * at
-            color: Theme.soft
-            Behavior on y {
-                NumberAnimation { duration: 380; easing.type: Easing.OutCubic }
-            }
-        }
-    }
-
-    // faint scanlines (not on covert)
+    // faint scanlines
     Column {
-        visible: !root.page
         anchors.fill: parent
         spacing: 2
         Repeater {

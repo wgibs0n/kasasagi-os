@@ -5,7 +5,7 @@ import QtQuick.Layouts
 // Nakamichi group caption (GroupRule.qml): tiny caps in a thin rule bracketing the section.
 RowLayout {
     id: head
-    property alias text: label.text
+    property string text
     // empty: no switch
     property string tag: ""
     property bool tagOn: false
@@ -15,26 +15,9 @@ RowLayout {
     spacing: 8
 
     GroupRule {
-        visible: !Theme.icons
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignVCenter
-        text: label.text
-    }
-
-    BarText {
-        id: label
-        visible: Theme.icons
-        color: Theme.accent
-        font.pixelSize: Theme.fontSize - 2
-        font.letterSpacing: 2
-    }
-
-    Rectangle {
-        visible: Theme.icons
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignVCenter
-        implicitHeight: 1
-        color: Theme.border
+        text: head.text
     }
 
     StateTag {

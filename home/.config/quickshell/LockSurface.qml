@@ -4,15 +4,14 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Services.UPower
 
 // The lock screen on each monitor (Lock.qml drives it): backdrop, scanlines, a window with the clock and the
-// password prompt; covert uses CovertLock.qml.
+// password prompt.
 WlSessionLockSurface {
     id: surface
     required property var lockState
 
-    color: Theme.covert ? "#0b0e12" : "#161616"
+    color: "#161616"
 
     SystemClock {
         id: clock
@@ -27,14 +26,13 @@ WlSessionLockSurface {
         Component.onCompleted: opacity = Qt.binding(() => surface.lockState.unlocking ? 0 : 1)
 
         Behavior on opacity {
-            NumberAnimation { duration: Theme.glitch ? 280 : 420; easing.type: Theme.motionEase }
+            NumberAnimation { duration: 280; easing.type: Theme.motionEase }
         }
 
         // 1 device px every 4, so fractional scales don't round them unevenly
         Item {
             id: lines
             anchors.fill: parent
-            visible: Theme.textured
             readonly property real dpr: Screen.devicePixelRatio || 1
             Repeater {
                 model: Math.ceil(lines.height * lines.dpr / 4)
@@ -50,7 +48,6 @@ WlSessionLockSurface {
 
         // keyboard layout (matters for passwords) and battery
         RowLayout {
-            visible: !Theme.covert
             anchors.right: parent.right
             anchors.rightMargin: 80
             anchors.bottom: parent.bottom
@@ -83,7 +80,7 @@ WlSessionLockSurface {
                     required property var modelData
                     kind: "danger"
                     blink: true
-                    text: Theme.say("SSH EIN  ", "SSH IN  ") + (modelData.user ? modelData.user + "@" : "") + modelData.ip
+                    text: "SSH EIN  " + (modelData.user ? modelData.user + "@" : "") + modelData.ip
                 }
             }
             Repeater {
@@ -91,33 +88,13 @@ WlSessionLockSurface {
                 StatusPill {
                     required property var modelData
                     kind: "info"
-                    text: Theme.say("SSH AUS  ", "SSH OUT  ") + modelData.target
+                    text: "SSH AUS  " + modelData.target
                 }
-            }
-        }
-
-        // covert's lock screen, built only while covert is in force
-        Loader {
-            anchors.fill: parent
-            active: Theme.covert
-            focus: Theme.covert
-            sourceComponent: CovertLock {
-                focus: true
-                lockState: surface.lockState
-                date: clock.date
-                host: Sys.host
-                user: Quickshell.env("USER") ?? ""
-                layoutCode: Keymap.name.includes("Latin American") ? "LA" : Keymap.name.startsWith("Spanish") ? "ES"
-                    : Keymap.name.startsWith("English") ? "US" : Keymap.name.slice(0, 2).toUpperCase()
-                batteryText: UPower.displayDevice?.isLaptopBattery || UPower.displayDevice?.isPresent
-                    ? Math.round(UPower.displayDevice.percentage <= 1 ? UPower.displayDevice.percentage * 100 : UPower.displayDevice.percentage) + "%" : ""
-                onKeyPressed: key => Sound.key(key)
             }
         }
 
         Item {
             id: win
-            visible: !Theme.covert
             anchors.centerIn: parent
             width: 520
             height: body.implicitHeight + 80
@@ -154,7 +131,7 @@ WlSessionLockSurface {
                 BarText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: 6
-                    text: Theme.say("GESPERRT", "LOCKED")
+                    text: "GESPERRT"
                     color: Theme.muted
                     font.pixelSize: 11
                     font.letterSpacing: 3
@@ -172,7 +149,7 @@ WlSessionLockSurface {
 
                 BarText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Theme.english ? Qt.locale("en_US").toString(clock.date, "dddd, MMMM d") : Qt.locale("de_DE").toString(clock.date, "dddd, d MMMM")
+                    text: Qt.locale("de_DE").toString(clock.date, "dddd, d MMMM")
                     color: Theme.muted
                     font.pixelSize: 16
                     font.letterSpacing: 2
@@ -189,7 +166,7 @@ WlSessionLockSurface {
                         ink: Theme.muted
                     }
                     BarText {
-                        text: Weather.temp + "°  ·  " + Weather.words(Weather.code, !Theme.english)
+                        text: Weather.temp + "°  ·  " + Weather.words(Weather.code, true)
                         color: Theme.muted
                         font.pixelSize: 14
                         font.letterSpacing: 2
@@ -216,8 +193,7 @@ WlSessionLockSurface {
                         id: input
                         anchors.fill: parent
                         opacity: 0
-                        // covert's own input has the keyboard
-                        focus: !Theme.covert
+                        focus: true
                         echoMode: TextInput.Password
                         enabled: !surface.lockState.busy
                         onTextChanged: {
@@ -271,7 +247,7 @@ WlSessionLockSurface {
 
                             BarText {
                                 anchors.centerIn: parent
-                                text: surface.lockState.busy ? "…" : Theme.say("IDENTIFIKATION ERFORDERLICH", "IDENTIFICATION REQUIRED")
+                                text: surface.lockState.busy ? "…" : "IDENTIFIKATION ERFORDERLICH"
                                 color: Theme.muted
                                 font.pixelSize: 13
                                 font.letterSpacing: 2

@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Bar volume readout. Click: AudioPanel · middle: mute · right: pavucontrol · scroll: volume. Shows MIC OFF
-// while the mic is muted; headset icon from AudioRoute. Replika reads like a hi-fi display: a lit VL cell (LcdCell,
+// while the mic is muted. Replika reads like a hi-fi display: a lit VL cell (LcdCell,
 // ghosted while muted, digits too) and the level in three digits.
 BarText {
     id: vol
@@ -14,17 +14,12 @@ BarText {
     readonly property real level: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
-    readonly property bool headphones: AudioRoute.route === "HP"
 
-    text: Theme.icons
-        ? Theme.ico(muted ? 0xf0581 : headphones ? 0xf02cb : level < 0.34 ? 0xf057f : level < 0.67 ? 0xf0580 : 0xf057e, muted ? "" : Math.round(level * 100) + "%")
-            + (micMuted ? "&nbsp;&nbsp;" + Theme.ico(0xf036d) : "")
-        : (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
+    text: (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
     font.features: { "tnum": 1 }
-    leftPadding: Theme.icons ? 0 : volCell.width + 6
+    leftPadding: volCell.width + 6
     LcdCell {
         id: volCell
-        visible: !Theme.icons
         anchors.verticalCenter: parent.verticalCenter
         icon: vol.muted && !Watch.testing(3) ? "volume--mute" : "volume--up"
         lit: !vol.muted || Watch.testing(3)
@@ -37,7 +32,6 @@ BarText {
     }
 
     HitArea {
-        id: tipArea
         // flush right, where the next readout starts
         anchors.rightMargin: 0
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
@@ -84,13 +78,5 @@ BarText {
             const here = vol.QsWindow.window?.screen?.name === Theme.focusedScreen?.name;
             panel.open = here && !panel.open;
         }
-    }
-
-    // covert: hover tooltip
-    HoverTip {
-        suppress: panel.open
-        target: tipArea
-        text: "Volume · " + (vol.muted ? "MUTED" : Math.round(vol.level * 100) + "%")
-        hints: [["CLICK", "Mixer"], ["WHEEL", "Level"], ["MMB", "Mute"], ["RMB", "Pavucontrol"]]
     }
 }

@@ -135,12 +135,6 @@ Scope {
         onEdited: text => root.query = text
         onAccepted: root.accept()
 
-        SummaryBar {
-            Layout.bottomMargin: 4
-            label: root.calc.length ? "CALCULATOR" : "PROGRAMS"
-            value: root.calc.length ? "SUM" : String(list.count)
-        }
-
         RowLayout {
             Layout.fillWidth: true
             visible: root.calc.length > 0
@@ -188,28 +182,10 @@ Scope {
                 height: 28 + (current && note.length ? 22 : 0)
 
                 Rectangle {
-                    visible: row.current && !Theme.icons
+                    visible: row.current
                     width: parent.width
                     height: 28
                     color: Theme.pick
-                }
-                // covert: list rows with MenuTab
-                MenuTab {
-                    id: rowTab
-                    visible: Theme.icons
-                    y: 2
-                    height: 24
-                    on: row.current
-                }
-                Rectangle {
-                    visible: Theme.icons
-                    x: 17
-                    y: 2
-                    width: parent.width - x
-                    height: 24
-                    color: row.current ? rowTab.highlight : Qt.alpha(Theme.chip, 0.7)
-                    border.width: row.current ? 1 : 0
-                    border.color: rowTab.highlightEdge
                 }
 
                 RowLayout {
@@ -218,16 +194,16 @@ Scope {
                     spacing: 10
 
                     BarText {
-                        Layout.leftMargin: Theme.icons ? 26 : 8
+                        Layout.leftMargin: 8
                         Layout.preferredWidth: 22
                         text: String(row.index + 1).padStart(2, "0")
-                        color: row.current && !Theme.icons ? Theme.pickInk : row.current ? Theme.soft : Theme.border
+                        color: row.current ? Theme.pickInk : Theme.border
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize - 2
                     }
                     BarText {
                         text: row.modelData.name
-                        color: row.current && !Theme.icons ? Theme.pickInk : Theme.fg
+                        color: row.current ? Theme.pickInk : Theme.fg
                         font.pixelSize: Theme.fontSize + 1
                         font.letterSpacing: 1
                     }
@@ -235,14 +211,14 @@ Scope {
                         Layout.fillWidth: true
                         text: ". ".repeat(60)
                         clip: true
-                        color: row.current && !Theme.icons ? Theme.pickInk : Theme.dim
+                        color: row.current ? Theme.pickInk : Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize - 2
                     }
                     BarText {
                         Layout.rightMargin: 8
                         text: root.category(row.modelData)
-                        color: row.current && !Theme.icons ? Theme.pickInk : row.current ? Theme.soft : Theme.muted
+                        color: row.current ? Theme.pickInk : Theme.muted
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 1
                     }
@@ -255,7 +231,7 @@ Scope {
                     y: 31
                     width: parent.width - 48
                     text: "↳ " + row.note
-                    color: Theme.icons ? Theme.accent : Theme.cyan
+                    color: Theme.cyan
                     font.family: Theme.font
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.fontSize - 2

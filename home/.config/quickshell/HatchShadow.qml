@@ -1,7 +1,7 @@
 import QtQuick
 
-// A hard drop shadow printed in the cyberspace.online hatch (shaders/hatch.frag), offset down-right of its parent; Replika,
-// not covert. Only the strips that show past the window are drawn, so it works under see-through frames.
+// A hard drop shadow printed in the cyberspace.online hatch (shaders/hatch.frag), offset down-right of its parent.
+// Only the strips that show past the window are drawn, so it works under see-through frames.
 // Drawn on the GPU (shaders/hatch.frag), not a Canvas: resizing costs nothing, so a panel can unfold without
 // the main thread repainting the pattern every frame.
 //   HatchShadow {}   (a child of the window's container; it follows its fade and scale)
@@ -11,7 +11,6 @@ Item {
     property color color: Theme.accent
     // the gaps between the checks, solid so nothing behind shows through
     property color ground: Theme.bg
-    visible: !Theme.covert
     x: offset
     y: offset
     width: parent ? parent.width : 0

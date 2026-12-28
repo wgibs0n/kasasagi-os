@@ -17,12 +17,10 @@ Rectangle {
     BarText {
         id: label
         font.family: Theme.pixelFont
-        // covert: Orbitron semibold, wide spacing
-        font.weight: Theme.icons ? Font.DemiBold : Font.Normal
-        font.variableAxes: Theme.icons ? { "wght": 600 } : {}
+        font.weight: Font.Normal
         anchors.centerIn: parent
         color: pill.textColor
-        font.pixelSize: Theme.icons ? 16 : Theme.fontSize + 6
-        font.letterSpacing: Theme.icons ? 3 : 1.5
+        font.pixelSize: Theme.fontSize + 6
+        font.letterSpacing: 1.5
             }
 }

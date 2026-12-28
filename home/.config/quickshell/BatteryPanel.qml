@@ -6,8 +6,8 @@ import Quickshell.Wayland
 import Quickshell.Services.UPower
 
 // Battery panel: health as an ECG box (capacity health: NOMINAL / DEGRADED / CRITICAL, coloured by charge),
-// the power profile as a rotary knob, LUCID / DEEP DIVE / COVERT as breakers, DisplayControls at the bottom.
-// No battery: the same box tracks CPU load and temperature. Covert: counters and selector tiles instead.
+// the power profile as a rotary knob, LUCID / DEEP DIVE as breakers, DisplayControls at the bottom.
+// No battery: the same box tracks CPU load and temperature.
 Item {
     id: root
     // the bar item it opens under (the indicator passes itself: built by LazyPanel, its parent is a Loader)
@@ -55,7 +55,7 @@ Item {
         return h > 0 ? h + " h " + m + " min" : m + " min";
     }
 
-    // short form for covert's counters and the uptime
+    // short form for the uptime
     function grid(seconds) {
         const m = Math.floor((seconds || 0) / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
         return d ? d + "D " + h % 24 + "H" : h ? h + "H " + m % 60 + "M" : m + "M";
@@ -78,8 +78,7 @@ Item {
         title: root.battery ? "Battery" : "Power"
         open: root.open
         anchorItem: root.anchor
-        // covert: wider, for the title beside the tabs
-        panelWidth: Theme.icons ? 368 : 340
+        panelWidth: 340
         panelHeight: content.implicitHeight + 28
         onCloseRequested: root.open = false
         hoverOpen: false
@@ -98,7 +97,7 @@ Item {
 
                 Item {
                     id: vitals
-                    visible: !Theme.icons && root.battery !== null
+                    visible: root.battery !== null
                     Layout.fillWidth: true
                     implicitHeight: 136
                     readonly property real cut: 14
@@ -171,11 +170,11 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.leftMargin: 10
                         anchors.bottomMargin: 6
-                        text: Theme.english ? "✚ BATTERY" : "✚ 電池"
+                        text: "✚ 電池"
                         color: root.low ? Theme.fg : Theme.bg
-                        font.family: Theme.english ? Theme.font : "Noto Sans CJK JP"
+                        font.family: "Noto Sans CJK JP"
                         font.weight: Font.Bold
-                        font.pixelSize: Theme.english ? Theme.fontSize : Theme.fontSize + 4
+                        font.pixelSize: Theme.fontSize + 4
                     }
                     Column {
                         anchors.right: parent.right
@@ -204,7 +203,7 @@ Item {
                 // no battery: the box follows the machine (beat from CPU load, spike from temperature, uptime counting up)
                 Item {
                     id: mains
-                    visible: !Theme.icons && root.battery === null
+                    visible: root.battery === null
                     Layout.fillWidth: true
                     implicitHeight: 136
                     readonly property real cut: 14
@@ -277,11 +276,11 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.leftMargin: 10
                         anchors.bottomMargin: 6
-                        text: Theme.english ? "✚ WIRED" : "✚ 有線"
+                        text: "✚ 有線"
                         color: Theme.bg
-                        font.family: Theme.english ? Theme.font : "Noto Sans CJK JP"
+                        font.family: "Noto Sans CJK JP"
                         font.weight: Font.Bold
-                        font.pixelSize: Theme.english ? Theme.fontSize : Theme.fontSize + 4
+                        font.pixelSize: Theme.fontSize + 4
                     }
                     BarText {
                         anchors.right: parent.right
@@ -295,185 +294,15 @@ Item {
                     }
                 }
 
-                // covert: three counters (charge, health, time / source)
-                RowLayout {
-                    visible: Theme.icons
-                    Layout.fillWidth: true
-                    Layout.topMargin: 12
-                    Layout.bottomMargin: 6
-                    spacing: 18
-                    Repeater {
-                        model: root.battery === null ? [
-                            { label: "ON GRID", value: root.grid(Sys.uptime), icon: 0xf06a5, tone: Theme.fg },
-                            { label: "CPU TEMP", value: Sys.temp > 0 ? Math.round(Sys.temp) + "°C" : "—", icon: 0xf050f,
-                              tone: Sys.critical ? Theme.bad : Sys.hot ? Theme.caution : Theme.fg },
-                            { label: "CPU LOAD", value: Math.round(Sys.cpuLoad * 100) + "%", icon: 0xf061a, tone: Theme.fg }
-                        ] : [
-                            { label: "CHARGE", value: Math.round(root.pct) + "%",
-                              icon: root.charging ? 0xf0084 : root.pct >= 95 ? 0xf0079 : root.pct < 5 ? 0xf008e : 0xf007a + Math.min(8, Math.floor(root.pct / 10) - 1 < 0 ? 0 : Math.floor(root.pct / 10) - 1),
-                              tone: root.full || root.charging ? Theme.fg : root.pct <= 15 ? Theme.bad : root.pct < 30 ? Theme.caution : Theme.batteryOk },
-                            { label: "CELL HEALTH", value: root.health > 0 ? Math.round(root.health) + "%" : "—", icon: 0xf05f6,
-                              tone: root.status === "CRITICAL" ? Theme.bad : root.status === "DEGRADED" ? Theme.caution : Theme.fg },
-                            { label: root.full ? "WALL POWER" : root.charging ? "UNTIL FULL" : "RUNTIME LEFT",
-                              value: root.full ? "AC" : (root.charging ? root.short(root.dev?.timeToFull) : root.short(root.dev?.timeToEmpty)) || "—",
-                              icon: root.full ? 0xf06a5 : root.charging ? 0xf051f : 0xf0150,
-                              tone: Theme.fg }
-                        ]
-                        ColumnLayout {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            spacing: 6
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: modelData.value
-                                color: modelData.tone
-                                font.family: Theme.font
-                                font.pixelSize: 30
-                                font.weight: Font.Light
-                            }
-                            Row {
-                                Layout.alignment: Qt.AlignHCenter
-                                spacing: 6
-                                Glyph {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    code: modelData.icon
-                                    ink: Theme.muted
-                                    font.family: Theme.iconFont
-                                    font.pixelSize: 13
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData.label
-                                    color: Theme.muted
-                                    font.family: Theme.font
-                                    font.pixelSize: 10
-                                    font.letterSpacing: 2
-                                }
-                            }
-                        }
-                    }
-                }
-                // covert: the charge as a health bar
-                Item {
-                    visible: Theme.icons && root.battery !== null
-                    Layout.fillWidth: true
-                    Layout.bottomMargin: 6
-                    implicitHeight: 18
-                    readonly property color tone: root.pct <= 15 ? Theme.bad : root.pct < 30 ? Theme.caution : Theme.good
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.right: plus.left
-                        anchors.rightMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: 6
-                        color: Qt.alpha(Theme.fg, 0.12)
-                        Rectangle {
-                            width: parent.width * Math.max(0, Math.min(1, root.pct / 100))
-                            height: parent.height
-                            color: parent.parent.tone
-                            Behavior on width {
-                                NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
-                            }
-                        }
-                    }
-                    Text {
-                        id: plus
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "+"
-                        color: root.charging ? Theme.good : Theme.muted
-                        font.family: Theme.font
-                        font.pixelSize: 20
-                        font.weight: Font.DemiBold
-                    }
-                }
-                Text {
-                    visible: Theme.icons && root.battery !== null && Math.abs(root.dev?.changeRate ?? 0) > 0.05
-                    Layout.bottomMargin: 8
-                    text: (root.charging ? "+" : "−") + Math.abs(root.dev?.changeRate ?? 0).toFixed(1) + " W  " + (root.charging ? "CHARGING" : "DRAW")
-                    color: Theme.muted
-                    font.family: Theme.font
-                    font.pixelSize: 11
-                    font.letterSpacing: 1
-                }
-
                 PanelHeading {
-                    visible: !Theme.icons
                     Layout.topMargin: 8
                     text: "Power"
                 }
-                // covert: summary bar, profile tiles, OFF | ON cells
-                SummaryBar {
-                    Layout.topMargin: 8
-                    label: "POWER PROFILE"
-                    value: ["POWER SAVER", "BALANCED", "PERFORMANCE"][root.modeIndex]
-                }
-                Row {
-                    visible: Theme.icons
-                    Layout.fillWidth: true
-                    spacing: 4
-                    Repeater {
-                        model: root.modes
-                        Rectangle {
-                            id: ptile
-                            required property var modelData
-                            required property int index
-                            readonly property bool chosen: index === root.modeIndex
-                            readonly property bool usable: index !== 2 || PowerProfiles.hasPerformanceProfile
-                            width: (parent.width - 8) / 3
-                            height: 58
-                            opacity: usable ? 1 : 0.4
-                            color: chosen ? Theme.select : ptHover.hovered ? Theme.lift : Qt.alpha(Theme.chip, 0.85)
-                            border.width: chosen ? 0 : 1
-                            border.color: ptHover.hovered ? Theme.fg : Qt.alpha(Theme.fg, 0.1)
-                            Behavior on color {
-                                ColorAnimation { duration: 140 }
-                            }
-                            Glyph {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                y: 9
-                                code: [0xf032a, 0xf05d1, 0xf0241][ptile.index]
-                                font.family: Theme.iconFont
-                                font.pixelSize: 20
-                                ink: ptile.chosen ? Theme.selectFg : Theme.muted
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 8
-                                text: ["POWER SAVER", "BALANCED", "PERFORMANCE"][ptile.index]
-                                font.family: Theme.font
-                                font.pixelSize: 9
-                                font.letterSpacing: 1.5
-                                font.weight: ptile.chosen ? Font.DemiBold : Font.Normal
-                                color: ptile.chosen ? Theme.selectFg : Theme.soft
-                            }
-                            HoverHandler {
-                                id: ptHover
-                                cursorShape: ptile.usable ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            }
-                            TapHandler {
-                                enabled: ptile.usable && !ptile.chosen
-                                onTapped: PowerProfiles.profile = ptile.modelData.profile
-                            }
-                            NavSpot {
-                                activate: () => {
-                                    if (ptile.usable)
-                                        PowerProfiles.profile = ptile.modelData.profile;
-                                }
-                                adjust: d => root.stepMode(d)
-                            }
-                        }
-                    }
-                }
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: Theme.icons ? 4 : 0
                     spacing: 18
 
                     Selector {
-                        visible: !Theme.icons
                         Layout.alignment: Qt.AlignTop
                     }
 
@@ -492,14 +321,6 @@ Item {
                             note: ServerMode.on ? "NEVER SLEEPS, LID SHUT" : "SYSTEM MAY SLEEP"
                             on: ServerMode.on
                             onFlip: ServerMode.on = !ServerMode.on
-                        }
-                        Breaker {
-                            label: "COVERT"
-                            note: Covert.on ? "I NEVER ASKED FOR THIS" : "MAGPIE INTERFACE"
-                            on: Covert.on
-                            // covert plays its own sound
-                            cue: false
-                            onFlip: Covert.on = !Covert.on
                         }
                     }
                 }
@@ -603,9 +424,6 @@ Item {
         property string note: ""
         property bool on: false
         signal flip
-        property bool cue: true
-        onFlip: if (cue)
-            Sound.cue(on ? "off" : "on")
         Layout.fillWidth: true
         spacing: 8
         // keys: Enter flips, L on, H off. A zero-width slot with the NavSpot stretched over the row
@@ -648,46 +466,12 @@ Item {
             }
         }
         StateTag {
-            visible: !Theme.icons
             text: br.on ? "ON" : "OFF"
             on: br.on
             clickable: true
             onClicked: {
                 Sound.play("latch");
                 br.flip();
-            }
-        }
-        Row {
-            visible: Theme.icons
-            spacing: 2
-            Repeater {
-                model: [false, true]
-                Rectangle {
-                    required property bool modelData
-                    readonly property bool active: modelData === br.on
-                    width: 40
-                    height: 22
-                    color: active ? Theme.select : cellHover.hovered ? Theme.lift : Qt.alpha(Theme.chip, 0.85)
-                    border.width: active ? 0 : 1
-                    border.color: cellHover.hovered ? Theme.fg : Qt.alpha(Theme.fg, 0.1)
-                    Text {
-                        anchors.centerIn: parent
-                        text: modelData ? "ON" : "OFF"
-                        font.family: Theme.font
-                        font.pixelSize: 10
-                        font.letterSpacing: 1
-                        font.weight: parent.active ? Font.DemiBold : Font.Normal
-                        color: parent.active ? Theme.selectFg : Theme.muted
-                    }
-                    HoverHandler {
-                        id: cellHover
-                        cursorShape: parent.active ? Qt.ArrowCursor : Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        enabled: !parent.active
-                        onTapped: br.flip()
-                    }
-                }
             }
         }
     }

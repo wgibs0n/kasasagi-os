@@ -11,18 +11,14 @@ Rectangle {
     // an icon by its Nerd Font codepoint instead of `text` (Replika draws the Carbon icon it maps to, Carbon.qml)
     property int code: 0
     readonly property string carbon: code ? Carbon.name(code) : ""
-    // bare: no box, the label coloured by state (covert)
-    property bool bare: false
 
     property bool triangle: false
-    readonly property bool warn: triangle && !bare && (kind === "caution" || kind === "danger")
-    readonly property color ink: bare ? (kind === "danger" ? Theme.bad : kind === "caution" ? Theme.warn : Theme.good)
-        : kind === "danger" ? Theme.fg : "#000000"
+    readonly property bool warn: triangle && (kind === "caution" || kind === "danger")
+    readonly property color ink: kind === "danger" ? Theme.fg : "#000000"
 
-    // bare: no inset, so the bar's spacing alone parts it from its neighbours
-    implicitWidth: label.implicitWidth + (bare ? 0 : 14 + (warn ? 12 : 0))
+    implicitWidth: label.implicitWidth + 14 + (warn ? 12 : 0)
     implicitHeight: 26
-    color: bare ? "transparent" : kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.teal : Theme.warn
+    color: kind === "white" ? Theme.fg : kind === "danger" ? Theme.danger : kind === "info" ? Theme.teal : Theme.warn
 
     Shape {
         visible: pill.warn
@@ -42,13 +38,12 @@ Rectangle {
 
     BarText {
         id: label
-        x: pill.bare ? 0 : pill.warn ? 19 : 7
+        x: pill.warn ? 19 : 7
         anchors.verticalCenter: parent.verticalCenter
         text: pill.code ? Theme.glyph(pill.code) : pill.text
         color: pill.carbon ? "transparent" : pill.ink
         font.family: pill.icon || pill.code ? Theme.iconFont : Theme.font
-        // a lone glyph runs a bit larger than text
-        font.pixelSize: pill.icon && pill.bare ? Theme.fontSize + 3 : Theme.fontSize - 2
+        font.pixelSize: Theme.fontSize - 2
         font.weight: Font.Bold
         font.letterSpacing: 1
         CarbonIcon {

@@ -1,7 +1,7 @@
 import QtQuick
 
-// Covert's selection corners around an item. anchors.fill the item, set `on`; `out` pushes them outside the
-// edges (0 inside a clipped list). Covert only unless `always`.
+// Selection corners around an item (the keyboard cursor, NavSpot). anchors.fill the item, set `on`; `out` pushes them
+// outside the edges (0 inside a clipped list).
 Item {
     id: root
     property bool on: false
@@ -9,10 +9,8 @@ Item {
     property real arm: 8           // the length of each corner's two strokes
     property real weight: 1.5      // their thickness
     property color ink: Theme.fg
-    // every mode (keyboard cursor, NavSpot)
-    property bool always: false
 
-    visible: (Theme.icons || always) && opacity > 0
+    visible: opacity > 0
     opacity: on ? 1 : 0
     Behavior on opacity {
         NumberAnimation { duration: Theme.motionMs; easing.type: Theme.motionEase }

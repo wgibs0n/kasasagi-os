@@ -36,37 +36,19 @@ Item {
     signal keyPressed(var event)
 
     property string title: ""
-    // covert: frameless, so only a small margin
-    readonly property int titleHeight: Theme.icons ? 6 : 28
+    readonly property int titleHeight: 28
     property bool carbon: true
-    // covert: shard texture
-    property bool shards: false
-    // covert: the title on a white plate
-    property bool plate: false
-    // covert: grey words after the title, and a rule under the header
-    property string subtitle: ""
-    property bool rule: false
-    // the run program's checkered shadow down-right (HatchShadow.qml; Replika)
+    // the run program's checkered shadow down-right (HatchShadow.qml)
     property bool hatch: false
-    readonly property bool plated: plate && Theme.icons
     // palette overrides for a panel with its own look
     property color frameColor: Theme.frame
     property color frameHover: Theme.frameHot
     property color surfaceColor: "transparent"
     property color pillColor: Theme.fg
     property color pillText: Theme.bg
-    readonly property int contentTop: titleHeight + 34 + (plated ? 26 : 0)
+    readonly property int contentTop: titleHeight + 34
 
-    // covert's header tabs to jump between the bar's panels
-    readonly property var tabs: [
-        { key: "status", glyph: 0xf0537 },   // the bar's status triangle (filled while ICE is armed, below)
-        { key: "calendar", glyph: 0xf00ed },
-        { key: "media", glyph: 0xf0439 },
-        { key: "audio", glyph: 0xf057e },
-        { key: "bluetooth", glyph: 0xf00af },
-        { key: "network", glyph: 0xf0928 },
-        { key: "battery", glyph: 0xf0079 }
-    ]
+    // the panel's name in Panels (its keybind)
     readonly property string tabKey: ({ Monitoring: "status", Calendar: "calendar", Signal: "media", Mixer: "audio",
             Bluetooth: "bluetooth", Network: "network", Battery: "battery" })[title] ?? ""
     readonly property int shadow: 0
@@ -248,10 +230,7 @@ Item {
     // a hover opening ticks (onHoverWantChanged), any other clicks; closing plays the same sound it opened with
     property bool hoverOpened: false
     onOpenChanged: {
-        // covert: breathes in and out
-        if (Theme.icons)
-            Sound.cue(open ? "open" : "close");
-        else if (open) {
+        if (open) {
             hoverOpened = hoverWant;
             if (!hoverWant)
                 Sound.play("click");
@@ -389,19 +368,16 @@ Item {
             // every click inside plays a key sound (passive: buttons still get it)
             TapHandler {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onTapped: if (!Theme.icons)
-                    Sound.play("click")
+                onTapped: Sound.play("click")
             }
             CarbonBg {
                 visible: dp.carbon && dp.surfaceColor.a === 0
-                shards: dp.shards
                 x: 2
                 y: 2
                 width: parent.width - 4
                 height: win.fullHeight - 4
             }
 
-            // covert: no frame
             ChamferFrame {
                 id: frame
                 width: parent.width
@@ -410,7 +386,7 @@ Item {
                 fill: dp.surfaceColor.a > 0 ? dp.surfaceColor : dp.carbon ? "transparent" : Theme.panelBg
                 // a bar panel lights on hover; a window (hatched) is always lit, against its shadow, in a double rule
                 // (WindowFrame below) instead of this line
-                stroke: Theme.icons ? "transparent" : dp.hatch || bodyHover.hovered ? dp.frameHover : dp.frameColor
+                stroke: dp.hatch || bodyHover.hovered ? dp.frameHover : dp.frameColor
                 strokeWidth: dp.hatch ? 0 : 2
                 Behavior on stroke {
                     ColorAnimation { duration: 140 }
@@ -418,7 +394,7 @@ Item {
             }
 
             WindowFrame {
-                visible: dp.hatch && !Theme.icons
+                visible: dp.hatch
                 width: parent.width
                 height: win.fullHeight
                 color: dp.frameHover
@@ -434,7 +410,7 @@ Item {
                 opacity: Math.max(0, (dp.reveal - 0.3) / 0.7)
                 TitlePill {
                     id: hatchTitle
-                    visible: dp.hatch && !Theme.icons
+                    visible: dp.hatch
                     boxed: false
                     textColor: Theme.fg
                     anchors.left: parent.left
@@ -449,7 +425,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 BarText {
-                    visible: dp.hatch && !Theme.icons
+                    visible: dp.hatch
                     anchors.right: parent.right
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
@@ -459,10 +435,10 @@ Item {
                     font.letterSpacing: 1
                 }
             }
-            // Replika: a bar panel's header shades into the body in the dithered edge colour (DitherShadow.qml);
-            // centred panels stay plain
+            // a bar panel's header shades into the body in the dithered edge colour (DitherShadow.qml); centred
+            // panels stay plain
             DitherShadow {
-                visible: !Theme.covert && !dp.centered
+                visible: !dp.centered
                 x: 2
                 y: dp.titleHeight
                 width: parent.width - 4
@@ -474,109 +450,13 @@ Item {
 
             // a window (hatched) has its title in the header instead (TITLE >)
             TitlePill {
-                visible: !Theme.icons && !dp.hatch
+                visible: !dp.hatch
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: dp.titleHeight + 8 + (1 - dp.reveal) * -6
                 text: dp.title.toUpperCase()
                 boxColor: dp.pillColor
                 textColor: dp.pillText
                 opacity: Math.max(0, (dp.reveal - 0.4) / 0.6)
-            }
-
-            // covert: gold title left, the bar's panels as icon tabs right
-            Item {
-                visible: Theme.icons
-                x: 18
-                width: dp.panelWidth - 36
-                height: dp.plated ? 52 : 26
-                y: dp.titleHeight + 8 + (1 - dp.reveal) * -6
-                opacity: Math.max(0, (dp.reveal - 0.4) / 0.6)
-
-                Rectangle {
-                    visible: dp.plated
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: plateText.implicitWidth + 28
-                    height: 46
-                    color: Theme.select
-                    Text {
-                        id: plateText
-                        anchors.centerIn: parent
-                        text: dp.title.toUpperCase()
-                        color: Theme.selectFg
-                        font.family: Theme.pixelFont
-                        font.pixelSize: 30
-                        font.letterSpacing: 3
-                        font.weight: Font.DemiBold
-                        font.variableAxes: { "wght": 600 }
-                    }
-                }
-                Rectangle {
-                    visible: dp.rule && !dp.plated
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 1
-                    width: parent.width
-                    height: 1
-                    color: Theme.lift
-                }
-                Text {
-                    id: headTitle
-                    visible: !dp.plated
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, parent.width - (tabRow.visible ? tabRow.width + 16 : 0))
-                    elide: Text.ElideRight
-                    text: dp.title.toUpperCase()
-                    color: Theme.accent
-                    font.family: Theme.pixelFont
-                    font.pixelSize: 16
-                    font.letterSpacing: 3
-                    // Orbitron is variable: the weight is set directly; 700 reads too heavy
-                    font.weight: Font.DemiBold
-                    font.variableAxes: { "wght": 600 }
-                }
-                Text {
-                    visible: !dp.plated && dp.subtitle !== ""
-                    anchors.left: headTitle.right
-                    anchors.leftMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(0, parent.width - headTitle.width - 16 - (tabRow.visible ? tabRow.width + 16 : 0))
-                    elide: Text.ElideRight
-                    text: dp.subtitle.toUpperCase()
-                    color: Theme.muted
-                    font.family: Theme.font
-                    font.pixelSize: 12
-                    font.letterSpacing: 2
-                }
-                Row {
-                    id: tabRow
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 12
-                    visible: dp.tabKey !== ""
-                    Repeater {
-                        model: dp.tabs
-                        Glyph {
-                            id: tab
-                            required property var modelData
-                            readonly property bool active: modelData.key === dp.tabKey
-                            code: modelData.key === "status" && Paranoid.on ? 0xf0536 : modelData.glyph
-                            font.family: Theme.iconFont
-                            font.pixelSize: 17
-                            ink: active ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.muted
-                            Behavior on ink {
-                                ColorAnimation { duration: 140 }
-                            }
-                            HoverHandler {
-                                id: tabHover
-                                cursorShape: tab.active ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            }
-                            TapHandler {
-                                onTapped: if (!tab.active) Panels[tab.modelData.key]("toggle")
-                            }
-                        }
-                    }
-                }
             }
 
             Item {

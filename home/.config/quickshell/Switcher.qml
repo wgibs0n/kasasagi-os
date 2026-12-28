@@ -6,8 +6,8 @@ import Quickshell.Widgets
 import Quickshell.Hyprland
 
 // Window switcher (Super+Tab; `qs ipc call switcher toggle|last|reveal|dismiss`, three-finger swipes).
-// Replika: a site plan, a floor per monitor, a room per workspace, the windows drawn where they
-// sit, the chosen workspace's windows listed below. Covert: CovertNet.qml over the same state and keys.
+// A site plan, a floor per monitor, a room per workspace, the windows drawn where they
+// sit, the chosen workspace's windows listed below.
 // Keys: H J K L move, Enter jumps, Tab into a workspace's windows and back, gg / G, 1-9, / filters, X closes,
 // M 1-9 sends, M a-z marks, ' a-z jumps to a mark. Double-tap Super+Tab: previous window.
 Scope {
@@ -41,20 +41,6 @@ Scope {
     readonly property color mapRest: Theme.border
     readonly property color mapRestText: Theme.muted
     readonly property color mapCursor: Theme.pickGlow
-    // covert: a row per monitor, scratchpad last
-    readonly property var netRows: {
-        const out = [];
-        groups.forEach((g, i) => {
-            const key = g.scratch ? "SCRATCH" : g.output;
-            let r = out.find(o => o.key === key);
-            if (!r) {
-                r = { key: key, x: g.scratch ? 1e9 : g.rect.x, idx: [] };
-                out.push(r);
-            }
-            r.idx.push(i);
-        });
-        return out.sort((a, b) => a.x - b.x);
-    }
     // the plan's floors: a row per monitor top to bottom, five rooms to a line, scratchpads last
     readonly property var mapRows: {
         const decks = [];
@@ -160,7 +146,7 @@ Scope {
 
     function label(g): string {
         if (g?.scratch)
-            return Theme.icons || !g.special ? "SCRATCH" : g.special.replace(/^special:/, "").toUpperCase();
+            return !g.special ? "SCRATCH" : g.special.replace(/^special:/, "").toUpperCase();
         return "WS " + (g?.name ?? "");
     }
 
@@ -307,7 +293,7 @@ Scope {
         if (!groups.length)
             return;
         if (level === 0) {
-            const rs = Theme.icons ? netRows : mapRows;
+            const rs = mapRows;
             const r = rs.findIndex(o => o.idx.includes(wsIdx));
             if (r < 0)
                 return;
@@ -377,8 +363,7 @@ Scope {
                     const o = JSON.parse(text), g = o.g;
                     root.here = o.f;
                     root.onScreen = o.v;
-                    if (!Theme.icons)
-                        root.vacant(g, o);
+                    root.vacant(g, o);
                     const any = g.some(x => x.wins.length);
                     if (root.quick) {
                         root.quick = false;
@@ -403,7 +388,7 @@ Scope {
                         return;
                     root.all = g;
                     root.level = 0;
-                    const at = Theme.icons ? -1 : g.findIndex(x => !x.scratch && x.num === o.f);
+                    const at = g.findIndex(x => !x.scratch && x.num === o.f);
                     root.wsIdx = at >= 0 ? at : Math.max(0, g.findIndex(x => x.wins.some(w => w.focused)));
                     root.winIdx = Math.max(0, g[root.wsIdx].wins.findIndex(w => w.focused));
                     root.openedAt = Date.now();
@@ -418,7 +403,7 @@ Scope {
         screen: Theme.focusedScreen
         visible: root.open
         layerName: "qs-switcher"
-        color: Theme.icons ? Qt.rgba(0.02, 0.025, 0.03, 0.9) : Qt.rgba(0, 0, 0, 0.72)
+        color: Qt.rgba(0, 0, 0, 0.72)
 
         MouseArea {
             anchors.fill: parent
@@ -510,16 +495,8 @@ Scope {
                 }
             }
 
-            // covert: the hacking network instead (same state and keys)
-            CovertNet {
-                anchors.fill: parent
-                visible: Theme.icons
-                sw: root
-            }
-
             Item {
                 id: win
-                visible: !Theme.icons
                 anchors.centerIn: parent
                 width: Math.min(1040, parent.width - 80)
                 readonly property int tableH: 14 + Math.min(6, Math.max(1, root.wins.length)) * 26
@@ -540,13 +517,13 @@ Scope {
                     y: 2
                     width: parent.width - 4
                     height: 26
-                    // no band: the title as text, TITLE > (covert keeps its dark band)
-                    color: Theme.icons ? Theme.frameLive : "transparent"
+                    // no band: the title as text, TITLE >
+                    color: "transparent"
 
                     TitlePill {
                         id: mapTitle
                         boxed: false
-                        textColor: Theme.icons ? Theme.bandTitle : Theme.fg
+                        textColor: Theme.fg
                         anchors.left: parent.left
                         anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
@@ -554,10 +531,8 @@ Scope {
                     }
                     WindowChevron {
                         id: mapChevron
-                        visible: !Theme.icons
                         anchors.left: mapTitle.right
-                        anchors.leftMargin: Theme.icons ? 0 : 8
-                        width: Theme.icons ? 0 : implicitWidth
+                        anchors.leftMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     BarText {
@@ -565,9 +540,8 @@ Scope {
                         anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: "窓"
-                        visible: !Theme.english
                         font.family: "Noto Sans CJK JP"
-                        color: Theme.icons ? Theme.bg : Theme.muted
+                        color: Theme.muted
                         font.pixelSize: Theme.fontSize - 1
                     }
                     BarText {
@@ -575,8 +549,8 @@ Scope {
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         readonly property int open: root.all.reduce((n, g) => n + g.wins.length, 0)
-                        text: Theme.icons ? open + " OPEN" : "[" + open + " OPEN]"
-                        color: Theme.icons ? Theme.bg : Theme.accent
+                        text: "[" + open + " OPEN]"
+                        color: Theme.accent
                         font.pixelSize: Theme.fontSize - 3
                         font.letterSpacing: 1
                     }
@@ -1073,7 +1047,7 @@ Scope {
 
                     Row {
                         // Replika: a soft-key row, the boxes close together
-                        spacing: Theme.icons ? 16 : 6
+                        spacing: 6
                         KeyCap { key: "H J K L"; label: "MOVE" }
                         KeyCap { key: "ENTER"; label: "JUMP" }
                         KeyCap { key: "TAB"; label: root.level === 0 ? "WINDOWS" : "WORKSPACES" }
@@ -1084,7 +1058,7 @@ Scope {
                     // status: the filter, a pending prefix, or the actions
                     Row {
                         // Replika: a soft-key row, the boxes close together
-                        spacing: Theme.icons ? 16 : 6
+                        spacing: 6
                         visible: !root.status
                         opacity: root.level === 1 ? 1 : 0.4
                         KeyCap { key: "X"; label: "CLOSE WINDOW" }

@@ -6,18 +6,18 @@ import Quickshell.Wayland
 
 // Power menu (Super+Shift+E, `qs ipc call power toggle`): a rotary knob over the actions and a latch.
 // Turn (H / L, 1-5, wheel, click), Enter throws the latch, Enter again runs it on key release. Actions in
-// `actions` below. Covert uses a menu screen instead.
+// `actions` below.
 Scope {
     id: power
     property bool open: false
 
     // de: the label shown; danger: ends the session; key: a KeyGlyph legend on the Replika dial instead of the icon
     readonly property var actions: [
-        { icon: 0xf033e, label: "Lock", de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
-        { icon: 0xf04b2, label: "Suspend", de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
-        { icon: 0xf0343, key: "logout", label: "Log out", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
-        { icon: 0xf0709, label: "Reboot", de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
-        { icon: 0xf0425, label: "Shut down", de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
+        { icon: 0xf033e, de: "SPERREN", danger: false, cmd: [Quickshell.env("HOME") + "/.config/quickshell/lock.sh"] },
+        { icon: 0xf04b2, de: "RUHEZUSTAND", danger: false, cmd: ["systemctl", "suspend"] },
+        { icon: 0xf0343, key: "logout", de: "ABMELDEN", danger: true, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: 0xf0709, de: "NEUSTART", danger: true, cmd: ["systemctl", "reboot"] },
+        { icon: 0xf0425, de: "ABSCHALTEN", danger: true, cmd: ["systemctl", "poweroff"] }
     ]
 
     property int sel: 0
@@ -80,14 +80,13 @@ Scope {
 
     DropPanel {
         title: "Power"
-        plate: true
         hatch: true
         open: power.open
         screen: Theme.focusedScreen
         centered: true
         dim: true
         panelWidth: 600
-        panelHeight: (Theme.icons ? covertBody.implicitHeight : body.implicitHeight) + 30
+        panelHeight: body.implicitHeight + 30
         onCloseRequested: power.open = false
         hoverOpen: false
         keyboardFocus: power.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -133,7 +132,6 @@ Scope {
 
         ColumnLayout {
             id: body
-            visible: !Theme.icons
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
@@ -220,7 +218,7 @@ Scope {
                                 }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: Theme.say(pos.modelData.de, pos.modelData.label.toUpperCase())
+                                    text: pos.modelData.de
                                     color: pos.chosen ? Theme.fg : Theme.muted
                                     font.pixelSize: Theme.fontSize - 3
                                     font.letterSpacing: 1
@@ -370,7 +368,7 @@ Scope {
                         }
                         BarText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Theme.english ? (power.latched ? "ARMED" : "SAFE") : power.latched ? "SCHARF" : "SICHER"
+                            text: power.latched ? "SCHARF" : "SICHER"
                             color: power.latched ? Theme.accent : Theme.cyan
                             font.pixelSize: Theme.fontSize - 4
                             font.letterSpacing: 1
@@ -400,7 +398,7 @@ Scope {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Theme.say(power.actions[power.sel].de, power.actions[power.sel].label.toUpperCase())
+                    text: power.actions[power.sel].de
                     color: Theme.fg
                     font.pixelSize: Theme.fontSize
                     font.letterSpacing: 1
@@ -418,218 +416,10 @@ Scope {
 
             Row {
                 // Replika: a soft-key row, the boxes close together
-                spacing: Theme.icons ? 16 : 6
+                spacing: 6
                 KeyCap { key: "H L"; label: "TURN" }
                 KeyCap { key: "ENTER"; label: power.latched ? "EXECUTE" : "ARM" }
                 KeyCap { key: "ESC"; label: "CLOSE" }
-            }
-        }
-
-        // covert: the menu screen: list left, detail pane right; Enter confirms, Enter again runs on release
-        ColumnLayout {
-            id: covertBody
-            visible: Theme.icons
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 16
-            anchors.leftMargin: 24
-            anchors.rightMargin: 24
-            spacing: 14
-
-            readonly property var a: power.actions[power.sel]
-            readonly property var notes: [
-                "Locks the screen. Everything keeps running behind it.",
-                "Puts the machine to sleep. Your session comes back as you left it.",
-                "Ends the session. Anything unsaved in open apps is lost.",
-                "Restarts the machine. Anything unsaved in open apps is lost.",
-                "Turns the machine off. Anything unsaved in open apps is lost."
-            ]
-            function upFor(s) {
-                const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-                return (d > 0 ? d + "d " : "") + String(h).padStart(2, "0") + "h " + String(m).padStart(2, "0") + "m";
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 24
-
-                Column {
-                    Layout.alignment: Qt.AlignTop
-                    Layout.preferredWidth: 230
-                    spacing: 4
-                    Repeater {
-                        model: power.actions
-                        Item {
-                            id: row
-                            required property var modelData
-                            required property int index
-                            readonly property bool chosen: index === power.sel
-                            readonly property bool confirm: chosen && power.latched
-                            width: 230
-                            height: 32
-
-                            Glyph {
-                                visible: row.chosen
-                                x: -20
-                                anchors.verticalCenter: parent.verticalCenter
-                                code: 0xf040a
-                                ink: Theme.soft
-                                font.family: Theme.iconFont
-                                font.pixelSize: 16
-                            }
-                            Rectangle {
-                                anchors.fill: parent
-                                // a command palette's cells: outlined in the accent, the chosen one solid (covert: filled chips)
-                                color: row.confirm ? Theme.caution : row.chosen ? Theme.select : rowHover.hovered ? Theme.lift
-                                    : Theme.icons ? Qt.alpha(Theme.chipDeep, 0.85) : "transparent"
-                                border.width: Theme.icons || row.chosen ? 0 : 1
-                                border.color: Theme.accent
-                                Behavior on color {
-                                    ColorAnimation { duration: 120 }
-                                }
-                                Text {
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: 10
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: row.confirm ? "CONFIRM " + row.modelData.label.toUpperCase() : row.modelData.label.toUpperCase()
-                                    color: row.chosen ? Theme.selectFg : Theme.fg
-                                    font.family: Theme.font
-                                    font.pixelSize: 14
-                                    font.letterSpacing: 1
-                                }
-                                Text {
-                                    visible: row.modelData.danger
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 10
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "▲"
-                                    color: row.chosen ? Theme.selectFg : Theme.caution
-                                    font.pixelSize: 8
-                                }
-                            }
-                            HoverHandler {
-                                id: rowHover
-                                cursorShape: Qt.PointingHandCursor
-                            }
-                            // a click on the chosen row works like Enter
-                            TapHandler {
-                                onPressedChanged: {
-                                    if (!row.chosen)
-                                        return;
-                                    if (pressed)
-                                        power.press();
-                                    else
-                                        power.release();
-                                }
-                                onTapped: if (!row.chosen) power.pick(row.index)
-                                onCanceled: power.armed = false
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 5 * 32 + 4 * 4
-                    color: Qt.alpha(Theme.chipDeep, 0.85)
-                    border.width: power.latched ? 1 : 0
-                    border.color: Theme.caution
-
-                    Text {
-                        id: bigIcon
-                        x: 16
-                        y: 14
-                        text: Theme.glyph(covertBody.a.icon)
-                        font.family: Theme.iconFont
-                        font.pixelSize: 30
-                        color: power.latched ? Theme.caution : Theme.soft
-                    }
-                    Text {
-                        anchors.left: bigIcon.right
-                        anchors.leftMargin: 12
-                        anchors.verticalCenter: bigIcon.verticalCenter
-                        text: covertBody.a.label.toUpperCase()
-                        color: Theme.fg
-                        font.family: Theme.font
-                        font.pixelSize: 16
-                        font.weight: Font.DemiBold
-                        font.letterSpacing: 1
-                    }
-                    Text {
-                        x: 16
-                        y: 62
-                        width: parent.width - 32
-                        text: power.latched ? "Press Enter again to confirm." : covertBody.notes[power.sel]
-                        color: power.latched ? Theme.caution : Theme.accent
-                        font.family: Theme.font
-                        font.pixelSize: 13
-                        wrapMode: Text.WordWrap
-                        lineHeight: 1.2
-                    }
-                    Column {
-                        x: 16
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 12
-                        width: parent.width - 32
-                        spacing: 4
-                        Repeater {
-                            model: [["Session", covertBody.a.danger ? "ENDS" : "KEPT"], ["Uptime", covertBody.upFor(Sys.uptime)]]
-                            Item {
-                                required property var modelData
-                                width: parent.width
-                                height: 18
-                                Text {
-                                    text: modelData[0]
-                                    color: Theme.muted
-                                    font.family: Theme.font
-                                    font.pixelSize: 13
-                                }
-                                Text {
-                                    anchors.right: parent.right
-                                    text: modelData[1]
-                                    color: modelData[1] === "ENDS" ? Theme.caution : Theme.fg
-                                    font.family: Theme.font
-                                    font.pixelSize: 13
-                                    font.weight: Font.DemiBold
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Row {
-                Layout.alignment: Qt.AlignRight
-                spacing: 6
-                Repeater {
-                    model: power.latched ? [["ENTER", "Confirm"], ["ESC", "Cancel"]] : [["H L", "Select"], ["ENTER", "Choose"], ["ESC", "Back"]]
-                    Rectangle {
-                        required property var modelData
-                        width: btnText.implicitWidth + 20
-                        height: 28
-                        color: btnHover.hovered && modelData[0] === "ESC" ? Theme.lift : Qt.alpha(Theme.chipDeep, 0.85)
-                        border.width: 1
-                        border.color: Qt.alpha(Theme.fg, 0.28)
-                        Text {
-                            id: btnText
-                            anchors.centerIn: parent
-                            textFormat: Text.StyledText
-                            text: "<font color='" + Theme.accent + "'>[" + modelData[0] + "]</font> " + modelData[1]
-                            color: Theme.fg
-                            font.family: Theme.font
-                            font.pixelSize: 12
-                        }
-                        HoverHandler {
-                            id: btnHover
-                            cursorShape: modelData[0] === "ESC" ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        }
-                        TapHandler {
-                            enabled: modelData[0] === "ESC"
-                            onTapped: power.latched ? power.reset() : (power.open = false)
-                        }
-                    }
-                }
             }
         }
 

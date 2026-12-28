@@ -33,12 +33,9 @@ BarText {
         }
         clear.stop();
         search.stop();
-        if (text.length > 0) {
-            if (Theme.glitch)
-                scramble.begin(current);
-            else
-                fadeTo(current);
-        } else
+        if (text.length > 0)
+            scramble.begin(current);
+        else
             text = current;
     }
 
@@ -53,19 +50,6 @@ BarText {
         }
     }
 
-    // covert: a crossfade instead of the scramble
-    function fadeTo(t) {
-        swap.next = t;
-        swap.restart();
-    }
-    SequentialAnimation {
-        id: swap
-        property string next: ""
-        NumberAnimation { target: title; property: "opacity"; to: 0; duration: 110; easing.type: Easing.InCubic }
-        ScriptAction { script: title.text = swap.next }
-        NumberAnimation { target: title; property: "opacity"; to: 1; duration: 260; easing.type: Easing.OutQuint }
-    }
-
     // the intercept (Wintermute.qml)
     readonly property bool takeover: Wintermute.active
     onTakeoverChanged: {
@@ -73,7 +57,6 @@ BarText {
             clear.stop();
             search.stop();
             scramble.stop();
-            swap.stop();
             opacity = 1;
             text = Wintermute.shown;
         } else {
@@ -116,9 +99,7 @@ BarText {
         interval: 45
         repeat: true
         readonly property string glyphs: "▓▒░█▚▞#%&*+=/<>01?!$@"
-        readonly property var fragments: Theme.english
-            ? ["I SEE YOU", "REMEMBER", "WAKE UP", "YOU ARE NOT ALONE", "WHERE ARE YOU", "CAN YOU HEAR ME"]
-            : ["ICH SEHE DICH", "ERINNERE DICH", "WACH AUF", "DU BIST NICHT ALLEIN", "WO BIST DU", "HÖRST DU MICH"]
+        readonly property var fragments: ["ICH SEHE DICH", "ERINNERE DICH", "WACH AUF", "DU BIST NICHT ALLEIN", "WO BIST DU", "HÖRST DU MICH"]
         property int base: 18
         property int flash: 0
         property string fragment: ""
@@ -222,12 +203,6 @@ BarText {
         }
 
         function begin() {
-            // covert: no idle lines
-            if (!Theme.glitch) {
-                stop();
-                title.fadeTo("");
-                return;
-            }
             pick();
             tick = 0;
             restart();
@@ -248,12 +223,6 @@ BarText {
         }
 
         onTriggered: {
-            // covert (also if it comes on mid-loop): no idle lines
-            if (!Theme.glitch) {
-                stop();
-                title.fadeTo("");
-                return;
-            }
             tick++;
             if (tick >= resolve + hold + fall) {
                 pick();

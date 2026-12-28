@@ -124,12 +124,6 @@ Scope {
             e.accepted = true;
         }
 
-        SummaryBar {
-            visible: Theme.icons && root.entries.length > 0
-            label: "HISTORY"
-            value: root.results.length + " / " + root.entries.length
-        }
-
         RowLayout {
             Layout.fillWidth: true
             spacing: 14
@@ -155,16 +149,9 @@ Scope {
                     width: ListView.view.width
                     height: 40
 
-                    // covert: list tab beside each ticket
-                    MenuTab {
-                        id: ticketTab
-                        visible: Theme.icons
-                        height: parent.height
-                        on: row.current
-                    }
                     Item {
-                        x: Theme.icons ? 17 : row.current ? 8 : 0
-                        width: parent.width - (Theme.icons ? 17 : 8)
+                        x: row.current ? 8 : 0
+                        width: parent.width - 8
                         height: parent.height
                         Behavior on x {
                             NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
@@ -172,10 +159,10 @@ Scope {
 
                         Rectangle {
                             anchors.fill: parent
-                            color: Theme.icons && row.current ? ticketTab.highlight : "#101010"
-                            border.width: row.current && !Theme.icons ? 2 : 1
-                            // a command palette's cells: the accent's outline, the current one lit (covert: its own tab)
-                            border.color: row.current ? (Theme.icons ? ticketTab.highlightEdge : Theme.pickGlow) : Theme.icons ? Theme.dim : Theme.accent
+                            color: "#101010"
+                            border.width: row.current ? 2 : 1
+                            // a command palette's cells: the accent's outline, the current one lit
+                            border.color: row.current ? Theme.pickGlow : Theme.accent
                         }
                         Rectangle {
                             x: 1
@@ -256,13 +243,6 @@ Scope {
                     color: Theme.cyan
                     font.pixelSize: Theme.fontSize - 4
                     font.letterSpacing: 2
-                }
-                XGrid {
-                    x: 8
-                    y: 24 + Math.min(proofText.contentHeight, proofText.height) + 14
-                    width: parent.width - 16
-                    height: parent.height - y - 8
-                    step: 22
                 }
                 BarText {
                     id: proofText

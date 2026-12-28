@@ -302,7 +302,7 @@ Singleton {
     // `qs ipc call haunt trigger` forces it.
     property int hour: new Date().getHours()
     readonly property bool emptyFocus: Object.values(Compositor.workspaces).some(w => w.focused && w.windows === 0)
-    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Scenery.range && Theme.glitch
+    readonly property bool hauntReady: Paranoid.on && on && !haunted && hour < 4 && emptyFocus && Scenery.range
     // <music folder>/signal/.haunt/haunt.*; none, no haunt
     property string hauntedOn: ""
 
@@ -371,13 +371,12 @@ Singleton {
 
     function configure() {
         send("voice " + (Sound.enabled ? "on" : "off"));
-        send("sfx " + (Sound.enabled && !Sound.quiet ? Sound.volume : 0));
+        send("sfx " + (Sound.enabled ? Sound.volume : 0));
     }
 
     Connections {
         target: Sound
         function onEnabledChanged() { root.configure(); }
-        function onQuietChanged() { root.configure(); }
         function onVolumeChanged() { root.configure(); }
     }
 

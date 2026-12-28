@@ -11,7 +11,7 @@ Singleton {
     id: root
 
     property bool range: true
-    readonly property bool city: !Theme.covert && !range
+    readonly property bool city: !range
 
     // flip here first: the file watcher does not report our own write, so waiting on it left `range` stale
     function toggle(): void {

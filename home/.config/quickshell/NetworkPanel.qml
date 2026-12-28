@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -325,9 +324,6 @@ Item {
         { key: "wifi", label: "WI-FI", on: wifiOn && current !== null, busy: busy !== "" }
     ]
     function flip(key) {
-        // covert: switch sound (WireGuard plays its own in Vpn.toggle)
-        if (key !== "wg")
-            Sound.cue(lamps.find(l => l.key === key)?.on ? "off" : "on");
         if (key === "eth") {
             if (!ethIface)
                 return;
@@ -362,8 +358,7 @@ Item {
         title: "Network"
         open: root.open
         anchorItem: root.anchor
-        // covert: slimmer
-        panelWidth: Theme.icons ? 368 : 470
+        panelWidth: 470
         panelHeight: Math.min(content.implicitHeight + 28, 620)
         onCloseRequested: root.open = false
         hoverOpen: false
@@ -394,31 +389,7 @@ Item {
                 width: parent.width - 12
                 spacing: 10
 
-                // covert: the lamps as quick slots
-                Item {
-                    visible: Theme.icons
-                    Layout.topMargin: 4
-                    Layout.bottomMargin: 4
-                    implicitWidth: root.lamps.length * 63 + 1
-                    implicitHeight: 64
-                    Repeater {
-                        model: ScriptModel {
-                            values: root.lamps.map(l => l.key)
-                        }
-                        Lamp {
-                            required property string modelData
-                            required property int index
-                            readonly property var info: root.lamps.find(l => l.key === modelData) ?? ({})
-                            x: index * 63
-                            key: modelData
-                            label: info.label ?? ""
-                            on: info.on ?? false
-                            busy: info.busy ?? false
-                        }
-                    }
-                }
                 Flow {
-                    visible: !Theme.icons
                     Layout.fillWidth: true
                     Layout.margins: 5
                     spacing: 10
@@ -592,16 +563,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.topMargin: 2
                     visible: root.wifiOn
-                    BarText {
-                        visible: Theme.icons
-                        Layout.fillWidth: true
-                        text: "Survey  " + root.networks.length
-                        color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 3
-                        font.letterSpacing: 2
-                    }
                     GroupRule {
-                        visible: !Theme.icons
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
                         text: "Survey  " + root.networks.length
@@ -635,43 +597,21 @@ Item {
 
                         Layout.fillWidth: true
                         implicitHeight: col.implicitHeight + 8
-                        // covert: the hovered row inverted, with the ▷
-                        readonly property bool lit: Theme.icons && row.hot && !row.expanded
-                        readonly property color ink: lit ? Theme.selectFg : Theme.fg
 
                         HoverHandler {
                             id: hover
                         }
                         // a box, not brackets: on a row this wide the highlight alone gets lost
                         Rectangle {
-                            visible: row.keyOn && !Theme.icons
+                            visible: row.keyOn
                             x: -6
                             y: -3
                             width: parent.width + 12
                             height: (row.expanded ? parent.height - 2 : 26) + 8
                             color: "transparent"
-                            border.width: Theme.icons ? 1 : 2
-                            border.color: Theme.icons ? Theme.fg : Theme.select
+                            border.width: 2
+                            border.color: Theme.select
                             z: 5
-                        }
-                        Rectangle {
-                            visible: row.lit
-                            x: -6
-                            y: 1
-                            width: parent.width + 12
-                            height: 26
-                            color: Theme.select
-                        }
-                        Glyph {
-                            visible: row.lit
-                            x: -22
-                            y: 1
-                            height: 26
-                            verticalAlignment: Text.AlignVCenter
-                            code: 0xf040a
-                            ink: Theme.soft
-                            font.family: Theme.iconFont
-                            font.pixelSize: 14
                         }
 
                         ColumnLayout {
@@ -689,7 +629,7 @@ Item {
                                 BarText {
                                     Layout.preferredWidth: 120
                                     text: row.net.ssid
-                                    color: row.lit ? row.ink : row.inUse || row.hot ? Theme.fg : Theme.muted
+                                    color: row.inUse || row.hot ? Theme.fg : Theme.muted
                                     font.capitalization: Font.MixedCase
                                     font.family: Theme.font
                                     font.pixelSize: Theme.fontSize - 1
@@ -702,13 +642,13 @@ Item {
                                     Rectangle {
                                         width: parent.width
                                         height: parent.height
-                                        color: row.lit ? Qt.alpha(Theme.selectFg, 0.15) : Theme.dim
+                                        color: Theme.dim
                                     }
                                     Rectangle {
                                         width: Math.max(2, parent.width * row.net.signal / 100)
                                         height: parent.height
                                         // in use: accent; under 30%: yellow
-                                        color: row.inUse ? Theme.accent : row.net.signal < 30 ? Theme.warn : row.lit ? row.ink : row.hot ? Theme.fg : Theme.muted
+                                        color: row.inUse ? Theme.accent : row.net.signal < 30 ? Theme.warn : row.hot ? Theme.fg : Theme.muted
                                         SequentialAnimation on opacity {
                                             running: row.connecting
                                             loops: Animation.Infinite
@@ -722,14 +662,14 @@ Item {
                                     Layout.preferredWidth: 30
                                     horizontalAlignment: Text.AlignRight
                                     text: row.net.signal
-                                    color: row.lit ? row.ink : Theme.border
+                                    color: Theme.border
                                     font.family: Theme.font
                                     font.pixelSize: Theme.fontSize - 3
                                 }
                                 Glyph {
                                     Layout.preferredWidth: 12
                                     code: row.net.secure ? 0xf033e : 0
-                                    ink: row.lit ? row.ink : Theme.border
+                                    ink: Theme.border
                                     font.pixelSize: Theme.fontSize - 3
                                 }
                                 StateTag {
@@ -739,7 +679,7 @@ Item {
                                 ActionText {
                                     visible: row.inUse
                                     text: "Disconnect"
-                                    ink: row.lit ? row.ink : "transparent"
+                                    ink: "transparent"
                                     onClicked: {
                                         Quickshell.execDetached(["nmcli", "device", "disconnect", root.device]);
                                         root.setStatus("Disconnected", false);
@@ -835,12 +775,10 @@ Item {
         property bool busy: false
         readonly property bool switchable: key !== "eth" || root.ethIface !== ""
         readonly property bool hot: hover.hovered || root.keyLamp === key
-        readonly property color ink: Theme.icons ? (on ? Theme.accent : Qt.alpha(Theme.accent, lamp.hot ? 0.8 : 0.35))
-            : on ? Theme.accent : lamp.hot ? Theme.fg : Theme.muted
+        readonly property color ink: on ? Theme.accent : lamp.hot ? Theme.fg : Theme.muted
 
-        // covert: a quick slot, the icon carries the state
-        width: Theme.icons ? 64 : 76
-        height: Theme.icons ? 64 : 62
+        width: 76
+        height: 62
 
         Rectangle {
             anchors.fill: parent
@@ -848,26 +786,21 @@ Item {
             color: "transparent"
             border.width: 2
             border.color: Theme.fg
-            visible: lamp.hot && !Theme.icons
+            visible: lamp.hot
         }
         Rectangle {
             anchors.fill: parent
-            color: Theme.icons ? Qt.alpha(Theme.chipDeep, 0.88) : "transparent"
+            color: "transparent"
             border.width: 1
-            border.color: Theme.icons ? (lamp.hot ? Theme.fg : Qt.alpha(Theme.fg, 0.13)) : lamp.on ? Theme.accent : Theme.border
-            Behavior on color {
-                enabled: Theme.icons
-                ColorAnimation { duration: 140 }
-            }
+            border.color: lamp.on ? Theme.accent : Theme.border
         }
         Rectangle {
             id: led
-            visible: !Theme.icons || lamp.busy
             x: parent.width - 11
-            y: Theme.icons ? parent.height - 11 : 5
-            width: Theme.icons ? 5 : 6
-            height: Theme.icons ? 5 : 6
-            color: lamp.busy ? (Theme.icons ? Theme.caution : Theme.warn) : lamp.on ? Theme.accent : Theme.dim
+            y: 5
+            width: 6
+            height: 6
+            color: lamp.busy ? Theme.warn : lamp.on ? Theme.accent : Theme.dim
             SequentialAnimation on opacity {
                 running: lamp.busy
                 loops: Animation.Infinite
@@ -877,30 +810,12 @@ Item {
             }
         }
 
-        Shape {
-            visible: Theme.icons && lamp.on
-            anchors.centerIn: parent
-            width: 56
-            height: 56
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeColor: "transparent"
-                fillGradient: RadialGradient {
-                    centerX: 28; centerY: 28; centerRadius: 28
-                    focalX: 28; focalY: 28
-                    GradientStop { position: 0; color: Qt.alpha(Theme.accent, 0.32) }
-                    GradientStop { position: 1; color: "transparent" }
-                }
-                PathSvg { path: "M0 28A28 28 0 1 0 56 28A28 28 0 1 0 0 28" }
-            }
-        }
         Item {
             id: icon
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Theme.icons ? (parent.height - height) / 2 : 9
+            y: 9
             width: 26
             height: 26
-            scale: Theme.icons ? 1.35 : 1
 
             Glyph {
                 visible: lamp.key === "eth" || lamp.key === "wifi"
@@ -926,17 +841,8 @@ Item {
                 width: 22
                 height: 22
                 sourceSize: Qt.size(60, 60)
-                opacity: Theme.icons ? lamp.ink.a : 1
-                // covert: tinted to the lamp's ink; the files are Replika red, grey off
-                source: Theme.icons && wgSvg.loaded
-                    ? "data:image/svg+xml;utf8," + encodeURIComponent(wgSvg.text().replace(/fill="#[0-9a-fA-F]{6}"/, 'fill="' + Qt.rgba(lamp.ink.r, lamp.ink.g, lamp.ink.b, 1) + '"'))
-                    : Qt.resolvedUrl(lamp.on ? "icons/wireguard-red.svg" : "icons/wireguard-muted.svg")
-                FileView {
-                    id: wgSvg
-                    path: Qt.resolvedUrl("icons/wireguard-muted.svg").toString().replace("file://", "")
-                    blockLoading: true
-                    printErrors: false
-                }
+                // the files are red, grey off
+                source: Qt.resolvedUrl(lamp.on ? "icons/wireguard-red.svg" : "icons/wireguard-muted.svg")
             }
             // Tailscale's 3x3 dots, the middle row and bottom centre lit while up
             Grid {
@@ -966,15 +872,14 @@ Item {
         }
 
         BarText {
-            visible: !Theme.icons   // covert: no labels, like the HUD (the readout names the hovered slot)
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.icons ? 5 : 6
+            anchors.bottomMargin: 6
             width: parent.width - 8
             horizontalAlignment: Text.AlignHCenter
             text: lamp.label
             color: lamp.on ? Theme.fg : Theme.muted
-            font.pixelSize: Theme.icons ? 8 : Theme.fontSize - 3
+            font.pixelSize: Theme.fontSize - 3
             font.letterSpacing: 1
             elide: Text.ElideRight
         }

@@ -12,7 +12,7 @@ Item {
     property var activate: null
     property var adjust: null
     property bool solid: false
-    readonly property bool boxed: solid && current && !Theme.icons
+    readonly property bool boxed: solid && current
     // set by DropPanel
     property bool current: false
     // how far the plate and brackets reach past the control
@@ -24,7 +24,7 @@ Item {
         width: spot.width + spot.pad * 2
         height: spot.height + spot.pad * 2
         visible: spot.solid
-        color: Theme.icons ? Qt.alpha(Theme.select, 0.1) : Theme.select
+        color: Theme.select
         opacity: spot.current ? 1 : 0
         Behavior on opacity {
             NumberAnimation { duration: 90 }
@@ -32,11 +32,10 @@ Item {
     }
     Brackets {
         anchors.fill: parent
-        always: true
         on: spot.current
         out: spot.solid ? spot.pad + 3 : 3
         arm: 7
-        weight: Theme.icons ? 1.5 : 2
-        ink: Theme.icons ? Theme.fg : Theme.select
+        weight: 2
+        ink: Theme.select
     }
 }
