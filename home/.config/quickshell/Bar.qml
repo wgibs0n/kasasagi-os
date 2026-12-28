@@ -142,55 +142,89 @@ PanelWindow {
             }
         }
 
-        // a grey arrow across the gap, pointing from the readouts at the clock and status island: a double chevron
-        // head on the left, a square dot on the right, a 2 px shaft between
+        // the feed rail across the gap between the clock island and the readouts (after Ono-Sendai's consoles): a
+        // hairline carrying the network feed between double chevrons, then the focused app on its terminal tag
         Item {
-            id: pointer
+            id: rail
             readonly property int inset: 12
             x: center.x + center.width + inset
             width: right.x - x - inset
-            height: 10
-            anchors.verticalCenter: parent.verticalCenter
-            visible: width > 48
+            height: Theme.barHeight
+            visible: width > 140
             readonly property color ink: Theme.border
-            readonly property int stroke: 2
-            // a chevron head pointing left, 5 wide and 9 tall in whole-pixel steps
+            // bytes a second both ways, in kB
+            readonly property int feed: Math.round((Sys.down + Sys.up) / 1000)
+            readonly property string app: (ToplevelManager.activeToplevel?.appId ?? "").replace(/^.*\./, "")
+
+            // a chevron head 5 wide and 9 tall in whole-pixel steps, pointing right (`back`: pointing left)
             component Head: Item {
+                id: head
+                property bool back: false
                 width: 5
                 height: 9
+                Layout.alignment: Qt.AlignVCenter
                 Repeater {
                     model: 5
                     Rectangle {
                         required property int index
-                        x: index
+                        x: head.back ? index : 4 - index
                         y: 4 - index
                         width: 1
                         height: 1 + 2 * index
-                        color: pointer.ink
+                        color: rail.ink
                     }
                 }
             }
-            Head {
-                x: 0
-                anchors.verticalCenter: parent.verticalCenter
+            component Wire: Rectangle {
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: 1
+                color: rail.ink
             }
-            Head {
-                x: 7
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            Rectangle {
-                x: 11
-                width: parent.width - x - 4
-                height: pointer.stroke
-                anchors.verticalCenter: parent.verticalCenter
-                color: pointer.ink
-            }
-            Rectangle {
-                x: parent.width - 6
-                width: 6
-                height: 6
-                anchors.verticalCenter: parent.verticalCenter
-                color: pointer.ink
+
+            RowLayout {
+                anchors.fill: parent
+                spacing: 2
+                Wire {
+                    Layout.preferredWidth: 16
+                }
+                Head {}
+                Head {}
+                BarText {
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: 4
+                    Layout.rightMargin: 4
+                    text: "Feed:" + rail.feed
+                    color: Theme.fg
+                    font.pixelSize: Theme.textBody
+                    font.features: { "tnum": 1 }
+                }
+                Head {
+                    back: true
+                }
+                Head {
+                    back: true
+                }
+                Wire {
+                    Layout.fillWidth: true
+                }
+                // the end of the wire: a square dot
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: 4
+                    implicitHeight: 4
+                    color: rail.ink
+                }
+                BarText {
+                    visible: rail.width > 320
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: 6
+                    text: (rail.app || "Desk") + " · " + (rail.app ? "Active" : "Idle")
+                    color: Theme.muted
+                    font.pixelSize: Theme.textMicro
+                    font.letterSpacing: 1
+                    elide: Text.ElideRight
+                    Layout.maximumWidth: 160
+                }
             }
         }
 
