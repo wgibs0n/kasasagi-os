@@ -45,8 +45,8 @@ Synced lyrics come from [LRCLIB](https://lrclib.net/), on request into your own 
 
 IBM Plex Mono and IBM Plex Sans Condensed, © 2017 IBM Corp., under the SIL Open Font License 1.1, used from the system
 `ibm-plex` package (not bundled).
-Rubik Mono One (The Rubik Project Authors) is under the same licence, its text beside the font in
-`home/.config/quickshell/fonts/`.
+Rubik Mono One (The Rubik Project Authors), the login screen's clock, is under the same licence, its text beside the
+font in `etc/nixos/sddm-replika/`.
 
 ## Icons
 

@@ -128,7 +128,8 @@ Scope {
         WlrLayershell.namespace: "qs-osd"
         // never takes input
         mask: Region {}
-        implicitHeight: 34
+        // the fill (4) over the readout block (an LED strip of 8 rows at 3 px, plus 8)
+        implicitHeight: 36
         color: "transparent"
 
         Item {
@@ -228,16 +229,15 @@ Scope {
                 x: Math.max(0, Math.min(strip.width - width, strip.head - width))
                 y: 4
                 width: readout.implicitWidth + 16
-                height: 20
+                height: readout.implicitHeight + 8
                 color: tone
-                BarText {
+                // the figure on an LED dot-matrix strip (LedText.qml), dark lamps on the lit block
+                LedText {
                     id: readout
                     anchors.centerIn: parent
                     text: root.muted ? "Mute" : (strip.vol ? root.route + " " : "BRT ") + String(Math.round(root.value * 100)).padStart(3, "0")
+                    pitch: 3
                     color: Theme.bg
-                    font.family: Theme.font
-                    font.pixelSize: Theme.textBody
-                    font.letterSpacing: 1
                 }
             }
         }

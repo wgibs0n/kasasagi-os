@@ -137,14 +137,12 @@ WlSessionLockSurface {
                     font.letterSpacing: 3
                 }
 
-                // Rubik Mono One, bundled in fonts/
-                BarText {
+                // the time on an LED dot-matrix board (LedText.qml)
+                LedText {
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDateTime(clock.date, "HH:mm")
+                    pitch: 9
                     color: Theme.accent
-                    font.family: Theme.wideFont
-                    font.pixelSize: 80 // raw: the lock screen clock, the one Rubik Mono One figure
-                    font.capitalization: Font.MixedCase
                 }
 
                 BarText {
