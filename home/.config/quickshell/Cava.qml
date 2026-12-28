@@ -75,7 +75,7 @@ Item {
         readonly property color tone: test ? Theme.fg : !onAir ? Theme.edge : Radio.muted ? Theme.muted : Theme.accent
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            icon: "radio"
+            icon: "radio--combat"
             lit: meter.onAir || meter.test
             tone: meter.tone
         }
