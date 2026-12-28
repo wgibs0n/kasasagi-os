@@ -16,6 +16,7 @@ RULES = {
     "opacity": r"Qt\.alpha\([^,]+,\s*0?\.\d+|\bopacity:\s*0?\.\d+",
     "border": r"border\.width:.*?\b(?![012]\b)\d+",
     "radius": r"\bradius:\s*[1-9]",
+    "icon": r"^\s*(?:property \w+ )?size:\s*\d",
 }
 SPACING = re.compile(r"(?:\bspacing|[mM]argins?):\s*(\d+)\b")
 

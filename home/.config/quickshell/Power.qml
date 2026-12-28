@@ -210,7 +210,7 @@ Scope {
                                     KeyGlyph {
                                         anchors.centerIn: parent
                                         glyph: pos.modelData.key ?? ""
-                                        size: 22
+                                        size: Theme.icon
                                         weight: 1.4
                                         color: tag.ink
                                     }

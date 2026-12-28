@@ -332,7 +332,7 @@ Item {
                                         KeyGlyph {
                                             required property string modelData
                                             glyph: modelData
-                                            size: 15
+                                            size: Theme.textReadout
                                             weight: 1.6
                                             color: Theme.paper
                                         }

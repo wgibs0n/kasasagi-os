@@ -6,8 +6,8 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 
 // On-screen notifications. Chatter: one typed line under the bar, queued, held for its timeout (hover pauses,
-// click runs the default action). Warnings (critical, or the shell's own alerts): a red card with actions;
-// critical ones stay.
+// click runs the default action). Alerts (critical, or the shell's own): a card with actions, red for critical
+// (stays), yellow for the shell's warnings.
 Scope {
     id: root
 
@@ -207,6 +207,9 @@ Scope {
                 required property var modelData
                 readonly property var n: modelData
                 readonly property bool critical: n?.urgency === NotificationUrgency.Critical
+                // red only for critical; the shell's own lesser alerts are warnings: a yellow plate, black ink
+                readonly property color tone: critical ? Theme.danger : Theme.warn
+                readonly property color ink: critical ? Theme.fg : Theme.black
                 // critical stays; the shell's own alerts run 8 s unless the app says otherwise
                 readonly property int timeout: critical || n?.expireTimeout === 0 ? 0 : (n?.expireTimeout ?? 0) > 0 ? n.expireTimeout : 8000
                 // the countdown bar runs the timeout out
@@ -239,7 +242,7 @@ Scope {
                     implicitHeight: band.height + bodyRow.implicitHeight + 24
                     color: Theme.well
                     border.width: 2
-                    border.color: Theme.danger
+                    border.color: card.tone
 
                     Rectangle {
                         id: band
@@ -247,7 +250,7 @@ Scope {
                         y: 2
                         width: parent.width - 4
                         height: 24
-                        color: Theme.danger
+                        color: card.tone
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 10
@@ -257,12 +260,12 @@ Scope {
                             KeyGlyph {
                                 Layout.alignment: Qt.AlignVCenter
                                 glyph: !card.critical && card.n?.appName === "WHISTLER" ? "query" : "bang"
-                                color: Theme.fg
-                                size: 15
+                                color: card.ink
+                                size: Theme.iconSmall
                             }
                             BarText {
                                 text: "Achtung"
-                                color: Theme.fg
+                                color: card.ink
                                 font.bold: true
                                 font.letterSpacing: 2
                                 font.pixelSize: Theme.textBody
@@ -270,7 +273,7 @@ Scope {
                             BarText {
                                 Layout.fillWidth: true
                                 text: card.n?.appName || "System"
-                                color: Theme.fg
+                                color: card.ink
                                 opacity: Theme.high
                                 font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
@@ -278,7 +281,7 @@ Scope {
                             }
                             BarText {
                                 text: card.stamp
-                                color: Theme.fg
+                                color: card.ink
                                 opacity: Theme.high
                                 font.pixelSize: Theme.textBody
                             }
@@ -286,8 +289,8 @@ Scope {
                             KeyGlyph {
                                 Layout.alignment: Qt.AlignVCenter
                                 glyph: "delete"
-                                color: Theme.fg
-                                size: 15
+                                color: card.ink
+                                size: Theme.iconSmall
                                 MouseArea {
                                     anchors.fill: parent
                                     anchors.margins: -6
@@ -375,7 +378,7 @@ Scope {
                                         required property int index
                                         width: 8
                                         height: 3
-                                        color: index < Math.ceil(card.remaining * 20) ? Theme.danger : Theme.dim
+                                        color: index < Math.ceil(card.remaining * 20) ? card.tone : Theme.dim
                                     }
                                 }
                             }

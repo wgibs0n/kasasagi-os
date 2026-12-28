@@ -10,7 +10,8 @@ Item {
     id: key
     property string glyph: "bang"
     property color color: Theme.fg
-    property real size: 16
+    // a legend is set at the size of the text it sits with (Theme.textBody, textReadout) or as an icon
+    property real size: Theme.iconSmall
     // line weight in grid units: 1.5 reads as one clean pixel-and-a-half at bar size
     property real weight: 1.5
     implicitWidth: size

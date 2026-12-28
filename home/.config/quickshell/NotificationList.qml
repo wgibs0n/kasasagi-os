@@ -137,7 +137,7 @@ Item {
                                 KeyGlyph {
                                     visible: line.modelData.urgency === "critical"
                                     glyph: "bang"
-                                    size: 12
+                                    size: Theme.textBody
                                     color: line.accented ? Theme.black : Theme.fg
                                 }
                             }

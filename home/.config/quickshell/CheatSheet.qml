@@ -749,7 +749,7 @@ Scope {
             x: 5
             y: 5
             glyph: key.legend
-            size: 13
+            size: Theme.textBody
             weight: 1.7
             color: key.ink
         }

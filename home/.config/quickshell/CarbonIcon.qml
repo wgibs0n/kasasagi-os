@@ -8,7 +8,7 @@ Item {
     id: icon
     property string name: ""
     property color color: Theme.fg
-    property int size: 16
+    property int size: Theme.iconSmall
 
     implicitWidth: size
     implicitHeight: size

@@ -53,7 +53,7 @@ Item {
                     required property string modelData
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: modelData
-                    size: 12
+                    size: Theme.textBody
                     weight: 2.1
                     color: Theme.accent
                 }
