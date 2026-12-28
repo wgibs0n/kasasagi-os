@@ -263,8 +263,7 @@ Item {
                                     "SCALE", "× " + crt.m.scale,
                                     "DESKTOP", crt.m.off ? "--" : crt.r.w + " × " + crt.r.h,
                                     "TURN", crt.m.transform * 90 + "°",
-                                    "POSITION", crt.m.off ? "--" : crt.r.x + ", " + crt.r.y,
-                                    "WORKSPACES", org.wsOf(crt.m).join(" ") || "NONE"
+                                    "POSITION", crt.m.off ? "--" : crt.r.x + ", " + crt.r.y
                                 ] : []
                                 Text {
                                     required property var modelData
@@ -309,7 +308,7 @@ Item {
                         spacing: 24
                         Repeater {
                             model: [["H J K L", "PICK"], ["ENTER", "LIFT / DROP"], ["R", "ROTATE"], ["M N", "MODE"],
-                                ["+ -", "SCALE"], ["1-0", "WORKSPACE"], ["D", "POWER"], ["A", "APPLY"], ["ESC", "CLOSE"]]
+                                ["+ -", "SCALE"], ["D", "POWER"], ["A", "APPLY"], ["ESC", "CLOSE"]]
                             Row {
                                 id: hint
                                 required property var modelData

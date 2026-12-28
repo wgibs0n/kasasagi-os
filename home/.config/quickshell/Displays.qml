@@ -4,11 +4,12 @@ import Quickshell.Io
 
 // Display organizer (Super+Shift+D, `qs ipc call displays toggle`). Logic only; the look is
 // DisplaysScreen.qml (it gets this as `org`), the board DisplayBoard.qml.
-// Keys in onKey(): H J K L pick, Enter lifts / drops, R rotates, M / N mode, + / - scale, 1-0 assign a
-// workspace, D power, A apply (reverts after 15 s unless kept).
-// Kept layouts go to ~/.local/state/hypr/layouts.json, one per set of connected monitors (hypr/layouts.py, so home and
-// work each keep theirs; monitors.py switches to the one that matches), and layouts.py also writes the one in use to
-// monitors.lua (by make and model, loaded by hyprland.lua) and workspaces.json (read by hypr/monitors.py).
+// Keys in onKey(): H J K L pick, Enter lifts / drops, R rotates, M / N mode, + / - scale, D power, A apply (reverts
+// after 15 s unless kept). Apply goes through `niri msg output`, which lasts until niri reloads its config.
+// Kept layouts go to ~/.local/state/kasasagi/layouts.json, one per set of connected monitors (hypr/layouts.py, so home
+// and work each keep theirs), and the one in use to outputs.kdl beside it, which niri/config.kdl includes (by make,
+// model and serial). The shell runs `layouts.py sync` at startup and when the monitors change, so plugging in at the
+// other place brings back its layout.
 Scope {
     id: root
     property bool open: false
@@ -19,17 +20,11 @@ Scope {
     property var mons: []
     // as it stands, for cancel / revert
     property var saved: []
-    // ports Hyprland has off right now
-    property var liveOff: []
-    // workspace -> port: { 1: "eDP-1", ... }
-    property var wsMap: ({})
-    property var wsSaved: ({})
-    readonly property string wsFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/hypr/workspaces.json"
     property int sel: 0
     property bool carrying: false
     property var lifted: null          // the carried monitor as it was, for Esc
     property int confirm: 0            // seconds left to keep an applied layout; 0 none
-    readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/hypr/monitors.lua"
+    readonly property string layouts: Quickshell.env("HOME") + "/.config/hypr/layouts.py"
 
     IpcHandler {
         target: "displays"
@@ -51,77 +46,50 @@ Scope {
     }
 
     // ---------------------------------------------------------------- the monitors
+    // niri msg --json outputs: { "DP-2": { name, make, model, serial, modes: [{ width, height, refresh_rate (mHz),
+    // is_preferred }], current_mode, logical: { x, y, scale, transform } } }; an off output has no current mode and
+    // no logical part
     Process {
         id: query
-        command: ["hyprctl", "monitors", "all", "-j"]
+        command: ["niri", "msg", "--json", "outputs"]
         stdout: StdioCollector {
             onStreamFinished: {
-                let list = [];
+                let outs = {};
                 try {
-                    list = JSON.parse(text);
+                    outs = JSON.parse(text) || {};
                 } catch (e) {}
-                const ms = list.map(m => ({
-                    name: m.name,
-                    off: !!m.disabled,
-                    desc: m.description || m.model || "",
-                    make: m.make || "",
-                    model: m.model || "",
-                    modes: (m.availableModes || []).map(s => s.replace(/Hz$/, "")),
-                    // an off monitor reports no mode: use its preferred one
-                    mode: m.width > 0 && m.height > 0 ? m.width + "x" + m.height + "@" + m.refreshRate.toFixed(2)
-                        : ((m.availableModes || [])[0] || "1920x1080@60.00Hz").replace(/Hz$/, ""),
-                    scale: m.scale,
-                    transform: m.transform,
-                    x: m.x,
-                    y: m.y
-                }));
+                const mode = md => md.width + "x" + md.height + "@" + (md.refresh_rate / 1000).toFixed(3);
+                const turns = { "Normal": 0, "90": 1, "180": 2, "270": 3 };
+                const ms = Object.values(outs).sort((a, b) => a.name.localeCompare(b.name)).map(o => {
+                    const all = o.modes || [], lg = o.logical, cur = o.current_mode;
+                    const on = !!lg && cur !== null && cur !== undefined && !!all[cur];
+                    const pref = all.find(md => md.is_preferred) || all[0];
+                    return {
+                        name: o.name,
+                        off: !on,
+                        desc: [o.make, o.model, o.serial].filter(v => v).join(" "),
+                        make: o.make || "",
+                        model: o.model || "",
+                        modes: all.map(mode).filter((v, k, list) => list.indexOf(v) === k),
+                        // an off monitor has no mode: its preferred one
+                        mode: on ? mode(all[cur]) : pref ? mode(pref) : "1920x1080@60.000",
+                        scale: lg ? lg.scale : 1,
+                        transform: lg ? turns[lg.transform] ?? 0 : 0,
+                        x: lg ? lg.x : 0,
+                        y: lg ? lg.y : 0
+                    };
+                });
                 root.mons = ms;
                 root.saved = JSON.parse(JSON.stringify(ms));
-                root.liveOff = ms.filter(m => m.off).map(m => m.name);
                 root.sel = Math.max(0, Math.min(root.sel, ms.length - 1));
-                wsQuery.running = true;
             }
         }
-    }
-    // the workspace plan as kept (default 1-5 laptop, 6-10 external), as monitors.py reads it
-    Process {
-        id: wsQuery
-        command: ["cat", root.wsFile]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let kept = {};
-                try {
-                    kept = JSON.parse(text).monitors || {};
-                } catch (e) {}
-                const ms = root.mons.filter(m => !m.off), laptop = ms.find(m => m.name === "eDP-1"), ext = ms.find(m => m.name !== "eDP-1");
-                const map = {};
-                for (let n = 1; n <= 10; n++)
-                    map[n] = ((n <= 5 ? laptop || ext : ext || laptop) || {}).name || "";
-                for (const key in kept) {
-                    const m = ms.find(m => key === m.name || key === "desc:" + m.desc);
-                    if (m && Array.isArray(kept[key]))
-                        kept[key].forEach(n => {
-                            if (n >= 1 && n <= 10)
-                                map[n] = m.name;
-                        });
-                }
-                root.wsMap = map;
-                root.wsSaved = Object.assign({}, map);
-            }
-        }
-    }
-    function wsOf(m) {
-        const out = [];
-        for (let n = 1; n <= 10; n++)
-            if (m && wsMap[n] === m.name)
-                out.push(n);
-        return out;
     }
 
     function lit(list) {
         return (list || mons).filter(m => !m.off);
     }
-    // never the last one on; its workspaces go to the first other one on
+    // never the last one on
     function togglePower() {
         const m = mons[sel];
         if (!m)
@@ -137,11 +105,6 @@ Scope {
             Sound.play("error");
             return;
         }
-        const to = (rest.find(o => o.name === "eDP-1") || rest[0]).name, map = Object.assign({}, wsMap);
-        for (let n = 1; n <= 10; n++)
-            if (map[n] === m.name)
-                map[n] = to;
-        wsMap = map;
         change(sel, x => x.off = true);
         Sound.play("knob");
     }
@@ -298,80 +261,35 @@ Scope {
     }
 
     // ---------------------------------------------------------------- applying
-    // byModel: name monitors by make and model (the saved file) instead of port
-    function rules(list, byModel) {
-        const lua = t => '"' + t.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
-        return list.map(m => "hl.monitor({ output = " + lua(byModel && m.desc ? "desc:" + m.desc : m.name) + (m.off ? ", disabled = true })"
-            : ', mode = "' + m.mode + '", position = "' + m.x + "x" + m.y + '", scale = ' + m.scale + ", transform = " + m.transform + " })"));
-    }
-    function stateBody(list) {
-        return "-- written by the display organizer (Quickshell, Displays.qml); hyprland.lua loads it\n" + rules(list, true).join("\n") + "\n";
-    }
-    // `hyprctl eval` reconfigures monitors that are on, but can't bring a disabled one back: only a reload can.
-    // So turning one on writes the saved file (the old one kept as .keep for revert) and reloads; workspace rules
-    // go in again after (a reload clears them). The reload also resets Hyprland to hyprland.lua's settings, which are
-    // Replika's look, so nothing else needs restoring. Returns whether it reloaded.
+    // the layout through `niri msg output`, the ones on first so the last one on is never turned off under the rest;
+    // each command is one string of space-free words (ports, modes, numbers); `--` lets a position be negative
     function push(list) {
-        const wake = list.some(m => !m.off && liveOff.includes(m.name));
-        liveOff = list.filter(m => m.off).map(m => m.name);
-        if (wake) {
-            Quickshell.execDetached(["sh", "-c", 'f="$1"; [ -e "$f.keep" ] || [ -e "$f.none" ] || cp "$f" "$f.keep" 2>/dev/null || : > "$f.none"; '
-                + 'mkdir -p "$(dirname "$f")" && printf "%s" "$2" > "$f" && hyprctl reload >/dev/null', "sh", stateFile, stateBody(list)]);
-            rewire.restart();
-            return true;
-        }
-        list = list.filter(m => !m.off).concat(list.filter(m => m.off));
-        Quickshell.execDetached(["sh", "-c", 'for r in "$@"; do hyprctl eval "$r" >/dev/null; done', "sh", ...rules(list)]);
-        return false;
-    }
-    Timer {
-        id: rewire
-        interval: 1500
-        onTriggered: root.pushWs(root.wsMap)
-    }
-    // each monitor's lowest workspace is its default; open ones are moved where they belong
-    function pushWs(map) {
-        const first = {}, cmds = [];
-        for (let n = 1; n <= 10; n++) {
-            const mon = map[n];
-            if (!mon || mons.some(m => m.name === mon && m.off))
-                continue;
-            if (!(mon in first))
-                first[mon] = n;
-            cmds.push("eval", 'hl.workspace_rule({ workspace = "' + n + '", monitor = "' + mon + '"' + (first[mon] === n ? ", default = true" : "") + " })");
-            const ws = Object.values(Compositor.workspaces).find(w => w.num === n);
-            if (ws && ws.output !== mon)
-                cmds.push("dispatch", 'hl.dsp.workspace.move({ workspace = "' + n + '", monitor = "' + mon + '" })');
-        }
-        Quickshell.execDetached(["sh", "-c", 'while [ $# -gt 1 ]; do hyprctl "$1" "$2" >/dev/null; shift 2; done', "sh", ...cmds]);
+        const turns = ["normal", "90", "180", "270"], cmds = [];
+        list.filter(m => !m.off).forEach(m => cmds.push(m.name + " on", m.name + " mode " + m.mode, m.name + " scale " + m.scale,
+                                                           m.name + " transform " + turns[m.transform % 4],
+                                                           m.name + " position set -- " + m.x + " " + m.y));
+        list.filter(m => m.off).forEach(m => cmds.push(m.name + " off"));
+        Quickshell.execDetached(["sh", "-c", 'for c in "$@"; do niri msg output $c >/dev/null; done', "sh", ...cmds]);
     }
     function apply() {
-        if (!push(mons))
-            pushWs(wsMap);
+        push(mons);
         confirm = 15;
         Sound.play("latch");
     }
     function keep() {
         confirm = 0;
         saved = JSON.parse(JSON.stringify(mons));
-        wsSaved = Object.assign({}, wsMap);
-        const plan = {};
-        mons.forEach(m => plan[m.desc ? "desc:" + m.desc : m.name] = wsOf(m));
-        // one layout per set of connected monitors (hypr/layouts.py): keeping one at work leaves home's alone. The
-        // helper also rewrites monitors.lua and workspaces.json for the set in use, and drops the revert backup
-        Quickshell.execDetached(["python3", Quickshell.env("HOME") + "/.config/hypr/layouts.py", "keep", JSON.stringify({
-            mons: mons.map(m => ({ name: m.name, desc: m.desc, off: m.off, mode: m.mode, x: m.x, y: m.y, scale: m.scale, transform: m.transform })),
-            plan: plan
+        // one layout per set of connected monitors (layouts.py): keeping one at work leaves home's alone. It also
+        // writes outputs.kdl, so the layout holds across niri reloads and logins
+        Quickshell.execDetached(["python3", layouts, "keep", JSON.stringify({
+            mons: mons.map(m => ({ name: m.name, off: m.off, mode: m.mode, x: m.x, y: m.y, scale: m.scale, transform: m.transform }))
         })]);
         Sound.play("click");
     }
     function revert() {
         confirm = 0;
         mons = JSON.parse(JSON.stringify(saved));
-        wsMap = Object.assign({}, wsSaved);
-        Quickshell.execDetached(["sh", "-c", 'f="$1"; if [ -e "$f.keep" ]; then mv "$f.keep" "$f"; elif [ -e "$f.none" ]; then rm -f "$f" "$f.none"; fi', "sh", stateFile]);
-        if (!push(mons))
-            pushWs(wsMap);
+        push(mons);
         Sound.play("error");
     }
     Timer {
@@ -382,6 +300,21 @@ Scope {
             root.confirm--;
             if (root.confirm === 0)
                 root.revert();
+        }
+    }
+
+    // the layout kept for the monitors connected now, at startup and a moment after they change; not while an
+    // applied layout waits to be kept, or its own monitor changes would put the kept one back
+    Timer {
+        id: syncLater
+        interval: 1500
+        onTriggered: if (root.confirm === 0) Quickshell.execDetached(["python3", root.layouts, "sync"])
+    }
+    Component.onCompleted: syncLater.restart()
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            syncLater.restart();
         }
     }
 
@@ -532,13 +465,6 @@ Scope {
             lifted = Object.assign({}, mons[sel]);
             carrying = true;
             Sound.play("click");
-        } else if (k >= Qt.Key_0 && k <= Qt.Key_9) {
-            const n = k === Qt.Key_0 ? 10 : k - Qt.Key_0, map = Object.assign({}, wsMap);
-            if (map[n] === mons[sel].name || mons[sel].off)
-                return true;
-            map[n] = mons[sel].name;
-            wsMap = map;
-            Sound.play("knob");
         } else if (k === Qt.Key_A) {
             apply();
         } else if (k === Qt.Key_Escape)

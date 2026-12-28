@@ -1,38 +1,59 @@
 #!/usr/bin/env python3
 """Display layouts kept per set of connected monitors, so home and work each remember theirs.
 
-The display organizer (Super+Shift+D, Displays.qml) keeps every layout as a profile in ~/.local/state/hypr/layouts.json,
-keyed by the sorted list of connected monitors (make, model, serial; a port name if a monitor has no description):
+The display organizer (Super+Shift+D, Displays.qml) keeps every layout as a profile in
+~/.local/state/kasasagi/layouts.json, keyed by the sorted list of connected monitors (make, model, serial; a port name
+if a monitor reports none):
 
-  {"version": 1, "profiles": {"<key>": {"monitors": [{id, name, off, mode, x, y, scale, transform}],
-                                        "workspaces": {"<id>": [workspace numbers]}}}}
+  {"version": 1, "profiles": {"<key>": {"monitors": [{id, name, off, mode, x, y, scale, transform}]}}}
 
-monitors.lua and workspaces.json stay what hyprland.lua and monitors.py read at startup: the projection of the
-profile in use. A profile is also what is applied when the connected set changes (monitors.py calls sync()).
+The profile for the monitors connected now is written to ~/.local/state/kasasagi/outputs.kdl, which niri/config.kdl
+includes; niri reloads it on every change, so writing the file is what applies a layout.
 
-  layouts.py keep '<json>'   from the organizer: {"mons": [{name, desc, off, mode, x, y, scale, transform}],
-                             "plan": {"<id>": [workspace numbers]}}; stores the profile, rewrites both files
-  layouts.py sync            applies the stored profile for the monitors connected now, if there is one
+  layouts.py keep '<json>'   from the organizer: {"mons": [{name, off, mode, x, y, scale, transform}]};
+                             stores the profile for the monitors connected now and writes outputs.kdl
+  layouts.py sync            writes outputs.kdl from the stored profile for the monitors connected now, if there
+                             is one (the shell runs it at startup and when the monitors change)
 """
 import json
 import os
-import re
+import shutil
 import subprocess
 import sys
 
-STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "hypr")
+STATE_HOME = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+STATE = os.path.join(STATE_HOME, "kasasagi")
 LAYOUTS = os.path.join(STATE, "layouts.json")
-MONITORS_LUA = os.path.join(STATE, "monitors.lua")
-PLAN = os.path.join(STATE, "workspaces.json")
-HEADER = "-- written by the display organizer (Quickshell, Displays.qml); hyprland.lua loads it\n"
+OUTPUTS = os.path.join(STATE, "outputs.kdl")
+# where the layouts were kept before; read once if there is no file of our own yet
+LEGACY = os.path.join(STATE_HOME, "hypr", "layouts.json")
+HEADER = "// written by the display organizer (Quickshell, Displays.qml) through layouts.py; niri/config.kdl includes it\n"
+TRANSFORMS = ["normal", "90", "180", "270"]
 
 
-def hypr(*args):
-    return subprocess.run(["hyprctl", *args], capture_output=True, text=True).stdout
+def live():
+    """niri's outputs, {connector: output}; empty when niri can't be reached."""
+    try:
+        out = subprocess.run(["niri", "msg", "--json", "outputs"], capture_output=True, text=True, timeout=5).stdout
+        d = json.loads(out)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
 
 
-def ident(desc, name):
-    return "desc:" + desc if desc else name
+def ident(o):
+    """The id a profile knows a monitor by: "desc:<make model serial>", or the port when it reports none."""
+    desc = " ".join(p for p in (o.get("make"), o.get("model"), o.get("serial")) if p)
+    return "desc:" + desc if desc else o["name"]
+
+
+def kdl_name(o):
+    """The name niri matches in an output section: make, model and serial ("Unknown" for a missing one), or the port
+    when all three are missing."""
+    parts = (o.get("make"), o.get("model"), o.get("serial"))
+    if not any(parts):
+        return o["name"]
+    return " ".join(p or "Unknown" for p in parts)
 
 
 def key_of(ids):
@@ -40,28 +61,52 @@ def key_of(ids):
 
 
 def num(v):
-    """1.0 -> 1, so a scale reads `scale = 1` like the organizer writes it."""
+    """1.0 -> 1, so a scale reads `scale 1`."""
     v = float(v)
     return str(int(v)) if v == int(v) else repr(v)
 
 
-def lua_str(t):
+def kdl_str(t):
     return '"' + t.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def lua_rule(m, output):
-    if m["off"]:
-        return f"hl.monitor({{ output = {lua_str(output)}, disabled = true }})"
-    return (f'hl.monitor({{ output = {lua_str(output)}, mode = "{m["mode"]}", position = "{num(m["x"])}x{num(m["y"])}", '
-            f'scale = {num(m["scale"])}, transform = {int(m["transform"])} }})')
+def mode_for(o, mode):
+    """`mode` ("2560x1440@59.95") as one of the output's own modes: niri only takes a refresh rate that matches a
+    mode to the millihertz, so the nearest one at that size. None if the output has no mode of that size."""
+    try:
+        size, _, rate = (mode or "").partition("@")
+        w, h = (int(v) for v in size.split("x"))
+        want = float(rate) if rate else None
+    except ValueError:
+        return None
+    same = [m for m in o.get("modes", []) if m["width"] == w and m["height"] == h]
+    if not same:
+        return None
+    if want is None:
+        return f"{w}x{h}"
+    best = min(same, key=lambda m: abs(m["refresh_rate"] / 1000 - want))
+    return f"{w}x{h}@{best['refresh_rate'] / 1000:.3f}"
 
 
-def lua_body(profile):
-    return HEADER + "\n".join(lua_rule(m, m["id"]) for m in profile["monitors"]) + "\n"
-
-
-def plan_body(profile):
-    return json.dumps({"version": 1, "monitors": profile["workspaces"]}, indent=1) + "\n"
+def kdl_body(profile, outputs):
+    by_id = {ident(o): o for o in outputs.values()}
+    blocks = []
+    for m in profile["monitors"]:
+        o = by_id.get(m["id"])
+        if o is None:
+            continue
+        lines = []
+        if m["off"]:
+            lines.append("off")
+        else:
+            mode = mode_for(o, m.get("mode"))
+            if mode:
+                lines.append(f'mode "{mode}"')
+            lines.append(f"scale {num(m.get('scale', 1))}")
+            lines.append(f'transform "{TRANSFORMS[int(m.get("transform", 0)) % 4]}"')
+            lines.append(f"position x={int(m.get('x', 0))} y={int(m.get('y', 0))}")
+        blocks.append(f"output {kdl_str(kdl_name(o))} {{\n" + "".join(f"    {l}\n" for l in lines) + "}\n")
+    return HEADER + "".join(blocks)
 
 
 def write(path, text):
@@ -81,11 +126,14 @@ def read(path):
 
 
 def load():
+    if not os.path.exists(LAYOUTS) and os.path.exists(LEGACY):
+        os.makedirs(STATE, exist_ok=True)
+        shutil.copyfile(LEGACY, LAYOUTS)
     try:
         d = json.loads(read(LAYOUTS) or "")
         if isinstance(d.get("profiles"), dict):
             return d
-    except ValueError:
+    except (ValueError, AttributeError):
         pass
     return {"version": 1, "profiles": {}}
 
@@ -94,95 +142,45 @@ def store(d):
     write(LAYOUTS, json.dumps(d, indent=1, ensure_ascii=False) + "\n")
 
 
-def project(profile):
-    """The profile as the two files hyprland.lua / monitors.py read."""
-    write(MONITORS_LUA, lua_body(profile))
-    write(PLAN, plan_body(profile))
-    for ext in (".keep", ".none"):
-        try:
-            os.remove(MONITORS_LUA + ext)
-        except OSError:
-            pass
+def project(profile, outputs):
+    """outputs.kdl for this profile; True if the file changed (niri then reloads it)."""
+    body = kdl_body(profile, outputs)
+    if read(OUTPUTS) == body:
+        return False
+    write(OUTPUTS, body)
+    return True
 
 
 def keep(payload):
-    mons = [{"id": ident(m.get("desc"), m["name"]), "name": m["name"], "off": bool(m.get("off")), "mode": m.get("mode"),
-             "x": m.get("x", 0), "y": m.get("y", 0), "scale": m.get("scale", 1), "transform": m.get("transform", 0)}
-            for m in payload["mons"]]
-    profile = {"monitors": [{k: m[k] for k in ("id", "name", "off", "mode", "x", "y", "scale", "transform")} for m in mons],
-               "workspaces": payload.get("plan") or {}}
-    d = load()
-    d["profiles"][key_of(m["id"] for m in mons)] = profile
-    store(d)
-    project(profile)
-
-
-# monitors.lua as the organizer wrote it, for seeding a profile from the layout kept before profiles existed
-RULE = re.compile(r'hl\.monitor\(\{ output = "((?:[^"\\]|\\.)*)"(?:, disabled = true|, mode = "([^"]*)", position = "(-?\d+)x(-?\d+)", '
-                  r'scale = ([\d.]+), transform = (\d+)) \}\)')
-
-
-def seed(live_ids):
-    """The layout in monitors.lua + workspaces.json as a profile, if it covers exactly the monitors connected now."""
-    text, plan = read(MONITORS_LUA), read(PLAN)
-    if not text or plan is None:
-        return None
+    outputs = live()
+    if not outputs:
+        return
     mons = []
-    for line in text.splitlines():
-        m = RULE.search(line)
-        if not m:
+    for m in payload["mons"]:
+        o = outputs.get(m["name"])
+        if o is None:
             continue
-        out = m.group(1).replace('\\"', '"').replace("\\\\", "\\")
-        off = m.group(2) is None
-        mons.append({"id": out, "off": off, "mode": m.group(2), "x": int(m.group(3) or 0), "y": int(m.group(4) or 0),
-                     "scale": float(m.group(5) or 1), "transform": int(m.group(6) or 0)})
-    if not mons or key_of(m["id"] for m in mons) != key_of(live_ids):
-        return None
-    try:
-        ws = json.loads(plan).get("monitors", {})
-    except ValueError:
-        return None
-    return {"monitors": mons, "workspaces": ws}
+        mons.append({"id": ident(o), "name": m["name"], "off": bool(m.get("off")), "mode": m.get("mode"),
+                     "x": m.get("x", 0), "y": m.get("y", 0), "scale": m.get("scale", 1),
+                     "transform": m.get("transform", 0)})
+    if not mons:
+        return
+    profile = {"monitors": mons}
+    d = load()
+    d["profiles"][key_of(ident(o) for o in outputs.values())] = profile
+    store(d)
+    project(profile, outputs)
 
 
 def sync():
-    """Make the stored profile for the monitors connected now the live one. True if it changed anything."""
-    try:
-        live = json.loads(hypr("-j", "monitors", "all"))
-    except ValueError:
+    """Write the stored profile for the monitors connected now. True if outputs.kdl changed."""
+    outputs = live()
+    if not outputs:
         return False
-    if not live:
-        return False
-    by_id = {ident(m.get("description") or m.get("model"), m["name"]): m for m in live}
-    key = key_of(by_id)
-    d = load()
-    profile = d["profiles"].get(key)
+    profile = load()["profiles"].get(key_of(ident(o) for o in outputs.values()))
     if profile is None:
-        profile = seed(list(by_id))
-        if profile is None:
-            return False
-        d["profiles"][key] = profile
-        store(d)
-    # profiles written by keep() carry the port names of the day; the live ones are what hyprctl wants
-    if read(MONITORS_LUA) == lua_body(profile) and json.loads(read(PLAN) or "{}").get("monitors") == profile["workspaces"]:
         return False
-    project(profile)
-    wake = False
-    rules = []
-    for m in profile["monitors"]:
-        now = by_id.get(m["id"])
-        if now is None:
-            continue
-        wake = wake or (not m["off"] and bool(now.get("disabled")))
-        rules.append((m["off"], lua_rule(m, now["name"])))
-    if wake:
-        # a disabled monitor can't be brought back by eval, only a reload can (the files are in place for it)
-        hypr("reload")
-    else:
-        # on ones first, so the last one is never turned off from under the rest
-        for _, rule in sorted(rules, key=lambda r: r[0]):
-            hypr("eval", rule)
-    return True
+    return project(profile, outputs)
 
 
 if __name__ == "__main__":

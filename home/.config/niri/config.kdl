@@ -4,6 +4,10 @@
 include optional=true "nixos.kdl"
 
 // ---------------------------------------------------------------- monitors
+// the layout kept in the display organizer (Displays.qml, hypr/layouts.py) for the monitors connected
+// now. niri takes the first section that matches an output, so this goes before the defaults below
+include optional=true "~/.local/state/kasasagi/outputs.kdl"
+
 output "eDP-1" {
     scale 1.2
 }
