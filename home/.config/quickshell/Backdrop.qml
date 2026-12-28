@@ -11,21 +11,12 @@ Scope {
     id: root
     required property var modelData
 
-    // one district a day from netmap/index.json, on Survey's day
+    // the district of the day (Sprawl.qml)
     property var isomap: null
     onIsomapChanged: city.requestPaint()
-    property var netmaps: []
-    readonly property string netmapId: netmaps.length ? netmaps[((Survey.day + Survey.shift) % netmaps.length + netmaps.length) % netmaps.length] : ""
-    FileView {
-        path: Quickshell.env("HOME") + "/.config/quickshell/netmap/index.json"
-        onLoaded: {
-            try {
-                root.netmaps = JSON.parse(text());
-            } catch (e) {
-                root.netmaps = [];
-            }
-        }
-    }
+    readonly property string netmapId: Sprawl.id
+    // screen px per metre of the city drawing, set as it paints; the rain is measured in it
+    property real cityScale: 1
     // pointcloud/<id>.json: the whiteout thickens toward this horizon
     property var cloudInfo: null
     FileView {
@@ -351,6 +342,7 @@ Scope {
                             x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
                         }
                     const k = Math.max(w / (x1 - x0), h / (y1 - y0)) * 1.8;
+                    root.cityScale = k;
                     const ox = (w - (x1 + x0) * k) / 2, oy = (h - (y1 + y0) * k) / 2 + h * 0.06;
                     const P = (x, y, z) => [ox + (x - y) * C * k, oy + ((x + y) * S - z) * k];
                     const ink = a => "rgba(" + ln + "," + a * f + ")";
@@ -789,6 +781,34 @@ Scope {
             FrameAnimation {
                 running: citySmear.visible && !Panels.locked
                 onTriggered: citySmear.time += frameTime
+            }
+        }
+
+        // the district's live rain (Sprawl.qml), straight down over the city; drops sized in the drawing's metres (a
+        // streak 10 m long in a drizzle to 18 m in a downpour, columns 9 to 5 m apart), so they match the towers
+        ShaderEffect {
+            id: cityRain
+            anchors.fill: parent
+            property real level: Scenery.city && root.isomap !== null && Sprawl.rate > 0 ? 1 : 0
+            Behavior on level {
+                NumberAnimation { duration: 1200; easing.type: Easing.InOutQuad }
+            }
+            visible: opacity > 0
+            opacity: level * city.opacity
+            readonly property real t: Sprawl.strength
+            readonly property real m: root.cityScale
+            property real time: 0
+            readonly property vector2d size: Qt.vector2d(width, height)
+            readonly property color color: Qt.rgba(0.78, 0.76, 0.71, 0.55 + 0.3 * t)
+            readonly property real gap: Math.max(3, Math.round((9 - 4 * t) * m))
+            readonly property real len: (10 + 8 * t) * m
+            readonly property real speed: 420 * m
+            readonly property real density: 0.2 + 0.8 * t
+            fragmentShader: Qt.resolvedUrl("shaders/cityrain.frag.qsb")
+            FrameAnimation {
+                // held while locked: the lock surface covers it
+                running: cityRain.visible && !Panels.locked
+                onTriggered: cityRain.time += frameTime
             }
         }
 

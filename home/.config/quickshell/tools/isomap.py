@@ -8,7 +8,8 @@ map real terrain (tools/survey.py); this maps a real city seen from the net.
 OSM.json is an Overpass answer (`out geom;`) for the box's buildings and streets, e.g.
   [out:json];(way["building"](S,W,N,E);way["highway"](S,W,N,E););out geom;
 (--streets: the streets from another file instead). It writes netmap/ID-iso.json; list it in netmap/index.json for
-the backdrop to rotate it in (one district a day, like Replika's survey sheets). PLACE and DISTRICT are the sheet's
+the backdrop to rotate it in (one district a day, like Replika's survey sheets) as the line this prints,
+{"id": ID, "lat": .., "lon": ..} (the box's centre; Sprawl.qml fetches the rain there). PLACE and DISTRICT are the sheet's
 STANDORT and BEZIRK rows. Heights: the `height` tag, else `building:levels` x 3.1 m,
 else a guess from the type (small sheds and houses low, the rest between --guess LO and HI metres, varied per
 building: Kowloon's blocks 35-85, Tokyo's 12-45, an old European centre 10-22); and where it starts (min_height or building:min_level: a tower on a podium, a hotel over a station). Each
@@ -183,6 +184,7 @@ def main():
     json.dump(result, open(out, "w"), separators=(",", ":"))
     tall = sum(1 for b in buildings if b[0] >= 30)
     print(out, f"{W:.0f} x {H:.0f} m", len(buildings), "buildings", tall, "towers", len(streets), "streets")
+    print("netmap/index.json:", json.dumps({"id": a.id, "lat": round(lat0, 4), "lon": round(lon0, 4)}))
 
 if __name__ == "__main__":
     main()
