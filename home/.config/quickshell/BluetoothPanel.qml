@@ -215,6 +215,7 @@ Item {
                     visible: root.status.length > 0
                     color: Theme.fg
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     wrapMode: Text.Wrap
                     // a failure on the danger plate
                     leftPadding: root.statusBad ? 6 : 0
@@ -415,6 +416,7 @@ Item {
             text: "· · ·"
             color: slot.swept ? Theme.cyan : Theme.dim
             font.pixelSize: Theme.textReadout
+            font.family: Theme.face(Theme.textReadout)
             Pulse on opacity {
                 running: scanArea.scanning
                 onRunningChanged: if (!running) parent.opacity = 1
@@ -438,6 +440,7 @@ Item {
             text: slot.d?.name ?? ""
             color: slot.connected ? Theme.fg : Theme.muted
             font.pixelSize: Theme.textBody
+            font.family: Theme.face(Theme.textBody)
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight
@@ -466,6 +469,7 @@ Item {
             anchors.margins: 4
             icon: "close"
             font.pixelSize: Theme.textBody
+            font.family: Theme.face(Theme.textBody)
             onClicked: slot.d.forget()
         }
 

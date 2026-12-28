@@ -21,6 +21,7 @@ Rectangle {
         text: tag.text
         color: tag.on ? Theme.bg : tag.marked ? Theme.fg : Theme.muted
         font.pixelSize: Theme.textMicro
+        font.family: Theme.face(Theme.textMicro)
         font.letterSpacing: 1
     }
     MouseArea {

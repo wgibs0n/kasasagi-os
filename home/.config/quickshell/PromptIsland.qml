@@ -127,6 +127,7 @@ Scope {
                     text: "[" + island.titleCount + "]"
                     color: Theme.accent
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
             }
@@ -146,7 +147,7 @@ Scope {
                     BarText {
                         text: island.prompt
                         color: Theme.accent
-                        font.family: Theme.font
+                        font.family: Theme.face(Theme.textLarge)
                         font.pixelSize: Theme.textLarge
                     }
                     Item {
@@ -158,7 +159,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Math.min(contentWidth + 2, parent.width - 20)
                             color: Theme.fg
-                            font.family: Theme.font
+                            font.family: Theme.face(Theme.textLarge)
                             font.pixelSize: Theme.textLarge
                             clip: true
                             focus: island.open
@@ -212,6 +213,7 @@ Scope {
                             text: island.placeholder
                             color: Theme.border
                             font.pixelSize: Theme.textBody
+                            font.family: Theme.face(Theme.textBody)
                             font.letterSpacing: 1
                         }
                     }
@@ -220,6 +222,7 @@ Scope {
                         text: island.count
                         color: Theme.cyan
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                     }
                 }

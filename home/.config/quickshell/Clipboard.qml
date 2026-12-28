@@ -177,7 +177,7 @@ Scope {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: "№" + String(row.index + 1).padStart(3, "0")
                                     color: row.current ? Theme.bg : Theme.muted
-                                    font.family: Theme.font
+                                    font.family: Theme.face(Theme.textBody)
                                     font.pixelSize: Theme.textBody
                                 }
                                 BarText {
@@ -185,6 +185,7 @@ Scope {
                                     text: row.modelData.image ? "IMG" : "TXT"
                                     color: row.current ? Theme.bg : row.modelData.image ? Theme.cyan : Theme.border
                                     font.pixelSize: Theme.textMicro
+                                    font.family: Theme.face(Theme.textMicro)
                                     font.letterSpacing: 1
                                 }
                             }
@@ -208,7 +209,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.image ? "IMAGE · " + row.modelData.text : row.modelData.text
                             textFormat: Text.PlainText
-                            font.family: Theme.font
+                            font.family: Theme.face(Theme.textBody)
                             font.capitalization: Font.MixedCase
                             font.pixelSize: Theme.textBody
                             elide: Text.ElideRight
@@ -242,6 +243,7 @@ Scope {
                     text: "Proof"
                     color: Theme.cyan
                     font.pixelSize: Theme.textMicro
+                    font.family: Theme.face(Theme.textMicro)
                     font.letterSpacing: 2
                 }
                 BarText {
@@ -252,7 +254,7 @@ Scope {
                     height: parent.height - 32
                     text: root.proof
                     textFormat: Text.PlainText
-                    font.family: Theme.font
+                    font.family: Theme.face(Theme.textBody)
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.textBody
                     color: Theme.fg
@@ -271,6 +273,7 @@ Scope {
             text: "— No match —"
             color: Theme.muted
             font.pixelSize: Theme.textBody
+            font.family: Theme.face(Theme.textBody)
             font.letterSpacing: 1
         }
     }

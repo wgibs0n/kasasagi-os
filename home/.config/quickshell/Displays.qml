@@ -591,7 +591,7 @@ Scope {
                 BarText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Keep this layout?"
-                    font.family: Theme.pixelFont
+                    font.family: Theme.face(Theme.title)
                     font.pixelSize: Theme.title
                     color: Theme.warn
                 }

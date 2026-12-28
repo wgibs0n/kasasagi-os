@@ -9,7 +9,7 @@ default-hide-toolbars = false
 primary-highlighter = "block"
 
 [font]
-family = "monoMMM_5"
+family = "Spleen 8x16"
 
 [color-palette]
-palette = ["#f34320", "#ffffff", "#02b9ec", "#7e7f7c", "#000000"]
+palette = ["#FFA774", "#8AFFE0", "#FF6F1C", "#61A091", "#030706"]

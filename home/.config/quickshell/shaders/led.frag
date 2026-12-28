@@ -1,6 +1,6 @@
 #version 440
-// LED dot-matrix type (LedText.qml): one character of the baked font atlas (textures/led-atlas.png, monoMMM_5 at
-// 9 px on its own pixel grid, tools/led-atlas.py), every atlas pixel a round lamp. Lit lamps in `color`, the rest
+// LED dot-matrix type (LedText.qml): one character of the baked font atlas (textures/led-atlas.png, Spleen 5x8
+// on its own pixel grid, tools/led-atlas.py), every atlas pixel a round lamp. Lit lamps in `color`, the rest
 // in `ghost` (transparent for none). `glyph`: the character's cell in the atlas; `cell`: a cell in atlas pixels;
 // `count`: cells in the atlas; `size`: this item in screen pixels; `lamp`: a lamp's diameter as a share of its pitch.
 // Rebuild: qsb --qt6 -o led.frag.qsb led.frag  (nix-shell -p qt6.qtshadertools)

@@ -1,6 +1,6 @@
 import QtQuick
 
-// The title pill in a window's header bar, in Theme.pixelFont.
+// The title pill in a window's header bar.
 Rectangle {
     id: pill
     property alias text: label.text
@@ -16,7 +16,7 @@ Rectangle {
 
     BarText {
         id: label
-        font.family: Theme.pixelFont
+        font.family: Theme.face(Theme.title)
         font.weight: Font.Normal
         anchors.centerIn: parent
         color: pill.textColor

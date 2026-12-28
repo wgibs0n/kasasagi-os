@@ -109,12 +109,14 @@ Scope {
                     text: "Meldung"
                     color: Theme.cyan
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
                 BarText {
                     text: feed.app + "  ›"
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
                 BarText {
@@ -122,7 +124,7 @@ Scope {
                     Layout.maximumWidth: 720
                     text: feed.text
                     textFormat: Text.PlainText
-                    font.family: Theme.font
+                    font.family: Theme.face(Theme.textReadout)
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.textReadout
                     color: Theme.fg
@@ -133,6 +135,7 @@ Scope {
                     text: "+" + feed.waiting
                     color: Theme.cyan
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                 }
                 Row {
                     spacing: 2
@@ -269,6 +272,7 @@ Scope {
                                 font.bold: true
                                 font.letterSpacing: 2
                                 font.pixelSize: Theme.textBody
+                                font.family: Theme.face(Theme.textBody)
                             }
                             BarText {
                                 Layout.fillWidth: true
@@ -276,6 +280,7 @@ Scope {
                                 color: card.ink
                                 opacity: Theme.high
                                 font.pixelSize: Theme.textBody
+                                font.family: Theme.face(Theme.textBody)
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
                             }
@@ -284,6 +289,7 @@ Scope {
                                 color: card.ink
                                 opacity: Theme.high
                                 font.pixelSize: Theme.textBody
+                                font.family: Theme.face(Theme.textBody)
                             }
                             // the delete key's legend: an X in a box
                             KeyGlyph {
@@ -329,7 +335,7 @@ Scope {
                                 visible: text.length > 0
                                 text: card.n?.summary ?? ""
                                 textFormat: Text.PlainText
-                                font.family: Theme.pixelFont
+                                font.family: Theme.face(Theme.title)
                                 font.pixelSize: Theme.title
                                 font.letterSpacing: 1
                                 color: Theme.fg
@@ -342,7 +348,7 @@ Scope {
                                 visible: card.body.length > 0
                                 text: card.body
                                 textFormat: Text.PlainText
-                                font.family: Theme.font
+                                font.family: Theme.face(Theme.textBody)
                                 font.capitalization: Font.MixedCase
                                 font.pixelSize: Theme.textBody
                                 wrapMode: Text.Wrap

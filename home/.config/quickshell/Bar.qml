@@ -196,6 +196,7 @@ PanelWindow {
                     text: "Feed:" + rail.feed
                     color: Theme.fg
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     font.features: { "tnum": 1 }
                 }
                 Head {
@@ -221,6 +222,7 @@ PanelWindow {
                     text: (rail.app || "Desk") + " · " + (rail.app ? "Active" : "Idle")
                     color: Theme.muted
                     font.pixelSize: Theme.textMicro
+                    font.family: Theme.face(Theme.textMicro)
                     font.letterSpacing: 1
                     elide: Text.ElideRight
                     Layout.maximumWidth: 160

@@ -142,14 +142,14 @@ Scope {
             BarText {
                 text: "="
                 color: Theme.accent
-                font.family: Theme.font
+                font.family: Theme.face(Theme.textFigure)
                 font.pixelSize: Theme.textFigure
             }
             BarText {
                 Layout.fillWidth: true
                 text: root.calc
                 color: Theme.fg
-                font.family: Theme.font
+                font.family: Theme.face(Theme.textFigure)
                 font.pixelSize: Theme.textFigure
                 elide: Text.ElideRight
             }
@@ -157,6 +157,7 @@ Scope {
                 text: "Enter copies"
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
+                font.family: Theme.face(Theme.textBody)
                 font.letterSpacing: 1
             }
         }
@@ -198,13 +199,14 @@ Scope {
                         Layout.preferredWidth: 22
                         text: String(row.index + 1).padStart(2, "0")
                         color: row.current ? Theme.bg : Theme.border
-                        font.family: Theme.font
+                        font.family: Theme.face(Theme.textBody)
                         font.pixelSize: Theme.textBody
                     }
                     BarText {
                         text: row.modelData.name
                         color: row.current ? Theme.bg : Theme.fg
                         font.pixelSize: Theme.textReadout
+                        font.family: Theme.face(Theme.textReadout)
                         font.letterSpacing: 1
                     }
                     BarText {
@@ -212,7 +214,7 @@ Scope {
                         text: ". ".repeat(60)
                         clip: true
                         color: row.current ? Theme.bg : Theme.dim
-                        font.family: Theme.font
+                        font.family: Theme.face(Theme.textBody)
                         font.pixelSize: Theme.textBody
                     }
                     BarText {
@@ -220,6 +222,7 @@ Scope {
                         text: root.category(row.modelData)
                         color: row.current ? Theme.bg : Theme.muted
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                     }
                 }
@@ -232,7 +235,7 @@ Scope {
                     width: parent.width - 48
                     text: "↳ " + row.note
                     color: Theme.cyan
-                    font.family: Theme.font
+                    font.family: Theme.face(Theme.textBody)
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.textBody
                     elide: Text.ElideRight
@@ -255,6 +258,7 @@ Scope {
             text: "— No entry —"
             color: Theme.muted
             font.pixelSize: Theme.textBody
+            font.family: Theme.face(Theme.textBody)
             font.letterSpacing: 1
         }
     }

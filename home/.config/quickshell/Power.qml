@@ -220,6 +220,7 @@ Scope {
                                     text: pos.modelData.de
                                     color: pos.chosen ? Theme.fg : Theme.muted
                                     font.pixelSize: Theme.textBody
+                                    font.family: Theme.face(Theme.textBody)
                                     font.letterSpacing: 1
                                 }
                             }
@@ -296,6 +297,7 @@ Scope {
                         text: "Latch"
                         color: power.latched ? Theme.accent : Theme.muted
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 2
                     }
                     ChamferFrame {
@@ -314,6 +316,7 @@ Scope {
                         text: "I"
                         color: power.latched ? Theme.dim : Theme.cyan
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                     }
                     BarText {
                         x: 11
@@ -321,6 +324,7 @@ Scope {
                         text: "O"
                         color: power.latched ? Theme.accent : Theme.dim
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                     }
                     Rectangle {
                         id: slot
@@ -370,6 +374,7 @@ Scope {
                             text: power.latched ? "Scharf" : "Sicher"
                             color: power.latched ? Theme.accent : Theme.cyan
                             font.pixelSize: Theme.textMicro
+                            font.family: Theme.face(Theme.textMicro)
                             font.letterSpacing: 1
                         }
                     }
@@ -400,6 +405,7 @@ Scope {
                     text: power.actions[power.sel].de
                     color: Theme.fg
                     font.pixelSize: Theme.textReadout
+                    font.family: Theme.face(Theme.textReadout)
                     font.letterSpacing: 1
                 }
                 BarText {
@@ -409,6 +415,7 @@ Scope {
                     text: power.latched ? "Armed · enter to execute" : "Enter to arm"
                     color: power.latched ? Theme.fg : Theme.muted
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
             }

@@ -52,12 +52,14 @@ Item {
                 text: Sys.host
                 color: Theme.fg
                 font.pixelSize: Theme.textBody
+                font.family: Theme.face(Theme.textBody)
                 font.letterSpacing: 1
             }
             BarText {
                 text: Sys.uptime > 0 ? "Up " + win.uptime(Sys.uptime) : ""
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
+                font.family: Theme.face(Theme.textBody)
                 font.letterSpacing: 1
             }
         }
@@ -202,13 +204,14 @@ Item {
                     text: modelData[1]
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
                 BarText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData[2]
                     color: Theme.fg
-                    font.family: Theme.font
+                    font.family: Theme.face(Theme.textBody)
                     font.pixelSize: Theme.textBody
                 }
             }
@@ -220,6 +223,7 @@ Item {
             text: lg.note
             color: Theme.border
             font.pixelSize: Theme.textMicro
+            font.family: Theme.face(Theme.textMicro)
             font.letterSpacing: 1
         }
     }
@@ -360,6 +364,7 @@ Item {
                     text: parent.t
                     color: Theme.border
                     font.pixelSize: Theme.textMicro
+                    font.family: Theme.face(Theme.textMicro)
                 }
             }
         }
@@ -396,6 +401,7 @@ Item {
             text: tile.label + ((tile.alarm || tile.active) && tile.count > 1 ? " ×" + tile.count : "")
             color: tile.alarm ? (tile.warning ? Theme.bg : Theme.fg) : tile.active || tile.armed ? Theme.fg : Theme.muted
             font.pixelSize: Theme.textBody
+            font.family: Theme.face(Theme.textBody)
             font.letterSpacing: 1
         }
         Pulse on opacity {
@@ -418,13 +424,14 @@ Item {
             text: parent.tag
             color: parent.hot ? Theme.accent : parent.dim ? Theme.border : Theme.cyan
             font.pixelSize: Theme.textBody
+            font.family: Theme.face(Theme.textBody)
             font.letterSpacing: 1
         }
         BarText {
             Layout.fillWidth: true
             text: parent.text
             color: parent.dim ? Theme.muted : Theme.fg
-            font.family: Theme.font
+            font.family: Theme.face(Theme.textBody)
             font.capitalization: Font.MixedCase
             font.pixelSize: Theme.textBody
             elide: Text.ElideRight
@@ -432,7 +439,7 @@ Item {
         BarText {
             text: parent.when
             color: Theme.border
-            font.family: Theme.font
+            font.family: Theme.face(Theme.textBody)
             font.pixelSize: Theme.textBody
         }
     }

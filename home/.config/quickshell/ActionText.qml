@@ -76,6 +76,7 @@ BarText {
         }
     }
     font.pixelSize: Theme.textBody
+    font.family: Theme.face(Theme.textBody)
     font.letterSpacing: 1
 
     CarbonIcon {

@@ -4,6 +4,6 @@ import QtQuick
 BarText {
     text: ">"
     color: Theme.accent
-    font.family: Theme.pixelFont
+    font.family: Theme.face(Theme.titleSmall)
     font.pixelSize: Theme.titleSmall
 }

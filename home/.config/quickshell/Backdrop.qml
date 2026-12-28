@@ -939,14 +939,14 @@ Scope {
             // cells sized to their text (monospace, measured once), spare room shared out, scaled down on narrow screens
             TextMetrics {
                 id: valueM
-                font.family: Theme.font
+                font.family: Theme.face(Theme.textReadout)
                 font.pixelSize: Theme.textReadout
                 font.letterSpacing: 1
                 text: "0000000000"
             }
             TextMetrics {
                 id: labelM
-                font.family: Theme.font
+                font.family: Theme.face(Theme.textBody)
                 font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
                 text: "0000000000"
@@ -1005,7 +1005,7 @@ Scope {
                             y: 5
                             text: cell.modelData[0]
                             color: block.label
-                            font.family: Theme.font
+                            font.family: Theme.face(Theme.textBody)
                             font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                             renderType: Text.NativeRendering
@@ -1031,7 +1031,7 @@ Scope {
                                     Text {
                                         text: modelData
                                         color: block.value
-                                        font.family: Theme.font
+                                        font.family: Theme.face(Theme.textReadout)
                                         font.pixelSize: Theme.textReadout
                                         font.letterSpacing: 1
                                         renderType: Text.NativeRendering
@@ -1067,7 +1067,7 @@ Scope {
                         Text {
                             text: Sys.osVersion
                             color: block.heading
-                            font.family: Theme.font
+                            font.family: Theme.face(Theme.textReadout)
                             font.pixelSize: Theme.textReadout
                             font.letterSpacing: 2
                             renderType: Text.NativeRendering
@@ -1075,7 +1075,7 @@ Scope {
                         Text {
                             text: Sys.osName
                             color: block.heading
-                            font.family: Theme.font
+                            font.family: Theme.face(Theme.textReadout)
                             font.pixelSize: Theme.textReadout
                             font.letterSpacing: 1
                             renderType: Text.NativeRendering

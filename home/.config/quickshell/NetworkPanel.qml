@@ -423,6 +423,7 @@ Item {
                             text: parent.parent.r[0]
                             color: Theme.accent
                             font.pixelSize: Theme.textBody
+                            font.family: Theme.face(Theme.textBody)
                             font.letterSpacing: 1
                         }
                         BarText {
@@ -430,13 +431,14 @@ Item {
                             text: parent.parent.r[1]
                             color: Theme.fg
                             font.pixelSize: Theme.textBody
+                            font.family: Theme.face(Theme.textBody)
                             elide: Text.ElideRight
                         }
                         BarText {
                             text: parent.parent.r[2]
                             visible: text.length > 0
                             color: Theme.muted
-                            font.family: Theme.font
+                            font.family: Theme.face(Theme.textBody)
                             font.pixelSize: Theme.textBody
                         }
                         BarText {
@@ -444,6 +446,7 @@ Item {
                             visible: text.length > 0
                             color: Theme.border
                             font.pixelSize: Theme.textBody
+                            font.family: Theme.face(Theme.textBody)
                         }
                     }
                 }
@@ -457,6 +460,7 @@ Item {
                         text: "Tunnel"
                         color: Theme.muted
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                         height: 18
                         rightPadding: 4
@@ -487,6 +491,7 @@ Item {
                         text: "OVPN"
                         color: Theme.muted
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                         height: 18
                         rightPadding: 4
@@ -530,6 +535,7 @@ Item {
                         text: "Exit"
                         color: Theme.muted
                         font.pixelSize: Theme.textBody
+                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                         height: 18
                         rightPadding: 4
@@ -556,6 +562,7 @@ Item {
                     visible: root.status.length > 0
                     color: Theme.fg
                     font.pixelSize: Theme.textBody
+                    font.family: Theme.face(Theme.textBody)
                     wrapMode: Text.Wrap
                     // a failure on the danger plate
                     leftPadding: root.statusBad ? 6 : 0
@@ -635,7 +642,7 @@ Item {
                                     text: row.net.ssid
                                     color: row.inUse || row.hot ? Theme.fg : Theme.muted
                                     font.capitalization: Font.MixedCase
-                                    font.family: Theme.font
+                                    font.family: Theme.face(Theme.textBody)
                                     font.pixelSize: Theme.textBody
                                     elide: Text.ElideRight
                                 }
@@ -664,7 +671,7 @@ Item {
                                     horizontalAlignment: Text.AlignRight
                                     text: row.net.signal
                                     color: Theme.border
-                                    font.family: Theme.font
+                                    font.family: Theme.face(Theme.textBody)
                                     font.pixelSize: Theme.textBody
                                 }
                                 Glyph {
@@ -709,7 +716,7 @@ Item {
                                         verticalAlignment: TextInput.AlignVCenter
                                         echoMode: TextInput.Password
                                         color: Theme.fg
-                                        font.family: Theme.font
+                                        font.family: Theme.face(Theme.textReadout)
                                         font.pixelSize: Theme.textReadout
                                         clip: true
                                         focus: row.expanded
@@ -873,6 +880,7 @@ Item {
             text: lamp.label
             color: lamp.on ? Theme.fg : Theme.muted
             font.pixelSize: Theme.textBody
+            font.family: Theme.face(Theme.textBody)
             font.letterSpacing: 1
             elide: Text.ElideRight
         }
