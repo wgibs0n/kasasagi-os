@@ -58,7 +58,7 @@ Item {
         Glyph {
             code: icon
             ink: Theme.accent
-            font.pixelSize: 16
+            font.pixelSize: Theme.textReadout
             Layout.preferredWidth: 20
             horizontalAlignment: Text.AlignHCenter
         }
@@ -153,7 +153,7 @@ Item {
                         anchors.centerIn: parent
                         text: modelData.label
                         font.family: Theme.font
-                        font.pixelSize: Theme.fontSize - 1
+                        font.pixelSize: Theme.textBody
                         color: seg.current === modelData.id ? Theme.bg : Theme.muted
                     }
                     MouseArea {
@@ -214,7 +214,7 @@ Item {
             Glyph {
                 code: root.brightness < 40 ? 0xf00de : root.brightness < 75 ? 0xf00df : 0xf00e0
                 ink: Theme.accent
-                font.pixelSize: 16
+                font.pixelSize: Theme.textReadout
                 Layout.preferredWidth: 20
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -227,7 +227,7 @@ Item {
             BarText {
                 text: root.brightness + "%"
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 1
+                font.pixelSize: Theme.textBody
                 Layout.preferredWidth: 42
                 horizontalAlignment: Text.AlignRight
             }
@@ -251,7 +251,7 @@ Item {
             Glyph {
                 code: 0xf050f
                 ink: Theme.accent
-                font.pixelSize: 16
+                font.pixelSize: Theme.textReadout
                 Layout.preferredWidth: 20
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -265,7 +265,7 @@ Item {
             BarText {
                 text: Settings.nightTemp + "K"
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 1
+                font.pixelSize: Theme.textBody
                 Layout.preferredWidth: 42
                 horizontalAlignment: Text.AlignRight
             }
@@ -274,7 +274,7 @@ Item {
             visible: Settings.nightMode === "auto" && !Settings.hasLocation
             text: "19:00–07:00 until the weather finds your location"
             color: Theme.muted
-            font.pixelSize: Theme.fontSize - 2
+            font.pixelSize: Theme.textBody
             Layout.leftMargin: 30
             Layout.fillWidth: true
             wrapMode: Text.WordWrap

@@ -102,7 +102,7 @@ Scope {
                         color: Theme.fg
                         font.bold: true
                         font.letterSpacing: 2
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                     }
                 }
                 BarText {

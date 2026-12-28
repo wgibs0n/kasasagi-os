@@ -175,7 +175,7 @@ Scope {
                     Glyph {
                         code: 0xf01a3
                         font.family: Theme.iconFont
-                        font.pixelSize: Theme.fontSize + 3
+                        font.pixelSize: Theme.textLarge
                         ink: Theme.accent
                     }
                     Rectangle {
@@ -187,21 +187,21 @@ Scope {
                             anchors.centerIn: parent
                             text: root.target ? root.target.cls : ""
                             color: Theme.bg
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                         }
                     }
                     BarText {
                         Layout.fillWidth: true
                         text: root.target ? root.target.title : ""
                         color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                         font.capitalization: Font.MixedCase
                         elide: Text.ElideRight
                     }
                     BarText {
                         text: root.target && root.target.pid ? "PID " + root.target.pid : ""
                         color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                     }
                 }
                 Rectangle {
@@ -250,7 +250,7 @@ Scope {
                                 horizontalAlignment: Text.AlignHCenter
                                 code: row.modelData.icon
                                 font.family: Theme.iconFont
-                                font.pixelSize: Theme.fontSize + 5
+                                font.pixelSize: Theme.textLarge
                                 ink: row.ink
                             }
                             BarText {
@@ -264,7 +264,7 @@ Scope {
                                 text: "ENTER"
                                 color: row.ink
                                 opacity: 0.7
-                                font.pixelSize: Theme.fontSize - 3
+                                font.pixelSize: Theme.textBody
                             }
                         }
                         Rectangle {
@@ -287,14 +287,14 @@ Scope {
                     text: root.running >= 0 ? "EXECUTING…" : root.actions[root.sel].note
                     color: Theme.muted
                     font.capitalization: Font.MixedCase
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                 }
                 BarText {
                     Layout.fillWidth: true
                     text: "J / K SELECT · 1-" + root.actions.length + " RUN · ESC CLOSE"
                     color: Theme.muted
                     opacity: 0.7
-                    font.pixelSize: Theme.fontSize - 3
+                    font.pixelSize: Theme.textBody
                 }
             }
         }

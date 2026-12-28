@@ -49,7 +49,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             visible: status.mode === "idle"
             text: "監視"
-            font.family: "Noto Sans CJK JP"
+            font.family: Theme.fontCjk
             font.weight: Font.Medium
             font.letterSpacing: 2
             // dark on an alarm's or the open panel's fill

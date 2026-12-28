@@ -141,7 +141,7 @@ Item {
                             text: Math.round(root.pct) + "%"
                             color: vitals.ink
                             font.family: Theme.pixelFont
-                            font.pixelSize: 26
+                            font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
                         BarText {
@@ -149,7 +149,7 @@ Item {
                                 : ((root.charging ? root.short(root.dev?.timeToFull) : root.short(root.dev?.timeToEmpty)).toUpperCase()
                                    + (root.charging ? " TO FULL" : " LEFT")).trim()
                             color: vitals.ink
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                         }
                     }
@@ -161,7 +161,7 @@ Item {
                         anchors.bottomMargin: 6
                         text: (root.charging ? "+" : "−") + Math.abs(root.dev?.changeRate ?? 0).toFixed(1) + " W"
                         color: vitals.ink
-                        font.pixelSize: Theme.fontSize
+                        font.pixelSize: Theme.textReadout
                         font.letterSpacing: 1
                     }
                     // clear of the cut corner
@@ -172,9 +172,9 @@ Item {
                         anchors.bottomMargin: 6
                         text: "✚ 電池"
                         color: root.low ? Theme.fg : Theme.bg
-                        font.family: "Noto Sans CJK JP"
+                        font.family: Theme.fontCjk
                         font.weight: Font.Bold
-                        font.pixelSize: Theme.fontSize + 4
+                        font.pixelSize: Theme.textLarge
                     }
                     Column {
                         anchors.right: parent.right
@@ -187,14 +187,14 @@ Item {
                             text: root.status
                             color: root.low ? Theme.fg : Theme.bg
                             font.family: Theme.pixelFont
-                            font.pixelSize: 26
+                            font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
                         BarText {
                             anchors.right: parent.right
                             text: root.health > 0 ? Math.round(root.health) + "% CAPACITY" : "NO HEALTH DATA"
                             color: root.low ? Theme.fg : Theme.bg
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                         }
                     }
@@ -239,13 +239,13 @@ Item {
                             text: root.grid(Sys.uptime)
                             color: Theme.bg
                             font.family: Theme.pixelFont
-                            font.pixelSize: 26
+                            font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
                         BarText {
                             text: "ON GRID"
                             color: Theme.bg
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                         }
                     }
@@ -260,14 +260,14 @@ Item {
                             text: "TETHERED"
                             color: Theme.bg
                             font.family: Theme.pixelFont
-                            font.pixelSize: 26
+                            font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
                         BarText {
                             anchors.right: parent.right
                             text: Sys.temp > 0 ? "CPU " + Math.round(Sys.temp) + "°C" : "NO SENSOR"
                             color: Theme.bg
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                         }
                     }
@@ -278,9 +278,9 @@ Item {
                         anchors.bottomMargin: 6
                         text: "✚ 有線"
                         color: Theme.bg
-                        font.family: "Noto Sans CJK JP"
+                        font.family: Theme.fontCjk
                         font.weight: Font.Bold
-                        font.pixelSize: Theme.fontSize + 4
+                        font.pixelSize: Theme.textLarge
                     }
                     BarText {
                         anchors.right: parent.right
@@ -289,7 +289,7 @@ Item {
                         anchors.bottomMargin: 6
                         text: "LOAD " + Math.round(Sys.cpuLoad * 100) + "%"
                         color: Theme.bg
-                        font.pixelSize: Theme.fontSize
+                        font.pixelSize: Theme.textReadout
                         font.letterSpacing: 1
                     }
                 }
@@ -362,7 +362,7 @@ Item {
                     y: sel.cy - Math.cos(parent.a) * 48 - height / 2
                     text: modelData.label
                     color: parent.chosen ? Theme.fg : parent.usable ? Theme.muted : Theme.dim
-                    font.pixelSize: Theme.fontSize - 3
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                     MouseArea {
                         anchors.fill: parent
@@ -453,14 +453,14 @@ Item {
             BarText {
                 text: br.label
                 color: brSpot.boxed ? Theme.black : br.on ? Theme.fg : Theme.muted
-                font.pixelSize: Theme.fontSize - 1
+                font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
             }
             BarText {
                 Layout.fillWidth: true
                 text: br.note
                 color: brSpot.boxed ? Qt.alpha(Theme.black, 0.65) : Theme.border
-                font.pixelSize: Theme.fontSize - 5
+                font.pixelSize: Theme.textMicro
                 font.letterSpacing: 1
                 elide: Text.ElideRight
             }

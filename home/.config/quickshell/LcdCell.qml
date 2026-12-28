@@ -31,7 +31,7 @@ Rectangle {
         color: cell.lit ? Theme.bg : cell.ghostInk
         font.family: Theme.font
         font.weight: Font.Bold
-        font.pixelSize: Theme.fontSize - 2
+        font.pixelSize: Theme.textBody
         font.letterSpacing: 1
     }
     // Carbon draws inside its 32 grid with a 2-unit margin, so 18 px puts the art in the cell's 16

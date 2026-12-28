@@ -44,7 +44,7 @@ Item {
         anchors.centerIn: parent
         text: slot.text
         color: Theme.muted
-        font.pixelSize: Theme.fontSize - 2
+        font.pixelSize: Theme.textBody
         font.letterSpacing: 1
     }
 }

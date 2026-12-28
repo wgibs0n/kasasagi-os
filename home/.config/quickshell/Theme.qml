@@ -55,10 +55,22 @@ Singleton {
     // what scrambled text runs through
     readonly property string noise: "▓▒░█#%&*+=/<>01"
 
-    // ------------------------------------------------------------------ type and metrics
-    readonly property string font: monoLoader.name
-    readonly property string pixelFont: visitorLoader.name
-    readonly property int fontSize: 14
+    // ------------------------------------------------------------------ type
+    // multiples of 3: monoMMM_5's characters are two thirds of the size wide, so 9, 12, 15, 18 and 27 px give whole-pixel
+    // cells (6, 8, 10, 12, 18); Visitor is drawn on a grid that lands at 13, 26 and 39
+    readonly property string font: monoLoader.name          // all text and figures
+    readonly property string pixelFont: visitorLoader.name  // titles and plates
+    readonly property string fontCjk: "Noto Sans CJK JP"    // kanji
+    readonly property int textMicro: 9       // unit tags, captions, plate numbers
+    readonly property int textBody: 12       // labels, rows, buttons, headings
+    readonly property int textReadout: 15    // live values, the selected item
+    readonly property int textLarge: 18      // one main value per panel
+    readonly property int textFigure: 27     // clock-size numbers
+    readonly property int titleSmall: 13     // pixelFont: small plates
+    readonly property int title: 26          // pixelFont: panel and window titles
+    readonly property int titleLarge: 39     // pixelFont: full-screen titles
+
+    // ------------------------------------------------------------------ metrics
     // the Mono Nerd variants draw the glyphs small and thin
     readonly property string iconFont: "MesloLGS Nerd Font Propo"
     readonly property int barHeight: 40

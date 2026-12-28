@@ -73,6 +73,7 @@ Item {
             readonly property var r: org.rect(modelData)
             readonly property bool chosen: index === org.sel
             readonly property bool held: chosen && org.carrying
+            readonly property bool small: width < 160
             visible: !modelData.off
             x: board.ox + (r.x - board.world.x) * board.k - (held ? 6 : 0)
             y: board.oy + (r.y - board.world.y) * board.k - (held ? 6 : 0)
@@ -136,7 +137,7 @@ Item {
                 text: tile.modelData.name
                 color: tile.chosen ? Theme.well : Theme.paper
                 font.family: Theme.pixelFont
-                font.pixelSize: Math.max(16, Math.min(30, tile.width / 6))
+                font.pixelSize: tile.small ? Theme.titleSmall : Theme.title
             }
             Item {
                 visible: tile.chosen
@@ -163,7 +164,7 @@ Item {
                     text: tile.modelData.mode.split("@")[0].replace("x", " × ") + " · " + Math.round(Number(tile.modelData.mode.split("@")[1])) + " HZ"
                     color: Theme.paper
                     font.family: Theme.font
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.textReadout
                 }
             }
         }

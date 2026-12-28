@@ -408,7 +408,7 @@ Item {
                                             y: 0
                                             text: modelData[0]
                                             color: Theme.muted
-                                            font.pixelSize: Theme.fontSize - 5
+                                            font.pixelSize: Theme.textMicro
                                         }
                                     }
                                     Rectangle {
@@ -635,13 +635,13 @@ Item {
                                     anchors { left: parent.left; bottom: parent.bottom; margins: 3 }
                                     text: parent.coverUp ? "ART" : Radio.showLyrics ? "TXT" : "FFT"
                                     color: Theme.border
-                                    font.pixelSize: Theme.fontSize - 5
+                                    font.pixelSize: Theme.textMicro
                                 }
                                 BarText {
                                     anchors { right: parent.right; bottom: parent.bottom; margins: 3 }
                                     text: parent.coverUp ? "" : Radio.showLyrics ? (Radio.on && Radio.lyricsDur > 0 ? root.time(Radio.songPos) + " / " + root.time(Radio.lyricsDur) : "--:--") : "KHZ"
                                     color: Theme.border
-                                    font.pixelSize: Theme.fontSize - 5
+                                    font.pixelSize: Theme.textMicro
                                 }
                                 ScopeViz {
                                     id: sigScope
@@ -677,7 +677,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: modelData.label
                                         color: modelData.on ? Theme.bg : Theme.muted
-                                        font.pixelSize: Theme.fontSize - 3
+                                        font.pixelSize: Theme.textBody
                                         font.letterSpacing: 1
                                     }
                                     MouseArea {
@@ -728,7 +728,7 @@ Item {
                             BarText {
                                 text: Radio.volume + "%"
                                 color: Theme.fg
-                                font.pixelSize: Theme.fontSize - 1
+                                font.pixelSize: Theme.textBody
                                 Layout.preferredWidth: 38
                                 horizontalAlignment: Text.AlignRight
                             }
@@ -764,7 +764,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: "RECEIVER"
                                     color: Theme.bg
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                     font.letterSpacing: 2
                                 }
                             }
@@ -776,7 +776,7 @@ Item {
                                 visible: !Radio.tapeView
                                 text: "FREQ"
                                 color: Theme.border
-                                font.pixelSize: Theme.fontSize - 3
+                                font.pixelSize: Theme.textBody
                             }
                             BarText {
                                 anchors.right: parent.right
@@ -786,7 +786,7 @@ Item {
                                 visible: !Radio.tapeView
                                 text: Radio.band.toUpperCase() + " KHZ"
                                 color: Theme.border
-                                font.pixelSize: Theme.fontSize - 3
+                                font.pixelSize: Theme.textBody
                             }
                             // the tape machine: two reels (TapeReel.qml, album and artist on the labels) drawn once and turned on
                             // the GPU while it plays, under one Canvas for the tape path, nameplate, counter windows, track place
@@ -958,7 +958,7 @@ Item {
                                                     text: String(index % 10)
                                                     color: deck.live ? Theme.fg : Theme.border
                                                     font.family: Theme.font
-                                                    font.pixelSize: 26
+                                                    font.pixelSize: Theme.textFigure
                                                     font.bold: true
                                                 }
                                             }
@@ -1046,7 +1046,7 @@ Item {
                                             visible: parent.shade < 0
                                             text: parent.ch
                                             color: (Radio.tapeView ? Radio.tape : radioBox.cur) ? Theme.accent : Theme.border
-                                            font.pixelSize: 40
+                                            font.pixelSize: Theme.textFigure
                                             font.weight: Font.Light
                                             renderType: Text.CurveRendering
                                         }
@@ -1165,9 +1165,9 @@ Item {
                                         anchors.centerIn: parent
                                         text: "検索"
                                         color: Theme.bg
-                                        font.family: "Noto Sans CJK JP"
+                                        font.family: Theme.fontCjk
                                         font.bold: true
-                                        font.pixelSize: Theme.fontSize - 1
+                                        font.pixelSize: Theme.textBody
                                     }
                                 }
                                 BarText {
@@ -1180,7 +1180,7 @@ Item {
                                     color: Theme.fg
                                     elide: Text.ElideLeft
                                     font.family: Theme.pixelFont
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theme.titleSmall
                                     font.letterSpacing: 1
                                     font.capitalization: Font.AllUppercase
                                 }
@@ -1207,7 +1207,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: String(Math.round(searchSlab.hits)).padStart(3, "0") + " TREFFER"
                                     color: root.tapeRows.length ? (root.tapeSearching ? Theme.fg : Theme.muted) : Theme.warn
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                     font.letterSpacing: 1
                                 }
                             }
@@ -1287,6 +1287,7 @@ Item {
                                             model: emptyLog.lines
                                             Row {
                                                 id: logLine
+                                                readonly property bool heading: modelData[2] === 2
                                                 required property var modelData
                                                 required property int index
                                                 readonly property int shown: Math.max(0, emptyLog.typed - emptyLog.starts[index])
@@ -1297,7 +1298,7 @@ Item {
                                                     text: logLine.modelData[2] === 2 ? "" : ("> " + logLine.modelData[0]).padEnd(11, " ").slice(0, Math.min(11, logLine.shown + 2))
                                                     color: logLine.modelData[2] === 1 ? Theme.fg : Theme.border
                                                     font.family: Theme.font
-                                                    font.pixelSize: Theme.fontSize - 3
+                                                    font.pixelSize: Theme.textBody
                                                     font.letterSpacing: 1
                                                     // an error's label on the danger plate
                                                     Rectangle {
@@ -1313,7 +1314,7 @@ Item {
                                                     text: logLine.modelData[1].slice(0, Math.max(0, logLine.shown - logLine.modelData[0].length - 2))
                                                     color: logLine.tone
                                                     font.family: logLine.modelData[2] === 2 ? Theme.pixelFont : Theme.font
-                                                    font.pixelSize: logLine.modelData[2] === 2 ? 15 : Theme.fontSize - 3
+                                                    font.pixelSize: logLine.heading ? Theme.titleSmall : Theme.textBody
                                                     font.letterSpacing: 1
                                                 }
                                                 Rectangle {
@@ -1488,7 +1489,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: "TRANSCRIPTION"
                                     color: Theme.bg
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                     font.letterSpacing: 2
                                     font.weight: Font.DemiBold
                                 }
@@ -1515,7 +1516,7 @@ Item {
                                     x: feedClip.scrolls ? 0 : (feedClip.width - implicitWidth) / 2
                                     text: feedClip.msg
                                     color: (Radio.tapeView ? Radio.tape : radioBox.cur) ? Theme.fg : Theme.border
-                                    font.pixelSize: Theme.fontSize - 1
+                                    font.pixelSize: Theme.textBody
                                     font.capitalization: Font.AllUppercase
                                 }
                                 BarText {
@@ -1656,7 +1657,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: parent.label
             color: Theme.bg
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 3
             font.weight: Font.DemiBold
         }
@@ -1666,7 +1667,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: parent.note
             color: Theme.bg
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 2
         }
     }

@@ -281,7 +281,7 @@ Item {
                             anchors.centerIn: parent
                             text: "NOW PLAYING"
                             color: Theme.bg
-                            font.pixelSize: Theme.fontSize - 4
+                            font.pixelSize: Theme.textMicro
                             font.letterSpacing: 1
                         }
                     }
@@ -293,7 +293,7 @@ Item {
                     BarText {
                         text: (nowPlaying.p?.identity ?? "").toUpperCase()
                         color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 4
+                        font.pixelSize: Theme.textMicro
                         font.letterSpacing: 1
                     }
                 }
@@ -303,7 +303,7 @@ Item {
                     text: nowPlaying.p?.trackTitle || "Unknown title"
                     color: Theme.fg
                     font.capitalization: Font.MixedCase
-                    font.pixelSize: Theme.fontSize
+                    font.pixelSize: Theme.textReadout
                     font.bold: true
                     elide: Text.ElideRight
                 }
@@ -313,7 +313,7 @@ Item {
                     text: nowPlaying.p ? [nowPlaying.p.trackArtist, nowPlaying.p.trackAlbum].filter(s => s).join("  ·  ") : ""
                     color: Theme.muted
                     font.capitalization: Font.MixedCase
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     elide: Text.ElideRight
                 }
 
@@ -366,7 +366,7 @@ Item {
                     BarText {
                         text: root.time(nowPlaying.p?.position) + " / " + (nowPlaying.seekable && nowPlaying.p ? root.time(nowPlaying.p.length) : "--:--")
                         color: Theme.cyan
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                     }
                 }
@@ -428,7 +428,7 @@ Item {
                     elide: Text.ElideRight
                     text: strip.title
                     color: strip.kind ? Theme.bg : Theme.fg
-                    font.pixelSize: Theme.fontSize - 4
+                    font.pixelSize: Theme.textMicro
                     font.letterSpacing: 1
                 }
             }
@@ -445,9 +445,9 @@ Item {
                     anchors.centerIn: parent
                     text: String(Math.round(strip.level * 100)).padStart(3, "0")
                     color: parent.tone
-                    font.family: "IBM Plex Sans Condensed"
+                    font.family: Theme.font
                     font.weight: Font.Medium
-                    font.pixelSize: 22
+                    font.pixelSize: Theme.textLarge
                 }
             }
 
@@ -492,7 +492,7 @@ Item {
                 Layout.preferredHeight: 26
                 text: strip.device
                 color: (devHover.hovered || strip.worked) && strip.kind ? Theme.accent : Theme.muted
-                font.pixelSize: Theme.fontSize - 5
+                font.pixelSize: Theme.textMicro
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -719,7 +719,7 @@ Item {
             code: tk.glyph
             ink: tk.lit ? Theme.bg : Theme.fg
             font.family: Theme.iconFont
-            font.pixelSize: 16
+            font.pixelSize: Theme.textReadout
         }
         MouseArea {
             id: tkArea

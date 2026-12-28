@@ -214,7 +214,7 @@ Item {
                     text: root.status
                     visible: root.status.length > 0
                     color: Theme.fg
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     wrapMode: Text.Wrap
                     // a failure on the danger plate
                     leftPadding: root.statusBad ? 6 : 0
@@ -416,7 +416,7 @@ Item {
             anchors.centerIn: parent
             text: "· · ·"
             color: slot.swept ? Theme.cyan : Theme.dim
-            font.pixelSize: Theme.fontSize + 2
+            font.pixelSize: Theme.textReadout
             SequentialAnimation on opacity {
                 running: scanArea.scanning
                 loops: Animation.Infinite
@@ -430,7 +430,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 18
             code: slot.d ? root.iconFor(slot.d) : 0
-            font.pixelSize: 30
+            font.pixelSize: Theme.textFigure
             ink: slot.connected || slot.lit ? Theme.fg : Theme.muted
         }
         BarText {
@@ -442,7 +442,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: slot.d?.name ?? ""
             color: slot.connected ? Theme.fg : Theme.muted
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight
@@ -470,7 +470,7 @@ Item {
             anchors.top: parent.top
             anchors.margins: 4
             code: 0xf0156
-            font.pixelSize: Theme.fontSize - 2
+            font.pixelSize: Theme.textBody
             onClicked: slot.d.forget()
         }
 

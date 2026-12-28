@@ -422,14 +422,14 @@ Item {
                         BarText {
                             text: parent.parent.r[0]
                             color: Theme.accent
-                            font.pixelSize: Theme.fontSize - 3
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                         }
                         BarText {
                             Layout.fillWidth: true
                             text: parent.parent.r[1]
                             color: Theme.fg
-                            font.pixelSize: Theme.fontSize - 1
+                            font.pixelSize: Theme.textBody
                             elide: Text.ElideRight
                         }
                         BarText {
@@ -437,13 +437,13 @@ Item {
                             visible: text.length > 0
                             color: Theme.muted
                             font.family: Theme.font
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                         }
                         BarText {
                             text: parent.parent.r[3]
                             visible: text.length > 0
                             color: Theme.border
-                            font.pixelSize: Theme.fontSize - 3
+                            font.pixelSize: Theme.textBody
                         }
                     }
                 }
@@ -456,7 +456,7 @@ Item {
                     BarText {
                         text: "TUNNEL"
                         color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                         height: 18
                         rightPadding: 4
@@ -486,7 +486,7 @@ Item {
                     BarText {
                         text: "OVPN"
                         color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                         height: 18
                         rightPadding: 4
@@ -529,7 +529,7 @@ Item {
                     BarText {
                         text: "EXIT"
                         color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                         height: 18
                         rightPadding: 4
@@ -555,7 +555,7 @@ Item {
                     text: root.status
                     visible: root.status.length > 0
                     color: Theme.fg
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     wrapMode: Text.Wrap
                     // a failure on the danger plate
                     leftPadding: root.statusBad ? 6 : 0
@@ -643,7 +643,7 @@ Item {
                                     color: row.inUse || row.hot ? Theme.fg : Theme.muted
                                     font.capitalization: Font.MixedCase
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.fontSize - 1
+                                    font.pixelSize: Theme.textBody
                                     elide: Text.ElideRight
                                 }
                                 // length is the signal
@@ -675,13 +675,13 @@ Item {
                                     text: row.net.signal
                                     color: Theme.border
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                 }
                                 Glyph {
                                     Layout.preferredWidth: 12
                                     code: row.net.secure ? 0xf033e : 0
                                     ink: Theme.border
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                 }
                                 StateTag {
                                     visible: row.net.saved && !row.inUse
@@ -720,7 +720,7 @@ Item {
                                         echoMode: TextInput.Password
                                         color: Theme.fg
                                         font.family: Theme.font
-                                        font.pixelSize: Theme.fontSize
+                                        font.pixelSize: Theme.textReadout
                                         clip: true
                                         focus: row.expanded
                                         onAccepted: if (text.length) root.connectTo(row.net, text)
@@ -835,7 +835,7 @@ Item {
                     : !root.wifiOn ? 0xf05aa
                     : [0xf092f, 0xf091f, 0xf0922, 0xf0925, 0xf0928][Math.min(4, Math.floor((root.current?.signal ?? 0) / 20))]
                 font.family: Theme.iconFont
-                font.pixelSize: 24
+                font.pixelSize: Theme.textFigure
                 ink: lamp.ink
             }
             Glyph {
@@ -843,7 +843,7 @@ Item {
                 anchors.centerIn: parent
                 code: 0xf0582
                 font.family: Theme.iconFont
-                font.pixelSize: 24
+                font.pixelSize: Theme.textFigure
                 ink: lamp.ink
             }
             Image {
@@ -890,7 +890,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: lamp.label
             color: lamp.on ? Theme.fg : Theme.muted
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 1
             elide: Text.ElideRight
         }

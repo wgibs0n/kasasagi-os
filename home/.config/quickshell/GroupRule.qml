@@ -35,7 +35,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: group.text
         color: group.ink
-        font.pixelSize: Theme.fontSize - 4
+        font.pixelSize: Theme.textMicro
         font.letterSpacing: 2
         font.capitalization: Font.AllUppercase
     }

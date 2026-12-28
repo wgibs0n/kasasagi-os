@@ -430,7 +430,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "[ESC]"
                     color: Theme.accent
-                    font.pixelSize: Theme.fontSize - 3
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                 }
             }

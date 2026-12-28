@@ -5,5 +5,5 @@ BarText {
     text: ">"
     color: Theme.accent
     font.family: Theme.pixelFont
-    font.pixelSize: Theme.fontSize + 4
+    font.pixelSize: Theme.titleSmall
 }

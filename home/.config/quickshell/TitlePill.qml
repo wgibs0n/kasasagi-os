@@ -20,7 +20,7 @@ Rectangle {
         font.weight: Font.Normal
         anchors.centerIn: parent
         color: pill.textColor
-        font.pixelSize: Theme.fontSize + 6
+        font.pixelSize: Theme.title
         font.letterSpacing: 1.5
             }
 }

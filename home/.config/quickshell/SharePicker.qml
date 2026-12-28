@@ -55,7 +55,7 @@ Scope {
             BarText {
                 text: "CHOOSE WHAT TO SHARE"
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 2
+                font.pixelSize: Theme.textBody
                 font.letterSpacing: 1.5
             }
 
@@ -88,7 +88,7 @@ Scope {
                         BarText {
                             text: row.modelData.width + "×" + row.modelData.height
                             color: hover.hovered ? Theme.bg : Theme.muted
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                         }
                     }
 
@@ -105,7 +105,7 @@ Scope {
                 Layout.topMargin: 6
                 text: "SINGLE WINDOW"
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 2
+                font.pixelSize: Theme.textBody
                 font.letterSpacing: 1.5
                 visible: root.windows.length > 0
             }
@@ -139,7 +139,7 @@ Scope {
                         BarText {
                             text: wrow.modelData["app-id"] || ""
                             color: whover.hovered ? Theme.bg : Theme.muted
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                         }
                     }
 

@@ -236,7 +236,7 @@ Scope {
                     text: root.muted ? "MUTE" : (strip.vol ? root.route + " " : "BRT ") + String(Math.round(root.value * 100)).padStart(3, "0")
                     color: Theme.bg
                     font.family: Theme.font
-                    font.pixelSize: Theme.fontSize - 1
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                 }
             }

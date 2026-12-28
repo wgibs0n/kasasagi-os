@@ -920,14 +920,14 @@ Scope {
             TextMetrics {
                 id: valueM
                 font.family: Theme.font
-                font.pixelSize: 16
+                font.pixelSize: Theme.textReadout
                 font.letterSpacing: 1
                 text: "0000000000"
             }
             TextMetrics {
                 id: labelM
                 font.family: Theme.font
-                font.pixelSize: 11
+                font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
                 text: "0000000000"
             }
@@ -986,7 +986,7 @@ Scope {
                             text: cell.modelData[0]
                             color: block.label
                             font.family: Theme.font
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                             renderType: Text.NativeRendering
                         }
@@ -1012,7 +1012,7 @@ Scope {
                                         text: modelData
                                         color: block.value
                                         font.family: Theme.font
-                                        font.pixelSize: 16
+                                        font.pixelSize: Theme.textReadout
                                         font.letterSpacing: 1
                                         renderType: Text.NativeRendering
                                     }
@@ -1048,7 +1048,7 @@ Scope {
                             text: Sys.osVersion
                             color: block.heading
                             font.family: Theme.font
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.textReadout
                             font.letterSpacing: 2
                             renderType: Text.NativeRendering
                         }
@@ -1056,7 +1056,7 @@ Scope {
                             text: Sys.osName
                             color: block.heading
                             font.family: Theme.font
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.textReadout
                             font.letterSpacing: 1
                             renderType: Text.NativeRendering
                         }

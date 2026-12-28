@@ -41,7 +41,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: cap.key
             color: Theme.accent
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
         }
         Row {
             visible: !!cap.glyphs
@@ -63,7 +63,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: cap.label
             color: Theme.fg
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 1
         }
     }

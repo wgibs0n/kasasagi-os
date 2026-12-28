@@ -178,13 +178,13 @@ Scope {
                                     text: "№" + String(row.index + 1).padStart(3, "0")
                                     color: row.current ? Theme.bg : Theme.muted
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                 }
                                 BarText {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: row.modelData.image ? "IMG" : "TXT"
                                     color: row.current ? Theme.bg : row.modelData.image ? Theme.cyan : Theme.border
-                                    font.pixelSize: Theme.fontSize - 5
+                                    font.pixelSize: Theme.textMicro
                                     font.letterSpacing: 1
                                 }
                             }
@@ -210,7 +210,7 @@ Scope {
                             textFormat: Text.PlainText
                             font.family: Theme.font
                             font.capitalization: Font.MixedCase
-                            font.pixelSize: Theme.fontSize - 1
+                            font.pixelSize: Theme.textBody
                             elide: Text.ElideRight
                             color: row.current ? Theme.fg : Theme.muted
                         }
@@ -241,7 +241,7 @@ Scope {
                     y: 5
                     text: "PROOF"
                     color: Theme.cyan
-                    font.pixelSize: Theme.fontSize - 4
+                    font.pixelSize: Theme.textMicro
                     font.letterSpacing: 2
                 }
                 BarText {
@@ -254,7 +254,7 @@ Scope {
                     textFormat: Text.PlainText
                     font.family: Theme.font
                     font.capitalization: Font.MixedCase
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     color: Theme.fg
                     wrapMode: Text.WrapAnywhere
                     elide: Text.ElideRight
@@ -270,7 +270,7 @@ Scope {
             Layout.bottomMargin: 10
             text: "— NO MATCH —"
             color: Theme.muted
-            font.pixelSize: Theme.fontSize - 2
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 1
         }
     }

@@ -83,14 +83,14 @@ Item {
                             text: "DISPLAY ORGANIZER"
                             color: Theme.paper
                             font.family: Theme.pixelFont
-                            font.pixelSize: 24
+                            font.pixelSize: Theme.title
                             font.letterSpacing: 2
                         }
                         Text {
                             text: "LAYOUT · " + org.lit().length + " OF " + org.mons.length + " ON" + (org.carrying ? " · CARRYING " + (crt.m ? crt.m.name : "") : "")
                             color: crt.phDim
                             font.family: Theme.font
-                            font.pixelSize: 15
+                            font.pixelSize: Theme.textReadout
                         }
                     }
                     Row {
@@ -108,7 +108,7 @@ Item {
                             text: "KASASAGI"
                             color: Theme.paper
                             font.family: Theme.pixelFont
-                            font.pixelSize: 40
+                            font.pixelSize: Theme.titleLarge
                             font.letterSpacing: 2
                         }
                     }
@@ -155,7 +155,7 @@ Item {
                             elide: Text.ElideRight
                             color: Theme.paper
                             font.family: Theme.pixelFont
-                            font.pixelSize: 20
+                            font.pixelSize: Theme.title
                         }
                         Canvas {
                             id: drawing
@@ -269,7 +269,7 @@ Item {
                                     text: modelData
                                     color: index % 2 ? (modelData === "OFF" ? Theme.accent : Theme.paper) : crt.phDim
                                     font.family: Theme.font
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.textReadout
                                 }
                             }
                         }
@@ -280,7 +280,7 @@ Item {
                             text: fig.where.slice(0, fig.typed)
                             color: Theme.paper
                             font.family: Theme.font
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.textReadout
                             wrapMode: Text.WordWrap
                             elide: Text.ElideRight
                         }
@@ -318,7 +318,7 @@ Item {
                                     text: hint.modelData[0]
                                     color: Theme.paper
                                     font.family: Theme.font
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.textReadout
                                 }
                                 Row {
                                     visible: !!hint.legend
@@ -339,7 +339,7 @@ Item {
                                     text: modelData[1]
                                     color: crt.phDim
                                     font.family: Theme.font
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.textReadout
                                 }
                             }
                         }

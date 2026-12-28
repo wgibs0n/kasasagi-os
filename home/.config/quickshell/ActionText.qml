@@ -76,7 +76,7 @@ BarText {
             }
         }
     }
-    font.pixelSize: Theme.fontSize - 2
+    font.pixelSize: Theme.textBody
     font.letterSpacing: 1
 
     CarbonIcon {

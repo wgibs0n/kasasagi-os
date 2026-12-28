@@ -43,7 +43,7 @@ Rectangle {
         text: pill.code ? Theme.glyph(pill.code) : pill.text
         color: pill.carbon ? "transparent" : pill.ink
         font.family: pill.icon || pill.code ? Theme.iconFont : Theme.font
-        font.pixelSize: Theme.fontSize - 2
+        font.pixelSize: Theme.textBody
         font.weight: Font.Bold
         font.letterSpacing: 1
         CarbonIcon {

@@ -200,7 +200,7 @@ Scope {
                                     code: pos.modelData.icon
                                     ink: tag.ink
                                     font.family: Theme.iconFont
-                                    font.pixelSize: 22
+                                    font.pixelSize: Theme.textLarge
                                 }
                                 // a keycap legend instead of the icon font's glyph (`key` in the action)
                                 Item {
@@ -220,7 +220,7 @@ Scope {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: pos.modelData.de
                                     color: pos.chosen ? Theme.fg : Theme.muted
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                     font.letterSpacing: 1
                                 }
                             }
@@ -296,7 +296,7 @@ Scope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "LATCH"
                         color: power.latched ? Theme.accent : Theme.muted
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 2
                     }
                     ChamferFrame {
@@ -314,14 +314,14 @@ Scope {
                         y: plate.y + 18
                         text: "I"
                         color: power.latched ? Theme.dim : Theme.cyan
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                     }
                     BarText {
                         x: 11
                         y: plate.y + 108
                         text: "O"
                         color: power.latched ? Theme.accent : Theme.dim
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                     }
                     Rectangle {
                         id: slot
@@ -370,7 +370,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             text: power.latched ? "SCHARF" : "SICHER"
                             color: power.latched ? Theme.accent : Theme.cyan
-                            font.pixelSize: Theme.fontSize - 4
+                            font.pixelSize: Theme.textMicro
                             font.letterSpacing: 1
                         }
                     }
@@ -400,7 +400,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: power.actions[power.sel].de
                     color: Theme.fg
-                    font.pixelSize: Theme.fontSize
+                    font.pixelSize: Theme.textReadout
                     font.letterSpacing: 1
                 }
                 BarText {
@@ -409,7 +409,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: power.latched ? "ARMED · ENTER TO EXECUTE" : "ENTER TO ARM"
                     color: power.latched ? Theme.fg : Theme.muted
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                 }
             }

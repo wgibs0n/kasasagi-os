@@ -71,7 +71,7 @@ Item {
                     color: Theme.bg
                     font.family: Theme.font
                     font.weight: Font.Bold
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                 }
             }

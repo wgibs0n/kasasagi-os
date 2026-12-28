@@ -115,9 +115,9 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: island.titleNote !== ""
                     text: island.titleNote
-                    font.family: "Noto Sans CJK JP"
+                    font.family: Theme.fontCjk
                     color: Theme.muted
-                    font.pixelSize: Theme.fontSize - 1
+                    font.pixelSize: Theme.textBody
                 }
                 BarText {
                     anchors.right: parent.right
@@ -126,7 +126,7 @@ Scope {
                     visible: island.titleCount !== ""
                     text: "[" + island.titleCount + "]"
                     color: Theme.accent
-                    font.pixelSize: Theme.fontSize - 3
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                 }
             }
@@ -147,7 +147,7 @@ Scope {
                         text: island.prompt
                         color: Theme.accent
                         font.family: Theme.font
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.textLarge
                     }
                     Item {
                         Layout.fillWidth: true
@@ -159,7 +159,7 @@ Scope {
                             width: Math.min(contentWidth + 2, parent.width - 20)
                             color: Theme.fg
                             font.family: Theme.font
-                            font.pixelSize: 18
+                            font.pixelSize: Theme.textLarge
                             clip: true
                             focus: island.open
                             cursorVisible: false
@@ -211,7 +211,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             text: island.placeholder
                             color: Theme.border
-                            font.pixelSize: Theme.fontSize - 2
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                         }
                     }
@@ -219,7 +219,7 @@ Scope {
                         visible: island.count !== ""
                         text: island.count
                         color: Theme.cyan
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                     }
                 }

@@ -255,7 +255,7 @@ Scope {
                                 anchors.centerIn: parent
                                 text: modelData[0]
                                 color: parent.chosen ? Theme.bg : Theme.accent
-                                font.pixelSize: Theme.fontSize - 4
+                                font.pixelSize: Theme.textMicro
                                 font.letterSpacing: 1
                             }
                             MouseArea {
@@ -321,8 +321,8 @@ Scope {
                             Text {
                                 text: "鍵盤"
                                 color: Theme.fg
-                                font.family: "Noto Sans CJK JP"
-                                font.pixelSize: 30
+                                font.family: Theme.fontCjk
+                                font.pixelSize: Theme.textFigure
                                 font.weight: Font.Medium
                             }
                             ColumnLayout {
@@ -332,13 +332,13 @@ Scope {
                                 BarText {
                                     text: "KEY MAP"
                                     color: Theme.muted
-                                    font.pixelSize: Theme.fontSize - 4
+                                    font.pixelSize: Theme.textMicro
                                     font.letterSpacing: 2
                                 }
                                 BarText {
                                     text: root.layers[root.layer][0]
                                     color: root.layerInk
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                     font.letterSpacing: 1
                                 }
                             }
@@ -364,13 +364,13 @@ Scope {
                                 anchors.centerIn: parent
                                 text: root.hovered
                                 color: Theme.fg
-                                font.pixelSize: Theme.fontSize + 2
+                                font.pixelSize: Theme.textReadout
                             }
                         }
                         BarText {
                             text: detail.b ? "" : "NOT BOUND"
                             color: Theme.border
-                            font.pixelSize: Theme.fontSize - 3
+                            font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                         }
                     }
@@ -390,13 +390,13 @@ Scope {
                                     Layout.preferredWidth: 22
                                     text: sect.num + "."
                                     color: modelData[2]
-                                    font.pixelSize: Theme.fontSize - 2
+                                    font.pixelSize: Theme.textBody
                                     font.weight: Font.Bold
                                 }
                                 BarText {
                                     text: root.hovered === "PRINT" ? "PRINT" : modelData[0] + " + " + root.hovered
                                     color: modelData[2]
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                     font.letterSpacing: 1
                                 }
                                 // the QL manual's rule running out from a section heading
@@ -415,7 +415,7 @@ Scope {
                                 color: Theme.fg
                                 font.family: Theme.font
                                 font.capitalization: Font.MixedCase
-                                font.pixelSize: Theme.fontSize - 1
+                                font.pixelSize: Theme.textBody
                                 wrapMode: Text.WordWrap
                             }
                         }
@@ -425,7 +425,7 @@ Scope {
                         visible: root.hovered === ""
                         text: "0.  OFF THE KEYBOARD"
                         color: Theme.cyan
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 2
                     }
                     // X68000 leader-dot callouts, the key, dots, what it does
@@ -439,7 +439,7 @@ Scope {
                             BarText {
                                 text: modelData[0]
                                 color: Theme.fg
-                                font.pixelSize: Theme.fontSize - 3
+                                font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
                             }
                             Item {
@@ -451,13 +451,13 @@ Scope {
                                     anchors.right: parent.right
                                     text: ". ".repeat(40)
                                     color: Theme.border
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                 }
                             }
                             BarText {
                                 text: modelData[2]
                                 color: Theme.muted
-                                font.pixelSize: Theme.fontSize - 3
+                                font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
                             }
                         }
@@ -503,8 +503,8 @@ Scope {
                         Text {
                             text: "パネル"
                             color: Theme.fg
-                            font.family: "Noto Sans CJK JP"
-                            font.pixelSize: 30
+                            font.family: Theme.fontCjk
+                            font.pixelSize: Theme.textFigure
                             font.weight: Font.Medium
                         }
                         BarText {
@@ -512,7 +512,7 @@ Scope {
                             Layout.bottomMargin: 4
                             text: "CONTENTS"
                             color: Theme.muted
-                            font.pixelSize: Theme.fontSize - 4
+                            font.pixelSize: Theme.textMicro
                             font.letterSpacing: 2
                         }
                     }
@@ -537,7 +537,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: (entry.index + 1) + ".  " + entry.modelData.name
                                 color: entry.chosen ? Theme.black : Theme.fg
-                                font.pixelSize: Theme.fontSize - 2
+                                font.pixelSize: Theme.textBody
                                 font.bold: entry.chosen
                             }
                             BarText {
@@ -546,7 +546,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: entry.modelData.open
                                 color: entry.chosen ? Theme.black : Theme.muted
-                                font.pixelSize: Theme.fontSize - 5
+                                font.pixelSize: Theme.textMicro
                             }
                             HoverHandler {
                                 onHoveredChanged: if (hovered && root.panel !== entry.index) {
@@ -566,13 +566,13 @@ Scope {
                     BarText {
                         text: (root.panel + 1) + "."
                         color: Theme.accent
-                        font.pixelSize: Theme.fontSize + 6
+                        font.pixelSize: Theme.textLarge
                         font.bold: true
                     }
                     BarText {
                         text: manual.p.name
                         color: Theme.fg
-                        font.pixelSize: Theme.fontSize + 6
+                        font.pixelSize: Theme.textLarge
                     }
                 }
 
@@ -609,7 +609,7 @@ Scope {
                         wrapMode: Text.WordWrap
                         text: "NO PLATE\nRUN TOOLS/PANEL-SHOTS.SH"
                         color: Theme.border
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                     }
                 }
@@ -623,7 +623,7 @@ Scope {
                     elide: Text.ElideRight
                     text: "FIG. " + (root.panel + 1) + "   " + manual.p.name + " (" + manual.p.open + ")"
                     color: Theme.muted
-                    font.pixelSize: Theme.fontSize - 4
+                    font.pixelSize: Theme.textMicro
                     font.letterSpacing: 2
                 }
 
@@ -645,7 +645,7 @@ Scope {
                             BarText {
                                 text: part.modelData[0]
                                 color: Theme.accent
-                                font.pixelSize: Theme.fontSize - 3
+                                font.pixelSize: Theme.textBody
                                 font.bold: true
                                 font.letterSpacing: 2
                             }
@@ -665,7 +665,7 @@ Scope {
                                     BarText {
                                         text: line.modelData[0]
                                         color: Theme.fg
-                                        font.pixelSize: Theme.fontSize - 3
+                                        font.pixelSize: Theme.textBody
                                         font.letterSpacing: 1
                                     }
                                     Item {
@@ -677,13 +677,13 @@ Scope {
                                             anchors.right: parent.right
                                             text: ". ".repeat(60)
                                             color: Theme.border
-                                            font.pixelSize: Theme.fontSize - 3
+                                            font.pixelSize: Theme.textBody
                                         }
                                     }
                                     BarText {
                                         text: line.modelData[1]
                                         color: Theme.muted
-                                        font.pixelSize: Theme.fontSize - 3
+                                        font.pixelSize: Theme.textBody
                                         font.letterSpacing: 1
                                     }
                                 }
@@ -734,13 +734,15 @@ Scope {
         // colour (`dither`), not a flat grey
         readonly property bool dimmed: !key.shown && !key.held && !key.modifier && key.label !== ""
         readonly property color ink: key.held ? Theme.bg : key.shown || key.dimmed ? Theme.fg : Theme.muted
+        // a word on the key (ESC, TAB) set smaller than a letter
+        readonly property bool word: key.label.length > 2
         BarText {
             visible: !key.legend
             x: 5
             y: 3
             text: key.label
             color: key.ink
-            font.pixelSize: Theme.fontSize - (key.label.length > 2 ? 4 : 2)
+            font.pixelSize: key.word ? Theme.textMicro : Theme.textBody
         }
         KeyGlyph {
             visible: !!key.legend
@@ -778,7 +780,7 @@ Scope {
             width: parent.width - 8
             text: key.shown ? key.shown[0] : ""
             color: root.layerInk
-            font.pixelSize: Theme.fontSize - 6
+            font.pixelSize: Theme.textMicro
             font.letterSpacing: 0.5
             elide: Text.ElideRight
         }

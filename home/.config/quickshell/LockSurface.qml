@@ -56,7 +56,7 @@ WlSessionLockSurface {
 
             Language {
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 2
+                font.pixelSize: Theme.textBody
             }
 
             Battery {
@@ -133,7 +133,7 @@ WlSessionLockSurface {
                     Layout.bottomMargin: 6
                     text: "GESPERRT"
                     color: Theme.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 3
                 }
 
@@ -143,7 +143,7 @@ WlSessionLockSurface {
                     text: Qt.formatDateTime(clock.date, "HH:mm")
                     color: Theme.accent
                     font.family: Theme.wideFont
-                    font.pixelSize: 80
+                    font.pixelSize: 80 // raw: the lock screen clock, the one Rubik Mono One figure
                     font.capitalization: Font.MixedCase
                 }
 
@@ -151,7 +151,7 @@ WlSessionLockSurface {
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.locale("de_DE").toString(clock.date, "dddd, d MMMM")
                     color: Theme.muted
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.textReadout
                     font.letterSpacing: 2
                 }
                 RowLayout {
@@ -162,13 +162,13 @@ WlSessionLockSurface {
                     Glyph {
                         code: Weather.icon(Weather.code, Weather.night)
                         font.family: Theme.iconFont
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.textLarge
                         ink: Theme.muted
                     }
                     BarText {
                         text: Weather.temp + "°  ·  " + Weather.words(Weather.code, true)
                         color: Theme.muted
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.textReadout
                         font.letterSpacing: 2
                     }
                 }
@@ -249,7 +249,7 @@ WlSessionLockSurface {
                                 anchors.centerIn: parent
                                 text: surface.lockState.busy ? "…" : "IDENTIFIKATION ERFORDERLICH"
                                 color: Theme.muted
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.textBody
                                 font.letterSpacing: 2
                                 visible: input.text.length === 0 && !field.flash
                             }
@@ -259,7 +259,7 @@ WlSessionLockSurface {
                                 anchors.centerIn: parent
                                 visible: field.flash
                                 color: Theme.fg
-                                font.pixelSize: 16
+                                font.pixelSize: Theme.textReadout
                                 font.letterSpacing: 2
                                 text: ""
                                 Timer {
@@ -315,7 +315,7 @@ WlSessionLockSurface {
                     property string full: surface.lockState.message
                     text: full.length ? full : " "
                     color: surface.lockState.error ? Theme.accent : Theme.muted
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 2
                 }
             }

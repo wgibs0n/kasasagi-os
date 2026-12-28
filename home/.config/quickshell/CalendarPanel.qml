@@ -193,7 +193,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.dayNames[root.today.getDay()] + "  ·  WEEK " + root.week + "  ·  DAY " + root.dayOfYear
                     color: Theme.muted
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                 }
                 RowLayout {
@@ -203,7 +203,7 @@ Item {
                     Glyph {
                         code: Weather.icon(Weather.code, Weather.night)
                         font.family: Theme.iconFont
-                        font.pixelSize: Theme.fontSize + 3
+                        font.pixelSize: Theme.textLarge
                         ink: Theme.fg
                     }
                     BarText {
@@ -211,7 +211,7 @@ Item {
                             + (Weather.days.length ? "  ·  H " + Weather.days[0].max + "°  L " + Weather.days[0].min + "°" : "")
                             + (Weather.area ? "  ·  " + Weather.area : "")
                         color: Theme.fg
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                     }
                 }
@@ -222,7 +222,7 @@ Item {
 
                     ActionText {
                         code: 0xf0141
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.textLarge
                         onClicked: root.shift(-1)
                     }
                     BarText {
@@ -242,7 +242,7 @@ Item {
                     }
                     ActionText {
                         code: 0xf0142
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.textLarge
                         onClicked: root.shift(1)
                     }
                 }
@@ -262,7 +262,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: modelData
                                 color: index >= 5 ? Theme.border : Theme.muted
-                                font.pixelSize: Theme.fontSize - 3
+                                font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
                                 bottomPadding: 4
                             }
@@ -301,7 +301,7 @@ Item {
                                     visible: modelData.inMonth
                                     text: modelData.day
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.fontSize - 1
+                                    font.pixelSize: Theme.textBody
                                     font.bold: modelData.isToday
                                     color: modelData.isToday ? Theme.bg : modelData.weekend ? Theme.border : Theme.fg
                                 }
@@ -334,9 +334,9 @@ Item {
             anchors.centerIn: parent
             text: tile.text
             color: tile.lit ? Theme.accent : Theme.fg
-            font.family: "IBM Plex Sans Condensed"
+            font.family: Theme.font
             font.weight: Font.Medium
-            font.pixelSize: 34
+            font.pixelSize: Theme.textFigure
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter

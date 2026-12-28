@@ -51,13 +51,13 @@ Item {
                 Layout.fillWidth: true
                 text: Sys.host
                 color: Theme.fg
-                font.pixelSize: Theme.fontSize - 1
+                font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
             }
             BarText {
                 text: Sys.uptime > 0 ? "UP " + win.uptime(Sys.uptime) : ""
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 3
+                font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
             }
         }
@@ -201,7 +201,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData[1]
                     color: Theme.muted
-                    font.pixelSize: Theme.fontSize - 3
+                    font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
                 }
                 BarText {
@@ -209,7 +209,7 @@ Item {
                     text: modelData[2]
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.fontSize - 1
+                    font.pixelSize: Theme.textBody
                 }
             }
         }
@@ -219,7 +219,7 @@ Item {
         BarText {
             text: lg.note
             color: Theme.border
-            font.pixelSize: Theme.fontSize - 4
+            font.pixelSize: Theme.textMicro
             font.letterSpacing: 1
         }
     }
@@ -359,7 +359,7 @@ Item {
                     y: 19
                     text: parent.t
                     color: Theme.border
-                    font.pixelSize: Theme.fontSize - 5
+                    font.pixelSize: Theme.textMicro
                 }
             }
         }
@@ -395,7 +395,7 @@ Item {
             anchors.centerIn: parent
             text: tile.label + ((tile.alarm || tile.active) && tile.count > 1 ? " ×" + tile.count : "")
             color: tile.alarm ? (tile.warning ? Theme.bg : Theme.fg) : tile.active || tile.armed ? Theme.fg : Theme.muted
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 1
         }
         SequentialAnimation on opacity {
@@ -419,7 +419,7 @@ Item {
             Layout.preferredWidth: 34
             text: parent.tag
             color: parent.hot ? Theme.accent : parent.dim ? Theme.border : Theme.cyan
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 1
         }
         BarText {
@@ -428,14 +428,14 @@ Item {
             color: parent.dim ? Theme.muted : Theme.fg
             font.family: Theme.font
             font.capitalization: Font.MixedCase
-            font.pixelSize: Theme.fontSize - 2
+            font.pixelSize: Theme.textBody
             elide: Text.ElideRight
         }
         BarText {
             text: parent.when
             color: Theme.border
             font.family: Theme.font
-            font.pixelSize: Theme.fontSize - 3
+            font.pixelSize: Theme.textBody
         }
     }
 }

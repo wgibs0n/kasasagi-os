@@ -539,9 +539,9 @@ Scope {
                         anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: "窓"
-                        font.family: "Noto Sans CJK JP"
+                        font.family: Theme.fontCjk
                         color: Theme.muted
-                        font.pixelSize: Theme.fontSize - 1
+                        font.pixelSize: Theme.textBody
                     }
                     BarText {
                         anchors.right: parent.right
@@ -550,7 +550,7 @@ Scope {
                         readonly property int open: root.all.reduce((n, g) => n + g.wins.length, 0)
                         text: "[" + open + " OPEN]"
                         color: Theme.accent
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                     }
                 }
@@ -653,13 +653,13 @@ Scope {
                             BarText {
                                 text: modelData.scratch ? "ANNEX" : String(parent.floor) + "F"
                                 color: Theme.fg
-                                font.pixelSize: Theme.fontSize + 6
+                                font.pixelSize: Theme.textLarge
                                 font.letterSpacing: 1
                             }
                             BarText {
                                 text: modelData.scratch ? "SCRATCH" : modelData.key
                                 color: Theme.muted
-                                font.pixelSize: Theme.fontSize - 4
+                                font.pixelSize: Theme.textMicro
                                 font.letterSpacing: 1
                             }
                             Rectangle {
@@ -790,7 +790,7 @@ Scope {
                                 BarText {
                                     text: root.label(tile.modelData)
                                     color: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : tile.vacant ? Theme.dim : root.mapRestText
-                                    font.pixelSize: Theme.fontSize - 3
+                                    font.pixelSize: Theme.textBody
                                     font.letterSpacing: 1
                                 }
                             }
@@ -801,7 +801,7 @@ Scope {
                                 y: 3
                                 text: String(tile.modelData.wins.length)
                                 color: Theme.border
-                                font.pixelSize: Theme.fontSize - 5
+                                font.pixelSize: Theme.textMicro
                             }
                             BarText {
                                 visible: tile.vacant
@@ -809,7 +809,7 @@ Scope {
                                 anchors.verticalCenterOffset: 8
                                 text: "VACANT"
                                 color: tile.chosen ? Theme.muted : Theme.dim
-                                font.pixelSize: Theme.fontSize - 4
+                                font.pixelSize: Theme.textMicro
                                 font.letterSpacing: 2
                             }
 
@@ -832,7 +832,7 @@ Scope {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: root.appName(modelData.app)
                                             color: Theme.muted
-                                            font.pixelSize: Theme.fontSize - 4
+                                            font.pixelSize: Theme.textMicro
                                             font.letterSpacing: 1
                                         }
                                     }
@@ -872,7 +872,7 @@ Scope {
                                                 elide: Text.ElideRight
                                                 color: lrow.picked ? Theme.fg : lrow.modelData.focused ? Theme.accent : root.mapRestText
                                                 font.bold: lrow.picked
-                                                font.pixelSize: Theme.fontSize - 4
+                                                font.pixelSize: Theme.textMicro
                                                 font.letterSpacing: 1
                                             }
                                             MouseArea {
@@ -920,7 +920,7 @@ Scope {
                                         horizontalAlignment: Text.AlignHCenter
                                         text: "+" + (tile.modelData.wins.length - appList.cap + 1) + " MORE"
                                         color: Theme.muted
-                                        font.pixelSize: Theme.fontSize - 5
+                                        font.pixelSize: Theme.textMicro
                                         font.letterSpacing: 1
                                     }
                                 }
@@ -990,13 +990,13 @@ Scope {
                                 text: String(wrow.index + 1).padStart(2, "0")
                                 color: wrow.current ? Theme.bg : Theme.border
                                 font.family: Theme.font
-                                font.pixelSize: Theme.fontSize - 2
+                                font.pixelSize: Theme.textBody
                             }
                             BarText {
                                 Layout.preferredWidth: 110
                                 text: root.appName(wrow.modelData.app)
                                 color: wrow.current ? Theme.bg : wrow.modelData.focused ? Theme.accent : Theme.muted
-                                font.pixelSize: Theme.fontSize - 2
+                                font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
                             }
@@ -1006,7 +1006,7 @@ Scope {
                                 color: wrow.current ? Theme.bg : Theme.fg
                                 font.family: Theme.font
                                 font.capitalization: Font.MixedCase
-                                font.pixelSize: Theme.fontSize - 1
+                                font.pixelSize: Theme.textBody
                                 elide: Text.ElideRight
                             }
                             BarText {
@@ -1019,7 +1019,7 @@ Scope {
                                 visible: wrow.modelData.floating
                                 text: "FLOAT"
                                 color: wrow.current ? Theme.bg : Theme.cyan
-                                font.pixelSize: Theme.fontSize - 4
+                                font.pixelSize: Theme.textMicro
                                 font.letterSpacing: 1
                             }
                         }
@@ -1071,7 +1071,7 @@ Scope {
                         verticalAlignment: Text.AlignVCenter
                         color: Theme.accent
                         font.letterSpacing: 1
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                         text: root.filtering ? "/ " + root.filter + "█"
                             : root.filter !== "" ? "FILTER: " + root.filter + "   (Esc clears)"
                             : root.pending === "m" ? "SEND: 1-9 workspace   ·   MARK: a-z"

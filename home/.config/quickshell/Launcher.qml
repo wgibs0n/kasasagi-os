@@ -143,20 +143,20 @@ Scope {
                 text: "="
                 color: Theme.accent
                 font.family: Theme.font
-                font.pixelSize: 26
+                font.pixelSize: Theme.textFigure
             }
             BarText {
                 Layout.fillWidth: true
                 text: root.calc
                 color: Theme.fg
                 font.family: Theme.font
-                font.pixelSize: 26
+                font.pixelSize: Theme.textFigure
                 elide: Text.ElideRight
             }
             BarText {
                 text: "ENTER COPIES"
                 color: Theme.muted
-                font.pixelSize: Theme.fontSize - 3
+                font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
             }
         }
@@ -199,12 +199,12 @@ Scope {
                         text: String(row.index + 1).padStart(2, "0")
                         color: row.current ? Theme.bg : Theme.border
                         font.family: Theme.font
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                     }
                     BarText {
                         text: row.modelData.name
                         color: row.current ? Theme.bg : Theme.fg
-                        font.pixelSize: Theme.fontSize + 1
+                        font.pixelSize: Theme.textReadout
                         font.letterSpacing: 1
                     }
                     BarText {
@@ -213,13 +213,13 @@ Scope {
                         clip: true
                         color: row.current ? Theme.bg : Theme.dim
                         font.family: Theme.font
-                        font.pixelSize: Theme.fontSize - 2
+                        font.pixelSize: Theme.textBody
                     }
                     BarText {
                         Layout.rightMargin: 8
                         text: root.category(row.modelData)
                         color: row.current ? Theme.bg : Theme.muted
-                        font.pixelSize: Theme.fontSize - 3
+                        font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
                     }
                 }
@@ -234,7 +234,7 @@ Scope {
                     color: Theme.cyan
                     font.family: Theme.font
                     font.capitalization: Font.MixedCase
-                    font.pixelSize: Theme.fontSize - 2
+                    font.pixelSize: Theme.textBody
                     elide: Text.ElideRight
                 }
 
@@ -254,7 +254,7 @@ Scope {
             Layout.bottomMargin: 10
             text: "— NO ENTRY —"
             color: Theme.muted
-            font.pixelSize: Theme.fontSize - 2
+            font.pixelSize: Theme.textBody
             font.letterSpacing: 1
         }
     }

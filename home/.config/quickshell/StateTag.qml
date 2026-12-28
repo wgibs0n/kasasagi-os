@@ -20,7 +20,7 @@ Rectangle {
         anchors.centerIn: parent
         text: tag.text
         color: tag.on ? Theme.bg : tag.marked ? Theme.fg : Theme.muted
-        font.pixelSize: Theme.fontSize - 4
+        font.pixelSize: Theme.textMicro
         font.letterSpacing: 1
     }
     MouseArea {
