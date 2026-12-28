@@ -441,6 +441,7 @@ Item {
                     x: Theme.cell
                     text: dp.title.toLowerCase()
                     color: win.line === dp.frameHover ? dp.frameHover : Theme.fg
+                    font.capitalization: Font.MixedCase
                     font.bold: true
                 }
             }
@@ -455,6 +456,7 @@ Item {
                     id: closeText
                     x: Theme.cell
                     text: "[x]"
+                    font.capitalization: Font.MixedCase
                     color: closeHit.containsMouse ? Theme.accent : Theme.muted
                 }
                 MouseArea {
@@ -480,6 +482,7 @@ Item {
                     width: Math.min(implicitWidth, dp.panelWidth - 4 * Theme.cell)
                     elide: Text.ElideRight
                     text: dp.keys
+                    font.capitalization: Font.MixedCase
                     color: Theme.muted
                 }
             }
