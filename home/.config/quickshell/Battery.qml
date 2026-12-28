@@ -2,9 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 
-// Bar battery readout: a Carbon battery icon by the charge + percent. Click: BatteryPanel.
-// No battery (desktop, VM) shows a plug. Colours and thresholds are the properties below.
-BarText {
+// Bar battery readout on the status line: bat and the percent. Click: BatteryPanel. No battery (desktop, VM) reads
+// pwr ac. Colours and thresholds are the properties below.
+StatusText {
     id: bat
     readonly property var dev: UPower.displayDevice
     // UPower gives 0..1 or 0..100
@@ -19,7 +19,7 @@ BarText {
     // discharging or charging, orange at 20% and below
     // the power-on test (Watch.qml): the full battery and 88%, lit white
     readonly property bool test: Watch.testing(7)
-    readonly property color lcdTone: test ? Theme.fg : !present || full ? Theme.muted : !charging && pct <= 20 ? Theme.accent : Theme.fg
+    readonly property color lcdTone: test ? Theme.fg : !present || full ? Theme.muted : !charging && pct <= 20 ? Theme.warn : charging ? Theme.cyan : Theme.fg
 
     HitArea {
         enabled: bat.interactive
@@ -47,27 +47,12 @@ BarText {
     }
 
     // a Carbon battery (charging, or filled by the charge) or plug ahead of the figure
-    readonly property string carbon: !present ? "plug" : test ? "battery--full" : charging ? "battery--charging" : full || pct >= 80 ? "battery--full"
-        : pct >= 50 ? "battery--half" : pct >= 25 ? "battery--quarter" : pct >= 12 ? "battery--low" : "battery--empty"
-    // Carbon draws on a 32-unit grid with room round the art: a battery's body spans x 4 to 29 (16 tall), the
-    // plug's x 8 to 24 (28 tall). Drawn so the body is about 14 px tall, shifted left to sit flush, with the LCD
-    // readouts' 6 px gap before the figure
-    readonly property int carbonSize: present ? 28 : Theme.iconBar // raw: the battery body is drawn to fill the bar cell, its charge laid over it
-    readonly property int carbonLeft: Math.round(carbonSize * (present ? 4 : 8) / 32)
-    readonly property int carbonSpan: Math.round(carbonSize * (present ? 25 : 16) / 32)
-    leftPadding: carbonSpan + 6
-    text: !present ? "AC" : test ? "88%" : full ? "full" : Math.round(pct) + "%"
+    // bat and the charge (chg ahead of it while charging, full when full); pwr ac without a battery
+    textFormat: Text.StyledText
+    text: "<font color='" + Theme.muted + "'>" + (present ? "bat" : "pwr") + "</font> " + (!present ? "ac" : test ? "88%"
+        : full ? "full" : (charging ? "chg " : "") + Math.round(pct) + "%")
     color: lcdTone
 
-    CarbonIcon {
-        x: -bat.carbonLeft
-        anchors.verticalCenter: parent.verticalCenter
-        name: bat.carbon
-        size: bat.carbonSize
-        color: bat.color
-    }
-
-    // blinks below 15% while discharging
     Pulse on opacity {
         running: bat.present && !bat.charging && bat.pct <= 15
         onRunningChanged: if (!running) bat.opacity = 1

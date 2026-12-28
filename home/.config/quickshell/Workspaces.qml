@@ -1,33 +1,15 @@
 import QtQuick
 import Quickshell
 
-// Bar workspaces (Compositor.qml): numerals, the focused one as a ZX Spectrum block graphic; click one, or scroll over them. Switching
-// wipes the block graphic in over the numeral tile from the old workspace's side in four hard steps. Urgent ones
-// blink yellow.
+// Bar workspaces on the status line (Compositor.qml): their numbers, the focused one as a filled block with dark
+// ink, the rest grey; urgent ones blink in warn. Click one, or scroll over them.
 Item {
     id: root
     // empty: every workspace
     property string screenName: ""
 
-    // the focused workspace's mark: a ZX Spectrum block graphic, lit quadrants [TL, TR, BL, BR]. How much is lit is the
-    // group, where it sits steps clockwise from the top-left: 1-4 one quarter (▘ ▝ ▗ ▖), 5-8 a half (▀ ▐ ▄ ▌),
-    // 9 three quarters (▛), 10 the full block (█)
-    readonly property var blocks: ({
-        "1": [1, 0, 0, 0], "2": [0, 1, 0, 0], "3": [0, 0, 0, 1], "4": [0, 0, 1, 0], "5": [1, 1, 0, 0],
-        "6": [0, 1, 0, 1], "7": [0, 0, 1, 1], "8": [1, 0, 1, 0], "9": [1, 1, 1, 0], "10": [1, 1, 1, 1]
-    })
-
     implicitWidth: row.implicitWidth
-    implicitHeight: 24
-
-    // the previously focused one, so the wipe knows its side
-    readonly property string focusName: Compositor.names.find(n => Compositor.workspaces[n]?.focused) ?? ""
-    property string prevName: ""
-    property string curName: ""
-    onFocusNameChanged: {
-        prevName = curName;
-        curName = focusName;
-    }
+    implicitHeight: row.implicitHeight
 
     readonly property var shown: Compositor.names.filter(n => !root.screenName || Compositor.workspaces[n]?.output === root.screenName)
 
@@ -45,222 +27,43 @@ Item {
         }
     }
 
-    // a ZX Spectrum key's block graphic as a tile: framed, its lit quarters [TL, TR, BL, BR] filled
-    component BlockMark: Item {
-        id: mark
-        property var block: null
-        readonly property int halfW: Math.floor(width / 2)
-        readonly property int halfH: Math.floor(height / 2)
-        Rectangle {
-            anchors.fill: parent
-            color: "transparent"
-            border.width: 2
-            border.color: Theme.fg
-        }
-        Repeater {
-            model: 4
-            Rectangle {
-                required property int index
-                readonly property bool isRight: index % 2 === 1
-                readonly property bool isBottom: index > 1
-                visible: mark.block !== null && mark.block[index] === 1
-                x: isRight ? mark.halfW : 0
-                y: isBottom ? mark.halfH : 0
-                width: isRight ? mark.width - mark.halfW : mark.halfW
-                height: isBottom ? mark.height - mark.halfH : mark.halfH
-                color: Theme.fg
-            }
-        }
-    }
-
     Row {
         id: row
         spacing: 4
 
         Repeater {
-            // ScriptModel diffs, so existing buttons stay instead of rebuilding
-            model: ScriptModel {
-                values: root.shown
-            }
+            model: root.shown
 
-            delegate: Item {
+            Rectangle {
                 id: ws
-                // state is looked up by name, so updates don't rebuild the button
                 required property string modelData
                 readonly property var info: Compositor.workspaces[modelData] ?? ({})
                 readonly property bool focused: info.focused ?? false
-
-                width: Math.max(30, label.implicitWidth + 14)
-                height: 24
-                transformOrigin: Item.Center
-
-                property bool ready: false
-                property bool wiping: false
-                readonly property bool outlined: info.visible && !focused && !flash
-                // the tile shown on another monitor (outlined) has its top-right corner cut
-                readonly property int cut: outlined ? 6 : 0
-                property real frac: 1
-                property bool fromLeft: true
-                Component.onCompleted: ready = true
-
                 readonly property bool urgent: info.urgent ?? false
                 property bool flash: false
-                onUrgentChanged: flash = urgent
+                anchors.verticalCenter: parent.verticalCenter
+                width: label.implicitWidth + 8
+                height: label.implicitHeight
+                color: flash ? Theme.warn : focused ? Theme.fg : "transparent"
+
                 Timer {
                     running: ws.urgent
-                    interval: 450
+                    interval: Theme.blink
                     repeat: true
                     onTriggered: ws.flash = !ws.flash
-                }
-                onFocusedChanged: {
-                    if (focused && ready) {
-                        Sound.play("tick");
-                        // the old tile stays whole until the wipe takes it, so the new mark never shows early
-                        frac = 0;
-                        wiping = true;
-                        Qt.callLater(startWipe);
-                    } else if (!focused && wiping) {
-                        // left again mid-wipe
-                        wipe.stop();
-                        wiping = false;
-                        frac = 1;
-                    }
-                }
-                function startWipe() {
-                    fromLeft = Compositor.names.indexOf(root.prevName) < Compositor.names.indexOf(modelData);
-                    if (focused)
-                        wipe.restart();
+                    onRunningChanged: if (!running) ws.flash = false
                 }
 
-                // orange with black numerals; focused white; on another monitor an outline
-                ChamferFrame {
-                    anchors.fill: parent
-                    visible: !ws.wiping
-                    cut: ws.cut
-                    cutTop: true
-                    strokeWidth: 0
-                    fill: ws.outlined || ws.patterned ? "transparent" : ws.flash ? Theme.warn : ws.focused && !ws.wiping ? Theme.fg : Theme.accent
-                }
-
-                ChamferFrame {
-                    anchors.fill: parent
-                    visible: ws.outlined
-                    cut: ws.cut
-                    cutTop: true
-                    strokeWidth: 2
-                    fill: "transparent"
-                    stroke: Theme.accent
-                }
-
-                ChamferFrame {
-                    anchors.fill: parent
-                    cut: ws.cut
-                    cutTop: true
-                    strokeWidth: 0
-                    fill: Theme.fg
-                    opacity: mouse.containsMouse && !ws.focused ? 0.25 : 0
-
-                    Behavior on opacity {
-                        NumberAnimation { duration: Theme.fast }
-                    }
-                }
-
-                // the wipe: the new face (its block graphic, or the lit tile and numeral) over what's covered so far, the
-                // old idle tile over the rest, so each part of the tile shows exactly one face at every step
-                readonly property int covered: Math.round(ws.width * ws.frac)
-                Item {
-                    visible: ws.wiping
-                    height: parent.height
-                    width: ws.width - ws.covered
-                    x: ws.fromLeft ? ws.covered : 0
-                    clip: true
-                    ChamferFrame {
-                        x: -parent.x
-                        width: ws.width
-                        height: ws.height
-                        cut: 0
-                        strokeWidth: 0
-                        fill: Theme.accent
-                    }
-                    BarText {
-                        x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Compositor.label(ws.modelData)
-                        color: Theme.black
-                        font.family: Theme.font
-                        font.weight: Font.Bold
-                    }
-                }
-                Item {
-                    visible: ws.wiping
-                    height: parent.height
-                    width: ws.covered
-                    x: ws.fromLeft ? 0 : ws.width - width
-                    clip: true
-                    BlockMark {
-                        visible: ws.faceBlock !== null
-                        x: -parent.x
-                        width: ws.width
-                        height: ws.height
-                        block: ws.faceBlock
-                    }
-                    ChamferFrame {
-                        visible: ws.faceBlock === null
-                        x: -parent.x
-                        width: ws.width
-                        height: ws.height
-                        cut: 0
-                        strokeWidth: 0
-                        fill: Theme.fg
-                    }
-                    BarText {
-                        visible: ws.faceBlock === null
-                        x: -parent.x + Math.round((ws.width - implicitWidth) / 2)
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Compositor.label(ws.modelData)
-                        color: Theme.black
-                        font.family: Theme.font
-                        font.weight: Font.Bold
-                    }
-                }
-
-                SequentialAnimation {
-                    id: wipe
-                    PropertyAction { target: ws; property: "wiping"; value: true }
-                    PropertyAction { target: ws; property: "frac"; value: 0.25 }
-                    PauseAnimation { duration: Theme.tick }
-                    PropertyAction { target: ws; property: "frac"; value: 0.5 }
-                    PauseAnimation { duration: Theme.tick }
-                    PropertyAction { target: ws; property: "frac"; value: 0.75 }
-                    PauseAnimation { duration: Theme.tick }
-                    PropertyAction { target: ws; property: "frac"; value: 1 }
-                    PropertyAction { target: ws; property: "wiping"; value: false }
-                }
-
-                // the focused tile IS its block graphic: framed, its lit quarters filled.
-                // faceBlock is the face it turns to, focused yet or not (the wipe draws it)
-                readonly property var faceBlock: root.blocks[Compositor.label(ws.modelData)] ?? null
-                readonly property var block: ws.focused ? faceBlock : null
-                readonly property bool patterned: block !== null && !wiping && !flash
-                BlockMark {
-                    visible: ws.patterned
-                    anchors.fill: parent
-                    block: ws.block
-                }
-                BarText {
+                StatusText {
                     id: label
                     anchors.centerIn: parent
-                    visible: !ws.wiping
-                    opacity: ws.patterned ? 0 : 1
                     text: Compositor.label(ws.modelData)
-                    color: ws.flash ? Theme.black : ws.outlined ? Theme.accent : ws.focused ? Theme.black : Theme.black
-                    font.family: Theme.font
-                    font.weight: Font.Bold
+                    color: ws.flash || ws.focused ? Theme.bg : Theme.muted
                 }
 
                 MouseArea {
-                    id: mouse
                     anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         Menus.dismiss();
                         Compositor.activate(ws.modelData);

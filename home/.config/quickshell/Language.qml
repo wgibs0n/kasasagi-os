@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
 
-// Bar keyboard layout readout (state in Keymap.qml). Click or Super+Space switches. Replika: a keyboard icon (LcdCell) and
-// the layout's two-letter code, in the readout's colour.
-BarText {
+// Bar keyboard layout readout (state in Keymap.qml). Click or Super+Space switches. On the status line: kb and the
+// layout's two-letter code, in the readout's colour.
+StatusText {
     id: lang
     color: Theme.fg
 
@@ -11,14 +11,8 @@ BarText {
         : Keymap.name.startsWith("Spanish") ? "ES"
         : Keymap.name.startsWith("English") ? "US"
         : Keymap.name.slice(0, 2)
-    text: code
-    leftPadding: langCell.width + 6
-    LcdCell {
-        id: langCell
-        anchors.verticalCenter: parent.verticalCenter
-        icon: "keyboard"
-        tone: lang.color
-    }
+    textFormat: Text.StyledText
+    text: "<font color='" + Theme.muted + "'>kb</font> " + code.toLowerCase()
 
     HitArea {
         padX: 6

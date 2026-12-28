@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 
-// Bar Bluetooth readout: off / on / n connected, the count only while something is; Replika draws the Carbon icon
-// (LcdCell, ghosted while off). Click: BluetoothPanel; hover lists the devices.
+// Bar Bluetooth readout on the status line: bt off / on / the number connected. Click: BluetoothPanel; hover lists
+// the devices.
 Item {
     id: bt
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -14,30 +14,19 @@ Item {
     // off ghosted like unlit LCD segments, white on, green with a device connected
     // the power-on test (Watch.qml): lit white with a figure
     readonly property bool test: Watch.testing(4)
-    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? Theme.edge : connected.length ? Theme.accent : Theme.fg
+    readonly property color tone: test ? Theme.fg : !adapter?.enabled ? Theme.muted : connected.length ? Theme.accent : Theme.fg
 
     visible: adapter !== null
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
-    RowLayout {
+    // bt and its state: off, on, or the number connected
+    StatusText {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 6
-
-        LcdCell {
-            Layout.alignment: Qt.AlignVCenter
-            icon: bt.adapter?.enabled || bt.test ? "bluetooth" : "bluetooth--off"
-            lit: (bt.adapter?.enabled ?? false) || bt.test
-            tone: bt.tone
-        }
-        // a figure only with devices connected
-        BarText {
-            visible: bt.connected.length > 0 || bt.test
-            color: bt.tone
-            font.features: { "tnum": 1 }
-            text: bt.test ? "8" : String(bt.connected.length)
-        }
+        textFormat: Text.StyledText
+        text: "<font color='" + Theme.muted + "'>bt</font> " + (bt.test ? "8" : !bt.adapter?.enabled ? "off" : bt.connected.length ? String(bt.connected.length) : "on")
+        color: bt.tone
     }
 
     HitArea {

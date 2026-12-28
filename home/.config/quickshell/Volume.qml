@@ -3,10 +3,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 
-// Bar volume readout. Click: AudioPanel · middle: mute · right: pavucontrol · scroll: volume. Shows MIC OFF
-// while the mic is muted. Replika reads like a hi-fi display: a lit VL cell (LcdCell,
-// ghosted while muted, digits too) and the level in three digits.
-BarText {
+// Bar volume readout. Click: AudioPanel · middle: mute · right: pavucontrol · scroll: volume. On the status line:
+// vol, a block gauge, the percent; mic off while the mic is muted.
+StatusText {
     id: vol
 
     readonly property var sink: Pipewire.defaultAudioSink
@@ -15,18 +14,25 @@ BarText {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
 
-    text: (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  Mic off" : "")
-    font.features: { "tnum": 1 }
-    leftPadding: volCell.width + 6
-    LcdCell {
-        id: volCell
+    // vol, a block gauge to the level, the percent (mute while muted, then mic off while the mic is muted)
+    textFormat: Text.StyledText
+    text: "<font color='" + Theme.muted + "'>vol</font>" + "&nbsp;".repeat(gaugeRoom)
+        + (muted && !Watch.testing(3) ? "mute" : String(Watch.testing(3) ? 88 : Math.round(level * 100)).padStart(3, "\u00a0") + "%")
+        + (micMuted ? "<font color='" + Theme.muted + "'>&nbsp;mic off</font>" : "")
+    // the gauge sits in the gap after "vol" (whole characters, so the figures stay on the text's grid)
+    readonly property int gaugeRoom: Math.ceil((gauge.width + 12) / Math.max(1, metrics.averageCharacterWidth))
+    FontMetrics {
+        id: metrics
+        font: vol.font
+    }
+    StatusGauge {
+        id: gauge
+        x: metrics.advanceWidth("vol") + 6
         anchors.verticalCenter: parent.verticalCenter
-        icon: vol.muted && !Watch.testing(3) ? "volume--mute" : "volume--up"
-        lit: !vol.muted || Watch.testing(3)
-        tone: vol.color
+        value: vol.muted ? 0 : vol.level
+        ink: vol.color
     }
     color: muted ? Theme.muted : Theme.fg
-
     PwObjectTracker {
         objects: [vol.sink, vol.source]
     }
