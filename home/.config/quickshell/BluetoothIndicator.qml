@@ -28,6 +28,7 @@ Item {
         LcdCell {
             Layout.alignment: Qt.AlignVCenter
             code: "BT"
+            filled: false
             lit: (bt.adapter?.enabled ?? false) || bt.test
             tone: bt.tone
         }

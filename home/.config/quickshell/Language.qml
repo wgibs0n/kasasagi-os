@@ -17,6 +17,7 @@ BarText {
         id: langCell
         anchors.verticalCenter: parent.verticalCenter
         code: "KB"
+        filled: false
         tone: lang.color
     }
 

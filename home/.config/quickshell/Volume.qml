@@ -22,6 +22,7 @@ BarText {
         id: volCell
         anchors.verticalCenter: parent.verticalCenter
         code: "VL"
+        filled: false
         lit: !vol.muted || Watch.testing(3)
         tone: vol.color
     }

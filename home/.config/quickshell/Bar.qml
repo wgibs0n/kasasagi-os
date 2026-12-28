@@ -207,51 +207,51 @@ PanelWindow {
                 // tell-tales, readouts and battery one even 14 px apart (4 + the readouts box's 10 inset)
                 spacing: 4
 
-                // the modes as a dashboard's tell-tales, shown only while on, lit white, each in its brackets: LUCID,
-                // DIVE (server mode), VEIL (any tunnel up; orange and flashing while one connects), ICE (paranoid mode)
+                // the modes as a dashboard's tell-tales, shown only while on, lit white: LUCID, DIVE (server mode), VEIL
+                // (any tunnel up; orange and flashing while one connects), ICE (paranoid mode)
                 Row {
+                    id: tellTales
                     visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1)
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 8
-                    Bracketed {
-                        LcdCell {
-                            visible: lit
-                            code: "LUCID"
-                            lit: Lucid.on || Watch.testing(1)
+                    LcdCell {
+                        visible: lit
+                        code: "LUCID"
+                        filled: false
+                        lit: Lucid.on || Watch.testing(1)
+                    }
+                    LcdCell {
+                        visible: lit
+                        code: "DIVE"
+                        filled: false
+                        lit: ServerMode.on || Watch.testing(1)
+                    }
+                    LcdCell {
+                        id: veilLamp
+                        readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
+                        visible: lit
+                        code: "VEIL"
+                        filled: false
+                        lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
+                        tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
+                        Pulse on opacity {
+                            running: veilLamp.connecting
+                            onRunningChanged: if (!running) veilLamp.opacity = 1
                         }
                     }
-                    Bracketed {
-                        LcdCell {
-                            visible: lit
-                            code: "DIVE"
-                            lit: ServerMode.on || Watch.testing(1)
-                        }
-                    }
-                    Bracketed {
-                        LcdCell {
-                            id: veilLamp
-                            readonly property bool connecting: Vpn.connecting || Ovpn.connecting || Tailscale.connecting
-                            visible: lit
-                            code: "VEIL"
-                            lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
-                            tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
-                            Pulse on opacity {
-                                running: veilLamp.connecting
-                                onRunningChanged: if (!running) veilLamp.opacity = 1
-                            }
-                        }
-                    }
-                    Bracketed {
-                        LcdCell {
-                            visible: lit
-                            code: "ICE"
-                            lit: Paranoid.on || Watch.testing(1)
-                        }
+                    LcdCell {
+                        visible: lit
+                        code: "ICE"
+                        filled: false
+                        lit: Paranoid.on || Watch.testing(1)
                     }
                 }
+                VRule {
+                    visible: tellTales.visible
+                }
 
-                // readouts, each in its brackets: signal, volume, bluetooth, network, keyboard, battery. Volume and the
-                // keyboard stay grey until changed or hovered
+                // readouts, a vertical rule between each: signal, volume, bluetooth, network, keyboard, battery. Volume
+                // and the keyboard stay grey until changed or hovered
                 Box {
                     id: volBox
                     cut: 6
@@ -260,62 +260,58 @@ PanelWindow {
                     spacing: 10
                     padding: 8
 
-                    Bracketed {
+                    Item {
+                        id: signalIn
                         Layout.alignment: Qt.AlignVCenter
-                        Item {
-                            id: signalIn
-                            implicitWidth: signal.implicitWidth
-                            implicitHeight: signal.implicitHeight
+                        implicitWidth: signal.implicitWidth
+                        implicitHeight: signal.implicitHeight
+                    }
+                    VRule {}
+                    Volume {
+                        id: volItem
+                        Layout.alignment: Qt.AlignVCenter
+                        property bool lit: false
+                        // lit green while in use
+                        // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
+                        color: Watch.testing(3) ? Theme.fg : muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
+                        onLevelChanged: if (visible) flash()
+                        onMutedChanged: if (visible) flash()
+                        function flash() {
+                            lit = true;
+                            volTimer.restart();
+                        }
+                        HoverHandler {
+                            id: volHover
+                        }
+                        Timer {
+                            id: volTimer
+                            interval: 2000
+                            onTriggered: volItem.lit = false
                         }
                     }
-                    Bracketed {
-                        Layout.alignment: Qt.AlignVCenter
-                        Volume {
-                            id: volItem
-                            property bool lit: false
-                            // lit green while in use
-                            // Replika's muted readout ghosts like unlit LCD segments (LcdCell)
-                            color: Watch.testing(3) ? Theme.fg : muted ? Theme.edge : lit || volHover.hovered ? Theme.accent : Theme.muted
-                            onLevelChanged: if (visible) flash()
-                            onMutedChanged: if (visible) flash()
-                            function flash() {
-                                lit = true;
-                                volTimer.restart();
-                            }
-                            HoverHandler {
-                                id: volHover
-                            }
-                            Timer {
-                                id: volTimer
-                                interval: 2000
-                                onTriggered: volItem.lit = false
-                            }
-                        }
+                    VRule {
+                        visible: btInd.visible
                     }
-                    Bracketed {
+                    BluetoothIndicator {
+                        id: btInd
                         Layout.alignment: Qt.AlignVCenter
-                        BluetoothIndicator {
-                            id: btInd
-                        }
                     }
-                    Bracketed {
+                    VRule {}
+                    Network {
+                        id: netItem
                         Layout.alignment: Qt.AlignVCenter
-                        Network {
-                            id: netItem
-                        }
                     }
+                    VRule {}
                     // the keyboard layout: grey on the main (first) layout, orange on any other
-                    Bracketed {
+                    Language {
+                        id: langItem
                         Layout.alignment: Qt.AlignVCenter
-                        Language {
-                            id: langItem
-                            color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
-                        }
+                        color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
                     }
+                    VRule {}
                     // the battery, the row's last readout (its colours are Battery.qml's)
-                    Bracketed {
+                    Battery {
                         Layout.alignment: Qt.AlignVCenter
-                        Battery {}
                     }
                 }
 

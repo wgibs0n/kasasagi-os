@@ -2,8 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 
-// Bar battery readout: a BA cell (CH while charging) and the percent. Click: BatteryPanel. No battery (desktop, VM)
-// shows an AC cell alone. Colours and thresholds are the properties below.
+// Bar battery readout: a four-segment meter, lit to the charge over its ghosted rest, then the percent (CH ahead of it
+// while charging). Click: BatteryPanel. No battery (desktop, VM) reads AC. Colours and thresholds are the properties
+// below.
 BarText {
     id: bat
     readonly property var dev: UPower.displayDevice
@@ -46,15 +47,28 @@ BarText {
         }
     }
 
-    leftPadding: batCell.width + (text ? 6 : 0)
-    text: !present ? "" : test ? "88%" : full ? "Full" : Math.round(pct) + "%"
+    // the meter: four 5 x 12 segments 2 apart; each lights at a quarter of the charge (rounded up, so 1% lights one)
+    readonly property int segments: 4
+    readonly property int litSegments: test || full ? segments : Math.ceil(pct / 100 * segments)
+    leftPadding: present ? meter.width + 6 : 0
+    text: !present ? "AC" : test ? "88%" : full ? "Full" : (charging ? "CH " : "") + Math.round(pct) + "%"
     color: lcdTone
 
-    LcdCell {
-        id: batCell
+    Row {
+        id: meter
+        visible: bat.present
         anchors.verticalCenter: parent.verticalCenter
-        code: !bat.present ? "AC" : bat.charging && !bat.test ? "CH" : "BA"
-        tone: bat.color
+        spacing: 2
+        Repeater {
+            model: bat.segments
+            Rectangle {
+                required property int index
+                width: 5
+                height: 12
+                // unlit segments ghost like the LCD cells
+                color: index < bat.litSegments ? bat.color : Theme.dim
+            }
+        }
     }
 
     // blinks below 15% while discharging

@@ -25,6 +25,7 @@ BarText {
         id: netCell
         anchors.verticalCenter: parent.verticalCenter
         code: net.kind === "ethernet" ? "ET" : "WF"
+        filled: false
         lit: net.kind !== "none" || net.test
         tone: net.tone
     }

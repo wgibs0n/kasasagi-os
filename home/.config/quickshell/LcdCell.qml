@@ -14,21 +14,23 @@ Rectangle {
     property string ghostIcon: ""
     property bool lit: true
     property color tone: Theme.fg
+    // false: the code as plain text in `tone` (the ghost ink off), no cell behind it
+    property bool filled: true
 
     // the unlit segments' shades: the cell's ground and its ink
     readonly property color ghost: Theme.dim
     readonly property color ghostInk: Theme.edge
 
-    implicitWidth: icon ? Theme.iconBar : label.implicitWidth + 8
+    implicitWidth: icon ? Theme.iconBar : label.implicitWidth + (filled ? 8 : 0)
     implicitHeight: icon ? Theme.iconBar : 16
-    color: icon ? "transparent" : lit ? tone : ghost
+    color: icon || !filled ? "transparent" : lit ? tone : ghost
 
     BarText {
         id: label
         visible: !cell.icon
         anchors.centerIn: parent
         text: cell.code
-        color: cell.lit ? Theme.bg : cell.ghostInk
+        color: !cell.filled ? (cell.lit ? cell.tone : cell.ghostInk) : cell.lit ? Theme.bg : cell.ghostInk
         font.family: Theme.font
         font.weight: Font.Bold
         font.pixelSize: Theme.textBody
