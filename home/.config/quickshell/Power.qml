@@ -293,7 +293,7 @@ Scope {
 
                     BarText {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "LATCH"
+                        text: "Latch"
                         color: power.latched ? Theme.accent : Theme.muted
                         font.pixelSize: Theme.textBody
                         font.letterSpacing: 2
@@ -367,7 +367,7 @@ Scope {
                         }
                         BarText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: power.latched ? "SCHARF" : "SICHER"
+                            text: power.latched ? "Scharf" : "Sicher"
                             color: power.latched ? Theme.accent : Theme.cyan
                             font.pixelSize: Theme.textMicro
                             font.letterSpacing: 1
@@ -406,7 +406,7 @@ Scope {
                     anchors.right: parent.right
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: power.latched ? "ARMED · ENTER TO EXECUTE" : "ENTER TO ARM"
+                    text: power.latched ? "Armed · enter to execute" : "Enter to arm"
                     color: power.latched ? Theme.fg : Theme.muted
                     font.pixelSize: Theme.textBody
                     font.letterSpacing: 1

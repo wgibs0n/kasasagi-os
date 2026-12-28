@@ -53,7 +53,7 @@ Scope {
             spacing: 2
 
             BarText {
-                text: "CHOOSE WHAT TO SHARE"
+                text: "Choose what to share"
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
                 font.letterSpacing: 1.5
@@ -103,7 +103,7 @@ Scope {
 
             BarText {
                 Layout.topMargin: 6
-                text: "SINGLE WINDOW"
+                text: "Single window"
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
                 font.letterSpacing: 1.5

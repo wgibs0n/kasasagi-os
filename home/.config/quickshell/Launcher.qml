@@ -154,7 +154,7 @@ Scope {
                 elide: Text.ElideRight
             }
             BarText {
-                text: "ENTER COPIES"
+                text: "Enter copies"
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
@@ -252,7 +252,7 @@ Scope {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 10
             Layout.bottomMargin: 10
-            text: "— NO ENTRY —"
+            text: "— No entry —"
             color: Theme.muted
             font.pixelSize: Theme.textBody
             font.letterSpacing: 1

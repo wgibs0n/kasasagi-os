@@ -80,7 +80,7 @@ WlSessionLockSurface {
                     required property var modelData
                     kind: "danger"
                     blink: true
-                    text: "SSH EIN  " + (modelData.user ? modelData.user + "@" : "") + modelData.ip
+                    text: "SSH ein  " + (modelData.user ? modelData.user + "@" : "") + modelData.ip
                 }
             }
             Repeater {
@@ -88,7 +88,7 @@ WlSessionLockSurface {
                 StatusPill {
                     required property var modelData
                     kind: "info"
-                    text: "SSH AUS  " + modelData.target
+                    text: "SSH aus  " + modelData.target
                 }
             }
         }
@@ -131,7 +131,7 @@ WlSessionLockSurface {
                 BarText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: 6
-                    text: "GESPERRT"
+                    text: "Gesperrt"
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
                     font.letterSpacing: 3
@@ -165,7 +165,7 @@ WlSessionLockSurface {
                         ink: Theme.muted
                     }
                     BarText {
-                        text: Weather.temp + "°  ·  " + Weather.words(Weather.code, true)
+                        text: Weather.temp + "° · " + Weather.words(Weather.code, true)
                         color: Theme.muted
                         font.pixelSize: Theme.textReadout
                         font.letterSpacing: 2
@@ -246,7 +246,7 @@ WlSessionLockSurface {
 
                             BarText {
                                 anchors.centerIn: parent
-                                text: surface.lockState.busy ? "…" : "IDENTIFIKATION ERFORDERLICH"
+                                text: surface.lockState.busy ? "…" : "Identifikation erforderlich"
                                 color: Theme.muted
                                 font.pixelSize: Theme.textBody
                                 font.letterSpacing: 2

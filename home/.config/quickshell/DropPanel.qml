@@ -415,7 +415,7 @@ Item {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: dp.title.toUpperCase()
+                    text: dp.title
                 }
                 WindowChevron {
                     visible: hatchTitle.visible
@@ -452,7 +452,7 @@ Item {
                 visible: !dp.hatch
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: dp.titleHeight + 8 + (1 - dp.reveal) * -6
-                text: dp.title.toUpperCase()
+                text: dp.title
                 boxColor: dp.pillColor
                 textColor: dp.pillText
                 opacity: Math.max(0, (dp.reveal - 0.4) / 0.6)

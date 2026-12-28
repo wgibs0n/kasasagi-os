@@ -144,8 +144,8 @@ Item {
                             font.letterSpacing: 1
                         }
                         BarText {
-                            text: root.full ? "ON MAINS"
-                                : ((root.charging ? root.short(root.dev?.timeToFull) : root.short(root.dev?.timeToEmpty)).toUpperCase()
+                            text: root.full ? "On mains"
+                                : ((root.charging ? root.short(root.dev?.timeToFull) : root.short(root.dev?.timeToEmpty))
                                    + (root.charging ? " TO FULL" : " LEFT")).trim()
                             color: vitals.ink
                             font.pixelSize: Theme.textBody
@@ -191,7 +191,7 @@ Item {
                         }
                         BarText {
                             anchors.right: parent.right
-                            text: root.health > 0 ? Math.round(root.health) + "% CAPACITY" : "NO HEALTH DATA"
+                            text: root.health > 0 ? Math.round(root.health) + "% capacity" : "No health data"
                             color: root.low ? Theme.fg : Theme.bg
                             font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
@@ -247,7 +247,7 @@ Item {
                             font.letterSpacing: 1
                         }
                         BarText {
-                            text: "ON GRID"
+                            text: "On grid"
                             color: Theme.bg
                             font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
@@ -261,7 +261,7 @@ Item {
                         spacing: -2
                         BarText {
                             anchors.right: parent.right
-                            text: "TETHERED"
+                            text: "Tethered"
                             color: Theme.bg
                             font.family: Theme.pixelFont
                             font.pixelSize: Theme.title
@@ -269,7 +269,7 @@ Item {
                         }
                         BarText {
                             anchors.right: parent.right
-                            text: Sys.temp > 0 ? "CPU " + Math.round(Sys.temp) + "°C" : "NO SENSOR"
+                            text: Sys.temp > 0 ? "CPU " + Math.round(Sys.temp) + "°C" : "No sensor"
                             color: Theme.bg
                             font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
@@ -291,7 +291,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.rightMargin: mains.cut + 6
                         anchors.bottomMargin: 6
-                        text: "LOAD " + Math.round(Sys.cpuLoad * 100) + "%"
+                        text: "Load " + Math.round(Sys.cpuLoad * 100) + "%"
                         color: Theme.bg
                         font.pixelSize: Theme.textReadout
                         font.letterSpacing: 1
@@ -470,7 +470,7 @@ Item {
             }
         }
         StateTag {
-            text: br.on ? "ON" : "OFF"
+            text: br.on ? "On" : "Off"
             on: br.on
             clickable: true
             onClicked: {

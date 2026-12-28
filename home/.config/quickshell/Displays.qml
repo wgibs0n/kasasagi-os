@@ -590,14 +590,14 @@ Scope {
                 spacing: 8
                 BarText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "KEEP THIS LAYOUT?"
+                    text: "Keep this layout?"
                     font.family: Theme.pixelFont
                     font.pixelSize: Theme.title
                     color: Theme.warn
                 }
                 BarText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "REVERTING IN " + root.confirm + " S · ENTER KEEPS"
+                    text: "Reverting in " + root.confirm + " s · Enter keeps"
                     color: Theme.fg
                 }
             }

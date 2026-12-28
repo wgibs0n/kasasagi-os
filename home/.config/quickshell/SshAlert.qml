@@ -98,7 +98,7 @@ Scope {
                     color: Theme.danger
                     BarText {
                         anchors.centerIn: parent
-                        text: "▲ ACHTUNG · INCOMING SSH LINK ▲"
+                        text: "▲ Achtung · incoming SSH link ▲"
                         color: Theme.fg
                         font.bold: true
                         font.letterSpacing: 2

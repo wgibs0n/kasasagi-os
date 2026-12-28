@@ -191,7 +191,7 @@ Item {
                 }
                 BarText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: root.dayNames[root.today.getDay()] + "  ·  WEEK " + root.week + "  ·  DAY " + root.dayOfYear
+                    text: root.dayNames[root.today.getDay()] + " · week " + root.week + " · day " + root.dayOfYear
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
@@ -207,8 +207,8 @@ Item {
                     }
                     BarText {
                         text: Weather.temp + "°  " + Weather.desc
-                            + (Weather.days.length ? "  ·  H " + Weather.days[0].max + "°  L " + Weather.days[0].min + "°" : "")
-                            + (Weather.area ? "  ·  " + Weather.area : "")
+                            + (Weather.days.length ? " · H " + Weather.days[0].max + "°  L " + Weather.days[0].min + "°" : "")
+                            + (Weather.area ? " · " + Weather.area : "")
                         color: Theme.fg
                         font.pixelSize: Theme.textBody
                         font.letterSpacing: 1

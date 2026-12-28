@@ -15,7 +15,7 @@ BarText {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
 
-    text: (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  MIC OFF" : "")
+    text: (muted || Watch.testing(3) ? "888" : String(Math.round(level * 100)).padStart(3, "0")) + (micMuted ? "  Mic off" : "")
     font.features: { "tnum": 1 }
     leftPadding: volCell.width + 6
     LcdCell {

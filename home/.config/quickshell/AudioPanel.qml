@@ -279,7 +279,7 @@ Item {
                         BarText {
                             id: npLabel
                             anchors.centerIn: parent
-                            text: "NOW PLAYING"
+                            text: "Now playing"
                             color: Theme.bg
                             font.pixelSize: Theme.textMicro
                             font.letterSpacing: 1
@@ -291,7 +291,7 @@ Item {
                         color: Theme.border
                     }
                     BarText {
-                        text: (nowPlaying.p?.identity ?? "").toUpperCase()
+                        text: nowPlaying.p?.identity ?? ""
                         color: Theme.muted
                         font.pixelSize: Theme.textMicro
                         font.letterSpacing: 1
@@ -310,7 +310,7 @@ Item {
                 BarText {
                     Layout.fillWidth: true
                     visible: text.length > 0
-                    text: nowPlaying.p ? [nowPlaying.p.trackArtist, nowPlaying.p.trackAlbum].filter(s => s).join("  ·  ") : ""
+                    text: nowPlaying.p ? [nowPlaying.p.trackArtist, nowPlaying.p.trackAlbum].filter(s => s).join(" · ") : ""
                     color: Theme.muted
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.textBody
@@ -480,7 +480,7 @@ Item {
 
             StateTag {
                 Layout.fillWidth: true
-                text: strip.muted ? "MUTE" : "LIVE"
+                text: strip.muted ? "Mute" : "Live"
                 on: !strip.muted
                 clickable: true
                 onClicked: if (strip.node?.audio) strip.node.audio.muted = !strip.muted

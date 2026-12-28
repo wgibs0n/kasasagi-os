@@ -258,7 +258,7 @@ Scope {
                             // the chosen row's key
                             BarText {
                                 visible: row.chosen && root.running < 0
-                                text: "ENTER"
+                                text: "Enter"
                                 color: row.ink
                                 opacity: Theme.high
                                 font.pixelSize: Theme.textBody
@@ -288,7 +288,7 @@ Scope {
                 }
                 BarText {
                     Layout.fillWidth: true
-                    text: "J / K SELECT · 1-" + root.actions.length + " RUN · ESC CLOSE"
+                    text: "J / K select · 1-" + root.actions.length + " run · Esc closes"
                     color: Theme.muted
                     opacity: Theme.high
                     font.pixelSize: Theme.textBody

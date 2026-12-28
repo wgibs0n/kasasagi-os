@@ -526,7 +526,7 @@ Scope {
                         anchors.left: parent.left
                         anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.level === 0 ? "SITE PLAN · WORKSPACES" : "SITE PLAN · " + root.label(root.groups[root.wsIdx])
+                        text: root.level === 0 ? "Site plan · workspaces" : "Site plan · " + root.label(root.groups[root.wsIdx])
                     }
                     WindowChevron {
                         id: mapChevron
@@ -651,13 +651,13 @@ Scope {
                             width: mapView.headW - 12
                             spacing: 2
                             BarText {
-                                text: modelData.scratch ? "ANNEX" : String(parent.floor) + "F"
+                                text: modelData.scratch ? "Annex" : String(parent.floor) + "F"
                                 color: Theme.fg
                                 font.pixelSize: Theme.textLarge
                                 font.letterSpacing: 1
                             }
                             BarText {
-                                text: modelData.scratch ? "SCRATCH" : modelData.key
+                                text: modelData.scratch ? "Scratch" : modelData.key
                                 color: Theme.muted
                                 font.pixelSize: Theme.textMicro
                                 font.letterSpacing: 1
@@ -807,7 +807,7 @@ Scope {
                                 visible: tile.vacant
                                 anchors.centerIn: parent
                                 anchors.verticalCenterOffset: 8
-                                text: "VACANT"
+                                text: "Vacant"
                                 color: tile.chosen ? Theme.muted : Theme.dim
                                 font.pixelSize: Theme.textMicro
                                 font.letterSpacing: 2
@@ -918,7 +918,7 @@ Scope {
                                         visible: appList.over
                                         width: parent.width
                                         horizontalAlignment: Text.AlignHCenter
-                                        text: "+" + (tile.modelData.wins.length - appList.cap + 1) + " MORE"
+                                        text: "+" + (tile.modelData.wins.length - appList.cap + 1) + " more"
                                         color: Theme.muted
                                         font.pixelSize: Theme.textMicro
                                         font.letterSpacing: 1
@@ -1017,7 +1017,7 @@ Scope {
                             }
                             BarText {
                                 visible: wrow.modelData.floating
-                                text: "FLOAT"
+                                text: "Float"
                                 color: wrow.current ? Theme.bg : Theme.cyan
                                 font.pixelSize: Theme.textMicro
                                 font.letterSpacing: 1
@@ -1074,7 +1074,7 @@ Scope {
                         font.pixelSize: Theme.textBody
                         text: root.filtering ? "/ " + root.filter + "█"
                             : root.filter !== "" ? "FILTER: " + root.filter + "   (Esc clears)"
-                            : root.pending === "m" ? "SEND: 1-9 workspace   ·   MARK: a-z"
+                            : root.pending === "m" ? "SEND: 1-9 workspace · MARK: a-z"
                             : root.pending === "'" ? "GO TO MARK: a-z"
                             : "g…"
                     }

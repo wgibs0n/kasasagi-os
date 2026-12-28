@@ -261,9 +261,9 @@ Item {
                                     "MODE", crt.m.mode.split("@")[0].replace("x", " × ") + " · " + Math.round(Number(crt.m.mode.split("@")[1])) + " HZ",
                                     "ASPECT", org.aspect(crt.m),
                                     "SCALE", "× " + crt.m.scale,
-                                    "DESKTOP", crt.m.off ? "—" : crt.r.w + " × " + crt.r.h,
+                                    "DESKTOP", crt.m.off ? "--" : crt.r.w + " × " + crt.r.h,
                                     "TURN", crt.m.transform * 90 + "°",
-                                    "POSITION", crt.m.off ? "—" : crt.r.x + ", " + crt.r.y,
+                                    "POSITION", crt.m.off ? "--" : crt.r.x + ", " + crt.r.y,
                                     "WORKSPACES", org.wsOf(crt.m).join(" ") || "NONE"
                                 ] : []
                                 Text {

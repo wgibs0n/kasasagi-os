@@ -19,7 +19,7 @@ BarText {
     readonly property color tone: test ? Theme.fg : kind === "none" ? Theme.edge : leak ? Theme.warn : error ? Theme.fg : Theme.accent
     textFormat: Text.PlainText
     color: tone
-    text: kind === "none" ? "" : leak ? "LEAK" : error ? "ERR" : kind === "ethernet" ? "LAN" : ""
+    text: kind === "none" ? "" : leak ? "Leak" : error ? "ERR" : kind === "ethernet" ? "LAN" : ""
     font.features: { "tnum": 1 }
     leftPadding: netCell.width + (text ? 6 : 0)
     LcdCell {

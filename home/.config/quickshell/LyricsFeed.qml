@@ -37,7 +37,7 @@ Item {
         height: 18
         BarText {
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-            text: "TRANSCRIPT"
+            text: "Transcript"
             color: Theme.cyan
             font.pixelSize: Theme.textMicro
             font.letterSpacing: 2
@@ -52,7 +52,7 @@ Item {
                 "search": ["SCANNING", Theme.cyan],
                 "": [Radio.on || Radio.tape ? "ACQUIRING" : "NO CARRIER", Theme.border]
             })[Radio.haunted ? "" : root.kind] ?? ["", Theme.border]
-            text: Radio.haunted ? "INTERCEPT" : status[0]
+            text: Radio.haunted ? "Intercept" : status[0]
             color: Radio.haunted ? Theme.fg : status[1]
             leftPadding: Radio.haunted ? 4 : 0
             rightPadding: Radio.haunted ? 4 : 0
@@ -187,7 +187,7 @@ Item {
         BarText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !Radio.haunted && (root.kind === "instrumental" || root.kind === "none")
-            text: (root.kind === "instrumental" ? "NO VOICE ON THIS CARRIER" : Radio.lyricsAsked ? "NOTHING ON LRCLIB" : "SCANNING LRCLIB") + (root.blink ? " █" : "  ")
+            text: (root.kind === "instrumental" ? "No voice on this carrier" : Radio.lyricsAsked ? "Nothing on LRCLIB" : "Scanning LRCLIB") + (root.blink ? " █" : "  ")
             color: Theme.muted
             font.pixelSize: Theme.textMicro
             font.letterSpacing: 1
@@ -233,7 +233,7 @@ Item {
             lineHeightMode: Text.FixedHeight
             lineHeight: font.pixelSize + 5
             color: Theme.accent
-            text: (hostStrip.host ? hostStrip.host + " ▸ " : "HOST ▸ ") + Radio.say.slice(0, hostStrip.typed) + "█"
+            text: (hostStrip.host ? hostStrip.host + " ▸ " : "Host ▸ ") + Radio.say.slice(0, hostStrip.typed) + "█"
         }
     }
 

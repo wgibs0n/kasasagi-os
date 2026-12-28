@@ -108,7 +108,7 @@ Scope {
         titleCount: root.results.length + " / " + root.entries.length
         prompt: "FIND>"
         placeholder: root.entries.length ? "SEARCH THE HISTORY" : "NOTHING COPIED YET (IS CLIPHIST RUNNING?)"
-        keys: [["↑↓", "SELECT"], ["ENTER", "COPY"], ["^X", "DELETE"], ["^W", "WIPE ALL"], ["ESC", "CLOSE"]]
+        keys: [["↑↓", "SELECT"], ["ENTER", "COPY"], ["^X", "FORGET"], ["^W", "CLEAR"], ["ESC", "CLOSE"]]
         query: root.query
         list: list
         onEdited: text => root.query = text
@@ -206,7 +206,7 @@ Scope {
                             x: 68
                             width: parent.width - 76
                             anchors.verticalCenter: parent.verticalCenter
-                            text: row.modelData.image ? "IMAGE  ·  " + row.modelData.text : row.modelData.text
+                            text: row.modelData.image ? "IMAGE · " + row.modelData.text : row.modelData.text
                             textFormat: Text.PlainText
                             font.family: Theme.font
                             font.capitalization: Font.MixedCase
@@ -239,7 +239,7 @@ Scope {
                 BarText {
                     x: 8
                     y: 5
-                    text: "PROOF"
+                    text: "Proof"
                     color: Theme.cyan
                     font.pixelSize: Theme.textMicro
                     font.letterSpacing: 2
@@ -268,7 +268,7 @@ Scope {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 10
             Layout.bottomMargin: 10
-            text: "— NO MATCH —"
+            text: "— No match —"
             color: Theme.muted
             font.pixelSize: Theme.textBody
             font.letterSpacing: 1

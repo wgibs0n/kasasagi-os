@@ -61,7 +61,7 @@ Item {
     // {kind, label, on, what to open}
     readonly property var tapeRows: {
         const t = Radio.tape;
-        const album = a => ({ kind: "album", key: a.key, label: a.title + (tapeSort === "album" ? " — " + a.artist : a.year ? "  ·  " + a.year : ""), on: !!t && a.key === t.key });
+        const album = a => ({ kind: "album", key: a.key, label: a.title + (tapeSort === "album" ? " — " + a.artist : a.year ? " · " + a.year : ""), on: !!t && a.key === t.key });
         if (tapeLevel === 2)
             return (tapeAlbumNow?.tracks ?? []).map((tr, i) => ({ kind: "track", key: tapeKey, at: i, label: tr.title, on: !!t && t.key === tapeKey && t.at === i }));
         if (tapeLevel === 1)
@@ -527,7 +527,7 @@ Item {
                                 BarText {
                                     visible: parent.coverUp && coverArt.status !== Image.Ready && !emptySlot.visible
                                     anchors.centerIn: parent
-                                    text: Radio.tapeView ? (Radio.tape ? "NO COVER" : "NO TAPE") : Radio.on ? "NO COVER" : "OFF AIR"
+                                    text: Radio.tapeView ? (Radio.tape ? "No cover" : "No tape") : Radio.on ? "No cover" : "Off air"
                                     color: Theme.border
                                     font.letterSpacing: 2
                                 }
@@ -627,7 +627,7 @@ Item {
                                         BarText {
                                             id: slotWord
                                             anchors.centerIn: parent
-                                            text: Radio.tapeView ? "NO TAPE" : "OFF AIR"
+                                            text: Radio.tapeView ? "No tape" : "Off air"
                                             color: Theme.bg
                                             font.letterSpacing: 2
                                         }
@@ -701,7 +701,7 @@ Item {
 
                             BarText {
                                 Layout.preferredWidth: 48
-                                text: "PEGEL"
+                                text: "Pegel"
                                 color: Theme.muted
                                 font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
@@ -765,7 +765,7 @@ Item {
                                 BarText {
                                     id: rxLabel
                                     anchors.centerIn: parent
-                                    text: "RECEIVER"
+                                    text: "Receiver"
                                     color: Theme.bg
                                     font.pixelSize: Theme.textBody
                                     font.letterSpacing: 2
@@ -777,7 +777,7 @@ Item {
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 6
                                 visible: !Radio.tapeView
-                                text: "FREQ"
+                                text: "Freq"
                                 color: Theme.border
                                 font.pixelSize: Theme.textBody
                             }
@@ -787,7 +787,7 @@ Item {
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 6
                                 visible: !Radio.tapeView
-                                text: Radio.band.toUpperCase() + " KHZ"
+                                text: Radio.band + " kHz"
                                 color: Theme.border
                                 font.pixelSize: Theme.textBody
                             }
@@ -822,7 +822,7 @@ Item {
                                         x: (index ? deck.width - deck.reelR - 4 : deck.reelR + 4) - width / 2
                                         y: deck.reelY - height / 2
                                         rotation: deck.turn
-                                        words: Radio.tape ? ((index ? Radio.tape.artist : Radio.tape.album) + "  ·  ").toUpperCase() : ""
+                                        words: Radio.tape ? ((index ? Radio.tape.artist : Radio.tape.album) + " · ").toUpperCase() : ""
                                         ink: deck.live ? Theme.accent : Theme.border
                                         fg: deck.live ? Theme.fg : Theme.border
                                         fontFamily: Theme.font
@@ -1209,7 +1209,7 @@ Item {
                                     anchors.right: parent.right
                                     anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + " TREFFER"
+                                    text: String(Math.round(searchSlab.hits)).padStart(3, "0") + " Treffer"
                                     color: root.tapeRows.length ? (root.tapeSearching ? Theme.fg : Theme.muted) : Theme.warn
                                     font.pixelSize: Theme.textBody
                                     font.letterSpacing: 1
@@ -1229,7 +1229,7 @@ Item {
                                 BarText {
                                     anchors.centerIn: parent
                                     visible: !root.tapeRows.length && !emptyLog.visible
-                                    text: Radio.albums.length ? "" : "NO ALBUMS"
+                                    text: Radio.albums.length ? "" : "No albums"
                                     color: Theme.border
                                 }
                                 // no hits types out an error log (after a beat, so it doesn't stutter mid-typing)
@@ -1491,7 +1491,7 @@ Item {
                                 color: Theme.accent
                                 BarText {
                                     anchors.centerIn: parent
-                                    text: "TRANSCRIPTION"
+                                    text: "Transcription"
                                     color: Theme.bg
                                     font.pixelSize: Theme.textBody
                                     font.letterSpacing: 2
@@ -1651,34 +1651,6 @@ Item {
                 height: card.height - 10
                 color: Theme.muted
             }
-        }
-    }
-
-    component SectionBar: Rectangle {
-        property string label: ""
-        property string note: ""
-        property bool red: false
-        Layout.fillWidth: true
-        implicitHeight: 20
-        color: red ? Theme.accent : Theme.fg
-        BarText {
-            anchors.left: parent.left
-            anchors.leftMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            text: parent.label
-            color: Theme.bg
-            font.pixelSize: Theme.textBody
-            font.letterSpacing: 3
-            font.weight: Font.DemiBold
-        }
-        BarText {
-            anchors.right: parent.right
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
-            text: parent.note
-            color: Theme.bg
-            font.pixelSize: Theme.textBody
-            font.letterSpacing: 2
         }
     }
 }

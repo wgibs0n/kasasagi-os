@@ -193,7 +193,7 @@ Item {
                 // the adapter switch rides the inventory's caption
                 PanelHeading {
                     text: root.enabled ? "Inventory  " + root.paired.filter(d => d.connected).length + "/" + root.paired.length : "Inventory"
-                    tag: root.enabled ? "ON" : "OFF"
+                    tag: root.enabled ? "On" : "Off"
                     tagOn: root.enabled
                     onTagClicked: {
                         if (!root.adapter)
@@ -230,7 +230,7 @@ Item {
                 }
 
                 EmptySlot {
-                    text: root.adapter ? "BLUETOOTH IS OFF" : "NO BLUETOOTH ADAPTER"
+                    text: root.adapter ? "Bluetooth is off" : "No bluetooth adapter"
                     visible: !root.enabled
                 }
 
@@ -257,7 +257,7 @@ Item {
 
                 SlotLabel {
                     visible: root.enabled
-                    text: "Nearby  ·  " + root.nearby.length + ((root.adapter?.discovering ?? false) ? "  ·  Scanning" : "")
+                    text: "Nearby · " + root.nearby.length + ((root.adapter?.discovering ?? false) ? " · Scanning" : "")
                 }
                 // not clipped: the hover square reaches 4 px past the slots
                 Item {
@@ -342,8 +342,7 @@ Item {
     }
 
     // a group caption over the slots
-    component SlotLabel: GroupRule {
-        Layout.fillWidth: true
+    component SlotLabel: PanelHeading {
         Layout.topMargin: 2
     }
 

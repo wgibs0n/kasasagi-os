@@ -10,7 +10,7 @@ BarText {
     readonly property string code: Keymap.name.includes("Latin American") ? "LA"
         : Keymap.name.startsWith("Spanish") ? "ES"
         : Keymap.name.startsWith("English") ? "US"
-        : Keymap.name.slice(0, 2).toUpperCase()
+        : Keymap.name.slice(0, 2)
     text: code
     leftPadding: langCell.width + 6
     LcdCell {

@@ -74,7 +74,7 @@ Item {
             }
 
             BarText {
-                text: status.mode === "rec" ? Math.floor(Recorder.elapsed / 60) + ":" + String(Recorder.elapsed % 60).padStart(2, "0") : "SHARING"
+                text: status.mode === "rec" ? Math.floor(Recorder.elapsed / 60) + ":" + String(Recorder.elapsed % 60).padStart(2, "0") : "Sharing"
                 color: status.mode === "rec" ? Theme.bg : Theme.fg
                 font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering

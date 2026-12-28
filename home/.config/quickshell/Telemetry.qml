@@ -55,7 +55,7 @@ Item {
                 font.letterSpacing: 1
             }
             BarText {
-                text: Sys.uptime > 0 ? "UP " + win.uptime(Sys.uptime) : ""
+                text: Sys.uptime > 0 ? "Up " + win.uptime(Sys.uptime) : ""
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
@@ -88,7 +88,7 @@ Item {
         Legend {
             visible: Sys.temp > 0
             items: [[Sys.critical ? Theme.danger : Sys.hot ? Theme.warn : Theme.cyan, "CPU", Math.round(Sys.temp) + "°C"]]
-            note: "WARN 60  ·  CRIT 80"
+            note: "WARN 60 · CRIT 80"
         }
         // 30-100 °C: orange from 60, red from 80
         ThermoScale {
@@ -163,7 +163,7 @@ Item {
         PanelHeading {
             Layout.topMargin: 10
             text: "ICE"
-            tag: Paranoid.on ? "ARMED" : "OFF"
+            tag: Paranoid.on ? "Armed" : "Off"
             tagOn: Paranoid.on
             onTagClicked: {
                 Paranoid.on = !Paranoid.on;

@@ -454,7 +454,7 @@ Item {
                     visible: Vpn.tunnels.length > 1
                     spacing: 4
                     BarText {
-                        text: "TUNNEL"
+                        text: "Tunnel"
                         color: Theme.muted
                         font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
@@ -527,7 +527,7 @@ Item {
                     visible: Tailscale.running && Tailscale.exitNodes.length > 0
                     spacing: 4
                     BarText {
-                        text: "EXIT"
+                        text: "Exit"
                         color: Theme.muted
                         font.pixelSize: Theme.textBody
                         font.letterSpacing: 1
@@ -570,21 +570,14 @@ Item {
                     }
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
+                PanelHeading {
                     Layout.topMargin: 2
                     visible: root.wifiOn
-                    GroupRule {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                        text: "Survey  " + root.networks.length
-                    }
-                    ActionText {
-                        text: "Rescan"
-                        onClicked: {
-                            root.setStatus("Scanning…", false);
-                            root.rescan();
-                        }
+                    text: "Survey · " + root.networks.length
+                    action: "Rescan"
+                    onActionClicked: {
+                        root.setStatus("Scanning…", false);
+                        root.rescan();
                     }
                 }
 
@@ -682,7 +675,7 @@ Item {
                                 }
                                 StateTag {
                                     visible: row.net.saved && !row.inUse
-                                    text: "SAVED"
+                                    text: "Saved"
                                 }
                                 ActionText {
                                     visible: row.inUse

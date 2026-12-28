@@ -37,7 +37,7 @@ Scope {
             anchors.fill: parent
             readonly property var n: root.chatter[0] ?? null
             readonly property int waiting: Math.max(0, root.chatter.length - 1)
-            readonly property string app: (n?.appName || "SYSTEM").toUpperCase()
+            readonly property string app: n?.appName || "System"
             readonly property string body: (n?.body ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
             readonly property string line: (n?.summary ?? "") + (body ? "  —  " + body : "")
             readonly property int timeout: (n?.expireTimeout ?? 0) > 0 ? n.expireTimeout : 5000
@@ -106,7 +106,7 @@ Scope {
                     color: Theme.cyan
                 }
                 BarText {
-                    text: "MELDUNG"
+                    text: "Meldung"
                     color: Theme.cyan
                     font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
@@ -261,7 +261,7 @@ Scope {
                                 size: 15
                             }
                             BarText {
-                                text: "ACHTUNG"
+                                text: "Achtung"
                                 color: Theme.fg
                                 font.bold: true
                                 font.letterSpacing: 2
@@ -269,7 +269,7 @@ Scope {
                             }
                             BarText {
                                 Layout.fillWidth: true
-                                text: (card.n?.appName || "SYSTEM").toUpperCase()
+                                text: card.n?.appName || "System"
                                 color: Theme.fg
                                 opacity: Theme.high
                                 font.pixelSize: Theme.textBody

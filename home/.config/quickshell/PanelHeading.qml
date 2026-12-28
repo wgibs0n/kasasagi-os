@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Panel section heading: caps, a rule, an optional StateTag switch at the right (`tag`). Replika sets it as a
-// Nakamichi group caption (GroupRule.qml): tiny caps in a thin rule bracketing the section.
+// Panel section heading, the one every panel uses: a Nakamichi group caption (GroupRule.qml), tiny caps in a thin
+// rule bracketing the section, then at the right an optional StateTag switch (`tag`) or a word action (`action`).
 RowLayout {
     id: head
     property string text
@@ -10,6 +10,9 @@ RowLayout {
     property string tag: ""
     property bool tagOn: false
     signal tagClicked
+    // empty: no action
+    property string action: ""
+    signal actionClicked
 
     Layout.fillWidth: true
     spacing: 8
@@ -26,5 +29,11 @@ RowLayout {
         on: head.tagOn
         clickable: true
         onClicked: head.tagClicked()
+    }
+
+    ActionText {
+        visible: head.action.length > 0
+        text: head.action
+        onClicked: head.actionClicked()
     }
 }

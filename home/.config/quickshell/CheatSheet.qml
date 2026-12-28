@@ -227,7 +227,7 @@ Scope {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "KEY MAP"
+                    text: "Key map"
                 }
                 WindowChevron {
                     anchors.left: sheetTitle.right
@@ -330,7 +330,7 @@ Scope {
                                 Layout.bottomMargin: 2
                                 spacing: 1 // raw: 1 px hairline gaps between the bars
                                 BarText {
-                                    text: "KEY MAP"
+                                    text: "Key map"
                                     color: Theme.muted
                                     font.pixelSize: Theme.textMicro
                                     font.letterSpacing: 2
@@ -368,7 +368,7 @@ Scope {
                             }
                         }
                         BarText {
-                            text: detail.b ? "" : "NOT BOUND"
+                            text: detail.b ? "" : "Not bound"
                             color: Theme.border
                             font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
@@ -394,7 +394,7 @@ Scope {
                                     font.weight: Font.Bold
                                 }
                                 BarText {
-                                    text: root.hovered === "PRINT" ? "PRINT" : modelData[0] + " + " + root.hovered
+                                    text: root.hovered === "PRINT" ? "Print" : modelData[0] + " + " + root.hovered
                                     color: modelData[2]
                                     font.pixelSize: Theme.textBody
                                     font.letterSpacing: 1
@@ -423,7 +423,7 @@ Scope {
 
                     BarText {
                         visible: root.hovered === ""
-                        text: "0.  OFF THE KEYBOARD"
+                        text: "0.  Off the keyboard"
                         color: Theme.cyan
                         font.pixelSize: Theme.textBody
                         font.letterSpacing: 2
@@ -510,7 +510,7 @@ Scope {
                         BarText {
                             Layout.alignment: Qt.AlignBottom
                             Layout.bottomMargin: 4
-                            text: "CONTENTS"
+                            text: "Contents"
                             color: Theme.muted
                             font.pixelSize: Theme.textMicro
                             font.letterSpacing: 2
@@ -621,7 +621,7 @@ Scope {
                     y: plate.y + plate.height + 8
                     width: plate.width
                     elide: Text.ElideRight
-                    text: "FIG. " + (root.panel + 1) + "   " + manual.p.name + " (" + manual.p.open + ")"
+                    text: "Fig. " + (root.panel + 1) + "   " + manual.p.name + " (" + manual.p.open + ")"
                     color: Theme.muted
                     font.pixelSize: Theme.textMicro
                     font.letterSpacing: 2

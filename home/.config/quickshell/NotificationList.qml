@@ -50,13 +50,13 @@ Item {
                 spacing: 10
                 PanelHeading {
                     text: "Inbox"
-                    tag: Notifs.dnd ? "SILENT" : "DND"
+                    tag: Notifs.dnd ? "Silent" : "DND"
                     tagOn: Notifs.dnd
                     onTagClicked: Notifs.setDnd(!Notifs.dnd)
                 }
                 // the clock's hourly chime (Watch.qml)
                 StateTag {
-                    text: "CHIME"
+                    text: "Chime"
                     on: Settings.chime
                     clickable: true
                     onClicked: Settings.setChime(!Settings.chime)
@@ -161,7 +161,7 @@ Item {
                             }
                             BarText {
                                 Layout.preferredWidth: 72
-                                text: line.copied ? "COPIED" : line.modelData.appName || "SYSTEM"
+                                text: line.copied ? "Copied" : line.modelData.appName || "System"
                                 color: line.accented ? Theme.black : line.copied ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.textBody
                                 font.letterSpacing: 1
@@ -226,7 +226,7 @@ Item {
                 Layout.bottomMargin: 10
                 spacing: 6
                 BarText {
-                    text: "— NO MESSAGES —"
+                    text: "— No messages —"
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
                     font.letterSpacing: 1

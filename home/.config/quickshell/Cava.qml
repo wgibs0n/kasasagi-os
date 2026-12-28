@@ -82,7 +82,7 @@ Item {
         // the band in a lit cell (ghosted off air)
         LcdCell {
             anchors.verticalCenter: parent.verticalCenter
-            code: meter.test ? "88" : meter.st ? (meter.st.band || "rx").toUpperCase() : Radio.tape ? "TP" : "RX"
+            code: meter.test ? "88" : meter.st ? meter.st.band || "RX" : Radio.tape ? "TP" : "RX"
             lit: meter.onAir || meter.test
             tone: meter.test ? Theme.fg : Radio.muted ? Theme.muted : Theme.accent
         }
