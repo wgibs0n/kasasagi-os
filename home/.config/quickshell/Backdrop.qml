@@ -87,18 +87,6 @@ Scope {
             source: Qt.resolvedUrl("textures/grain-backdrop.png")
         }
 
-        // the bare chassis once windows fill the screen: a perforated-metal stipple in the gaps and round the edge,
-        // printed in whole device pixels (shaders/stipple.frag). Static: drawn once per change, nothing animates
-        ShaderEffect {
-            anchors.fill: parent
-            visible: opacity > 0
-            opacity: 1 - win.sheet
-            readonly property color color: Theme.dim
-            readonly property real cover: 0.25
-            readonly property real dot: 2
-            fragmentShader: Qt.resolvedUrl("shaders/stipple.frag.qsb")
-        }
-
         // the city's mist and traffic under the drawing, so buildings hide them
         ShaderEffect {
             id: streetMist
