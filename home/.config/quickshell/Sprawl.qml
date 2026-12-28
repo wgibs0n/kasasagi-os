@@ -5,9 +5,9 @@ import Quickshell
 import Quickshell.Io
 
 // THE SPRAWL's district of the day (netmap/index.json, rotated on Survey's day) and the weather falling on it now:
-// Open-Meteo's current rain, showers and snowfall at the district's centre (only those coordinates go out), fetched
-// while the city is on screen and every 15 minutes after. By hand: `qs ipc call sprawl rain <mm/h|off>`,
-// `snow <cm/h|off>`, `showers <0..1|off>`.
+// Open-Meteo's current rain, showers, snowfall and 10 m wind at the district's centre (only those coordinates go
+// out), fetched while the city is on screen and every 15 minutes after. By hand: `qs ipc call sprawl rain <mm/h|off>`,
+// `snow <cm/h|off>`, `showers <0..1|off>`, `wind <m/s|off>`, `windfrom <degrees|off>` (where it blows from, 0 north).
 Singleton {
     id: root
 
@@ -19,10 +19,17 @@ Singleton {
     property real liveRain: 0
     property real liveShowers: 0
     property real liveSnow: 0
+    // m/s, and the compass bearing it blows from
+    property real liveWind: 0
+    property real liveWindFrom: 0
     // by hand, NaN for the live value
     property real rainOverride: NaN
     property real snowOverride: NaN
     property real showeryOverride: NaN
+    property real windOverride: NaN
+    property real windFromOverride: NaN
+    readonly property real wind: isNaN(windOverride) ? liveWind : windOverride
+    readonly property real windFrom: isNaN(windFromOverride) ? liveWindFrom : windFromOverride
 
     // mm of rain an hour; cm of snow an hour
     readonly property real rate: isNaN(rainOverride) ? liveRain + liveShowers : rainOverride
@@ -72,6 +79,8 @@ Singleton {
                     root.liveRain = (c.rain ?? 0) * perHour;
                     root.liveShowers = (c.showers ?? 0) * perHour;
                     root.liveSnow = (c.snowfall ?? 0) * perHour;
+                    root.liveWind = c.wind_speed_10m ?? 0;
+                    root.liveWindFrom = c.wind_direction_10m ?? 0;
                 } catch (e) {}
             }
         }
@@ -82,13 +91,14 @@ Singleton {
             return;
         fetch.command = ["curl", "-sf", "--proto", "=https", "--max-time", "10",
             "https://api.open-meteo.com/v1/forecast?latitude=" + d.lat.toFixed(2) + "&longitude=" + d.lon.toFixed(2)
-            + "&current=rain,showers,snowfall"];
+            + "&current=rain,showers,snowfall,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms"];
         fetch.running = true;
     }
     onIdChanged: {
         liveRain = 0;
         liveShowers = 0;
         liveSnow = 0;
+        liveWind = 0;
         refresh();
     }
     Connections {
@@ -117,6 +127,15 @@ Singleton {
         // cm an hour (0.2 light, 2 heavy), or "off"
         function snow(rate: string): void {
             root.snowOverride = root.amount(rate);
+        }
+        // m/s (2 still calm, 8 windy, 15 a gale), or "off"
+        function wind(speed: string): void {
+            root.windOverride = root.amount(speed);
+        }
+        // the bearing it blows from (0 north, 90 east), or "off"
+        function windfrom(degrees: string): void {
+            const v = root.amount(degrees);
+            root.windFromOverride = isNaN(v) ? NaN : v % 360;
         }
         // 0 steady .. 1 showers, or "off"
         function showers(share: string): void {

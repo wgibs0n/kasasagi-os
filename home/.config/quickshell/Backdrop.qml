@@ -849,7 +849,9 @@ Scope {
         // the district's live rain or snow (Sprawl.qml, shaders/cityrain.frag), straight down, landing on the roofs and
         // the ground and never on a wall. Sized in the drawing's metres (m px each) so it matches the towers: bigger
         // drops fall faster, from 3 m/s in a drizzle to 9 m/s in a downpour, their streaks 2 m per m/s; drop columns
-        // 9 to 5 m apart; snow at about 1 m/s
+        // 9 to 5 m apart; snow at about 1 m/s. The wind leans them: a drop drifts the wind speed over its fall speed
+        // for each metre it falls (a drizzle slants more than a downpour), at most 30 degrees off vertical (snow 50) so
+        // a storm stays readable, none in a calm under 2 m/s; the drift is projected like the buildings
         ShaderEffect {
             id: cityRain
             anchors.fill: parent
@@ -876,6 +878,14 @@ Scope {
             readonly property real showery: Sprawl.showery
             readonly property real wet: Sprawl.wet
             readonly property real scale: m
+            // the drift per metre of fall, east (x) and south (y) as the drawing's axes, then on screen
+            readonly property real windU: Sprawl.wind < 2 ? 0 : Sprawl.wind
+            readonly property real drift: Math.min(windU / fallMs, Sprawl.snowing ? 1.19 : 0.577)
+            readonly property real hx: -Math.sin(Sprawl.windFrom * Math.PI / 180) * drift
+            readonly property real hy: Math.cos(Sprawl.windFrom * Math.PI / 180) * drift
+            readonly property real vy: 1 + (hx + hy) * 0.5
+            readonly property real slope: (hx - hy) * Math.cos(Math.PI / 6) / vy
+            readonly property real toward: (hx + hy) / 1.632
             property variant land: landTex
             fragmentShader: Qt.resolvedUrl("shaders/cityrain.frag.qsb")
             FrameAnimation {
