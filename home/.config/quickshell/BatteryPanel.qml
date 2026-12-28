@@ -103,12 +103,11 @@ Item {
                     readonly property real cut: 14
                     readonly property color ink: root.low ? Theme.fg : Theme.bg
 
-                    SequentialAnimation on opacity {
+                    Pulse on opacity {
                         running: root.pct <= 15 && !root.charging && root.open
-                        loops: Animation.Infinite
                         onRunningChanged: if (!running) vitals.opacity = 1
-                        NumberAnimation { to: 0.55; duration: 500 }
-                        NumberAnimation { to: 1; duration: 500 }
+                        alarm: true
+                        low: Theme.mid
                     }
 
                     ChamferFrame {
@@ -209,7 +208,12 @@ Item {
                     readonly property real cut: 14
                     property real beat: 104 - 58 * Math.max(0, Math.min(1, Sys.cpuLoad))
                     Behavior on beat {
-                        NumberAnimation { duration: 1500; easing.type: Easing.InOutSine }
+                        NumberAnimation {
+                            // the heartbeat eases to a new rate over a second and a half (not interface motion)
+                            readonly property int beatMs: 1500
+                            duration: beatMs
+                            easing.type: Theme.ease
+                        }
                     }
                     readonly property real lift: 0.8 + 0.45 * Math.max(0, Math.min(1, (Sys.temp - 40) / 50))
 
@@ -388,7 +392,7 @@ Item {
             border.color: Theme.border
             rotation: sel.angles[root.modeIndex]
             Behavior on rotation {
-                NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+                NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
             }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter

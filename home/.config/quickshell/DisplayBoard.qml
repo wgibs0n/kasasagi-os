@@ -81,10 +81,10 @@ Item {
             height: r.h * board.k
             z: held ? 2 : chosen ? 1 : 0
             Behavior on x {
-                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
             }
             Behavior on y {
-                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
             }
 
             Rectangle {

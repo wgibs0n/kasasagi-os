@@ -68,11 +68,9 @@ BarText {
     }
 
     // blinks below 15% while discharging
-    SequentialAnimation on opacity {
+    Pulse on opacity {
         running: bat.present && !bat.charging && bat.pct <= 15
-        loops: Animation.Infinite
         onRunningChanged: if (!running) bat.opacity = 1
-        NumberAnimation { to: 0.3; duration: 600 }
-        NumberAnimation { to: 1; duration: 600 }
+        alarm: true
     }
 }

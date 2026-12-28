@@ -660,12 +660,9 @@ Item {
                                         height: parent.height
                                         // in use: accent; under 30%: yellow
                                         color: row.inUse ? Theme.accent : row.net.signal < 30 ? Theme.warn : row.hot ? Theme.fg : Theme.muted
-                                        SequentialAnimation on opacity {
+                                        Pulse on opacity {
                                             running: row.connecting
-                                            loops: Animation.Infinite
                                             onRunningChanged: if (!running) parent.opacity = 1
-                                            NumberAnimation { to: 0.25; duration: 250 }
-                                            NumberAnimation { to: 1; duration: 250 }
                                         }
                                     }
                                 }
@@ -812,12 +809,9 @@ Item {
             width: 6
             height: 6
             color: lamp.busy ? Theme.warn : lamp.on ? Theme.accent : Theme.dim
-            SequentialAnimation on opacity {
+            Pulse on opacity {
                 running: lamp.busy
-                loops: Animation.Infinite
                 onRunningChanged: if (!running) led.opacity = 1
-                NumberAnimation { to: 0.2; duration: 220 }
-                NumberAnimation { to: 1; duration: 220 }
             }
         }
 
@@ -873,12 +867,9 @@ Item {
                 }
             }
 
-            SequentialAnimation on opacity {
+            Pulse on opacity {
                 running: lamp.busy
-                loops: Animation.Infinite
                 onRunningChanged: if (!running) icon.opacity = 1
-                NumberAnimation { to: 0.2; duration: 220 }
-                NumberAnimation { to: 1; duration: 220 }
             }
         }
 

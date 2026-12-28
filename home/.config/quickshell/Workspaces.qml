@@ -161,7 +161,7 @@ Item {
                     opacity: mouse.containsMouse && !ws.focused ? 0.25 : 0
 
                     Behavior on opacity {
-                        NumberAnimation { duration: 120 }
+                        NumberAnimation { duration: Theme.fast }
                     }
                 }
 
@@ -228,11 +228,11 @@ Item {
                     id: wipe
                     PropertyAction { target: ws; property: "wiping"; value: true }
                     PropertyAction { target: ws; property: "frac"; value: 0.25 }
-                    PauseAnimation { duration: 30 }
+                    PauseAnimation { duration: Theme.tick }
                     PropertyAction { target: ws; property: "frac"; value: 0.5 }
-                    PauseAnimation { duration: 30 }
+                    PauseAnimation { duration: Theme.tick }
                     PropertyAction { target: ws; property: "frac"; value: 0.75 }
-                    PauseAnimation { duration: 30 }
+                    PauseAnimation { duration: Theme.tick }
                     PropertyAction { target: ws; property: "frac"; value: 1 }
                     PropertyAction { target: ws; property: "wiping"; value: false }
                 }

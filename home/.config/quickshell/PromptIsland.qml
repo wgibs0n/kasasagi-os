@@ -58,10 +58,10 @@ Scope {
             opacity: island.open ? 1 : 0
             scale: island.open ? 1 : 0.96
             Behavior on opacity {
-                NumberAnimation { duration: 140 }
+                NumberAnimation { duration: Theme.fast }
             }
             Behavior on scale {
-                NumberAnimation { duration: 200; easing.type: Theme.motionEase }
+                NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
             }
 
             // a window: the frame lit, the shadow in the frame's resting colour
@@ -200,9 +200,9 @@ Scope {
                                 running: island.open
                                 loops: Animation.Infinite
                                 NumberAnimation { to: 1; duration: 0 }
-                                PauseAnimation { duration: 530 }
+                                PauseAnimation { duration: Theme.blink }
                                 NumberAnimation { to: 0; duration: 0 }
-                                PauseAnimation { duration: 530 }
+                                PauseAnimation { duration: Theme.blink }
                             }
                         }
                         BarText {

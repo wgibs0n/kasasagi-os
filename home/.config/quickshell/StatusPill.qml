@@ -55,11 +55,9 @@ Rectangle {
         }
     }
 
-    SequentialAnimation on opacity {
+    Pulse on opacity {
         running: pill.blink && pill.visible
-        loops: Animation.Infinite
         onRunningChanged: if (!running) pill.opacity = 1
-        NumberAnimation { to: 0.35; duration: 500 }
-        NumberAnimation { to: 1; duration: 500 }
+        alarm: true
     }
 }

@@ -224,7 +224,7 @@ Item {
     // 0 closed .. 1 open
     property real reveal: 0
     Behavior on reveal {
-        NumberAnimation { duration: Theme.motionMs; easing.type: Theme.motionEase }
+        NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
     }
     // a hover opening ticks (onHoverWantChanged), any other clicks; closing plays the same sound it opened with
     property bool hoverOpened: false
@@ -388,7 +388,7 @@ Item {
                 stroke: dp.hatch || bodyHover.hovered ? dp.frameHover : dp.frameColor
                 strokeWidth: dp.hatch ? 0 : 2
                 Behavior on stroke {
-                    ColorAnimation { duration: 140 }
+                    ColorAnimation { duration: Theme.fast }
                 }
             }
 

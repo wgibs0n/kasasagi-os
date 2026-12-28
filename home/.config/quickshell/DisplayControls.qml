@@ -85,7 +85,7 @@ Item {
         radius: 0
         color: on ? Theme.fg : Theme.border
         Behavior on color {
-            ColorAnimation { duration: 150 }
+            ColorAnimation { duration: Theme.fast }
         }
         Rectangle {
             width: 14
@@ -95,7 +95,7 @@ Item {
             x: tg.on ? tg.width - width - 3 : 3
             color: Theme.fg
             Behavior on x {
-                NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
             }
         }
         MouseArea {
@@ -137,7 +137,7 @@ Item {
             radius: 0
             color: Theme.fg
             Behavior on x {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
             }
         }
         Row {

@@ -33,12 +33,10 @@ BarText {
         tone: net.tone
     }
 
-    SequentialAnimation on opacity {
+    Pulse on opacity {
         running: net.leak
-        loops: Animation.Infinite
         onRunningChanged: if (!running) net.opacity = 1
-        NumberAnimation { to: 0.3; duration: 450 }
-        NumberAnimation { to: 1; duration: 450 }
+        alarm: true
     }
 
     HitArea {

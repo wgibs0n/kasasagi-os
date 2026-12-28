@@ -246,7 +246,7 @@ Scope {
                         border.color: power.latched ? Theme.accent : Theme.border
                         rotation: dial.angles[power.sel]
                         Behavior on rotation {
-                            NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+                            NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
                         }
                         Repeater {
                             model: 12
@@ -339,7 +339,7 @@ Scope {
                         height: 26
                         y: slot.y - 4 + (power.latched ? slot.height - height + 8 : 0)
                         Behavior on y {
-                            NumberAnimation { duration: 90; easing.type: Easing.InQuad }
+                            NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
                         }
                         color: power.latched ? Theme.accent : Theme.fg
                         Column {

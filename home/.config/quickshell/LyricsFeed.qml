@@ -202,7 +202,7 @@ Item {
         property double since: 0
         property int typed: 0
         height: up ? hostText.implicitHeight + 8 : 0
-        Behavior on height { NumberAnimation { duration: 140 } }
+        Behavior on height { NumberAnimation { duration: Theme.fast } }
         Connections {
             target: Radio
             function onSayChanged() {

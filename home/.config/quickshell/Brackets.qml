@@ -13,11 +13,11 @@ Item {
     visible: opacity > 0
     opacity: on ? 1 : 0
     Behavior on opacity {
-        NumberAnimation { duration: Theme.motionMs; easing.type: Theme.motionEase }
+        NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
     }
     property real spread: on ? 0 : 4
     Behavior on spread {
-        NumberAnimation { duration: Theme.motionMs; easing.type: Theme.motionEase }
+        NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
     }
 
     readonly property real d: out + spread

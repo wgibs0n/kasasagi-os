@@ -154,7 +154,7 @@ Scope {
                         width: parent.width - 8
                         height: parent.height
                         Behavior on x {
-                            NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                            NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
                         }
 
                         Rectangle {

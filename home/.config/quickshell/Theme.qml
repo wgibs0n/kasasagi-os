@@ -50,8 +50,14 @@ Singleton {
     readonly property color scrim: Qt.alpha(black, 0.72)   // behind full-screen overlays
 
     // ------------------------------------------------------------------ motion
-    readonly property int motionMs: 230
-    readonly property int motionEase: Easing.OutCubic
+    // everything runs on the 40 ms tick; one curve, no overshoot; pulses step on and off (Pulse.qml)
+    readonly property int tick: 40          // flicker, shake steps
+    readonly property int fast: 120         // hover, highlight, key response
+    readonly property int move: 240         // panels, cards, anything that travels
+    readonly property int settle: 400       // meters and gauges reaching a value
+    readonly property int blink: 480        // waiting, the caret: each half of the pulse
+    readonly property int blinkFast: 240    // the alarm pulse: each half
+    readonly property int ease: Easing.OutCubic
     // what scrambled text runs through
     readonly property string noise: "▓▒░█#%&*+=/<>01"
 

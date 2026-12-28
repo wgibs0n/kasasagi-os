@@ -21,7 +21,7 @@ Item {
 
     Behavior on implicitWidth {
         enabled: animateWidth
-        NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
     }
 
     RowLayout {

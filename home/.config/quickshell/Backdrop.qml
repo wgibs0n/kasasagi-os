@@ -65,7 +65,7 @@ Scope {
         // 1 sheet, 0 bare
         property real sheet: occupied && !lstr ? 0 : 1
         Behavior on sheet {
-            NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: 260; easing.type: Theme.ease }
         }
         anchors { left: true; right: true; top: true; bottom: true }
         exclusionMode: ExclusionMode.Ignore

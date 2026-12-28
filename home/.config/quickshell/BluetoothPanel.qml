@@ -299,7 +299,9 @@ Item {
                         loops: Animation.Infinite
                         from: -40
                         to: nearbyGrid.implicitHeight + 20
-                        duration: 2400
+                        // the scan beam's sweep, top to bottom (not interface motion)
+                        readonly property int sweepMs: 2400
+                        duration: sweepMs
                         onRunningChanged: if (!running) scanArea.beamY = -40
                     }
                     Item {
@@ -357,10 +359,10 @@ Item {
         onDChanged: if (d && dashed) acquire.restart()
         SequentialAnimation {
             id: acquire
-            NumberAnimation { target: slot; property: "opacity"; to: 0.15; duration: 40 }
-            NumberAnimation { target: slot; property: "opacity"; to: 1; duration: 50 }
-            NumberAnimation { target: slot; property: "opacity"; to: 0.3; duration: 40 }
-            NumberAnimation { target: slot; property: "opacity"; to: 1; duration: 80 }
+            NumberAnimation { target: slot; property: "opacity"; to: 0.15; duration: Theme.tick }
+            NumberAnimation { target: slot; property: "opacity"; to: 1; duration: Theme.tick }
+            NumberAnimation { target: slot; property: "opacity"; to: 0.3; duration: Theme.tick }
+            NumberAnimation { target: slot; property: "opacity"; to: 1; duration: Theme.tick }
         }
         signal activated
         readonly property var d: device
@@ -385,12 +387,9 @@ Item {
             color: "transparent"
             border.width: slot.connected ? 2 : 1
             border.color: slot.connected ? Theme.accent : Theme.border
-            SequentialAnimation on opacity {
+            Pulse on opacity {
                 running: slot.busy
-                loops: Animation.Infinite
                 onRunningChanged: if (!running) parent.opacity = 1
-                NumberAnimation { to: 0.3; duration: 300 }
-                NumberAnimation { to: 1; duration: 300 }
             }
         }
         Shape {
@@ -417,12 +416,9 @@ Item {
             text: "· · ·"
             color: slot.swept ? Theme.cyan : Theme.dim
             font.pixelSize: Theme.textReadout
-            SequentialAnimation on opacity {
+            Pulse on opacity {
                 running: scanArea.scanning
-                loops: Animation.Infinite
                 onRunningChanged: if (!running) parent.opacity = 1
-                NumberAnimation { to: 0.3; duration: 700 }
-                NumberAnimation { to: 1; duration: 700 }
             }
         }
         Glyph {

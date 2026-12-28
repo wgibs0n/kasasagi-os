@@ -136,7 +136,7 @@ Scope {
             anchors.fill: parent
             opacity: root.shown ? 1 : 0
             Behavior on opacity {
-                NumberAnimation { duration: 160 }
+                NumberAnimation { duration: Theme.fast }
             }
 
             readonly property bool vol: root.kind === "volume"
@@ -152,7 +152,7 @@ Scope {
             property real level: target
             Behavior on level {
                 enabled: root.shown
-                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
             }
             property real reveal: 0
             readonly property real head: level * reveal
@@ -163,8 +163,8 @@ Scope {
                 property: "reveal"
                 from: 0
                 to: 1
-                duration: 260
-                easing.type: Easing.OutCubic
+                duration: Theme.move
+                easing.type: Theme.ease
             }
             Connections {
                 target: root

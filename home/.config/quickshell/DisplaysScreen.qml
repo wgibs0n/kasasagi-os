@@ -16,8 +16,8 @@ Item {
     property real pwr: 1
     SequentialAnimation {
         id: powerOn
-        NumberAnimation { target: crt; property: "pwr"; from: 0.004; to: 0.004; duration: 70 }
-        NumberAnimation { target: crt; property: "pwr"; to: 1; duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { target: crt; property: "pwr"; from: 0.004; to: 0.004; duration: Theme.tick }
+        NumberAnimation { target: crt; property: "pwr"; to: 1; duration: Theme.move; easing.type: Theme.ease }
     }
     // built on open: the screen powers on then
     Component.onCompleted: powerOn.restart()
@@ -57,8 +57,8 @@ Item {
                 SequentialAnimation on opacity {
                     id: flick
                     running: false
-                    NumberAnimation { to: 0.7; duration: 40 }
-                    NumberAnimation { to: 1; duration: 120 }
+                    NumberAnimation { to: 0.7; duration: Theme.tick }
+                    NumberAnimation { to: 1; duration: Theme.fast }
                 }
 
                 Rectangle {
@@ -146,7 +146,10 @@ Item {
                             property: "typed"
                             from: 0
                             to: fig.where.length
-                            duration: Math.min(600, fig.where.length * 14)
+                            duration: Math.min(maxMs, fig.where.length * msPerChar)
+                            // typed out at 14 ms a character, never longer than 0.6 s
+                            readonly property int msPerChar: 14
+                            readonly property int maxMs: 600
                         }
                         Text {
                             id: figTitle

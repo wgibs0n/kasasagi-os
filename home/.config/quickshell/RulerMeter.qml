@@ -33,7 +33,7 @@ Item {
         height: ruler.height
         color: Theme.accent
         Behavior on x {
-            NumberAnimation { duration: 90 }
+            NumberAnimation { duration: Theme.fast }
         }
     }
 }

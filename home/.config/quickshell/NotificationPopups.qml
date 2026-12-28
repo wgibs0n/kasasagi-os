@@ -188,17 +188,17 @@ Scope {
             }
             add: Transition {
                 ParallelAnimation {
-                    NumberAnimation { property: "y"; from: -40; duration: 240; easing.type: Easing.OutCubic }
-                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180 }
+                    NumberAnimation { property: "y"; from: -40; duration: Theme.move; easing.type: Theme.ease }
+                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.move }
                 }
             }
             remove: Transition {
-                NumberAnimation { property: "opacity"; to: 0; duration: 160 }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast }
             }
             displaced: Transition {
                 ParallelAnimation {
-                    NumberAnimation { property: "y"; duration: 200; easing.type: Easing.OutCubic }
-                    NumberAnimation { property: "opacity"; to: 1; duration: 180 }
+                    NumberAnimation { property: "y"; duration: Theme.move; easing.type: Theme.ease }
+                    NumberAnimation { property: "opacity"; to: 1; duration: Theme.move }
                 }
             }
 
@@ -209,6 +209,8 @@ Scope {
                 readonly property bool critical: n?.urgency === NotificationUrgency.Critical
                 // critical stays; the shell's own alerts run 8 s unless the app says otherwise
                 readonly property int timeout: critical || n?.expireTimeout === 0 ? 0 : (n?.expireTimeout ?? 0) > 0 ? n.expireTimeout : 8000
+                // the countdown bar runs the timeout out
+                readonly property int life: Math.max(1, timeout)
                 readonly property var actions: (n?.actions ?? []).filter(a => a.identifier !== "default")
                 readonly property var defaultAction: (n?.actions ?? []).find(a => a.identifier === "default") ?? null
                 readonly property string body: (n?.body ?? "").replace(/<[^>]*>/g, "")
@@ -222,7 +224,7 @@ Scope {
                 NumberAnimation on remaining {
                     from: 1
                     to: 0
-                    duration: Math.max(1, card.timeout)
+                    duration: card.life
                     running: card.timeout > 0
                     paused: running && cardHover.hovered
                     onFinished: Notifs.close(card.n, true)

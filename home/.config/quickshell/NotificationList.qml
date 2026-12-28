@@ -240,9 +240,9 @@ Item {
                         running: Notifs.history.length === 0 && root.active
                         loops: Animation.Infinite
                         NumberAnimation { to: 0; duration: 0 }
-                        PauseAnimation { duration: 530 }
+                        PauseAnimation { duration: Theme.blink }
                         NumberAnimation { to: 1; duration: 0 }
-                        PauseAnimation { duration: 530 }
+                        PauseAnimation { duration: Theme.blink }
                     }
                 }
             }

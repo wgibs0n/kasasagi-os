@@ -26,7 +26,7 @@ WlSessionLockSurface {
         Component.onCompleted: opacity = Qt.binding(() => surface.lockState.unlocking ? 0 : 1)
 
         Behavior on opacity {
-            NumberAnimation { duration: 280; easing.type: Theme.motionEase }
+            NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
         }
 
         // 1 device px every 4, so fractional scales don't round them unevenly
@@ -102,11 +102,11 @@ WlSessionLockSurface {
             transform: Translate { id: shake }
             SequentialAnimation {
                 id: shakeAnim
-                NumberAnimation { target: shake; property: "x"; to: -14; duration: 40 }
-                NumberAnimation { target: shake; property: "x"; to: 12; duration: 60 }
-                NumberAnimation { target: shake; property: "x"; to: -8; duration: 50 }
-                NumberAnimation { target: shake; property: "x"; to: 5; duration: 50 }
-                NumberAnimation { target: shake; property: "x"; to: 0; duration: 40 }
+                NumberAnimation { target: shake; property: "x"; to: -14; duration: Theme.tick }
+                NumberAnimation { target: shake; property: "x"; to: 12; duration: Theme.tick }
+                NumberAnimation { target: shake; property: "x"; to: -8; duration: Theme.tick }
+                NumberAnimation { target: shake; property: "x"; to: 5; duration: Theme.tick }
+                NumberAnimation { target: shake; property: "x"; to: 0; duration: Theme.tick }
             }
 
             Connections {
@@ -222,15 +222,15 @@ WlSessionLockSurface {
                     SequentialAnimation {
                         id: flashAnim
                         PropertyAction { target: field; property: "flash"; value: true }
-                        PauseAnimation { duration: 110 }
+                        PauseAnimation { duration: Theme.fast }
                         PropertyAction { target: field; property: "flash"; value: false }
-                        PauseAnimation { duration: 90 }
+                        PauseAnimation { duration: Theme.fast }
                         PropertyAction { target: field; property: "flash"; value: true }
-                        PauseAnimation { duration: 110 }
+                        PauseAnimation { duration: Theme.fast }
                         PropertyAction { target: field; property: "flash"; value: false }
-                        PauseAnimation { duration: 90 }
+                        PauseAnimation { duration: Theme.fast }
                         PropertyAction { target: field; property: "flash"; value: true }
-                        PauseAnimation { duration: 260 }
+                        PauseAnimation { duration: Theme.move }
                         PropertyAction { target: field; property: "flash"; value: false }
                     }
 

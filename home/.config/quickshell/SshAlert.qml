@@ -120,23 +120,27 @@ Scope {
             id: flash
             loops: 1
             PropertyAction { target: fx; property: "opacity"; value: 1 }
-            PauseAnimation { duration: 260 }
+            PauseAnimation { duration: Theme.blinkFast }
             PropertyAction { target: fx; property: "opacity"; value: 0.15 }
-            PauseAnimation { duration: 180 }
+            PauseAnimation { duration: Theme.blinkFast }
             PropertyAction { target: fx; property: "opacity"; value: 1 }
-            PauseAnimation { duration: 260 }
+            PauseAnimation { duration: Theme.blinkFast }
             PropertyAction { target: fx; property: "opacity"; value: 0.15 }
-            PauseAnimation { duration: 180 }
+            PauseAnimation { duration: Theme.blinkFast }
             PropertyAction { target: fx; property: "opacity"; value: 1 }
-            PauseAnimation { duration: 700 }
-            NumberAnimation { target: fx; property: "opacity"; to: 0; duration: 500 }
+            PauseAnimation { duration: Theme.blink }
+            NumberAnimation { target: fx; property: "opacity"; to: 0; duration: Theme.settle }
         }
 
         SequentialAnimation {
             id: hold
             PropertyAction { target: bn; property: "opacity"; value: 1 }
-            PauseAnimation { duration: 6000 }
-            NumberAnimation { target: bn; property: "opacity"; to: 0; duration: 500 }
+            PauseAnimation {
+                // the banner stays six seconds (a timeout, not interface motion)
+                readonly property int holdMs: 6000
+                duration: holdMs
+            }
+            NumberAnimation { target: bn; property: "opacity"; to: 0; duration: Theme.settle }
         }
     }
 }

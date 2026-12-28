@@ -452,7 +452,7 @@ Item {
                                     // cyan, apart from the tuned station's orange
                                     color: Theme.cyan
                                     Behavior on x {
-                                        NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                        NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
                                     }
                                 }
                                 Rectangle {
@@ -511,8 +511,10 @@ Item {
                                         property: "reveal"
                                         from: 0
                                         to: 1
-                                        duration: 650
-                                        easing.type: Easing.Linear
+                                        // the cover drawn in as a scan, at an even speed (a picture, not interface motion)
+                                        readonly property int scanMs: 650
+                                        duration: scanMs
+                                        easing.type: Easing.Linear // raw: a scan line moves at an even speed
                                     }
                                     Connections {
                                         target: coverArt
@@ -575,22 +577,22 @@ Item {
                                     SequentialAnimation {
                                         id: slotIn
                                         PropertyAction { target: emptySlot; properties: "frameK,diagK,plateK,plateOp"; value: 0 }
-                                        NumberAnimation { target: emptySlot; property: "frameK"; from: 0.02; to: 1; duration: 180; easing.type: Easing.OutCubic }
-                                        NumberAnimation { target: emptySlot; property: "diagK"; to: 1; duration: 160; easing.type: Easing.InOutQuad }
+                                        NumberAnimation { target: emptySlot; property: "frameK"; from: 0.02; to: 1; duration: Theme.move; easing.type: Theme.ease }
+                                        NumberAnimation { target: emptySlot; property: "diagK"; to: 1; duration: Theme.fast; easing.type: Theme.ease }
                                         PropertyAction { target: emptySlot; property: "plateK"; value: 0.15 }
-                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 1; duration: 40 }
-                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0.15; duration: 50 }
-                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 1; duration: 40 }
-                                        NumberAnimation { target: emptySlot; property: "plateK"; to: 1; duration: 150; easing.type: Easing.OutCubic }
+                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 1; duration: Theme.tick }
+                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0.15; duration: Theme.tick }
+                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 1; duration: Theme.tick }
+                                        NumberAnimation { target: emptySlot; property: "plateK"; to: 1; duration: Theme.fast; easing.type: Theme.ease }
                                     }
                                     SequentialAnimation {
                                         id: slotOut
-                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0.1; duration: 40 }
-                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0.9; duration: 40 }
-                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0; duration: 60 }
+                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0.1; duration: Theme.tick }
+                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0.9; duration: Theme.tick }
+                                        NumberAnimation { target: emptySlot; property: "plateOp"; to: 0; duration: Theme.tick }
                                         PropertyAction { target: emptySlot; property: "diagK"; value: 0 }
-                                        NumberAnimation { target: emptySlot; property: "frameK"; to: 0.02; duration: 150; easing.type: Easing.InCubic }
-                                        NumberAnimation { target: emptySlot; property: "frameK"; to: 0; duration: 60 }
+                                        NumberAnimation { target: emptySlot; property: "frameK"; to: 0.02; duration: Theme.fast; easing.type: Theme.ease }
+                                        NumberAnimation { target: emptySlot; property: "frameK"; to: 0; duration: Theme.tick }
                                     }
                                     Rectangle {
                                         id: slotFrame
@@ -804,7 +806,8 @@ Item {
                                 NumberAnimation on turn {
                                     from: 0
                                     to: 360
-                                    duration: 5027
+                                    readonly property int reelMs: 5027
+                                    duration: reelMs
                                     loops: Animation.Infinite
                                     running: deck.visible && root.open && deck.live
                                     paused: running && Radio.tape.paused
@@ -1099,7 +1102,7 @@ Item {
                                     // rows crossing the wrap jump instead of sliding
                                     Behavior on y {
                                         enabled: Math.abs(st.rel) < stationDial.n / 2 - 1
-                                        NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                        NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
                                     }
                                     // the cursor row lit, the rest fading with distance: readable at a glance, you never lose your place
                                     opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
@@ -1147,7 +1150,7 @@ Item {
                                 readonly property color ink: root.tapeSearching ? Theme.accent : Theme.border
                                 property real hits: root.tapeRows.length
                                 Behavior on hits {
-                                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                                    NumberAnimation { duration: Theme.move; easing.type: Theme.ease }
                                 }
                                 Layout.fillWidth: true
                                 // one row high, so the list keeps its place
@@ -1195,9 +1198,9 @@ Item {
                                         running: root.tapeSearching
                                         loops: Animation.Infinite
                                         PropertyAction { value: 1 }
-                                        PauseAnimation { duration: 480 }
+                                        PauseAnimation { duration: Theme.blink }
                                         PropertyAction { value: 0 }
-                                        PauseAnimation { duration: 380 }
+                                        PauseAnimation { duration: Theme.blink }
                                     }
                                 }
                                 BarText {
@@ -1329,9 +1332,9 @@ Item {
                                                         loops: Animation.Infinite
                                                         onRunningChanged: if (!running) parent.opacity = 1
                                                         PropertyAction { value: 1 }
-                                                        PauseAnimation { duration: 480 }
+                                                        PauseAnimation { duration: Theme.blink }
                                                         PropertyAction { value: 0 }
-                                                        PauseAnimation { duration: 380 }
+                                                        PauseAnimation { duration: Theme.blink }
                                                     }
                                                 }
                                             }
@@ -1374,7 +1377,7 @@ Item {
                                         height: tapeDial.rowH
                                         y: (index - tapeDial.first) * tapeDial.step
                                         Behavior on y {
-                                            NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                            NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
                                         }
                                         opacity: 1 - Math.min(1, Math.abs(rel) / 4) * 0.7
                                         color: "transparent"
@@ -1531,13 +1534,19 @@ Item {
                                     running: feedClip.scrolls && root.open
                                     loops: Animation.Infinite
                                     onRunningChanged: if (!running) feedText.x = Qt.binding(() => feedClip.scrolls ? 0 : (feedClip.width - feedText.implicitWidth) / 2)
-                                    PauseAnimation { duration: 1500 }
+                                    PauseAnimation {
+                                        // the marquee rests at each end
+                                        readonly property int restMs: 1500
+                                        duration: restMs
+                                    }
                                     NumberAnimation {
                                         target: feedText
                                         property: "x"
                                         from: 0
                                         to: -(feedText.implicitWidth + feedClip.gap)
-                                        duration: (feedText.implicitWidth + feedClip.gap) * 25
+                                        duration: (feedText.implicitWidth + feedClip.gap) * msPerPx
+                                        // the marquee's speed: 40 px a second
+                                        readonly property int msPerPx: 25
                                     }
                                 }
                             }
@@ -1583,13 +1592,13 @@ Item {
                     id: crtAnim
                     ScriptAction { script: { crt.visible = true; crt.beamW = crt.width; crt.beamH = crt.height; crtBlack.opacity = 0; } }
                     ParallelAnimation {
-                        NumberAnimation { target: crt; property: "beamH"; to: 2; duration: 150; easing.type: Easing.InCubic }
-                        NumberAnimation { target: crtBlack; property: "opacity"; to: 1; duration: 150 }
+                        NumberAnimation { target: crt; property: "beamH"; to: 2; duration: Theme.fast; easing.type: Theme.ease }
+                        NumberAnimation { target: crtBlack; property: "opacity"; to: 1; duration: Theme.fast }
                     }
-                    NumberAnimation { target: crt; property: "beamW"; to: 2; duration: 140; easing.type: Easing.InQuad }
-                    PauseAnimation { duration: 90 }
-                    NumberAnimation { target: beam; property: "opacity"; to: 0; duration: 120 }
-                    NumberAnimation { target: crtBlack; property: "opacity"; to: 0; duration: 220 }
+                    NumberAnimation { target: crt; property: "beamW"; to: 2; duration: Theme.fast; easing.type: Theme.ease }
+                    PauseAnimation { duration: Theme.fast }
+                    NumberAnimation { target: beam; property: "opacity"; to: 0; duration: Theme.fast }
+                    NumberAnimation { target: crtBlack; property: "opacity"; to: 0; duration: Theme.move }
                     ScriptAction { script: { crt.visible = false; beam.opacity = 1; } }
                 }
             }

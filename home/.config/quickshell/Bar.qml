@@ -179,12 +179,9 @@ PanelWindow {
                         icon: "vpn--connection"
                         lit: connecting || Vpn.activeTunnel !== null || Ovpn.active !== null || Tailscale.exitNode !== null || Watch.testing(1)
                         tone: connecting && !Watch.testing(1) ? Theme.accent : Theme.fg
-                        SequentialAnimation on opacity {
+                        Pulse on opacity {
                             running: veilLamp.connecting
-                            loops: Animation.Infinite
                             onRunningChanged: if (!running) veilLamp.opacity = 1
-                            NumberAnimation { to: 0.3; duration: 450 }
-                            NumberAnimation { to: 1; duration: 450 }
                         }
                     }
                     LcdCell {

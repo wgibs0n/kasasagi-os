@@ -27,7 +27,7 @@ Item {
         color: Theme.fg
         opacity: spot.current ? 1 : 0
         Behavior on opacity {
-            NumberAnimation { duration: 90 }
+            NumberAnimation { duration: Theme.fast }
         }
     }
     Brackets {

@@ -45,7 +45,12 @@ Singleton {
     // the smear's strength, 0 clean .. 1 most: eases in and out over seconds, and breathes slowly while on
     property real level: 0
     Behavior on level {
-        NumberAnimation { duration: 3500; easing.type: Easing.InOutSine }
+        NumberAnimation {
+            // the smear builds and fades over seconds (scenery, not interface motion)
+            readonly property int smearMs: 3500
+            duration: smearMs
+            easing.type: Theme.ease
+        }
     }
 
     function today(): string {

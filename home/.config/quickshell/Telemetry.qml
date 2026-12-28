@@ -300,7 +300,7 @@ Item {
                 width: 7
                 height: 10
                 Behavior on y {
-                    NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Theme.settle; easing.type: Theme.ease }
                 }
                 onPaint: {
                     const ctx = getContext("2d");
@@ -370,7 +370,7 @@ Item {
             height: 16
             color: th.value >= 80 ? Theme.danger : th.value >= 60 ? Theme.warn : Theme.cyan
             Behavior on x {
-                NumberAnimation { duration: 600; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.settle; easing.type: Theme.ease }
             }
         }
     }
@@ -398,12 +398,10 @@ Item {
             font.pixelSize: Theme.textBody
             font.letterSpacing: 1
         }
-        SequentialAnimation on opacity {
+        Pulse on opacity {
             running: tile.alarm && tile.blink
-            loops: Animation.Infinite
             onRunningChanged: if (!running) tile.opacity = 1
-            NumberAnimation { to: 0.35; duration: 450 }
-            NumberAnimation { to: 1; duration: 450 }
+            alarm: true
         }
     }
 

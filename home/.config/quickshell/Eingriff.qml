@@ -88,7 +88,7 @@ Scope {
         property: "progress"
         from: 0
         to: 1
-        duration: 260
+        duration: Theme.move
         onFinished: {
             const i = root.running;
             root.open = false;
