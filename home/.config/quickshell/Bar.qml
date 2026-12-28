@@ -190,9 +190,13 @@ PanelWindow {
                         lit: Paranoid.on || Watch.testing(1)
                     }
                 }
+                // after the tell-tales while any is lit
+                VRule {
+                    visible: Lucid.on || ServerMode.on || veilLamp.lit || Paranoid.on || Watch.testing(1)
+                }
 
-                // readouts: volume, language, bluetooth, network. Volume and language stay grey until changed or hovered
-                // the readouts in three pairs (signal + volume, bluetooth + network, keyboard + battery), a mark between
+                // readouts: signal, volume, bluetooth, network, keyboard, battery, a vertical rule between each. Volume and
+                // the keyboard stay grey until changed or hovered
                 Box {
                     id: volBox
                     cut: 6
@@ -207,6 +211,7 @@ PanelWindow {
                         implicitWidth: signal.implicitWidth
                         implicitHeight: signal.implicitHeight
                     }
+                    VRule {}
                     Volume {
                         id: volItem
                         property bool lit: false
@@ -228,35 +233,27 @@ PanelWindow {
                             onTriggered: volItem.lit = false
                         }
                     }
-                    // between the readout pairs (signal + volume | bluetooth + network): a square dot
-                    Rectangle {
-                        Layout.preferredWidth: 4
-                        Layout.preferredHeight: 4
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
+                    VRule {}
                     BluetoothIndicator {
                         id: btInd
                         Layout.alignment: Qt.AlignVCenter
+                    }
+                    VRule {
+                        visible: btInd.visible
                     }
                     Network {
                         id: netItem
                         Layout.alignment: Qt.AlignVCenter
                         Layout.maximumWidth: 130
                     }
-                    // between the readout pairs (bluetooth + network | keyboard + battery): a square dot
-                    Rectangle {
-                        Layout.preferredWidth: 4
-                        Layout.preferredHeight: 4
-                        Layout.alignment: Qt.AlignVCenter
-                        color: Theme.border
-                    }
-                    // the keyboard layout, paired with the battery: grey on the main (first) layout, orange on any other
+                    VRule {}
+                    // the keyboard layout: grey on the main (first) layout, orange on any other
                     Language {
                         id: langItem
                         Layout.alignment: Qt.AlignVCenter
                         color: Watch.testing(6) ? Theme.fg : Keymap.want > 0 ? Theme.accent : Theme.muted
                     }
+                    VRule {}
                     // the battery, the row's last readout (its colours are Battery.qml's)
                     Battery {
                         Layout.alignment: Qt.AlignVCenter
