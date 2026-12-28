@@ -139,7 +139,7 @@ Item {
                         BarText {
                             text: Math.round(root.pct) + "%"
                             color: vitals.ink
-                            font.family: Theme.face(Theme.title)
+                            font.family: Theme.pixelFont
                             font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
@@ -149,7 +149,6 @@ Item {
                                    + (root.charging ? " TO FULL" : " LEFT")).trim()
                             color: vitals.ink
                             font.pixelSize: Theme.textBody
-                            font.family: Theme.face(Theme.textBody)
                             font.letterSpacing: 1
                         }
                     }
@@ -162,7 +161,6 @@ Item {
                         text: (root.charging ? "+" : "−") + Math.abs(root.dev?.changeRate ?? 0).toFixed(1) + " W"
                         color: vitals.ink
                         font.pixelSize: Theme.textReadout
-                        font.family: Theme.face(Theme.textReadout)
                         font.letterSpacing: 1
                     }
                     // clear of the cut corner
@@ -187,7 +185,7 @@ Item {
                             anchors.right: parent.right
                             text: root.status
                             color: root.low ? Theme.fg : Theme.bg
-                            font.family: Theme.face(Theme.title)
+                            font.family: Theme.pixelFont
                             font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
@@ -196,7 +194,6 @@ Item {
                             text: root.health > 0 ? Math.round(root.health) + "% capacity" : "No health data"
                             color: root.low ? Theme.fg : Theme.bg
                             font.pixelSize: Theme.textBody
-                            font.family: Theme.face(Theme.textBody)
                             font.letterSpacing: 1
                         }
                     }
@@ -245,7 +242,7 @@ Item {
                         BarText {
                             text: root.grid(Sys.uptime)
                             color: Theme.bg
-                            font.family: Theme.face(Theme.title)
+                            font.family: Theme.pixelFont
                             font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
@@ -253,7 +250,6 @@ Item {
                             text: "On grid"
                             color: Theme.bg
                             font.pixelSize: Theme.textBody
-                            font.family: Theme.face(Theme.textBody)
                             font.letterSpacing: 1
                         }
                     }
@@ -267,7 +263,7 @@ Item {
                             anchors.right: parent.right
                             text: "Tethered"
                             color: Theme.bg
-                            font.family: Theme.face(Theme.title)
+                            font.family: Theme.pixelFont
                             font.pixelSize: Theme.title
                             font.letterSpacing: 1
                         }
@@ -276,7 +272,6 @@ Item {
                             text: Sys.temp > 0 ? "CPU " + Math.round(Sys.temp) + "°C" : "No sensor"
                             color: Theme.bg
                             font.pixelSize: Theme.textBody
-                            font.family: Theme.face(Theme.textBody)
                             font.letterSpacing: 1
                         }
                     }
@@ -299,7 +294,6 @@ Item {
                         text: "Load " + Math.round(Sys.cpuLoad * 100) + "%"
                         color: Theme.bg
                         font.pixelSize: Theme.textReadout
-                        font.family: Theme.face(Theme.textReadout)
                         font.letterSpacing: 1
                     }
                 }
@@ -373,7 +367,6 @@ Item {
                     text: modelData.label
                     color: parent.chosen ? Theme.fg : parent.usable ? Theme.muted : Theme.dim
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                     MouseArea {
                         anchors.fill: parent
@@ -465,7 +458,6 @@ Item {
                 text: br.label
                 color: brSpot.boxed ? Theme.black : br.on ? Theme.fg : Theme.muted
                 font.pixelSize: Theme.textBody
-                font.family: Theme.face(Theme.textBody)
                 font.letterSpacing: 1
             }
             BarText {
@@ -473,7 +465,6 @@ Item {
                 text: br.note
                 color: brSpot.boxed ? Qt.alpha(Theme.black, Theme.mid) : Theme.border
                 font.pixelSize: Theme.textMicro
-                font.family: Theme.face(Theme.textMicro)
                 font.letterSpacing: 1
                 elide: Text.ElideRight
             }

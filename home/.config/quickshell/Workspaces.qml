@@ -187,6 +187,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Compositor.label(ws.modelData)
                         color: Theme.black
+                        font.family: Theme.font
                         font.weight: Font.Bold
                     }
                 }
@@ -218,6 +219,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Compositor.label(ws.modelData)
                         color: Theme.black
+                        font.family: Theme.font
                         font.weight: Font.Bold
                     }
                 }
@@ -252,6 +254,7 @@ Item {
                     opacity: ws.patterned ? 0 : 1
                     text: Compositor.label(ws.modelData)
                     color: ws.flash ? Theme.black : ws.outlined ? Theme.accent : ws.focused ? Theme.black : Theme.black
+                    font.family: Theme.font
                     font.weight: Font.Bold
                 }
 

@@ -53,9 +53,9 @@ layout {
     // on the focused one, which also lifts off the chassis on a hard accent plate (the window rule below)
     border {
         width 1
-        active-color "#8AFFE0"
-        inactive-color "#24433B"
-        urgent-color "#FF6F1C"
+        active-color "#ffffff"
+        inactive-color "#3a3a3a"
+        urgent-color "#8E020F"
     }
     // the chassis rim: the screen edge twice the seam between windows (gaps + struts = 16), under the bar just the gap
     struts {
@@ -71,13 +71,13 @@ layout {
         width 4
         gap 0
         position "left"
-        active-color "#FFA774"
-        inactive-color "#4A3424"
+        active-color "#f0d22a"
+        inactive-color "#4d430d"
     }
 }
 
 overview {
-    backdrop-color "#030706"
+    backdrop-color "#000000"
 }
 
 animations {
@@ -99,7 +99,7 @@ window-rule {
         softness 0
         spread 0
         offset x=6 y=6
-        color "#FFA774"
+        color "#F34320"
         draw-behind-window true
     }
 }

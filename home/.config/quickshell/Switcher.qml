@@ -568,7 +568,6 @@ Scope {
                         text: "[" + open + " OPEN]"
                         color: Theme.accent
                         font.pixelSize: Theme.textBody
-                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                     }
                 }
@@ -672,14 +671,12 @@ Scope {
                                 text: modelData.scratch ? "Annex" : String(parent.floor) + "F"
                                 color: Theme.fg
                                 font.pixelSize: Theme.textLarge
-                                font.family: Theme.face(Theme.textLarge)
                                 font.letterSpacing: 1
                             }
                             BarText {
                                 text: modelData.scratch ? "Scratch" : modelData.key
                                 color: Theme.muted
                                 font.pixelSize: Theme.textMicro
-                                font.family: Theme.face(Theme.textMicro)
                                 font.letterSpacing: 1
                             }
                             Rectangle {
@@ -811,7 +808,6 @@ Scope {
                                     text: root.label(tile.modelData)
                                     color: tile.chosen ? root.mapCursor : tile.here ? Theme.accent : tile.vacant ? Theme.dim : root.mapRestText
                                     font.pixelSize: Theme.textBody
-                                    font.family: Theme.face(Theme.textBody)
                                     font.letterSpacing: 1
                                 }
                             }
@@ -823,7 +819,6 @@ Scope {
                                 text: String(tile.modelData.wins.length)
                                 color: Theme.border
                                 font.pixelSize: Theme.textMicro
-                                font.family: Theme.face(Theme.textMicro)
                             }
                             BarText {
                                 visible: tile.vacant
@@ -832,7 +827,6 @@ Scope {
                                 text: "Vacant"
                                 color: tile.chosen ? Theme.muted : Theme.dim
                                 font.pixelSize: Theme.textMicro
-                                font.family: Theme.face(Theme.textMicro)
                                 font.letterSpacing: 2
                             }
 
@@ -856,7 +850,6 @@ Scope {
                                             text: root.appName(modelData.app)
                                             color: Theme.muted
                                             font.pixelSize: Theme.textMicro
-                                            font.family: Theme.face(Theme.textMicro)
                                             font.letterSpacing: 1
                                         }
                                     }
@@ -897,7 +890,6 @@ Scope {
                                                 color: lrow.picked ? Theme.fg : lrow.modelData.focused ? Theme.accent : root.mapRestText
                                                 font.bold: lrow.picked
                                                 font.pixelSize: Theme.textMicro
-                                                font.family: Theme.face(Theme.textMicro)
                                                 font.letterSpacing: 1
                                             }
                                             MouseArea {
@@ -946,7 +938,6 @@ Scope {
                                         text: "+" + (tile.modelData.wins.length - appList.cap + 1) + " more"
                                         color: Theme.muted
                                         font.pixelSize: Theme.textMicro
-                                        font.family: Theme.face(Theme.textMicro)
                                         font.letterSpacing: 1
                                     }
                                 }
@@ -1015,7 +1006,7 @@ Scope {
                                 Layout.preferredWidth: 22
                                 text: String(wrow.index + 1).padStart(2, "0")
                                 color: wrow.current ? Theme.bg : Theme.border
-                                font.family: Theme.face(Theme.textBody)
+                                font.family: Theme.font
                                 font.pixelSize: Theme.textBody
                             }
                             BarText {
@@ -1023,7 +1014,6 @@ Scope {
                                 text: root.appName(wrow.modelData.app)
                                 color: wrow.current ? Theme.bg : wrow.modelData.focused ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.textBody
-                                font.family: Theme.face(Theme.textBody)
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
                             }
@@ -1031,7 +1021,7 @@ Scope {
                                 Layout.fillWidth: true
                                 text: wrow.modelData.title || wrow.modelData.app
                                 color: wrow.current ? Theme.bg : Theme.fg
-                                font.family: Theme.face(Theme.textBody)
+                                font.family: Theme.font
                                 font.capitalization: Font.MixedCase
                                 font.pixelSize: Theme.textBody
                                 elide: Text.ElideRight
@@ -1047,7 +1037,6 @@ Scope {
                                 text: "Float"
                                 color: wrow.current ? Theme.bg : Theme.cyan
                                 font.pixelSize: Theme.textMicro
-                                font.family: Theme.face(Theme.textMicro)
                                 font.letterSpacing: 1
                             }
                         }
@@ -1100,7 +1089,6 @@ Scope {
                         color: Theme.accent
                         font.letterSpacing: 1
                         font.pixelSize: Theme.textBody
-                        font.family: Theme.face(Theme.textBody)
                         text: root.filtering ? "/ " + root.filter + "█"
                             : root.filter !== "" ? "FILTER: " + root.filter + "   (Esc clears)"
                             : root.pending === "m" ? "SEND: 1-9 workspace · MARK: a-z"

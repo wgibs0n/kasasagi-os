@@ -431,7 +431,6 @@ Item {
                     text: "[ESC]"
                     color: Theme.accent
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
             }

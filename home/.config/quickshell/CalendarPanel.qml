@@ -194,7 +194,6 @@ Item {
                     text: root.dayNames[root.today.getDay()] + " · week " + root.week + " · day " + root.dayOfYear
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
                 RowLayout {
@@ -212,7 +211,6 @@ Item {
                             + (Weather.area ? " · " + Weather.area : "")
                         color: Theme.fg
                         font.pixelSize: Theme.textBody
-                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                     }
                 }
@@ -224,7 +222,6 @@ Item {
                     ActionText {
                         icon: "chevron--left"
                         font.pixelSize: Theme.textLarge
-                        font.family: Theme.face(Theme.textLarge)
                         onClicked: root.shift(-1)
                     }
                     BarText {
@@ -245,7 +242,6 @@ Item {
                     ActionText {
                         icon: "chevron--right"
                         font.pixelSize: Theme.textLarge
-                        font.family: Theme.face(Theme.textLarge)
                         onClicked: root.shift(1)
                     }
                 }
@@ -266,7 +262,6 @@ Item {
                                 text: modelData
                                 color: index >= 5 ? Theme.border : Theme.muted
                                 font.pixelSize: Theme.textBody
-                                font.family: Theme.face(Theme.textBody)
                                 font.letterSpacing: 1
                                 bottomPadding: 4
                             }
@@ -304,7 +299,7 @@ Item {
                                     anchors.topMargin: 4
                                     visible: modelData.inMonth
                                     text: modelData.day
-                                    font.family: Theme.face(Theme.textBody)
+                                    font.family: Theme.font
                                     font.pixelSize: Theme.textBody
                                     font.bold: modelData.isToday
                                     color: modelData.isToday ? Theme.bg : modelData.weekend ? Theme.border : Theme.fg
@@ -338,7 +333,7 @@ Item {
             anchors.centerIn: parent
             text: tile.text
             color: tile.lit ? Theme.accent : Theme.fg
-            font.family: Theme.face(Theme.textFigure)
+            font.family: Theme.font
             font.weight: Font.Medium
             font.pixelSize: Theme.textFigure
         }

@@ -36,7 +36,6 @@ Item {
         text: group.text
         color: group.ink
         font.pixelSize: Theme.textMicro
-        font.family: Theme.face(Theme.textMicro)
         font.letterSpacing: 2
         font.capitalization: Font.AllUppercase
     }

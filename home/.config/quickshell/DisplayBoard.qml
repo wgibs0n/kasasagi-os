@@ -136,7 +136,7 @@ Item {
                 anchors.centerIn: parent
                 text: tile.modelData.name
                 color: tile.chosen ? Theme.well : Theme.paper
-                font.family: Theme.face(tile.small ? Theme.titleSmall : Theme.title)
+                font.family: Theme.pixelFont
                 font.pixelSize: tile.small ? Theme.titleSmall : Theme.title
             }
             Item {
@@ -163,7 +163,7 @@ Item {
                     y: 0
                     text: tile.modelData.mode.split("@")[0].replace("x", " × ") + " · " + Math.round(Number(tile.modelData.mode.split("@")[1])) + " HZ"
                     color: Theme.paper
-                    font.family: Theme.face(Theme.textReadout)
+                    font.family: Theme.font
                     font.pixelSize: Theme.textReadout
                 }
             }

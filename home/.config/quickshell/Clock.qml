@@ -25,6 +25,7 @@ Item {
             BarText {
                 text: Qt.formatDateTime(clock.date, "HH")
                 color: Theme.accent
+                font.family: Theme.font
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering
@@ -33,6 +34,7 @@ Item {
                 id: colon
                 text: ":"
                 color: Theme.accent
+                font.family: Theme.font
                 font.weight: Font.Medium
                 renderType: Text.NativeRendering
                 // the colon blinks
@@ -46,6 +48,7 @@ Item {
             BarText {
                 text: Qt.formatDateTime(clock.date, "mm")
                 color: Theme.accent
+                font.family: Theme.font
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering
@@ -66,7 +69,7 @@ Item {
                     anchors.centerIn: parent
                     text: Qt.locale("de_DE").toString(clock.date, "ddd").slice(0, 2)
                     color: Theme.bg
-                    font.family: Theme.face(Theme.textBody)
+                    font.family: Theme.font
                     font.weight: Font.Bold
                     font.pixelSize: Theme.textBody
                     font.letterSpacing: 1
@@ -76,6 +79,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatDateTime(clock.date, "dd.MM")
                 color: Theme.accent
+                font.family: Theme.font
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering

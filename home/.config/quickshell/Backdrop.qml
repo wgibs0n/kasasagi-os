@@ -87,6 +87,18 @@ Scope {
             source: Qt.resolvedUrl("textures/grain-backdrop.png")
         }
 
+        // the bare chassis once windows fill the screen: a perforated-metal stipple in the gaps and round the edge,
+        // printed in whole device pixels (shaders/stipple.frag). Static: drawn once per change, nothing animates
+        ShaderEffect {
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: 1 - win.sheet
+            readonly property color color: Theme.dim
+            readonly property real cover: 0.25
+            readonly property real dot: 2
+            fragmentShader: Qt.resolvedUrl("shaders/stipple.frag.qsb")
+        }
+
         // niri: the chassis frame in the rim round the windows (ChassisFrame.qml), over the whole backdrop
         ChassisFrame {
             anchors.fill: parent
@@ -927,14 +939,14 @@ Scope {
             // cells sized to their text (monospace, measured once), spare room shared out, scaled down on narrow screens
             TextMetrics {
                 id: valueM
-                font.family: Theme.face(Theme.textReadout)
+                font.family: Theme.font
                 font.pixelSize: Theme.textReadout
                 font.letterSpacing: 1
                 text: "0000000000"
             }
             TextMetrics {
                 id: labelM
-                font.family: Theme.face(Theme.textBody)
+                font.family: Theme.font
                 font.pixelSize: Theme.textBody
                 font.letterSpacing: 1
                 text: "0000000000"
@@ -993,7 +1005,7 @@ Scope {
                             y: 5
                             text: cell.modelData[0]
                             color: block.label
-                            font.family: Theme.face(Theme.textBody)
+                            font.family: Theme.font
                             font.pixelSize: Theme.textBody
                             font.letterSpacing: 1
                             renderType: Text.NativeRendering
@@ -1019,7 +1031,7 @@ Scope {
                                     Text {
                                         text: modelData
                                         color: block.value
-                                        font.family: Theme.face(Theme.textReadout)
+                                        font.family: Theme.font
                                         font.pixelSize: Theme.textReadout
                                         font.letterSpacing: 1
                                         renderType: Text.NativeRendering
@@ -1055,7 +1067,7 @@ Scope {
                         Text {
                             text: Sys.osVersion
                             color: block.heading
-                            font.family: Theme.face(Theme.textReadout)
+                            font.family: Theme.font
                             font.pixelSize: Theme.textReadout
                             font.letterSpacing: 2
                             renderType: Text.NativeRendering
@@ -1063,7 +1075,7 @@ Scope {
                         Text {
                             text: Sys.osName
                             color: block.heading
-                            font.family: Theme.face(Theme.textReadout)
+                            font.family: Theme.font
                             font.pixelSize: Theme.textReadout
                             font.letterSpacing: 1
                             renderType: Text.NativeRendering

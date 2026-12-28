@@ -101,7 +101,6 @@ Item {
             text: "Feed:" + (rail.live ? "Live" : "Lost")
             color: rail.live ? Theme.fg : Theme.warn
             font.pixelSize: Theme.textMicro
-            font.family: Theme.face(Theme.textMicro)
             font.letterSpacing: 1
         }
         Head {
@@ -126,7 +125,6 @@ Item {
             text: (Sys.host || "Terminal") + " · " + (rail.live ? "Online" : "Offline")
             color: Theme.muted
             font.pixelSize: Theme.textMicro
-            font.family: Theme.face(Theme.textMicro)
             font.letterSpacing: 1
         }
         Wire {

@@ -42,7 +42,6 @@ Item {
             text: cap.key
             color: Theme.accent
             font.pixelSize: Theme.textBody
-            font.family: Theme.face(Theme.textBody)
         }
         Row {
             visible: !!cap.glyphs
@@ -65,7 +64,6 @@ Item {
             text: cap.label
             color: Theme.fg
             font.pixelSize: Theme.textBody
-            font.family: Theme.face(Theme.textBody)
             font.letterSpacing: 1
         }
     }

@@ -41,7 +41,6 @@ Rectangle {
         text: pill.icon ? "" : pill.text
         color: pill.ink
         font.pixelSize: Theme.textBody
-        font.family: Theme.face(Theme.textBody)
         font.weight: Font.Bold
         font.letterSpacing: 1
         CarbonIcon {

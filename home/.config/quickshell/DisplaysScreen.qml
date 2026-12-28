@@ -82,14 +82,14 @@ Item {
                         Text {
                             text: "DISPLAY ORGANIZER"
                             color: Theme.paper
-                            font.family: Theme.face(Theme.title)
+                            font.family: Theme.pixelFont
                             font.pixelSize: Theme.title
                             font.letterSpacing: 2
                         }
                         Text {
                             text: "LAYOUT · " + org.lit().length + " OF " + org.mons.length + " ON" + (org.carrying ? " · CARRYING " + (crt.m ? crt.m.name : "") : "")
                             color: crt.phDim
-                            font.family: Theme.face(Theme.textReadout)
+                            font.family: Theme.font
                             font.pixelSize: Theme.textReadout
                         }
                     }
@@ -107,7 +107,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "KASASAGI"
                             color: Theme.paper
-                            font.family: Theme.face(Theme.titleLarge)
+                            font.family: Theme.pixelFont
                             font.pixelSize: Theme.titleLarge
                             font.letterSpacing: 2
                         }
@@ -157,7 +157,7 @@ Item {
                             width: parent.width
                             elide: Text.ElideRight
                             color: Theme.paper
-                            font.family: Theme.face(Theme.title)
+                            font.family: Theme.pixelFont
                             font.pixelSize: Theme.title
                         }
                         Canvas {
@@ -180,7 +180,7 @@ Item {
                                 const res = mm.mode.match(/^(\d+)x(\d+)/);
                                 g.strokeStyle = ink;
                                 g.fillStyle = ink;
-                                g.font = "16px \"" + Theme.face(16) + "\"";
+                                g.font = "14px \"" + Theme.font + "\"";
                                 const foot = lap ? 12 : 18, aw = width * 0.6, ah = height - foot - 48;
                                 let w = ah * aspect, h = ah;
                                 if (w > aw) { w = aw; h = w / aspect; }
@@ -271,7 +271,7 @@ Item {
                                     required property int index
                                     text: modelData
                                     color: index % 2 ? (modelData === "OFF" ? Theme.accent : Theme.paper) : crt.phDim
-                                    font.family: Theme.face(Theme.textReadout)
+                                    font.family: Theme.font
                                     font.pixelSize: Theme.textReadout
                                 }
                             }
@@ -282,7 +282,7 @@ Item {
                             height: Math.max(0, parent.height - y)
                             text: fig.where.slice(0, fig.typed)
                             color: Theme.paper
-                            font.family: Theme.face(Theme.textReadout)
+                            font.family: Theme.font
                             font.pixelSize: Theme.textReadout
                             wrapMode: Text.WordWrap
                             elide: Text.ElideRight
@@ -320,7 +320,7 @@ Item {
                                     visible: !hint.legend
                                     text: hint.modelData[0]
                                     color: Theme.paper
-                                    font.family: Theme.face(Theme.textReadout)
+                                    font.family: Theme.font
                                     font.pixelSize: Theme.textReadout
                                 }
                                 Row {
@@ -341,7 +341,7 @@ Item {
                                 Text {
                                     text: modelData[1]
                                     color: crt.phDim
-                                    font.family: Theme.face(Theme.textReadout)
+                                    font.family: Theme.font
                                     font.pixelSize: Theme.textReadout
                                 }
                             }

@@ -282,7 +282,6 @@ Item {
                             text: "Now playing"
                             color: Theme.bg
                             font.pixelSize: Theme.textMicro
-                            font.family: Theme.face(Theme.textMicro)
                             font.letterSpacing: 1
                         }
                     }
@@ -295,7 +294,6 @@ Item {
                         text: nowPlaying.p?.identity ?? ""
                         color: Theme.muted
                         font.pixelSize: Theme.textMicro
-                        font.family: Theme.face(Theme.textMicro)
                         font.letterSpacing: 1
                     }
                 }
@@ -306,7 +304,6 @@ Item {
                     color: Theme.fg
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.textReadout
-                    font.family: Theme.face(Theme.textReadout)
                     font.bold: true
                     elide: Text.ElideRight
                 }
@@ -317,7 +314,6 @@ Item {
                     color: Theme.muted
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                     elide: Text.ElideRight
                 }
 
@@ -371,7 +367,6 @@ Item {
                         text: root.time(nowPlaying.p?.position) + " / " + (nowPlaying.seekable && nowPlaying.p ? root.time(nowPlaying.p.length) : "--:--")
                         color: Theme.cyan
                         font.pixelSize: Theme.textBody
-                        font.family: Theme.face(Theme.textBody)
                         font.letterSpacing: 1
                     }
                 }
@@ -434,7 +429,6 @@ Item {
                     text: strip.title
                     color: strip.kind ? Theme.bg : Theme.fg
                     font.pixelSize: Theme.textMicro
-                    font.family: Theme.face(Theme.textMicro)
                     font.letterSpacing: 1
                 }
             }
@@ -451,7 +445,7 @@ Item {
                     anchors.centerIn: parent
                     text: String(Math.round(strip.level * 100)).padStart(3, "0")
                     color: parent.tone
-                    font.family: Theme.face(Theme.textLarge)
+                    font.family: Theme.font
                     font.weight: Font.Medium
                     font.pixelSize: Theme.textLarge
                 }
@@ -499,7 +493,6 @@ Item {
                 text: strip.device
                 color: (devHover.hovered || strip.worked) && strip.kind ? Theme.accent : Theme.muted
                 font.pixelSize: Theme.textMicro
-                font.family: Theme.face(Theme.textMicro)
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight

@@ -57,7 +57,6 @@ WlSessionLockSurface {
             Language {
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
-                font.family: Theme.face(Theme.textBody)
             }
 
             Battery {
@@ -135,7 +134,6 @@ WlSessionLockSurface {
                     text: "Gesperrt"
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 3
                 }
 
@@ -152,7 +150,6 @@ WlSessionLockSurface {
                     text: Qt.locale("de_DE").toString(clock.date, "dddd, d MMMM")
                     color: Theme.muted
                     font.pixelSize: Theme.textReadout
-                    font.family: Theme.face(Theme.textReadout)
                     font.letterSpacing: 2
                 }
                 RowLayout {
@@ -169,7 +166,6 @@ WlSessionLockSurface {
                         text: Weather.temp + "° · " + Weather.words(Weather.code, true)
                         color: Theme.muted
                         font.pixelSize: Theme.textReadout
-                        font.family: Theme.face(Theme.textReadout)
                         font.letterSpacing: 2
                     }
                 }
@@ -251,7 +247,6 @@ WlSessionLockSurface {
                                 text: surface.lockState.busy ? "…" : "Identifikation erforderlich"
                                 color: Theme.muted
                                 font.pixelSize: Theme.textBody
-                                font.family: Theme.face(Theme.textBody)
                                 font.letterSpacing: 2
                                 visible: input.text.length === 0 && !field.flash
                             }
@@ -262,7 +257,6 @@ WlSessionLockSurface {
                                 visible: field.flash
                                 color: Theme.fg
                                 font.pixelSize: Theme.textReadout
-                                font.family: Theme.face(Theme.textReadout)
                                 font.letterSpacing: 2
                                 text: ""
                                 Timer {
@@ -319,7 +313,6 @@ WlSessionLockSurface {
                     text: full.length ? full : " "
                     color: surface.lockState.error ? Theme.accent : Theme.muted
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 2
                 }
             }

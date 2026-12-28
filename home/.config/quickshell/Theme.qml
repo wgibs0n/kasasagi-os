@@ -8,48 +8,34 @@ import Quickshell
 Singleton {
     id: root
 
-    // loaded at start: registering a font later breaks the bar's font fallback until a restart. Spleen (Frederic
-    // Cambus), the Ono-Sendai console's type: one bitmap design per size, each a family of its own (spleen-5x8.otf is
-    // made from its BDF by tools/bdf-outline.py)
+    // loaded at start: registering a font later breaks the bar's font fallback until a restart. monoMMM_5 and
+    // Visitor: Replika's text and titles
     FontLoader {
-        id: spleen8
-        source: Qt.resolvedUrl("fonts/spleen-5x8.otf")
+        id: monoLoader
+        source: Qt.resolvedUrl("fonts/monoMMM_5.ttf")
     }
     FontLoader {
-        id: spleen12
-        source: Qt.resolvedUrl("fonts/spleen-6x12.otf")
-    }
-    FontLoader {
-        id: spleen16
-        source: Qt.resolvedUrl("fonts/spleen-8x16.otf")
-    }
-    FontLoader {
-        id: spleen24
-        source: Qt.resolvedUrl("fonts/spleen-12x24.otf")
-    }
-    FontLoader {
-        id: spleen32
-        source: Qt.resolvedUrl("fonts/spleen-16x32.otf")
+        id: visitorLoader
+        source: Qt.resolvedUrl("fonts/Visitor.ttf")
     }
 
     // ------------------------------------------------------------------ colours
-    // Replika Model 7: the Ono-Sendai console's phosphor teal and amber on a teal-black screen
-    // the screen, darkest to lightest: one teal hue at rising strength
-    readonly property color black: "#030706"     // ink on lit plates (teal, amber, orange), bevel shadows
-    readonly property color well: "#070C0A"      // recessed areas: screens, slots, tracks
-    readonly property color bg: "#0C1613"        // the panel face
-    readonly property color surface: "#10201B"   // a raised area
-    readonly property color dim: "#182B26"       // unlit segments, quiet fills
-    readonly property color edge: "#24433B"      // hairlines, unlit icons
-    readonly property color border: "#315A4F"    // frames, the bevel's highlight
-    readonly property color muted: "#61A091"     // secondary text; muted or off
-    readonly property color fg: "#8AFFE0"        // phosphor: text, frames, the selection
-    readonly property color paper: "#E2DAB4"     // the display organizer's drawings
+    // greys, darkest to lightest
+    readonly property color black: "#000000"     // bevel shadows, ink on white or red
+    readonly property color well: "#0c0c0c"      // recessed areas: screens, slots, tracks
+    readonly property color bg: "#151515"        // the panel face
+    readonly property color surface: "#1b1b1b"   // a raised area
+    readonly property color dim: "#262626"       // unlit LCD segments, quiet fills
+    readonly property color edge: "#3a3a3a"      // hairlines, unlit icons
+    readonly property color border: "#4a4a4a"    // frames, the bevel's highlight
+    readonly property color muted: "#7e7f7c"     // secondary text; muted or off
+    readonly property color fg: "#ffffff"        // text, the selection
+    readonly property color paper: "#e8e4da"     // the display organizer's drawings
     // signals: each means one thing everywhere
-    readonly property color accent: "#FFA774"    // amber: the machine itself, live, on, lit art. Never "wrong"
-    readonly property color cyan: "#C8FFF2"      // healthy, charging, cool: the phosphor at full burn
-    readonly property color warn: "#FF6F1C"      // needs attention soon: a plate with black ink
-    readonly property color danger: "#B4380B"    // critical, intrusion, destructive: only ever a fill, fg text on it
+    readonly property color accent: "#F34320"    // the machine itself: frames, live, on. Never "wrong"
+    readonly property color cyan: "#02b9ec"      // healthy, charging, cool
+    readonly property color warn: "#f0d22a"      // needs attention soon
+    readonly property color danger: "#8E020F"    // critical, intrusion, destructive: only ever a fill, fg text on it
 
     // ------------------------------------------------------------------ transparency
     readonly property real faint: 0.1
@@ -71,29 +57,19 @@ Singleton {
     readonly property string noise: "▓▒░█#%&*+=/<>01"
 
     // ------------------------------------------------------------------ type
-    // Spleen at its own sizes only (each one a separate bitmap design, drawn on whole pixels): 8, 12, 16, 24 and 32 px,
-    // and twice 24 for full-screen titles. Text takes its family from its size: font.family: Theme.face(size)
-    readonly property string font: spleen12.name            // the default face (12 px)
+    // multiples of 3: monoMMM_5's characters are two thirds of the size wide, so 9, 12, 15, 18 and 27 px give whole-pixel
+    // cells (6, 8, 10, 12, 18); Visitor is drawn on a grid that lands at 13, 26 and 39
+    readonly property string font: monoLoader.name          // all text and figures
+    readonly property string pixelFont: visitorLoader.name  // titles and plates
     readonly property string fontCjk: "Noto Sans CJK JP"    // kanji
-    readonly property int textMicro: 8       // unit tags, captions, plate numbers
+    readonly property int textMicro: 9       // unit tags, captions, plate numbers
     readonly property int textBody: 12       // labels, rows, buttons, headings
-    readonly property int textReadout: 16    // live values, the selected item
-    readonly property int textLarge: 24      // one main value per panel
-    readonly property int textFigure: 32     // clock-size numbers
-    readonly property int titleSmall: 16     // small plates
-    readonly property int title: 24          // panel and window titles
-    readonly property int titleLarge: 48     // full-screen titles
-    // the Spleen family drawn at `px`: the largest design whose height divides it, else the largest below it
-    function face(px: int): string {
-        const sizes = [[32, spleen32], [24, spleen24], [16, spleen16], [12, spleen12], [8, spleen8]];
-        for (const [h, f] of sizes)
-            if (px % h === 0)
-                return f.name;
-        for (const [h, f] of sizes)
-            if (px >= h)
-                return f.name;
-        return spleen8.name;
-    }
+    readonly property int textReadout: 15    // live values, the selected item
+    readonly property int textLarge: 18      // one main value per panel
+    readonly property int textFigure: 27     // clock-size numbers
+    readonly property int titleSmall: 13     // pixelFont: small plates
+    readonly property int title: 26          // pixelFont: panel and window titles
+    readonly property int titleLarge: 39     // pixelFont: full-screen titles
 
     // ------------------------------------------------------------------ icons: IBM Carbon only (icons/carbon, CarbonIcon / Glyph)
     readonly property int iconSmall: 16     // inline with text, buttons and tags

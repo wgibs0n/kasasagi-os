@@ -31,7 +31,7 @@ Rectangle {
         anchors.centerIn: parent
         text: cell.code
         color: !cell.filled ? (cell.lit ? cell.tone : cell.ghostInk) : cell.lit ? Theme.bg : cell.ghostInk
-        font.family: Theme.face(Theme.textBody)
+        font.family: Theme.font
         font.weight: Font.Bold
         font.pixelSize: Theme.textBody
         font.letterSpacing: 1

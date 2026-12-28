@@ -156,7 +156,7 @@ Item {
                                     height: parent.height
                                     color: Theme.danger
                                 }
-                                font.family: Theme.face(Theme.textBody)
+                                font.family: Theme.font
                                 font.pixelSize: Theme.textBody
                             }
                             BarText {
@@ -164,7 +164,6 @@ Item {
                                 text: line.copied ? "Copied" : line.modelData.appName || "System"
                                 color: line.accented ? Theme.black : line.copied ? Theme.accent : Theme.muted
                                 font.pixelSize: Theme.textBody
-                                font.family: Theme.face(Theme.textBody)
                                 font.letterSpacing: 1
                                 elide: Text.ElideRight
                             }
@@ -173,7 +172,7 @@ Item {
                                 text: line.modelData.summary || line.body
                                 textFormat: Text.PlainText
                                 font.capitalization: Font.MixedCase
-                                font.family: Theme.face(Theme.textBody)
+                                font.family: Theme.font
                                 font.pixelSize: Theme.textBody
                                 color: line.accented ? Theme.black : line.hot || line.unfolded ? Theme.fg : Qt.alpha(Theme.fg, Theme.high)
                                 elide: Text.ElideRight
@@ -183,7 +182,6 @@ Item {
                                 icon: "close"
                                 ink: line.accented ? Theme.black : "transparent"
                                 font.pixelSize: Theme.textBody
-                                font.family: Theme.face(Theme.textBody)
                                 onClicked: Notifs.close(line.live, false)
                             }
                         }
@@ -196,7 +194,7 @@ Item {
                             text: line.body
                             textFormat: Text.PlainText
                             font.capitalization: Font.MixedCase
-                            font.family: Theme.face(Theme.textBody)
+                            font.family: Theme.font
                             font.pixelSize: Theme.textBody
                             wrapMode: Text.Wrap
                             color: line.accented ? Qt.alpha(Theme.black, Theme.high) : Theme.muted
@@ -231,7 +229,6 @@ Item {
                     text: "— No messages —"
                     color: Theme.muted
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                     font.letterSpacing: 1
                 }
                 Rectangle {

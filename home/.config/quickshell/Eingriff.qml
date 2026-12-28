@@ -180,7 +180,7 @@ Scope {
 
                 BarText {
                     text: "EINGRIFF"
-                    font.family: Theme.face(Theme.textReadout)
+                    font.family: Theme.pixelFont
                     color: Theme.accent
                     font.letterSpacing: 2
                 }
@@ -203,7 +203,6 @@ Scope {
                             text: root.target ? root.target.cls : ""
                             color: Theme.bg
                             font.pixelSize: Theme.textBody
-                            font.family: Theme.face(Theme.textBody)
                         }
                     }
                     BarText {
@@ -211,7 +210,6 @@ Scope {
                         text: root.target ? root.target.title : ""
                         color: Theme.muted
                         font.pixelSize: Theme.textBody
-                        font.family: Theme.face(Theme.textBody)
                         font.capitalization: Font.MixedCase
                         elide: Text.ElideRight
                     }
@@ -219,7 +217,6 @@ Scope {
                         text: root.target && root.target.pid ? "PID " + root.target.pid : ""
                         color: Theme.muted
                         font.pixelSize: Theme.textBody
-                        font.family: Theme.face(Theme.textBody)
                     }
                 }
                 Rectangle {
@@ -281,7 +278,6 @@ Scope {
                                 color: row.ink
                                 opacity: Theme.high
                                 font.pixelSize: Theme.textBody
-                                font.family: Theme.face(Theme.textBody)
                             }
                         }
                         Rectangle {
@@ -305,7 +301,6 @@ Scope {
                     color: Theme.muted
                     font.capitalization: Font.MixedCase
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                 }
                 BarText {
                     Layout.fillWidth: true
@@ -313,7 +308,6 @@ Scope {
                     color: Theme.muted
                     opacity: Theme.high
                     font.pixelSize: Theme.textBody
-                    font.family: Theme.face(Theme.textBody)
                 }
             }
         }

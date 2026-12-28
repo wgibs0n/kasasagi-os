@@ -45,7 +45,6 @@ Item {
         text: slot.text
         color: Theme.muted
         font.pixelSize: Theme.textBody
-        font.family: Theme.face(Theme.textBody)
         font.letterSpacing: 1
     }
 }

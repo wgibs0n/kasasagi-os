@@ -103,7 +103,6 @@ Scope {
                         font.bold: true
                         font.letterSpacing: 2
                         font.pixelSize: Theme.textBody
-                        font.family: Theme.face(Theme.textBody)
                     }
                 }
                 BarText {

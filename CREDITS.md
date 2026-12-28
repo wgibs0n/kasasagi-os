@@ -43,9 +43,8 @@ Synced lyrics come from [LRCLIB](https://lrclib.net/), on request into your own 
 
 ## Fonts
 
-Spleen, © 2018-2026 Frederic Cambus, under the BSD 2-Clause licence (its text in
-`home/.config/quickshell/fonts/LICENSE-Spleen.txt`), the shell's type: bundled as OTF, `spleen-5x8.otf` converted from
-its BDF by `tools/bdf-outline.py`, and installed system-wide from the `spleen` package for the compositor and apps.
+IBM Plex Mono and IBM Plex Sans Condensed, © 2017 IBM Corp., under the SIL Open Font License 1.1, used from the system
+`ibm-plex` package (not bundled).
 Rubik Mono One (The Rubik Project Authors), the login screen's clock, is under the same licence, its text beside the
 font in `etc/nixos/sddm-replika/`.
 

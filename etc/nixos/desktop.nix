@@ -352,7 +352,6 @@ in
     noto-fonts-color-emoji
     unscii
     departure-mono
-    spleen
   ];
 
   # ---------------------------------------------------------------- home: dotfiles, theming, defaults

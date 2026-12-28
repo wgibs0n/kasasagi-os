@@ -40,7 +40,6 @@ Item {
             text: "Transcript"
             color: Theme.cyan
             font.pixelSize: Theme.textMicro
-            font.family: Theme.face(Theme.textMicro)
             font.letterSpacing: 2
         }
         BarText {
@@ -65,7 +64,6 @@ Item {
                 color: Theme.danger
             }
             font.pixelSize: Theme.textMicro
-            font.family: Theme.face(Theme.textMicro)
             font.letterSpacing: 2
         }
         Rectangle {
@@ -118,7 +116,6 @@ Item {
                 text: ">"
                 color: Theme.accent
                 font.pixelSize: line.font.pixelSize
-                font.family: Theme.face(line.font.pixelSize)
                 verticalAlignment: Text.AlignTop
             }
             TextEdit {
@@ -130,7 +127,7 @@ Item {
                 selectByMouse: false
                 wrapMode: TextEdit.Wrap
                 textFormat: TextEdit.RichText
-                font.family: Theme.face(Theme.textBody)
+                font.family: Theme.font
                 font.pixelSize: Theme.textBody
                 font.capitalization: Font.AllUppercase
                 color: row.live ? Theme.fg : row.rel < 0 ? Theme.muted : Theme.border
@@ -168,7 +165,6 @@ Item {
                 opacity: Math.max(0.15, 1 - (Radio.feedItems.length - 1 - index) * 0.25)
                 font.capitalization: Font.AllUppercase
                 font.pixelSize: Theme.textReadout
-                font.family: Theme.face(Theme.textReadout)
                 font.letterSpacing: 2
             }
         }
@@ -186,7 +182,6 @@ Item {
             font.capitalization: Font.AllUppercase
             color: Radio.haunted ? Theme.accent : root.kind === "none" ? Theme.warn : root.kind === "instrumental" || root.kind === "search" ? Theme.cyan : Theme.border
             font.pixelSize: Theme.textReadout
-            font.family: Theme.face(Theme.textReadout)
             font.letterSpacing: 1
         }
         BarText {
@@ -195,7 +190,6 @@ Item {
             text: (root.kind === "instrumental" ? "No voice on this carrier" : Radio.lyricsAsked ? "Nothing on LRCLIB" : "Scanning LRCLIB") + (root.blink ? " █" : "  ")
             color: Theme.muted
             font.pixelSize: Theme.textMicro
-            font.family: Theme.face(Theme.textMicro)
             font.letterSpacing: 1
         }
     }
@@ -236,7 +230,6 @@ Item {
             textFormat: Text.PlainText
             font.capitalization: Font.AllUppercase
             font.pixelSize: Theme.textBody
-            font.family: Theme.face(Theme.textBody)
             lineHeightMode: Text.FixedHeight
             lineHeight: font.pixelSize + 5
             color: Theme.accent

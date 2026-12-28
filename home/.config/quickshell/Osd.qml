@@ -128,8 +128,8 @@ Scope {
         WlrLayershell.namespace: "qs-osd"
         // never takes input
         mask: Region {}
-        // the fill (4) over the readout block (an LED strip of 7 rows at 3 px, plus 8)
-        implicitHeight: 33
+        // the fill (4) over the readout block (an LED strip of 8 rows at 3 px, plus 8)
+        implicitHeight: 36
         color: "transparent"
 
         Item {

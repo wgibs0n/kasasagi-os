@@ -65,6 +65,7 @@ Item {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             text: label
+            font.family: Theme.font
             elide: Text.ElideRight
         }
         Item {
@@ -150,7 +151,7 @@ Item {
                     BarText {
                         anchors.centerIn: parent
                         text: modelData.label
-                        font.family: Theme.face(Theme.textBody)
+                        font.family: Theme.font
                         font.pixelSize: Theme.textBody
                         color: seg.current === modelData.id ? Theme.bg : Theme.muted
                     }
@@ -225,7 +226,6 @@ Item {
                 text: root.brightness + "%"
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
-                font.family: Theme.face(Theme.textBody)
                 Layout.preferredWidth: 42
                 horizontalAlignment: Text.AlignRight
             }
@@ -263,7 +263,6 @@ Item {
                 text: Settings.nightTemp + "K"
                 color: Theme.muted
                 font.pixelSize: Theme.textBody
-                font.family: Theme.face(Theme.textBody)
                 Layout.preferredWidth: 42
                 horizontalAlignment: Text.AlignRight
             }
@@ -273,7 +272,6 @@ Item {
             text: "19:00–07:00 until the weather finds your location"
             color: Theme.muted
             font.pixelSize: Theme.textBody
-            font.family: Theme.face(Theme.textBody)
             Layout.leftMargin: 30 // raw: lines up under the slider (icon 20 + gap 10)
             Layout.fillWidth: true
             wrapMode: Text.WordWrap

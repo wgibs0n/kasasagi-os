@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Window
 
-// Text as an LED dot matrix, like a signboard: each character drawn from the baked font atlas (Spleen 5x8,
+// Text as an LED dot matrix, like a signboard: each character drawn from the baked font atlas (monoMMM_5 at 9 px,
 // textures/led-atlas.png, tools/led-atlas.py), every pixel of the font's design a round lamp `pitch` px apart
 // (shaders/led.frag). Lit lamps in `color`; `ghost` lights the unlit lamps faintly (transparent: none). Being the
 // font's own pixels, the figure stays on the dot grid at any size and any screen scale. Printable ASCII only.
@@ -17,12 +17,12 @@ Item {
     property color ghost: "transparent"
     // a lamp's diameter as a share of the pitch
     property real lamp: 0.78
-    // rows of the 8-row cell left out at the top and the bottom (capitals and figures leave the top row empty)
-    property int trimTop: 1
-    property int trimBottom: 0
+    // rows of the 12-row cell left out at the top and the bottom (caps and figures leave two empty at each end)
+    property int trimTop: 2
+    property int trimBottom: 2
 
-    readonly property int cellW: 5
-    readonly property int cellH: 8
+    readonly property int cellW: 6
+    readonly property int cellH: 12
     readonly property int rows: cellH - trimTop - trimBottom
 
     implicitWidth: shown.length * cellW * pitch
