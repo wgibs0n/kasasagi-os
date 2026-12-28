@@ -126,37 +126,6 @@ float rainfall(vec2 px, float ground) {
     return s;
 }
 
-// drops landing on the terrain: brief flat rings on the ground, sized by its depth (`depth` masks.b, 0 near .. 1 far),
-// as many as the rain and its bands bring
-float splashes(vec2 px, float depth) {
-    if (depth > 0.97)
-        return 0.0;
-    float band = noise(vec2(px.x / 520.0 - t * 0.05, t * 0.03));
-    float here = rainAmt * mix(1.0, clamp(0.2 + 1.6 * band, 0.0, 1.6), 0.25 + 0.75 * showery);
-    // a ring's reach on screen, 8 px close up to 2 px far out; one spot per cell
-    float reach = mix(8.0, 2.0, sqrt(depth));
-    float cs = reach * 5.0;
-    vec2 cell = floor(px / cs);
-    float s = 0.0;
-    for (int dy = -1; dy <= 0; dy++)
-        for (int dx = -1; dx <= 0; dx++) {
-            vec2 c = cell + vec2(float(dx), float(dy));
-            if (hash(c + 41.0) > here * 0.7)
-                continue;
-            vec2 at = (c + 0.3 + 0.7 * vec2(hash(c + 3.7), hash(c + 9.1))) * cs;
-            // each spot hit now and then, the ring opening and fading over a fifth of a second
-            float cycle = 0.6 + 1.4 * hash(c + 5.5);
-            float ph = mod(t + hash(c + 13.3) * cycle, cycle) / 0.2;
-            if (ph > 1.0)
-                continue;
-            vec2 q = px - at;
-            float d = length(vec2(q.x, q.y * 2.5));
-            float r = reach * (0.3 + 0.7 * ph);
-            s = max(s, (1.0 - ph) * (1.0 - smoothstep(0.0, 0.8, abs(d - r))));
-        }
-    return s;
-}
-
 void main() {
     vec2 uv = qt_TexCoord0;
     vec2 px = uv * size;
@@ -224,13 +193,10 @@ void main() {
         float ground = maskOn > 0.5 ? 0.3 + m.b * 4.8 : 5.1;
         c = mix(c, vec3(200.0, 198.0, 192.0) / 255.0, snowfall(px, ground) * 0.75);
     }
-    // rain, the same way, and its splashes where it meets the ground
+    // rain, the same way
     if (rainAmt > 0.01) {
         float ground = maskOn > 0.5 ? 0.3 + m.b * 4.8 : 5.1;
-        float drops = rainfall(px, ground);
-        if (maskOn > 0.5)
-            drops = max(drops, splashes(px, m.b) * (0.7 + 0.3 * (1.0 - m.b)));
-        c = mix(c, vec3(172.0, 178.0, 184.0) / 255.0, drops * 0.8);
+        c = mix(c, vec3(172.0, 178.0, 184.0) / 255.0, rainfall(px, ground) * 0.8);
     }
 
     fragColor = vec4(c, 1.0) * col.a * qt_Opacity;

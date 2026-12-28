@@ -311,7 +311,7 @@ Scope {
             readonly property real horizon: height > 0 ? cloud.at(0.5, root.cloudInfo?.horizon ?? 0.22).y / height : 0.22
             fragmentShader: Qt.resolvedUrl("shaders/pointcloud.frag.qsb")
 
-            // the clock steps on every frame the scene renders (FrameAnimation), so snow, rain, splashes, wet glints and
+            // the clock steps on every frame the scene renders (FrameAnimation), so snow, rain, wet glints and
             // spindrift glide at the screen's rate; only while one of them is there
             readonly property bool falling: snowAmt > 0.01 || rainAmt > 0.01
             FrameAnimation {
