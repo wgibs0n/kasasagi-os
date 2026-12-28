@@ -99,6 +99,13 @@ Scope {
             fragmentShader: Qt.resolvedUrl("shaders/stipple.frag.qsb")
         }
 
+        // niri: the chassis frame in the rim round the windows (ChassisFrame.qml), over the whole backdrop
+        ChassisFrame {
+            anchors.fill: parent
+            z: 100
+            visible: Compositor.niri
+        }
+
         // the city's mist and traffic under the drawing, so buildings hide them
         ShaderEffect {
             id: streetMist
