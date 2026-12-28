@@ -286,6 +286,8 @@ Scope {
             property real haze: Survey.haze
             property real snowAmt: Survey.snow
             property real rainAmt: Survey.rain
+            property real showery: Survey.showery
+            property real wet: Survey.wet
             property real cloud: Survey.cloud
             Behavior on rainAmt {
                 NumberAnimation { duration: 30000; easing.type: Easing.InOutSine }
@@ -309,11 +311,11 @@ Scope {
             readonly property real horizon: height > 0 ? cloud.at(0.5, root.cloudInfo?.horizon ?? 0.22).y / height : 0.22
             fragmentShader: Qt.resolvedUrl("shaders/pointcloud.frag.qsb")
 
-            // the clock steps on every frame the scene renders (FrameAnimation), so snow, rain and spindrift glide at
-            // the screen's rate; only while one of them is there
+            // the clock steps on every frame the scene renders (FrameAnimation), so snow, rain, splashes, wet glints and
+            // spindrift glide at the screen's rate; only while one of them is there
             readonly property bool falling: snowAmt > 0.01 || rainAmt > 0.01
             FrameAnimation {
-                running: cloudFx.live && (cloudFx.falling || cloudFx.maskOn > 0 && Math.abs(cloudFx.wind) > 20)
+                running: cloudFx.live && (cloudFx.falling || cloudFx.wet > 0.01 || cloudFx.maskOn > 0 && Math.abs(cloudFx.wind) > 20)
                 onTriggered: cloudFx.t = (Date.now() / 1000) % 3600
             }
         }

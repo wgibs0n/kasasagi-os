@@ -6,7 +6,7 @@ import Quickshell.Io
 
 // The backdrop's survey sheet: real elevation around a glaciated range (survey/*.json, built by
 // tools/survey.py), a different one each day in survey/index.json's order.
-// `qs ipc call survey next|prev|today`; `snow <0..1|off>`.
+// `qs ipc call survey next|prev|today`; `snow <0..1|off>`, `rain <mm/h|off>`, `showers <0..1|off>`.
 Singleton {
     id: root
 
@@ -75,13 +75,39 @@ Singleton {
             s = Math.min(1, s + 0.15);
         return s;
     }
-    // rain as measured (mm/h), drizzle by its code; none while it snows (snow takes the sky)
+    // rain and showers in mm an hour (the current values are 15-minute sums, scaled up when they arrive); by hand
+    // (`survey rain <mm/h|off>`), NaN for the live rate
+    property real rainOverride: NaN
+    property real showeryOverride: NaN
+    readonly property real rainRate: !isNaN(rainOverride) ? rainOverride : wx ? wx.rain + wx.showers : 0
+    // 0 steady .. 1 all showers: how patchy it comes
+    readonly property real showery: !isNaN(showeryOverride) ? showeryOverride : rainRate > 0 && wx ? wx.showers / rainRate : 0
+    // 0 dry .. 1 a downpour (10 mm/h), on a square root so a drizzle still shows; a rain code with nothing measured
+    // yet is a drizzle; none while it snows (snow takes the sky) unless set by hand
     readonly property real rain: {
-        if (!wx || snow > 0)
+        if (rainOverride > 0)
+            return Math.max(0.15, Math.min(1, Math.sqrt(rainOverride / 10)));
+        if (snow > 0)
             return 0;
-        const mm = wx.rain;
+        if (rainRate > 0)
+            return Math.max(0.15, Math.min(1, Math.sqrt(rainRate / 10)));
+        if (!wx || !isNaN(rainOverride))
+            return 0;
         const coded = wx.code >= 51 && wx.code <= 67 || wx.code >= 80 && wx.code <= 82 || wx.code >= 95;
-        return mm > 0 ? Math.min(1, 0.2 + mm * 0.25) : coded ? 0.2 : 0;
+        return coded ? 0.15 : 0;
+    }
+    // how wet the rock is: soaks in over about a minute of rain, dries over about ten once it stops
+    property real wet: 0
+    Timer {
+        interval: 1000
+        running: !Scenery.city && (root.wet > 0.001 || root.rain > 0)
+        repeat: true
+        onTriggered: {
+            const target = root.rain > 0 ? 0.4 + 0.6 * root.rain : 0;
+            root.wet += (target - root.wet) * (target > root.wet ? 0.05 : 0.005);
+            if (root.wet < 0.001)
+                root.wet = 0;
+        }
     }
     // the sky's cover as measured, 0 clear .. 1 overcast
     readonly property real cloud: wx ? Math.max(0, Math.min(1, wx.cloud / 100)) : 0
@@ -139,7 +165,8 @@ Singleton {
                         root.snowRecent = (d[1] ?? 0) + (d[2] ?? 0) + (d[3] ?? 0);
                     root.wx = { code: c.weather_code, temp: c.temperature_2m, snowfall: c.snowfall ?? 0,
                         wind: c.wind_speed_10m ?? 0, dir: c.wind_direction_10m ?? 0, vis: c.visibility ?? 50000,
-                        rain: (c.rain ?? 0) + (c.showers ?? 0), cloud: c.cloud_cover ?? 0 };
+                        rain: (c.rain ?? 0) * 3600 / (c.interval || 900), showers: (c.showers ?? 0) * 3600 / (c.interval || 900),
+                        cloud: c.cloud_cover ?? 0 };
                 } catch (e) {}
             }
         }
@@ -246,6 +273,18 @@ Singleton {
                 root.freshOverride = -1;
             }
             return root.snowOverride < 0 ? "snow: live (" + root.snow.toFixed(2) + ")" : "snow: " + root.snow.toFixed(2) + " (by hand)";
+        }
+        // the rain by hand, in mm an hour (0.4 a drizzle, 3 steady, 12 a downpour); "off" back to the live rate
+        function rain(rate: string): string {
+            const v = Number(rate);
+            root.rainOverride = /^(off|live)$/i.test(rate) || rate === "" || isNaN(v) ? NaN : Math.max(0, v);
+            return "rain: " + root.rainRate.toFixed(1) + " mm/h" + (isNaN(root.rainOverride) ? " (live)" : " (by hand)");
+        }
+        // how patchy it comes by hand, 0 steady .. 1 showers; "off" back to the live share
+        function showers(share: string): string {
+            const v = Number(share);
+            root.showeryOverride = /^(off|live)$/i.test(share) || share === "" || isNaN(v) ? NaN : Math.max(0, Math.min(1, v));
+            return "showers: " + root.showery.toFixed(2) + (isNaN(root.showeryOverride) ? " (live)" : " (by hand)");
         }
         // the snowline by hand, in metres; "off" back to the measured one
         function snowline(metres: string): string {

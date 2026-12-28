@@ -4,6 +4,7 @@
 // in green. The snow lies where the masks' red is
 // above snowLine (same 0..1 scale, fading in over snowBand; tools/snowline.py's measured line). fresh 0..1, cloud 0..1 (overcast flattens the light), haze 0..1 toward
 // `horizon`, wind km/h (+ right) for spindrift, snowAmt and rainAmt falling through the render's camera, t in seconds.
+// showery 0 steady .. 1 showers (the rain comes in drifting bands); wet 0..1 darkens the bare rock and glints it.
 // Rebuild: qsb --qt6 -o pointcloud.frag.qsb pointcloud.frag  (nix-shell -p qt6.qtshadertools)
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -24,6 +25,8 @@ layout(std140, binding = 0) uniform buf {
     float snowLine;
     float snowBand;
     float elevOn;
+    float showery;
+    float wet;
 };
 layout(binding = 1) uniform sampler2D source;
 layout(binding = 2) uniform sampler2D masks;
@@ -82,13 +85,19 @@ float snowfall(vec2 px, float ground) {
     return s;
 }
 
-// rain through the same camera and layers as the snow, falling fast along the wind's slant. Each drop is a streak
-// (its motion blur): as wide as the drop at its depth, the nearest out of focus, brightest at the leading end and
-// thinning to the tail, every column falling at its own speed
+// rain through the same camera and layers as the snow. Each drop is a streak (its motion blur): as wide as the drop at
+// its depth, the nearest out of focus, brightest at the leading end and thinning to the tail, every column falling at
+// its own speed. Bigger drops fall faster: 3 m/s in a drizzle to 9 m/s in a downpour (rainAmt), their streaks longer
+// with it; the wind leans them by its speed over theirs, at most 30 degrees, none under 2 m/s. Showers come in bands
+// drifting across the range
 float rainfall(vec2 px, float ground) {
     float kx = size.y * 0.967, f = size.y * 0.62;
     float hy = horizon * size.y;
-    float slant = clamp(wind / 60.0, -0.6, 0.6);
+    float fallMs = 3.0 + 6.0 * rainAmt;
+    float windMs = wind / 3.6;
+    float slant = abs(windMs) < 2.0 ? 0.0 : clamp(windMs / fallMs, -0.577, 0.577);
+    float band = noise(vec2(px.x / 520.0 - t * 0.05, t * 0.03));
+    float here = mix(1.0, clamp(0.2 + 1.6 * band, 0.0, 1.6), 0.25 + 0.75 * showery);
     float s = 0.0;
     for (int i = 0; i < 14; i++) {
         float fi = float(i);
@@ -101,15 +110,15 @@ float rainfall(vec2 px, float ground) {
         const float cwx = 0.03, cwy = 0.32;
         float col = floor(u / cwx);
         float rc = hash(vec2(col, fi * 17.0));
-        float v = w.y + 0.9 * (0.8 + 0.4 * rc) * t + rc * 5.0;
+        float v = w.y + 0.15 * fallMs * (0.8 + 0.4 * rc) * t + rc * 5.0;
         vec2 cell = vec2(col, floor(v / cwy));
         vec2 id = cell + fi * 17.0;
-        if (hash(id) > rainAmt * 0.55 * min(1.0, (0.6 / dk) * (0.6 / dk)))
+        if (hash(id) > rainAmt * 0.55 * here * min(1.0, (0.6 / dk) * (0.6 / dk)))
             continue;
         float across = (u - (col + 0.2 + 0.6 * hash(id + 3.1)) * cwx) * kx / dk;
         float along = (v - (cell.y + 0.3 + 0.4 * hash(id + 5.3)) * cwy) * f / dk;
-        // 0.05 long in the world, 0.0011 across; the nearest softened like the near flakes
-        float len = max(5.0, 0.05 * f / dk * (0.8 + 0.4 * hash(id + 8.9)));
+        // 0.035 to 0.08 long in the world as they speed up, 0.0011 across; the nearest softened like the near flakes
+        float len = max(5.0, (0.01 + 0.0078 * fallMs) * f / dk * (0.8 + 0.4 * hash(id + 8.9)));
         float r = max(0.7, 0.0011 * f / dk);
         float soft = 0.7 + (dk < 0.7 ? 1.4 : 0.0);
         float a = 1.0 - smoothstep(r - soft * 0.5, r + soft * 0.5, abs(across));
@@ -119,6 +128,37 @@ float rainfall(vec2 px, float ground) {
         float near = clamp(1.0 - (dk - 0.4) / 2.6, 0.0, 1.0);
         s = max(s, a * (0.4 + 0.6 * near) * (dk < 0.7 ? 0.65 : 1.0));
     }
+    return s;
+}
+
+// drops landing on the terrain: brief flat rings on the ground, sized by its depth (`depth` masks.b, 0 near .. 1 far),
+// as many as the rain and its bands bring
+float splashes(vec2 px, float depth) {
+    if (depth > 0.97)
+        return 0.0;
+    float band = noise(vec2(px.x / 520.0 - t * 0.05, t * 0.03));
+    float here = rainAmt * mix(1.0, clamp(0.2 + 1.6 * band, 0.0, 1.6), 0.25 + 0.75 * showery);
+    // a ring's reach on screen, 8 px close up to 2 px far out; one spot per cell
+    float reach = mix(8.0, 2.0, sqrt(depth));
+    float cs = reach * 5.0;
+    vec2 cell = floor(px / cs);
+    float s = 0.0;
+    for (int dy = -1; dy <= 0; dy++)
+        for (int dx = -1; dx <= 0; dx++) {
+            vec2 c = cell + vec2(float(dx), float(dy));
+            if (hash(c + 41.0) > here * 0.7)
+                continue;
+            vec2 at = (c + 0.3 + 0.7 * vec2(hash(c + 3.7), hash(c + 9.1))) * cs;
+            // each spot hit now and then, the ring opening and fading over a fifth of a second
+            float cycle = 0.6 + 1.4 * hash(c + 5.5);
+            float ph = mod(t + hash(c + 13.3) * cycle, cycle) / 0.2;
+            if (ph > 1.0)
+                continue;
+            vec2 q = px - at;
+            float d = length(vec2(q.x, q.y * 2.5));
+            float r = reach * (0.3 + 0.7 * ph);
+            s = max(s, (1.0 - ph) * (1.0 - smoothstep(0.0, 0.8, abs(d - r))));
+        }
     return s;
 }
 
@@ -138,6 +178,15 @@ void main() {
     float bare = mix(0.3, 0.6, smoothstep(0.0, 0.4, m.b));
     float rock = elevOn > 0.5 ? bare + (1.0 - bare) * above : 1.0;
     c = black + max(c - black, 0.0) * rock * (1.0 + 1.3 * snow) * (1.0 + (fresh - 0.5) * 0.9 * snow);
+
+    // wet rock: the bare ground darkens and its brightest returns glint, more close up, flickering a little as the
+    // water runs
+    if (wet > 0.0 && maskOn > 0.5) {
+        float bareHere = (1.0 - snow) * (1.0 - smoothstep(0.85, 0.97, m.b));
+        float lum = dot(c - black, vec3(0.333));
+        float glint = smoothstep(0.18, 0.4, lum) * (1.0 - m.b) * (0.6 + 0.4 * noise(px * 0.15 + vec2(0.0, t * 0.8)));
+        c = black + max(c - black, 0.0) * (1.0 - 0.22 * wet * bareHere) + vec3(0.12) * glint * wet * bareHere;
+    }
 
     // overcast: the light flattens, the snow loses its glare, the dark lifts a little toward grey
     if (cloud > 0.0) {
@@ -180,10 +229,13 @@ void main() {
         float ground = maskOn > 0.5 ? 0.3 + m.b * 4.8 : 5.1;
         c = mix(c, vec3(200.0, 198.0, 192.0) / 255.0, snowfall(px, ground) * 0.75);
     }
-    // rain, the same way
+    // rain, the same way, and its splashes where it meets the ground
     if (rainAmt > 0.01) {
         float ground = maskOn > 0.5 ? 0.3 + m.b * 4.8 : 5.1;
-        c = mix(c, vec3(172.0, 178.0, 184.0) / 255.0, rainfall(px, ground) * 0.8);
+        float drops = rainfall(px, ground);
+        if (maskOn > 0.5)
+            drops = max(drops, splashes(px, m.b) * (0.7 + 0.3 * (1.0 - m.b)));
+        c = mix(c, vec3(172.0, 178.0, 184.0) / 255.0, drops * 0.8);
     }
 
     fragColor = vec4(c, 1.0) * col.a * qt_Opacity;
