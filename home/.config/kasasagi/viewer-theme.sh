@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes the viewers' configs in Replika's colours: ~/.config/zathura/zathurarc and ~/.config/imv/config, each from
-# hypr/viewers/<base> plus Replika's part. Real files (not linked): edit hypr/viewers/ and rerun this (the Home Manager
+# kasasagi/viewers/<base> plus Replika's part. Real files (not linked): edit kasasagi/viewers/ and rerun this (the Home Manager
 # activation runs it on every switch). Windows already open keep their colours until reopened.
 dir="$(dirname "$(readlink -f "$0")")/viewers"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -13,7 +13,7 @@ write() {
     mkdir -p "${target%/*}"
     tmp="${target%/*}/.${target##*/}.$$"
     {
-        printf '%s Written by ~/.config/hypr/viewer-theme.sh: edit hypr/viewers/ in the dotfiles, not this file.\n\n' "$mark"
+        printf '%s Written by ~/.config/kasasagi/viewer-theme.sh: edit kasasagi/viewers/ in the dotfiles, not this file.\n\n' "$mark"
         for f; do cat "$f"; echo; done
     } > "$tmp" && mv -f "$tmp" "$target" || { rm -f "$tmp"; return 1; }
 }

@@ -4,7 +4,7 @@
 include optional=true "nixos.kdl"
 
 // ---------------------------------------------------------------- monitors
-// the layout kept in the display organizer (Displays.qml, hypr/layouts.py) for the monitors connected
+// the layout kept in the display organizer (Displays.qml, kasasagi/layouts.py) for the monitors connected
 // now. niri takes the first section that matches an output, so this goes before the defaults below
 include optional=true "~/.local/state/kasasagi/outputs.kdl"
 
@@ -121,7 +121,7 @@ window-rule {
     open-floating true
 }
 // Open/Save dialogs: yazi in kitty, through the termfilechooser portal (xdg-desktop-portal-termfilechooser/). kitty
-// names its window too late for these two rules, so hypr/float.sh applies them; they stay for any app that is quicker
+// names its window too late for these two rules, so kasasagi/float.sh applies them; they stay for any app that is quicker
 window-rule {
     match app-id="^filepicker$"
     open-floating true
@@ -160,10 +160,10 @@ binds {
     Mod+D { spawn-sh "qs ipc call launcher toggle"; }
     Mod+Shift+D { spawn-sh "qs ipc call displays toggle"; }
 
-    Mod+Shift+S { spawn-sh "~/.config/hypr/screenshot.sh area"; }
-    Mod+Shift+A { spawn-sh "~/.config/hypr/screenshot.sh edit"; }
-    Print { spawn-sh "~/.config/hypr/screenshot.sh output"; }
-    Mod+Shift+R { spawn-sh "~/.config/hypr/record.sh"; }
+    Mod+Shift+S { spawn-sh "~/.config/kasasagi/screenshot.sh area"; }
+    Mod+Shift+A { spawn-sh "~/.config/kasasagi/screenshot.sh edit"; }
+    Print { spawn-sh "~/.config/kasasagi/screenshot.sh output"; }
+    Mod+Shift+R { spawn-sh "~/.config/kasasagi/record.sh"; }
 
     Mod+Escape allow-inhibiting=false { spawn-sh "~/.config/quickshell/lock.sh"; }
     Mod+Ctrl+L allow-inhibiting=false { spawn-sh "~/.config/quickshell/lock.sh"; }
@@ -237,8 +237,8 @@ binds {
 
     // the drop-down terminal, and parking a window out of the way (scratch.sh); niri has no scratchpad to show
     // again, so a parked window is found in the overview
-    Mod+Z { spawn-sh "~/.config/hypr/scratch.sh"; }
-    Mod+Shift+X { spawn-sh "~/.config/hypr/scratch.sh park"; }
+    Mod+Z { spawn-sh "~/.config/kasasagi/scratch.sh"; }
+    Mod+Shift+X { spawn-sh "~/.config/kasasagi/scratch.sh park"; }
 
     // Super + scroll grows / shrinks the focused window
     Mod+WheelScrollUp { set-column-width "+40"; }

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes herdr's config.toml from herdr/base.toml plus herdr/replika.toml and has a running herdr server reload it.
-# herdr can't include files, so its config.toml is a real file (not linked): edit hypr/herdr/ and rerun this (the Home
+# herdr can't include files, so its config.toml is a real file (not linked): edit kasasagi/herdr/ and rerun this (the Home
 # Manager activation runs it on every switch).
 dir="$(dirname "$(readlink -f "$0")")/herdr"
 [ -f "$dir/base.toml" ] && [ -f "$dir/replika.toml" ] || exit 1
@@ -8,7 +8,7 @@ hdir="${XDG_CONFIG_HOME:-$HOME/.config}/herdr"
 mkdir -p "$hdir"
 tmp="$hdir/.config.toml.$$"
 {
-    printf '# Written by ~/.config/hypr/herdr-theme.sh: edit hypr/herdr/ in the dotfiles, not this file.\n\n'
+    printf '# Written by ~/.config/kasasagi/herdr-theme.sh: edit kasasagi/herdr/ in the dotfiles, not this file.\n\n'
     cat "$dir/base.toml"
     echo
     cat "$dir/replika.toml"

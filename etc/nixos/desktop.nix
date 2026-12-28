@@ -152,7 +152,7 @@ let
     playerctl
     wlsunset         # night light (Settings.qml)
 
-    # viewers, in the mode's colours (hypr/viewer-theme.sh); folders and archives open in yazi
+    # viewers, in the mode's colours (kasasagi/viewer-theme.sh); folders and archives open in yazi
     imv
     zathura
 
@@ -340,7 +340,7 @@ in
     in
     {
       xdg.configFile = lib.genAttrs [
-        "hypr" "quickshell" "kitty" "helix" "cava" "k9s" "satty" "yazi" "fish" "pfetch"
+        "hypr" "kasasagi" "quickshell" "kitty" "helix" "cava" "k9s" "satty" "yazi" "fish" "pfetch"
         "xdg-desktop-portal-termfilechooser"
       ] (name: { source = link ".config/${name}"; }) // {
         "nom/config.yml".source = link ".config/nom/config.yml";
@@ -394,38 +394,38 @@ in
 
       # these run after linkGeneration: they need the links (ordered only after writeBoundary, they ran first)
 
-      # a real file: herdr can't include files, so hypr/herdr-theme.sh writes it from hypr/herdr/ (the shared base plus
+      # a real file: herdr can't include files, so kasasagi/herdr-theme.sh writes it from kasasagi/herdr/ (the shared base plus
       # Replika's colours)
       home.activation.herdrConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
-          # (only once the hypr scripts are linked in)
-          if [ -x "$HOME/.config/hypr/herdr-theme.sh" ]; then
-            run "$HOME/.config/hypr/herdr-theme.sh" || true
+          # (only once the kasasagi scripts are linked in)
+          if [ -x "$HOME/.config/kasasagi/herdr-theme.sh" ]; then
+            run "$HOME/.config/kasasagi/herdr-theme.sh" || true
           fi
         )
       '';
 
-      # real files: zathura and imv can't include files, so hypr/viewer-theme.sh writes their configs from hypr/viewers/
+      # real files: zathura and imv can't include files, so kasasagi/viewer-theme.sh writes their configs from kasasagi/viewers/
       # (the shared base plus Replika's colours)
       home.activation.viewerConfigs = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
-          # (only once the hypr scripts are linked in)
-          if [ -x "$HOME/.config/hypr/viewer-theme.sh" ]; then
-            run "$HOME/.config/hypr/viewer-theme.sh" || true
+          # (only once the kasasagi scripts are linked in)
+          if [ -x "$HOME/.config/kasasagi/viewer-theme.sh" ]; then
+            run "$HOME/.config/kasasagi/viewer-theme.sh" || true
           fi
         )
       '';
 
-      # real files: hypr/gtk-theme.sh writes Replika's orange GTK accent, gtk-3.0/gtk.css and gtk-4.0/gtk.css, from
-      # hypr/gtk/
+      # real files: kasasagi/gtk-theme.sh writes Replika's orange GTK accent, gtk-3.0/gtk.css and gtk-4.0/gtk.css, from
+      # kasasagi/gtk/
       home.activation.gtkAccent = lib.hm.dag.entryAfter [ "linkGeneration" "dconfSettings" ] ''
         (
           export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
-          # (only once the hypr scripts are linked in)
-          if [ -x "$HOME/.config/hypr/gtk-theme.sh" ]; then
-            run "$HOME/.config/hypr/gtk-theme.sh" || true
+          # (only once the kasasagi scripts are linked in)
+          if [ -x "$HOME/.config/kasasagi/gtk-theme.sh" ]; then
+            run "$HOME/.config/kasasagi/gtk-theme.sh" || true
           fi
         )
       '';

@@ -74,7 +74,7 @@ Scope {
         else if (i === 4)
             niriAct(["fullscreen-window", "--id", t.address]);
         else if (i === 5)
-            Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scratch.sh", "park", t.address]);
+            Quickshell.execDetached([Quickshell.env("HOME") + "/.config/kasasagi/scratch.sh", "park", t.address]);
     }
     function start(i: int): void {
         if (running >= 0 || !target)

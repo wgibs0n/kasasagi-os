@@ -1,7 +1,7 @@
 #!/bin/sh
-# Writes Replika's GTK accent: ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css from hypr/gtk/replika-gtk3.css /
+# Writes Replika's GTK accent: ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css from kasasagi/gtk/replika-gtk3.css /
 # replika-gtk4.css, and GNOME's accent-color (the nearest named colour, for apps that only ask the settings). Real files
-# (not linked): edit hypr/gtk/ and rerun this (the Home Manager activation runs it on every switch). Open apps keep
+# (not linked): edit kasasagi/gtk/ and rerun this (the Home Manager activation runs it on every switch). Open apps keep
 # their colours until restarted.
 dir="$(dirname "$(readlink -f "$0")")/gtk"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -13,7 +13,7 @@ write() {
     mkdir -p "${target%/*}"
     tmp="${target%/*}/.${target##*/}.$$"
     {
-        printf '/* Written by ~/.config/hypr/gtk-theme.sh: edit hypr/gtk/ in the dotfiles, not this file. */\n\n'
+        printf '/* Written by ~/.config/kasasagi/gtk-theme.sh: edit kasasagi/gtk/ in the dotfiles, not this file. */\n\n'
         if [ -f "$src" ]; then cat "$src"; fi
     } > "$tmp" && mv -f "$tmp" "$target" || { rm -f "$tmp"; return 1; }
 }

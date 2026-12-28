@@ -1,4 +1,4 @@
-; Open/Save dialogs through the desktop portal: yazi in a floating kitty (hypr/float.sh floats it).
+; Open/Save dialogs through the desktop portal: yazi in a floating kitty (kasasagi/float.sh floats it).
 ; Enter on a file picks it; in a folder dialog, q in the folder picks it; Q cancels.
 [filechooser]
 cmd=yazi-picker.sh
@@ -6,6 +6,6 @@ default_dir=$HOME
 ; a save puts a placeholder at the suggested name: move it where it belongs or just pick it
 create_help_file=1
 ; the value is shell-expanded twice (here, then split into words), so the whole command is quoted once more
-env=TERMCMD='$HOME/.config/hypr/float.sh filepicker 60 60 kitty --class filepicker --title "SELECT FILE"'
+env=TERMCMD='$HOME/.config/kasasagi/float.sh filepicker 60 60 kitty --class filepicker --title "SELECT FILE"'
 open_mode=suggested
 save_mode=last

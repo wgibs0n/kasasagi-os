@@ -6,7 +6,7 @@ import Quickshell.Io
 // DisplaysScreen.qml (it gets this as `org`), the board DisplayBoard.qml.
 // Keys in onKey(): H J K L pick, Enter lifts / drops, R rotates, M / N mode, + / - scale, D power, A apply (reverts
 // after 15 s unless kept). Apply goes through `niri msg output`, which lasts until niri reloads its config.
-// Kept layouts go to ~/.local/state/kasasagi/layouts.json, one per set of connected monitors (hypr/layouts.py, so home
+// Kept layouts go to ~/.local/state/kasasagi/layouts.json, one per set of connected monitors (kasasagi/layouts.py, so home
 // and work each keep theirs), and the one in use to outputs.kdl beside it, which niri/config.kdl includes (by make,
 // model and serial). The shell runs `layouts.py sync` at startup and when the monitors change, so plugging in at the
 // other place brings back its layout.
@@ -24,7 +24,7 @@ Scope {
     property bool carrying: false
     property var lifted: null          // the carried monitor as it was, for Esc
     property int confirm: 0            // seconds left to keep an applied layout; 0 none
-    readonly property string layouts: Quickshell.env("HOME") + "/.config/hypr/layouts.py"
+    readonly property string layouts: Quickshell.env("HOME") + "/.config/kasasagi/layouts.py"
 
     IpcHandler {
         target: "displays"

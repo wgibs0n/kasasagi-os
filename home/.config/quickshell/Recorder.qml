@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Recording state for the bar's red dot. hypr/record.sh reports `qs ipc call recorder started|stopped`; a check
+// Recording state for the bar's red dot. kasasagi/record.sh reports `qs ipc call recorder started|stopped`; a check
 // at start catches one already running.
 Singleton {
     id: root
@@ -14,7 +14,7 @@ Singleton {
     property int elapsed: 0   // seconds
 
     function stop(): void {
-        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/record.sh"]);
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/kasasagi/record.sh"]);
     }
 
     IpcHandler {
