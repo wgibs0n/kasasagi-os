@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// Full-screen layer under an open menu; a click outside closes it. Stays mapped and only toggles its input
+// Full-screen layer under an open prompt (PromptIsland); a click outside closes it. Stays mapped and only toggles its input
 // region: mapping it on open under a resting pointer grabs the compositor's pointer focus and eats the next bar click.
 PanelWindow {
     id: catcher

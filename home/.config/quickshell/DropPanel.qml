@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// The pop-up window under a bar item (`centered` for mid-screen). Esc or a click outside closes it.
+// The pop-up window under a bar item (`centered` for mid-screen). Esc, its trigger or another panel opening closes it.
 //   DropPanel {
 //       open: root.open; title: "Network"; anchorItem: <bar item>
 //       panelWidth: 340; panelHeight: content.implicitHeight + 24
@@ -23,7 +23,6 @@ Item {
     property bool centered: false
     // dims the screen behind it (the power menu)
     property bool dim: false
-    property bool dismissOnOutsideClick: true
     // opens on hover of the trigger or the window
     property bool hoverOpen: true
     property bool hoverWant: false
@@ -270,9 +269,6 @@ Item {
         }
     }
 
-    // Menus runs the outside-click catcher; the bar stays uncovered
-    readonly property bool catchOutside: open && !centered && dismissOnOutsideClick && !hoverWant
-
     // the surface is exactly the window, never over the bar: a full-screen masked surface can take the pointer
     // before the mask lands, so a second click on the bar item went to it. Centered, dimmed and exclusive-keyboard
     // menus stay full-screen.
@@ -297,11 +293,9 @@ Item {
         WlrLayershell.namespace: "qs-panel"
         WlrLayershell.keyboardFocus: dp.focusMode
         color: "transparent"
-        // exclusive-keyboard menus get every click, so the ClickCatchers never see one: catch outside clicks here
-        readonly property bool selfCatch: (dp.focusMode === WlrKeyboardFocus.Exclusive || dp.keyShape) && dp.open
-            && dp.dismissOnOutsideClick && !dp.hoverWant
+        // only the panel takes clicks: one elsewhere goes to the window under it
         mask: Region {
-            item: surface.selfCatch ? outside : win
+            item: win
         }
 
         Rectangle {
@@ -309,20 +303,6 @@ Item {
             anchors.fill: parent
             color: Theme.black
             opacity: Theme.high * dp.reveal
-        }
-
-        MouseArea {
-            id: outside
-            enabled: surface.selfCatch
-            y: Theme.barHeight
-            width: parent.width
-            height: parent.height - Theme.barHeight
-            acceptedButtons: Qt.AllButtons
-            onClicked: mouse => {
-                const p = mapToItem(win, mouse.x, mouse.y);
-                if (p.x < 0 || p.y < 0 || p.x > win.width || p.y > win.height)
-                    dp.closeRequested();
-            }
         }
 
         readonly property real baseX: !dp.fullscreen ? 0 : dp.centered ? Math.round((width - win.width) / 2) : dp.panelX

@@ -39,14 +39,6 @@ PanelWindow {
         enabled: Lucid.on
     }
 
-    // clicks no item takes close the open menu
-    MouseArea {
-        id: barArea
-        anchors.fill: strip
-        acceptedButtons: Qt.AllButtons
-        onClicked: Menus.dismiss()
-    }
-
     // the bar's readouts in one item, so the intercept (Wintermute.qml) can smear them like the backdrop's city
     readonly property bool smearing: Scenery.city && Wintermute.active
     Item {
@@ -86,11 +78,6 @@ PanelWindow {
                     - 2 * left.spacing - 4 - 8
                 Layout.maximumWidth: Math.max(0, Math.min(640, room))
                 visible: text.length > 0 && room > 40
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: Menus.dismiss()
-                }
             }
         }
 

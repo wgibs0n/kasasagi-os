@@ -47,7 +47,7 @@ Item {
         sourceComponent: lp.panel
     }
 
-    // open both ways: set from here, and the panel closing itself (Esc, a click outside) comes back
+    // open both ways: set from here, and the panel closing itself (Esc) comes back
     Binding {
         target: loader.item
         property: "open"

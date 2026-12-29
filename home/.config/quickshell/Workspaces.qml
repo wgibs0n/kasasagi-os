@@ -39,7 +39,6 @@ Item {
             root.wheelSum += e.angleDelta.y || -e.angleDelta.x;
             if (Math.abs(root.wheelSum) < 120)
                 return;
-            Menus.dismiss();
             Compositor.stepOn(root.screenName, root.wheelSum > 0 ? -1 : 1);
             root.wheelSum = 0;
         }
@@ -261,10 +260,7 @@ Item {
                 MouseArea {
                     id: mouse
                     anchors.fill: parent
-                    onClicked: {
-                        Menus.dismiss();
-                        Compositor.activate(ws.modelData);
-                    }
+                    onClicked: Compositor.activate(ws.modelData)
                 }
             }
         }
