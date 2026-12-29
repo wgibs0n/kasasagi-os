@@ -418,18 +418,6 @@ in
         )
       '';
 
-      # real files: kasasagi/gtk-theme.sh writes Replika's orange GTK accent, gtk-3.0/gtk.css and gtk-4.0/gtk.css, from
-      # kasasagi/gtk/
-      home.activation.gtkAccent = lib.hm.dag.entryAfter [ "linkGeneration" "dconfSettings" ] ''
-        (
-          export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/${user}/bin:$PATH"
-          # (only once the kasasagi scripts are linked in)
-          if [ -x "$HOME/.config/kasasagi/gtk-theme.sh" ]; then
-            run "$HOME/.config/kasasagi/gtk-theme.sh" || true
-          fi
-        )
-      '';
-
       # GTK apps: dark, same icons, cursor and font
       gtk = {
         enable = true;
