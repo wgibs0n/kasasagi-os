@@ -5,8 +5,7 @@ import Quickshell.Io
 
 // Keybind cheat sheet (Super+F1, `qs ipc call cheatsheet toggle`): a keyboard schematic (`binds`, `rows`, `extras`),
 // every bound key outlined with what it does; Tab or a click on Shift / Ctrl flips the layer, hovering a key lists its
-// bindings. Written by hand from hypr/hyprland.lua, with niri's differences (niri/config.kdl) in `niriBinds`: update
-// them when the binds change.
+// bindings. Written by hand from niri/config.kdl: update `binds` when the binds change.
 Scope {
     id: root
     property bool open: false
@@ -35,8 +34,7 @@ Scope {
     // the PANELS page: each panel as a photographed plate (manual/<shot>.png, taken by tools/panel-shots.sh) beside a
     // key table grouped by part, as a computer manual prints it. Written by hand from the panels, like `binds`:
     // [part, [[keys, what they do], ...]]
-    readonly property var panels: Compositor.niri ? allPanels.filter(p => !p.hyprOnly) : allPanels
-    readonly property var allPanels: [
+    readonly property var panels: [
         { name: "SIGNAL", open: "SUPER M", shot: "signal", parts: [
             ["STATION DIAL", [["J K", "SELECT A STATION"], ["ENTER", "TUNE IN"]]],
             ["TAPE DECK", [["T", "OPEN THE TAPE DECK"], ["H", "BACK"], ["/", "SEARCH"], ["A", "SORT"]]],
@@ -61,56 +59,51 @@ Scope {
         { name: "CALENDAR", open: "SUPER CTRL C", shot: "calendar", parts: [
             ["MONTH", [["H L", "DAY"], ["J K", "WEEK"], ["TAB", "MONTH"]]],
             ["INBOX", [["T", "OPEN THE INBOX"], ["J K", "PICK A MESSAGE"], ["ENTER", "COPY"], ["C", "CLEAR"]]]] },
-        { name: "SWITCHER", open: "SUPER TAB", shot: "switcher", hyprOnly: true, parts: [
-            ["SITE PLAN", [["H J K L", "MOVE"], ["ENTER", "JUMP"], ["TAB", "LEVEL"]]],
-            ["FILTER", [["/", "FILTER"]]],
-            ["WINDOW", [["X", "CLOSE"], ["M", "SEND / MARK"], ["'", "GO TO MARK"]]]] },
         { name: "DISPLAYS", open: "SUPER SHIFT D", shot: "displays", parts: [
             ["MONITORS", [["H J K L", "PICK"], ["ENTER", "LIFT"]]],
             ["LIFTED", [["R", "ROTATE"], ["M N", "MODE"], ["+ -", "SCALE"]]],
             ["APPLY", [["A", "APPLY"]]]] }
     ]
-    // key -> { s: [short, long] for Super+key, ss: for Super+Shift+key }
+    // key -> { s: [short, long] for Super+key, ss: for Super+Shift+key, sc: for Super+Ctrl+key }
     readonly property var binds: ({
         "ESC": { s: ["LOCK", "Lock the screen"] },
         // Super+Ctrl: the bar's panels, opened holding the keyboard
-        "C": { ss: ["RELOAD", "Reload the Hyprland config and restart the shell"],
+        "C": { ss: ["SHELL", "Restart the shell (niri reloads its own config on save)"],
             sc: ["CALENDAR", "Calendar and inbox. H L a day, J K a week, Tab / Shift+Tab a month; T to the inbox: J K the messages, Enter unfolds and copies one, C clears them"] },
-        "A": { s: ["PSEUDO", "Pseudotile the window"], ss: ["MARK UP", "Screenshot an area and annotate it"],
+        "A": { s: ["CENTER", "Center the column"], ss: ["MARK UP", "Screenshot an area and annotate it"],
             sc: ["MIXER", "Audio mixer. Tab / Shift+Tab a slider, J K its volume, H L its device, M mute; P play / pause, , and . previous / next"] },
         "T": { sc: ["BLUETOOTH", "Bluetooth. H J K L through the devices, Enter connects / disconnects (pairs a nearby one), X forgets, O the adapter on / off"] },
         "N": { s: ["FILES", "File manager (Yazi)"],
             sc: ["NETWORK", "Network. H L the link lamps (Enter flips one), J K down the Wi-Fi list (Enter connects or disconnects), R rescans, S settings"] },
-        "B": { s: ["SPLIT →", "Next window opens to the right"],
+        "B": { s: ["EXPEL", "Take the window out of its column"],
             sc: ["BATTERY", "Battery and display. J K through the controls (corner brackets), Enter uses one, H L adjusts it"] },
-        "W": { s: ["GROUP", "Group windows as tabs (Super+Alt+H J K L pulls a neighbour in, Super+S next tab)"], ss: ["UNGROUP", "Take the window out of its group"],
+        "W": { s: ["TABS", "Show the column as tabs (Super+S next tab)"], ss: ["EXPEL", "Take the window out of its column"],
             sc: ["WIREGUARD", "WireGuard: the selected tunnel up / down"] },
-        "X": { s: ["SCRATCH", "Show the scratchpad"], ss: ["→ SCR", "Send the window to the scratchpad"] },
-        "L": { s: ["FOCUS →", "Focus the window to the right"], ss: ["MOVE →", "Move the window right"], sc: ["LOCK", "Lock the screen"] },
+        "X": { ss: ["PARK", "Park the window on the empty workspace at the bottom (find it in the overview)"] },
+        "L": { s: ["COL →", "Focus the column to the right (Super+Alt+L the monitor to the right, Super+Alt+Shift+L sends the column there)"], ss: ["MOVE →", "Move the column right"] },
         // no Super needed: same on both layers
         "PRINT": { s: ["SCREEN", "Screenshot of the whole monitor (no Super needed)"], ss: ["SCREEN", "Screenshot of the whole monitor (no Super needed)"] },
         "F1": { s: ["KEYS", "This key map"] },
-        "TAB": { s: ["SWITCH", "Window switcher: the site plan (H J K L, Enter, / filter, X, M, ' marks)"], ss: ["PREV", "Flip to the previous window"] },
+        "TAB": { s: ["OVERVIEW", "The overview: every workspace and window"], ss: ["PREV", "The previous window"] },
         "-": { s: ["VOL −", "Volume down"], ss: ["BRT −", "Brightness down"] },
         "+": { s: ["VOL +", "Volume up (to 150%)"], ss: ["BRT +", "Brightness up"] },
         "Q": { s: ["EINGRIFF", "Quick actions on the focused window: close, kill, mute, float, fullscreen, stash"], ss: ["CLOSE", "Close the window"] },
-        "E": { s: ["SPLIT", "Toggle the split direction"], ss: ["POWER", "Power menu (hold Enter to run)"] },
-        "R": { s: ["RESIZE", "Resize mode: H J K L or arrows, Enter / Esc to leave"], ss: ["REC", "Start / stop a screen recording"] },
+        "E": { s: ["HEIGHT", "Next window height (presets)"], ss: ["POWER", "Power menu (hold Enter to run)"] },
+        "R": { s: ["WIDTH", "Next column width: 1/3, 1/2, 2/3, full"], ss: ["REC", "Start / stop a screen recording"] },
         "I": { s: ["MONITOR", "Monitoring: the instrument rack"] },
-        "S": { s: ["TAB →", "Next tab in the group"], ss: ["SHOT", "Screenshot an area (copied and saved)"],
+        "S": { s: ["TAB ↓", "Next window in the column, wrapping"], ss: ["SHOT", "Screenshot an area (copied and saved)"],
             sc: ["MAP", "Replika's backdrop: the city or the mountain range"] },
-        "D": { s: ["LAUNCH", "App launcher"],
-            ss: ["DISPLAYS", "Display organizer: H J K L pick a monitor, Enter lifts it (H J K L a cell of 320 px, Shift 10 px, R rotate, M / N resolution, + / - scale, Enter puts it down); A applies, Enter keeps"] },
-        "F": { s: ["FULL", "Fullscreen"] },
-        "H": { s: ["FOCUS ←", "Focus the window to the left"], ss: ["MOVE ←", "Move the window left"] },
-        "J": { s: ["FOCUS ↓", "Focus the window below"], ss: ["MOVE ↓", "Move the window down"] },
-        "K": { s: ["FOCUS ↑", "Focus the window above"], ss: ["MOVE ↑", "Move the window up"] },
+        "D": { s: ["LAUNCH", "App launcher"], ss: ["DISPLAYS", "Display organizer: H J K L pick a monitor, Enter lifts it (H J K L a cell of 320 px, Shift 10 px, R rotate, M / N resolution, + / - scale, Enter puts it down); A applies, Enter keeps"] },
+        "F": { s: ["FULL", "Fullscreen"], ss: ["WIDE", "Maximize the column"] },
+        "H": { s: ["COL ←", "Focus the column to the left (Super+Alt+H the monitor to the left, Super+Alt+Shift+H sends the column there)"], ss: ["MOVE ←", "Move the column left"] },
+        "J": { s: ["DOWN", "The window below, then the workspace below (Super+Alt+J the monitor below, Super+Alt+Shift+J sends the column there)"], ss: ["MOVE ↓", "Move the window down, then to the workspace below"] },
+        "K": { s: ["UP", "The window above, then the workspace above (Super+Alt+K the monitor above, Super+Alt+Shift+K sends the column there)"], ss: ["MOVE ↑", "Move the window up, then to the workspace above"] },
         "ENTER": { s: ["TERM", "Terminal (kitty)"] },
         "Z": { s: ["DROP", "Drop-down terminal"] },
-        "V": { s: ["SPLIT ↓", "Next window opens below"], ss: ["CLIP", "Clipboard history"] },
+        "V": { s: ["STACK", "Stack the window into the column on its left"], ss: ["CLIP", "Clipboard history"] },
         "M": { s: ["SIGNAL", "SIGNAL radio. J K stations, Enter tunes, T the tape (J K / Enter / H back, / search, A sort), C spectrum / transcript / cover, P pause, , . tracks"] },
-        "<": { s: ["WS ←", "Previous workspace on this monitor (wraps around)"] },
-        ">": { s: ["WS →", "Next workspace on this monitor (wraps around)"] },
+        "<": { s: ["WS ↑", "The workspace above on this monitor"] },
+        ">": { s: ["WS ↓", "The workspace below on this monitor"] },
         "P": { s: ["ICE", "Arm / disarm ICE (intrusion countermeasures: all alarms)"] },
         "SPACE": { ss: ["FLOAT", "Float / tile the window"] },
         "←": { s: ["FOCUS", "Focus by arrow"], ss: ["MOVE", "Move the window by arrow"] },
@@ -118,49 +111,13 @@ Scope {
         "↑": { s: ["FOCUS", "Focus by arrow"], ss: ["MOVE", "Move the window by arrow"] },
         "→": { s: ["FOCUS", "Focus by arrow"], ss: ["MOVE", "Move the window by arrow"] }
     })
-    // what changes under niri (config.kdl): per key, the layers it binds differently; null where niri binds nothing
-    readonly property var niriBinds: ({
-        "C": { ss: ["SHELL", "Restart the shell (niri reloads its own config on save)"] },
-        "A": { s: ["CENTER", "Center the column"] },
-        "B": { s: ["EXPEL", "Take the window out of its column"] },
-        "V": { s: ["STACK", "Stack the window into the column on its left"] },
-        "E": { s: ["HEIGHT", "Next window height (presets)"] },
-        "R": { s: ["WIDTH", "Next column width: 1/3, 1/2, 2/3, full"] },
-        "W": { s: ["TABS", "Show the column as tabs (Super+S next tab)"],
-            ss: ["EXPEL", "Take the window out of its column"] },
-        "S": { s: ["TAB ↓", "Next window in the column, wrapping"] },
-        "F": { ss: ["WIDE", "Maximize the column"] },
-        "X": { s: null, ss: ["PARK", "Park the window on the empty workspace at the bottom (find it in the overview)"] },
-        "TAB": { s: ["OVERVIEW", "The overview: every workspace and window"], ss: ["PREV", "The previous window"] },
-        "H": { s: ["COL ←", "Focus the column to the left (Super+Alt+H the monitor to the left, Super+Alt+Shift+H sends the column there)"], ss: ["MOVE ←", "Move the column left"] },
-        "L": { s: ["COL →", "Focus the column to the right (Super+Alt+L the monitor to the right, Super+Alt+Shift+L sends the column there)"], ss: ["MOVE →", "Move the column right"], sc: null },
-        "J": { s: ["DOWN", "The window below, then the workspace below (Super+Alt+J the monitor below, Super+Alt+Shift+J sends the column there)"], ss: ["MOVE ↓", "Move the window down, then to the workspace below"] },
-        "K": { s: ["UP", "The window above, then the workspace above (Super+Alt+K the monitor above, Super+Alt+Shift+K sends the column there)"], ss: ["MOVE ↑", "Move the window up, then to the workspace above"] },
-        "<": { s: ["WS ↑", "The workspace above on this monitor"] },
-        ">": { s: ["WS ↓", "The workspace below on this monitor"] }
-    })
-    // under niri the extras: no Alt-drag, no right-drag resize
-    readonly property var niriExtras: ({
-        "SUPER + DRAG": ["SUPER + DRAG", "Move a window", "MOVE"],
-        "SUPER + R-DRAG": null,
-        "SUPER + WHEEL": ["SUPER + WHEEL", "Column width (Shift: window height)", "SIZE"]
-    })
-    readonly property var shownExtras: Compositor.niri ? extras.map(x => x[0] in niriExtras ? niriExtras[x[0]] : x).filter(x => x) : extras
     // the number row: 0 is the tenth workspace
     function bindOf(k) {
         if (/^[0-9]$/.test(k)) {
             const n = k === "0" ? 10 : Number(k);
-            return { s: ["WS " + n, "Go to workspace " + n], ss: ["→ " + n, "Send the " + (Compositor.niri ? "column" : "window") + " to workspace " + n] };
+            return { s: ["WS " + n, "Go to workspace " + n], ss: ["→ " + n, "Send the column to workspace " + n] };
         }
-        const b = binds[k] ?? null;
-        const d = Compositor.niri ? niriBinds[k] : undefined;
-        if (!d)
-            return b;
-        const m = Object.assign({}, b ?? {}, d);
-        for (const l in m)
-            if (m[l] === null)
-                delete m[l];
-        return Object.keys(m).length ? m : null;
+        return binds[k] ?? null;
     }
 
     // rows of [label, width in key units]
@@ -178,9 +135,8 @@ Scope {
         ["VOL ± / MUTE", "Volume (up to 150%), mute; mic mute", "VOLUME"],
         ["BRIGHT ±", "Brightness", "BRIGHTNESS"],
         ["PLAY / NEXT / PREV", "Media keys", "MEDIA"],
-        ["SUPER + DRAG", "Move a window (Alt works too)", "MOVE"],
-        ["SUPER + R-DRAG", "Resize a window", "RESIZE"],
-        ["SUPER + WHEEL", "Resize: width (Shift: height)", "SIZE"]
+        ["SUPER + DRAG", "Move a window", "MOVE"],
+        ["SUPER + WHEEL", "Column width (Shift: window height)", "SIZE"]
     ]
 
     Overlay {
@@ -468,7 +424,7 @@ Scope {
                     }
                     // X68000 leader-dot callouts, the key, dots, what it does
                     Repeater {
-                        model: root.hovered === "" ? root.shownExtras : []
+                        model: root.hovered === "" ? root.extras : []
                         RowLayout {
                             required property var modelData
                             Layout.fillWidth: true
