@@ -127,7 +127,6 @@ let
   desktopPackages = with pkgs; [
     # the shell
     quickshell
-    matugen          # wallpaper colors (Theme.qml)
     cava             # visualizers
     jq curl libnotify
     pfetch-rs        # fetch card (pfetch)
