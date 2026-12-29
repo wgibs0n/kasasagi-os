@@ -40,7 +40,7 @@ BarText {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: e => {
             if (e.button === Qt.RightButton)
-                Quickshell.execDetached(["nm-connection-editor"]);
+                Quickshell.execDetached(["kitty", "-e", "nmtui"]);
             else
                 panel.open = !panel.open;
         }
