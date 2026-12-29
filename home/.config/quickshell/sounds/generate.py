@@ -157,8 +157,6 @@ def save(name, samples, level=0.9):
     print(path)
 
 
-# workspace switch: tick-1..10.wav are keyboard samples (Digit1 plus nine random letter/digit keys), not generated; Sound.qml picks one at random
-
 # volume / brightness: one detent of a stepped pot
 save("click", detent())
 

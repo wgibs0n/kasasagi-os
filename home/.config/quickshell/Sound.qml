@@ -14,9 +14,6 @@ Singleton {
 
     readonly property string dir: Quickshell.env("HOME") + "/.config/quickshell/sounds/"
     property var last: ({})
-    // name-1..N.wav: random, never the same twice running
-    readonly property var takes: ({ tick: 10 })
-    property var lastTake: ({})
 
     // one sample per physical key, keyed by Qt.Key
     readonly property var keyMap: ({
@@ -132,16 +129,6 @@ Singleton {
         if (now - (last[name] ?? 0) < gap)
             return;
         last[name] = now;
-        let file = name;
-        const n = takes[name];
-        if (n) {
-            let t;
-            do
-                t = 1 + Math.floor(Math.random() * n);
-            while (t === lastTake[name] && n > 1);
-            lastTake[name] = t;
-            file = name + "-" + t;
-        }
-        Quickshell.execDetached(["pw-play", "--volume=" + volume, dir + file + ".wav"]);
+        Quickshell.execDetached(["pw-play", "--volume=" + volume, dir + name + ".wav"]);
     }
 }
