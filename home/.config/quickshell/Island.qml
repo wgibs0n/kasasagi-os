@@ -14,7 +14,9 @@ Item {
 
     // whole pixels, so dropdowns line up with the edges
     implicitWidth: Math.round(row.implicitWidth + padding * 2 + (cutLeft ? cut / 2 : 0) + (cutRight ? cut / 2 : 0))
-    implicitHeight: Theme.barHeight - 2
+    // centred between the screen's top edge and the focused window's ring: the bar plus the 4 px of niri's gap
+    // above the ring
+    implicitHeight: Theme.barHeight + 4
 
     // off for cells whose text changes length (window title), or the neighbours slide
     property bool animateWidth: true

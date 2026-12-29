@@ -83,7 +83,9 @@ Singleton {
     readonly property int iconLarge: 24     // a device or a weather symbol a panel is about
 
     // ------------------------------------------------------------------ metrics
-    readonly property int barHeight: 40
+    // the bar's cells sit 6 px from the screen's top edge and 6 px from the focused window's ring below (niri's 6 px
+    // gap, less the 2 px ring drawn in it)
+    readonly property int barHeight: 34
     // depth of the dithered header shading inside the bar panels (DitherShadow.qml)
     readonly property int dither: 40
 
