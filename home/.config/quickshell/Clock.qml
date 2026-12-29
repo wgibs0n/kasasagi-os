@@ -58,9 +58,10 @@ Item {
         Row {
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
-            // the weekday's LCD cell: two letters, lit
+            // the weekday's LCD cell: two letters, lit. Centred on the date's line rounding up, not down: that line is an
+            // odd number of pixels tall, and the cell otherwise sits a pixel low in the clock's box
             LcdCell {
-                anchors.verticalCenter: parent.verticalCenter
+                y: Math.floor((parent.height - height) / 2)
                 code: Qt.locale("de_DE").toString(clock.date, "ddd").slice(0, 2)
                 tone: Theme.accent
             }
