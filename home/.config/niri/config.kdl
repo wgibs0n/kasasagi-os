@@ -35,8 +35,8 @@ cursor {
 }
 
 layout {
-    // 8 px between windows and round the screen edge, on the shell's spacing set
-    gaps 8
+    // 6 px between windows and round the screen edge, on the shell's spacing set
+    gaps 6
     // see-through, so the wallpaper (in the backdrop, below) shows behind the windows
     background-color "transparent"
     center-focused-column "never"
@@ -56,12 +56,6 @@ layout {
     }
     border {
         off
-    }
-    // the chassis rim: the screen edge twice the seam between windows (gaps + struts = 16), under the bar just the gap
-    struts {
-        left 8
-        right 8
-        bottom 8
     }
     shadow {
         on
