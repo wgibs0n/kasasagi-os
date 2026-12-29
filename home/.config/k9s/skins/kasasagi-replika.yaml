@@ -5,13 +5,13 @@ bg: &bg "#151515"
 fg: &fg "#ffffff"
 dim: &dim "#7e7f7c"
 line: &line "#4a4a4a"
-frame: &frame "#ff2a0d"
-header: &header "#ff2a0d"
+frame: &frame "#F34320"
+header: &header "#F34320"
 sel: &sel "#ffffff"
 selfg: &selfg "#000000"
 live: &live "#02b9ec"
 warn: &warn "#f0d22a"
-bad: &bad "#ff4a33"
+bad: &bad "#F34320"
 
 k9s:
   body:
