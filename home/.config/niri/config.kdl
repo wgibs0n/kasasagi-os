@@ -174,21 +174,22 @@ binds {
     Mod+Shift+E { spawn-sh "qs ipc call power toggle"; }
     Mod+Q { spawn-sh "qs ipc call eingriff toggle"; }
 
-    // focus / move: H and L walk the columns, J and K the windows in a column, then the workspaces
-    Mod+H { focus-column-left; }
-    Mod+L { focus-column-right; }
+    // focus / move: H and L walk the columns, then over to the next monitor at the edge; J and K the windows in a
+    // column, then the workspaces
+    Mod+H { focus-column-or-monitor-left; }
+    Mod+L { focus-column-or-monitor-right; }
     Mod+J { focus-window-or-workspace-down; }
     Mod+K { focus-window-or-workspace-up; }
-    Mod+Left { focus-column-left; }
-    Mod+Right { focus-column-right; }
+    Mod+Left { focus-column-or-monitor-left; }
+    Mod+Right { focus-column-or-monitor-right; }
     Mod+Down { focus-window-or-workspace-down; }
     Mod+Up { focus-window-or-workspace-up; }
-    Mod+Shift+H { move-column-left; }
-    Mod+Shift+L { move-column-right; }
+    Mod+Shift+H { move-column-left-or-to-monitor-left; }
+    Mod+Shift+L { move-column-right-or-to-monitor-right; }
     Mod+Shift+J { move-window-down-or-to-workspace-down; }
     Mod+Shift+K { move-window-up-or-to-workspace-up; }
-    Mod+Shift+Left { move-column-left; }
-    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Left { move-column-left-or-to-monitor-left; }
+    Mod+Shift+Right { move-column-right-or-to-monitor-right; }
     Mod+Shift+Down { move-window-down-or-to-workspace-down; }
     Mod+Shift+Up { move-window-up-or-to-workspace-up; }
 
