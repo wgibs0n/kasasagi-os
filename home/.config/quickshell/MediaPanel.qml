@@ -226,8 +226,6 @@ Item {
         panelHeight: content.implicitHeight + 28
         onCloseRequested: root.open = false
         hoverOpen: false
-        // OnDemand: niri focuses it on open, so the keys work at once
-        keyboardFocus: WlrKeyboardFocus.OnDemand
 
         onKeyPressed: e => {
             if (!root.onSignal)

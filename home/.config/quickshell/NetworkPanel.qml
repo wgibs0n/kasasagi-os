@@ -361,6 +361,8 @@ Item {
         panelWidth: 470
         panelHeight: Math.min(content.implicitHeight + 28, 620)
         onCloseRequested: root.open = false
+        // a password field open: a click into it takes the keyboard
+        keyboardFocus: root.expanded !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         hoverOpen: false
 
         Flickable {

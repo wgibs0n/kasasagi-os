@@ -27,7 +27,9 @@ Item {
     property bool hoverOpen: true
     property bool hoverWant: false
     signal hoverRequest(bool want)
-    property int keyboardFocus: WlrKeyboardFocus.OnDemand
+    // the keyboard when opened by mouse: none, because a panel holding it left niri's pointer on the panel, and the
+    // next click on its bar item went nowhere. Opened by its key it takes the keyboard (viaKeys) either way.
+    property int keyboardFocus: WlrKeyboardFocus.None
     default property alias content: body.data
     signal closeRequested
     // panel keys go here, not to Shortcut items: Qt 6.12 crashes tearing a Shortcut down on every exit or reload.
