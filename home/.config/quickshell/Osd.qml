@@ -5,8 +5,8 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 
-// Volume / brightness OSD: a line across the screen under the bar, filling to the level (volume boost past 100%
-// in yellow); the readout names the output (AudioRoute).
+// Volume / brightness OSD: a QL-style status line under the bar's lower left, the value in inverse video and a row of
+// cells filling to the level (volume boost past 100% in yellow); volume names the output (AudioRoute).
 // Brightness keys call `qs ipc call osd brightness` (niri/config.kdl); volume is watched on the default sink.
 Scope {
     id: root
@@ -122,7 +122,7 @@ Scope {
         anchors.top: true
         anchors.left: true
         anchors.right: true
-        // the track rides the bar's lower edge, clear of the focused window's ring below the bar
+        // tucked up against the bar's lower edge, clear of the focused window's ring below the bar
         margins.top: Theme.barHeight - 6
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -132,6 +132,8 @@ Scope {
         implicitHeight: 34
         color: "transparent"
 
+        // the Sinclair QL's status line: what, the value in inverse video, then a row of cells filling to the level
+        // (the last four are volume boost past 100%, in yellow), on a plate of its own at the left under the bar
         Item {
             id: strip
             anchors.fill: parent
@@ -141,23 +143,21 @@ Scope {
             }
 
             readonly property bool vol: root.kind === "volume"
-            // volume keeps the last 15% for boost
-            readonly property real full: vol ? width * 0.85 : width
-            readonly property real maxV: vol ? 1.5 : 1
-            function xOf(v) {
-                v = Math.max(0, Math.min(maxV, v));
-                return v <= 1 ? v * full : full + (v - 1) / (maxV - 1) * (width - full);
-            }
             readonly property color ink: root.muted ? Theme.border : vol ? Theme.accent : Theme.fg
-            // declarative, so it can't stick at 0 if the window gets its width after the sweep started
+            readonly property int cells: 24
+            readonly property int fullCells: vol ? 20 : 24
+            // in cells; declarative, so it can't stick at 0 if the window gets its width after the sweep started
+            readonly property real target: {
+                const v = Math.max(0, Math.min(vol ? 1.5 : 1, root.value));
+                return v <= 1 ? v * fullCells : fullCells + (v - 1) / 0.5 * (cells - fullCells);
+            }
             property real level: target
             Behavior on level {
                 enabled: root.shown
                 NumberAnimation { duration: Theme.fast; easing.type: Theme.ease }
             }
             property real reveal: 0
-            readonly property real head: level * reveal
-            readonly property real target: xOf(root.value)
+            readonly property int lit: Math.round(level * reveal)
             NumberAnimation {
                 id: sweep
                 target: strip
@@ -182,63 +182,52 @@ Scope {
             }
 
             Rectangle {
-                y: 0
-                width: parent.width
-                height: 4
+                x: 8
+                width: line.implicitWidth + 16
+                height: line.implicitHeight + 8
                 color: Theme.bg
-            }
-            Repeater {
-                model: strip.vol ? 16 : 11
-                Rectangle {
-                    required property int index
-                    x: Math.round(strip.xOf(index / 10)) - (index === 0 ? 0 : 1)
+                Row {
+                    id: line
+                    x: 8
                     y: 4
-                    width: 1
-                    height: index === 10 ? 6 : 3
-                    color: index === 10 && strip.vol ? Theme.fg : Theme.border
-                }
-            }
-            Rectangle {
-                visible: strip.vol
-                x: strip.full
-                y: 0
-                width: strip.width - strip.full
-                height: 4
-                color: Qt.alpha(Theme.warn, Theme.faint)
-            }
-
-            Rectangle {
-                y: 0
-                width: Math.min(strip.head, strip.full)
-                height: 4
-                color: strip.ink
-            }
-            Rectangle {
-                visible: strip.vol && strip.head > strip.full
-                x: strip.full
-                y: 0
-                width: strip.head - strip.full
-                height: 4
-                color: root.muted ? Theme.border : Theme.warn
-            }
-
-            // the readout block at the end of the fill
-            Rectangle {
-                id: block
-                readonly property color tone: root.muted ? Theme.muted : strip.head > strip.full && strip.vol ? Theme.warn : strip.vol ? Theme.accent : strip.ink
-                x: Math.max(0, Math.min(strip.width - width, strip.head - width))
-                y: 4
-                width: readout.implicitWidth + 16
-                height: 20
-                color: tone
-                BarText {
-                    id: readout
-                    anchors.centerIn: parent
-                    text: root.muted ? "Mute" : (strip.vol ? root.route + " " : "BRT ") + String(Math.round(root.value * 100)).padStart(3, "0")
-                    color: Theme.bg
-                    font.family: Theme.font
-                    font.pixelSize: Theme.textBody
-                    font.letterSpacing: 1
+                    spacing: 8
+                    BarText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: strip.vol ? root.route : "BRIGHT"
+                        color: Theme.fg
+                        font.family: Theme.font
+                        font.pixelSize: Theme.textBody
+                        font.letterSpacing: 1
+                    }
+                    Rectangle {
+                        width: num.implicitWidth + 8
+                        height: 16
+                        color: root.muted ? Theme.muted : strip.lit > strip.fullCells && strip.vol ? Theme.warn : strip.ink
+                        BarText {
+                            id: num
+                            anchors.centerIn: parent
+                            text: root.muted ? "MUTE" : String(Math.round(root.value * 100)).padStart(3, "0")
+                            color: Theme.bg
+                            font.family: Theme.font
+                            font.pixelSize: Theme.textBody
+                            font.letterSpacing: 1
+                        }
+                    }
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Repeater {
+                            model: strip.cells
+                            Rectangle {
+                                required property int index
+                                readonly property bool boost: index >= strip.fullCells
+                                width: 8
+                                height: 16
+                                color: index < strip.lit ? (boost ? (root.muted ? Theme.border : Theme.warn) : strip.ink)
+                                    : boost ? Qt.alpha(Theme.warn, Theme.faint) : Theme.edge
+                            }
+                        }
+                    }
                 }
             }
         }
