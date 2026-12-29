@@ -122,7 +122,8 @@ Scope {
         anchors.top: true
         anchors.left: true
         anchors.right: true
-        margins.top: Theme.barHeight
+        // the track rides the bar's lower edge, clear of the focused window's ring below the bar
+        margins.top: Theme.barHeight - 6
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-osd"
