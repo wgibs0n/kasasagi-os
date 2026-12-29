@@ -47,9 +47,9 @@ layout {
         proportion 1.0
     }
     default-column-width { proportion 0.5; }
-    // the focused window: a 1 px light ring around its rounded corners; every window floats on a soft shadow
+    // the focused window: a 2 px light ring around its rounded corners; every window floats on a soft shadow
     focus-ring {
-        width 1
+        width 2
         active-color "#bdbdbd"
         inactive-color "#00000000"
         urgent-color "#8E020F"
