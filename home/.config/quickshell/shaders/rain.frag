@@ -1,5 +1,5 @@
 #version 440
-// Station rain behind windows and the bar (NIGHTBUS, Backdrop.qml): three layers of slanted streaks.
+// Station rain behind windows and the bar (TOLUCA, Backdrop.qml): three layers of slanted streaks.
 // time (s), size (px), color (alpha = strength), scale (smaller drops for a small surface),
 // heavy 0..1 (downpour: a fourth layer, fewer dry columns).
 // Rebuild: qsb --qt6 -o rain.frag.qsb rain.frag  (nix-shell -p qt6.qtshadertools)

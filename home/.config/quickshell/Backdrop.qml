@@ -926,18 +926,19 @@ Scope {
         Item {
             id: weather
             anchors.fill: parent
-            // extras kept here: a sync replaces a station's entry
+            // extras and the kinds left out are kept here: a sync replaces a station's entry
             readonly property var extras: ({
                 "vault-archives": ["dust"],
                 "the-crypt": ["stone"]
             })
+            readonly property var without: ({
+                "nightbus": ["rain"]
+            })
             readonly property var kinds: {
                 const w = (Radio.stations.find(s => s.id === Radio.stationId) ?? {}).weather;
-                return (Array.isArray(w) ? w : w ? [w] : []).concat(extras[Radio.stationId] ?? []);
+                const off = without[Radio.stationId] ?? [];
+                return (Array.isArray(w) ? w : w ? [w] : []).concat(extras[Radio.stationId] ?? []).filter(k => !off.includes(k));
             }
-            // 0 light .. 1 downpour (kept here for the same reason)
-            readonly property var downpour: ({ nightbus: 0.5 })
-            readonly property real heavy: downpour[Radio.stationId] ?? 0
 
             component Weather: ShaderEffect {
                 id: fx
@@ -968,7 +969,6 @@ Scope {
                 name: "rain"
                 readonly property color color: Qt.rgba(0.78, 0.8, 0.82, 0.42)
                 slant: 0.18
-                heavy: weather.heavy
                 fragmentShader: Qt.resolvedUrl("shaders/rain.frag.qsb")
             }
             Weather {
