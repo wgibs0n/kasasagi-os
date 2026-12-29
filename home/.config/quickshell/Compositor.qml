@@ -22,10 +22,12 @@ Singleton {
     // urgent until focused
     property var urgentNames: []
 
+    // focus-monitor moves the pointer to the monitor's centre, so only when the workspace is on another one (a click
+    // on a bar has already focused that bar's monitor; read at run time, the bar's copy may lag)
     function activate(name: string): void {
         const w = root.workspaces[name];
         if (w)
-            Quickshell.execDetached(["sh", "-c", "niri msg action focus-monitor \"$1\" && niri msg action focus-workspace \"$2\"", "sh", w.output, String(w.num)]);
+            Quickshell.execDetached(["sh", "-c", "[ \"$(niri msg --json focused-output | jq -r .name)\" = \"$1\" ] || niri msg action focus-monitor \"$1\"; niri msg action focus-workspace \"$2\"", "sh", w.output, String(w.num)]);
     }
     // what the bar prints for a workspace
     function label(name: string): string {
