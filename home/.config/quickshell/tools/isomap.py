@@ -19,7 +19,6 @@ them (in_order: back to front, a tower always after the podium it stands in, any
 import json
 import math
 import re
-import sys
 
 LOW = {"house", "hut", "shed", "roof", "garage", "garages", "kiosk", "toilets", "carport", "service", "bunker"}
 STREETS = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street",
