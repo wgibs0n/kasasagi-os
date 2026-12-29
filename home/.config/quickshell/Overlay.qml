@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// A full-screen overlay window (cheat sheet, switcher, display organizer, EINGRIFF, save screen). Each sets
+// A full-screen overlay window (cheat sheet, display organizer, EINGRIFF, save screen). Each sets
 // its screen, visibility, `layerName` (for niri's layer rules) and colour; `keys` holds the keyboard.
 PanelWindow {
     property string layerName: ""

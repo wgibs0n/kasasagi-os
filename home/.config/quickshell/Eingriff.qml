@@ -153,7 +153,7 @@ Scope {
             MouseArea {
                 anchors.fill: parent
             }
-            // a window: the shadow in the frame's colour, like the cheat sheet and the switcher
+            // a window: the shadow in the frame's colour, like the cheat sheet
             HatchShadow { color: Theme.accent }
 
             ColumnLayout {

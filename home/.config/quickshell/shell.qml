@@ -61,8 +61,6 @@ ShellRoot {
     NotificationPopups {}
 
 
-    Switcher {}
-
     Clipboard {}
 
     CheatSheet {}

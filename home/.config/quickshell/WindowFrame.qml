@@ -1,6 +1,6 @@
 import QtQuick
 
-// A window's lit double rule (the hatched windows: power menu, cheat sheet, switcher, prompt island): a 2 px line in
+// A window's lit double rule (the hatched windows: power menu, cheat sheet, prompt island): a 2 px line in
 // the active frame colour, a dark gap, and a thin dimmer line inside it, over the HatchShadow in the resting colour.
 //   WindowFrame { anchors.fill: parent }
 Item {

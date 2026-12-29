@@ -473,7 +473,7 @@ Scope {
                 height: win.pageH
                 readonly property var p: root.panels[root.panel]
                 // the figure takes its photograph's size and shape (shrunk to fit, never enlarged). The key table sits
-                // beside it; a figure too wide for that (the switcher, the displays) gets the table under its caption
+                // beside it; a figure too wide for that (the displays) gets the table under its caption
                 readonly property int artX: 250
                 readonly property int artY: 44
                 readonly property int capH: 30

@@ -6,7 +6,7 @@
 # manual (radio on, Wi-Fi up, ...).
 #   tools/panel-shots.sh            five bar panels, unattended (not the network one, see below)
 #   tools/panel-shots.sh network    only the panels named (signal mixer network bluetooth battery calendar)
-#   tools/panel-shots.sh --pick     also the switcher and the display organizer: draw a box round each with slurp
+#   tools/panel-shots.sh --pick     also the display organizer: draw a box round it with slurp
 set -euo pipefail
 
 out="$(cd "$(dirname "$0")/.." && pwd)/manual"
@@ -64,7 +64,7 @@ shoot battery battery
 shoot calendar calendar
 
 if [ "${1:-}" = "--pick" ]; then
-    for p in "switcher:Super+Tab" "displays:Super+Shift+D"; do
+    for p in "displays:Super+Shift+D"; do
         name="${p%%:*}"
         echo "Open the ${name} (${p#*:}), then draw a box round it."
         g="$(slurp)" && grim -g "$g" "$out/$name.png" && echo "$out/$name.png  ($g)"
