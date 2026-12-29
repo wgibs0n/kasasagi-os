@@ -192,6 +192,16 @@ binds {
     Mod+Shift+Down { move-window-down-or-to-workspace-down; }
     Mod+Shift+Up { move-window-up-or-to-workspace-up; }
 
+    // monitors: Alt + H J K L focuses the monitor that way, Alt+Shift carries the column there
+    Mod+Alt+H { focus-monitor-left; }
+    Mod+Alt+J { focus-monitor-down; }
+    Mod+Alt+K { focus-monitor-up; }
+    Mod+Alt+L { focus-monitor-right; }
+    Mod+Alt+Shift+H { move-column-to-monitor-left; }
+    Mod+Alt+Shift+J { move-column-to-monitor-down; }
+    Mod+Alt+Shift+K { move-column-to-monitor-up; }
+    Mod+Alt+Shift+L { move-column-to-monitor-right; }
+
     // workspaces (per monitor, stacked top to bottom)
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }
@@ -224,12 +234,10 @@ binds {
     Mod+R { switch-preset-column-width; }
     Mod+E { switch-preset-window-height; }
     Mod+A { center-column; }
-    // tabs: W makes the column tabbed, S steps through its windows; Alt + H / L pulls the window into the column on
-    // that side or out of it, Shift+W takes it out
+    // tabs: W makes the column tabbed, S steps through its windows, Shift+W takes the window out (Super+V / Super+B
+    // stack and unstack)
     Mod+W { toggle-column-tabbed-display; }
     Mod+S { focus-window-down-or-top; }
-    Mod+Alt+H { consume-or-expel-window-left; }
-    Mod+Alt+L { consume-or-expel-window-right; }
     Mod+Shift+W { expel-window-from-column; }
     Mod+F { fullscreen-window; }
     Mod+Shift+F { maximize-column; }
