@@ -59,21 +59,10 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
             // the weekday's LCD cell: two letters, lit
-            Rectangle {
+            LcdCell {
                 anchors.verticalCenter: parent.verticalCenter
-                width: wday.implicitWidth + 8
-                height: 16
-                color: Theme.accent
-                BarText {
-                    id: wday
-                    anchors.centerIn: parent
-                    text: Qt.locale("de_DE").toString(clock.date, "ddd").slice(0, 2)
-                    color: Theme.bg
-                    font.family: Theme.font
-                    font.weight: Font.Bold
-                    font.pixelSize: Theme.textBody
-                    font.letterSpacing: 1
-                }
+                code: Qt.locale("de_DE").toString(clock.date, "ddd").slice(0, 2)
+                tone: Theme.accent
             }
             BarText {
                 anchors.verticalCenter: parent.verticalCenter

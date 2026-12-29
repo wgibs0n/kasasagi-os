@@ -27,6 +27,8 @@ Rectangle {
         id: label
         visible: !cell.icon
         anchors.centerIn: parent
+        // the font's capitals sit a pixel high in their line: this centres the letters themselves in the cell
+        anchors.verticalCenterOffset: 1
         text: cell.code
         color: cell.lit ? Theme.bg : cell.ghostInk
         font.family: Theme.font
