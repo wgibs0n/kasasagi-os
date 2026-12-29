@@ -45,32 +45,6 @@ PanelWindow {
         anchors.fill: strip
         acceptedButtons: Qt.AllButtons
         onClicked: Menus.dismiss()
-        // two-finger sideways swipe: one workspace per swipe on this screen; vertical scrolls pass through (volume uses them)
-        property real swept: 0
-        property bool stepped: false
-        onWheel: w => {
-            if (Math.abs(w.angleDelta.x) <= Math.abs(w.angleDelta.y)) {
-                w.accepted = false;
-                return;
-            }
-            swipeEnd.restart();
-            if (stepped)
-                return;
-            swept += w.angleDelta.x;
-            if (Math.abs(swept) >= 120) {
-                Compositor.stepOn(bar.screen?.name ?? "", swept < 0 ? 1 : -1);
-                stepped = true;
-            }
-        }
-        // a pause ends the swipe
-        Timer {
-            id: swipeEnd
-            interval: 220
-            onTriggered: {
-                barArea.swept = 0;
-                barArea.stepped = false;
-            }
-        }
     }
 
     // the bar's readouts in one item, so the intercept (Wintermute.qml) can smear them like the backdrop's city
@@ -113,11 +87,9 @@ PanelWindow {
                 Layout.maximumWidth: Math.max(0, Math.min(640, room))
                 visible: text.length > 0 && room > 40
 
-                // double-click: toggle floating
                 MouseArea {
                     anchors.fill: parent
                     onClicked: Menus.dismiss()
-                    onDoubleClicked: Quickshell.execDetached(["niri", "msg", "action", "toggle-window-floating"])
                 }
             }
         }

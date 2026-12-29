@@ -46,7 +46,7 @@ BarText {
                 panel.open = !panel.open;
         }
         onWheel: w => {
-            // a sideways swipe is the bar's (workspaces), not a volume step
+            // a sideways swipe is not a volume step
             if (Math.abs(w.angleDelta.x) > Math.abs(w.angleDelta.y)) {
                 w.accepted = false;
                 return;

@@ -32,7 +32,7 @@ Singleton {
         return root.workspaces[name]?.label ?? name;
     }
 
-    // the next / previous workspace on this output, wrapping (the bar's swipe)
+    // the next / previous workspace on this output, wrapping (the wheel over the workspaces)
     function stepOn(output: string, dir: int): void {
         const mine = root.names.filter(n => !output || root.workspaces[n]?.output === output);
         const at = mine.findIndex(n => root.workspaces[n]?.visible);
