@@ -89,7 +89,7 @@ Item {
         onClicked: status.mode === "rec" ? Recorder.stop() : status.open = !status.open
     }
 
-    // `qs ipc call status toggle|reveal|dismiss` (Panels.qml; also the three-finger swipes)
+    // `qs ipc call status toggle|reveal|dismiss` (Panels.qml)
     Connections {
         target: Panels
         function onStatus(action) {

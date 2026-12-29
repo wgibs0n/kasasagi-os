@@ -22,7 +22,7 @@ PanelWindow {
         item: strip
     }
     color: "transparent"
-    // hyprland.lua's layer rules match this
+    // niri's layer rules can match this
     WlrLayershell.namespace: "qs-bar"
 
     // the strip (no fill: over the city the backdrop hazes its own top, Backdrop.qml)

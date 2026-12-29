@@ -3,9 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import Quickshell.Hyprland
 
-// Window switcher (Super+Tab; `qs ipc call switcher toggle|last|reveal|dismiss`, three-finger swipes).
+// Window switcher (`qs ipc call switcher toggle|last|reveal|dismiss`).
 // A site plan, a floor per monitor, a room per workspace, the windows drawn where they
 // sit, the chosen workspace's windows listed below.
 // Keys: H J K L move, Enter jumps, Tab into a workspace's windows and back, gg / G, 1-9, / filters, X closes,
@@ -64,7 +63,8 @@ Scope {
     property int here: -1
     property var onScreen: []
 
-    // under niri the map is niri's own overview, and the last window niri's focus-window-previous
+    // the commands go to niri: the map is niri's own overview, the last window its focus-window-previous. The site
+    // plan below is still written for Hyprland and never opens until it is ported
     function niriAct(action: string): void {
         Quickshell.execDetached(["niri", "msg", "action", action]);
     }
@@ -72,39 +72,16 @@ Scope {
     IpcHandler {
         target: "switcher"
         function toggle(): void {
-            if (Compositor.niri) {
-                root.niriAct("toggle-overview");
-                return;
-            }
-            // a second tap right after the first flips to the previous window
-            if (query.running) {
-                root.quick = true;
-            } else if (root.open) {
-                root.open = false;
-                if (Date.now() - root.openedAt < 450)
-                    root.focusLast();
-            } else {
-                root.show();
-            }
+            root.niriAct("toggle-overview");
         }
         function last(): void {
-            if (Compositor.niri)
-                root.niriAct("focus-window-previous");
-            else
-                root.focusLast();
+            root.niriAct("focus-window-previous");
         }
-        // swipe up / down: only opens / only closes
         function reveal(): void {
-            if (Compositor.niri)
-                root.niriAct("open-overview");
-            else if (!root.open)
-                root.show();
+            root.niriAct("open-overview");
         }
         function dismiss(): void {
-            if (Compositor.niri)
-                root.niriAct("close-overview");
-            else
-                root.open = false;
+            root.niriAct("close-overview");
         }
     }
 
@@ -120,20 +97,6 @@ Scope {
     // hypr("focus({ ... })") runs hyprctl dispatch hl.dsp.focus({ ... })
     function hypr(dsp: string): void {
         Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp." + dsp]);
-    }
-
-    // the last two focused windows, from Hyprland's events
-    Connections {
-        target: Compositor.niri ? null : Hyprland
-        function onRawEvent(ev): void {
-            const id = "0x" + ev.data;
-            if (ev.name === "activewindowv2" && ev.data && id !== root.curId) {
-                root.prevId = root.curId;
-                root.curId = id;
-            } else if (ev.name === "closewindow" && id === root.prevId) {
-                root.prevId = -1;
-            }
-        }
     }
 
     function refresh(): void {

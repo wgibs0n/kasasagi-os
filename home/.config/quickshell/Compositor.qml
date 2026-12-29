@@ -9,10 +9,6 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // niri runs the session; the parts still written for the old compositor (Switcher.qml, Displays.qml) check this
-    // until they are ported
-    readonly property bool niri: Quickshell.env("NIRI_SOCKET") !== null && Quickshell.env("NIRI_SOCKET") !== ""
-
     // name -> { name, num, focused, visible, urgent, output, windows, tiled, label, covered (niri) }; under niri `name` is
     // "<output>/<index>" (indexes repeat per monitor) and `label` the index the bar prints
     property var workspaces: ({})
