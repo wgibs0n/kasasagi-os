@@ -72,7 +72,7 @@ Scope {
     ]
     // key -> { s: [short, long] for Super+key, ss: for Super+Shift+key }
     readonly property var binds: ({
-        "ESC": { s: ["LOCK", "Lock the screen (also Super+Ctrl+L)"] },
+        "ESC": { s: ["LOCK", "Lock the screen"] },
         // Super+Ctrl: the bar's panels, opened holding the keyboard
         "C": { ss: ["RELOAD", "Reload the Hyprland config and restart the shell"],
             sc: ["CALENDAR", "Calendar and inbox. H L a day, J K a week, Tab / Shift+Tab a month; T to the inbox: J K the messages, Enter unfolds and copies one, C clears them"] },
@@ -133,7 +133,7 @@ Scope {
         "X": { s: null, ss: ["PARK", "Park the window on the empty workspace at the bottom (find it in the overview)"] },
         "TAB": { s: ["OVERVIEW", "The overview: every workspace and window"], ss: ["PREV", "The previous window"] },
         "H": { s: ["COL ←", "Focus the column to the left (Super+Alt+H the monitor to the left, Super+Alt+Shift+H sends the column there)"], ss: ["MOVE ←", "Move the column left"] },
-        "L": { s: ["COL →", "Focus the column to the right (Super+Alt+L the monitor to the right, Super+Alt+Shift+L sends the column there)"], ss: ["MOVE →", "Move the column right"] },
+        "L": { s: ["COL →", "Focus the column to the right (Super+Alt+L the monitor to the right, Super+Alt+Shift+L sends the column there)"], ss: ["MOVE →", "Move the column right"], sc: null },
         "J": { s: ["DOWN", "The window below, then the workspace below (Super+Alt+J the monitor below, Super+Alt+Shift+J sends the column there)"], ss: ["MOVE ↓", "Move the window down, then to the workspace below"] },
         "K": { s: ["UP", "The window above, then the workspace above (Super+Alt+K the monitor above, Super+Alt+Shift+K sends the column there)"], ss: ["MOVE ↑", "Move the window up, then to the workspace above"] },
         "<": { s: ["WS ↑", "The workspace above on this monitor"] },

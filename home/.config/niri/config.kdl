@@ -166,7 +166,6 @@ binds {
     Mod+Shift+R { spawn-sh "~/.config/kasasagi/record.sh"; }
 
     Mod+Escape allow-inhibiting=false { spawn-sh "~/.config/quickshell/lock.sh"; }
-    Mod+Ctrl+L allow-inhibiting=false { spawn-sh "~/.config/quickshell/lock.sh"; }
 
     Mod+Shift+Q repeat=false { close-window; }
     // niri reloads this file on save; this restarts the shell (run.sh brings it back)
