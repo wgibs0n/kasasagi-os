@@ -54,8 +54,8 @@ Scope {
         // decode width: this screen in its own pixels, capped at the render's 2560. The window's fractional scale,
         // not the screen's (Qt rounds that up)
         readonly property int decodeW: Math.min(2560, Math.ceil(Math.max(width, height * 16 / 9) * devicePixelRatio))
-        // 1 sheet, 0 bare
-        property real sheet: occupied && !lstr ? 0 : 1
+        // 1 sheet, 0 bare; whole in niri's overview, where it is the backdrop behind every workspace
+        property real sheet: occupied && !lstr && !Compositor.overview ? 0 : 1
         Behavior on sheet {
             NumberAnimation { duration: 260; easing.type: Theme.ease }
         }

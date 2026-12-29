@@ -90,12 +90,23 @@ Singleton {
         }
     }
 
+    // niri's overview is open (the backdrop shows itself whole behind the zoomed-out workspaces)
+    property bool overview: false
+
     // any event can move a workspace or a window, so each one (debounced) re-reads the state
     Process {
         running: true
         command: ["niri", "msg", "--json", "event-stream"]
         stdout: SplitParser {
-            onRead: line => debounce.restart()
+            onRead: line => {
+                if (line.includes("OverviewOpenedOrClosed")) {
+                    try {
+                        root.overview = JSON.parse(line).OverviewOpenedOrClosed.is_open === true;
+                    } catch (e) {}
+                    return;
+                }
+                debounce.restart();
+            }
         }
     }
 
