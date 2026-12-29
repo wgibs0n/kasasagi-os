@@ -47,16 +47,15 @@ layout {
         proportion 1.0
     }
     default-column-width { proportion 0.5; }
+    // the focused window: a 1 px light ring around its rounded corners; every window floats on a soft shadow
     focus-ring {
-        off
-    }
-    // every window framed like a mounted module in a 3 px border: accent on the focused one, the hairline grey
-    // (Theme.edge) at rest
-    border {
-        width 3
-        active-color "#F34320"
-        inactive-color "#3a3a3a"
+        width 1
+        active-color "#bdbdbd"
+        inactive-color "#00000000"
         urgent-color "#8E020F"
+    }
+    border {
+        off
     }
     // the chassis rim: the screen edge twice the seam between windows (gaps + struts = 16), under the bar just the gap
     struts {
@@ -65,7 +64,11 @@ layout {
         bottom 8
     }
     shadow {
-        off
+        on
+        softness 24
+        spread 2
+        offset x=0 y=4
+        color "#000000aa"
     }
     // tabbed columns (Super+W): yellow tabs
     tab-indicator {
@@ -115,6 +118,11 @@ input {
 }
 
 // ---------------------------------------------------------------- window rules
+// every window's corners rounded, the window clipped to them
+window-rule {
+    geometry-corner-radius 6
+    clip-to-geometry true
+}
 window-rule {
     match app-id="^org.pulseaudio.pavucontrol$"
     match app-id="^hyprpolkitagent$"
