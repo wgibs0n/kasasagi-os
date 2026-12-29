@@ -17,7 +17,6 @@ includes; niri reloads it on every change, so writing the file is what applies a
 """
 import json
 import os
-import shutil
 import subprocess
 import sys
 
@@ -25,8 +24,6 @@ STATE_HOME = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/st
 STATE = os.path.join(STATE_HOME, "kasasagi")
 LAYOUTS = os.path.join(STATE, "layouts.json")
 OUTPUTS = os.path.join(STATE, "outputs.kdl")
-# where the layouts were kept before; read once if there is no file of our own yet
-LEGACY = os.path.join(STATE_HOME, "hypr", "layouts.json")
 HEADER = "// written by the display organizer (Quickshell, Displays.qml) through layouts.py; niri/config.kdl includes it\n"
 TRANSFORMS = ["normal", "90", "180", "270"]
 
@@ -126,9 +123,6 @@ def read(path):
 
 
 def load():
-    if not os.path.exists(LAYOUTS) and os.path.exists(LEGACY):
-        os.makedirs(STATE, exist_ok=True)
-        shutil.copyfile(LEGACY, LAYOUTS)
     try:
         d = json.loads(read(LAYOUTS) or "")
         if isinstance(d.get("profiles"), dict):
