@@ -68,7 +68,7 @@ Singleton {
             return 0;
         const c = wx.code;
         let s = { 71: 0.35, 73: 0.6, 75: 0.9, 77: 0.3, 85: 0.5, 86: 0.85 }[c] ?? 0;
-        // snowfall in cm/h counts too (snow under another code)
+        // snowfall in cm/h (scaled up from the 15-minute sum when it arrives) counts too (snow under another code)
         s = Math.max(s, Math.min(1, wx.snowfall > 0 ? 0.25 + wx.snowfall * 0.6 : 0));
         // wind on falling snow makes a storm
         if (s > 0 && wx.wind > 35)
@@ -163,7 +163,7 @@ Singleton {
                         root.liveFresh = Math.min(1, ((d[1] ?? 0) * 0.5 + (d[2] ?? 0) + (d[3] ?? 0)) / 25);
                     if (d.length >= 4)
                         root.snowRecent = (d[1] ?? 0) + (d[2] ?? 0) + (d[3] ?? 0);
-                    root.wx = { code: c.weather_code, temp: c.temperature_2m, snowfall: c.snowfall ?? 0,
+                    root.wx = { code: c.weather_code, temp: c.temperature_2m, snowfall: (c.snowfall ?? 0) * 3600 / (c.interval || 900),
                         wind: c.wind_speed_10m ?? 0, dir: c.wind_direction_10m ?? 0, vis: c.visibility ?? 50000,
                         rain: (c.rain ?? 0) * 3600 / (c.interval || 900), showers: (c.showers ?? 0) * 3600 / (c.interval || 900),
                         cloud: c.cloud_cover ?? 0 };
