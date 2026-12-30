@@ -46,6 +46,12 @@ layout {
         proportion 0.66667
         proportion 1.0
     }
+    preset-window-heights {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
     default-column-width { proportion 0.5; }
     // the focused window: a 2 px light ring around its rounded corners; every window floats on a soft shadow
     focus-ring {
@@ -230,10 +236,11 @@ binds {
 
     // columns: V stacks the window into the column on its left, B puts it back out on its own; R and E step the
     // column's width and the window's height through the presets
+    // (height.sh: a stacked window's full step moves it out to its own column)
     Mod+V { consume-or-expel-window-left; }
     Mod+B { expel-window-from-column; }
     Mod+R { switch-preset-column-width; }
-    Mod+E { switch-preset-window-height; }
+    Mod+E { spawn-sh "~/.config/kasasagi/height.sh"; }
     Mod+A { center-column; }
     // tabs: W makes the column tabbed, S steps through its windows, Shift+W takes the window out (Super+V / Super+B
     // stack and unstack)
