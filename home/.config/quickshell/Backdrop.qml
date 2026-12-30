@@ -66,11 +66,11 @@ Scope {
         mask: Region {}
         color: "#151515"
 
-        // grain over the window's charcoal, under everything; hidden while the site's render shows, which covers it.
+        // grain over the window's charcoal, under everything; hidden while the site's render fully covers it.
         // A tile from tools/grain.qml.
         Image {
             id: surface
-            visible: !cloud.visible
+            visible: !cloud.visible || cloudFx.opacity < 1
             anchors.fill: parent
             fillMode: Image.Tile
             horizontalAlignment: Image.AlignLeft
@@ -333,9 +333,9 @@ Scope {
                 y: Math.round((fieldTop + fieldEnd) / 2 + (Math.floor(index / 3) - 0.5) * (fieldEnd - fieldTop) * 0.6) - arm
                 width: arm * 2 + 2
                 height: arm * 2 + 2
-                // the survey's marks: gone over the city
+                // the survey's marks: gone over the city, and with the sheet behind windows
                 visible: opacity > 0
-                opacity: Scenery.city ? 0 : 0.85
+                opacity: Scenery.city ? 0 : 0.85 * win.sheet
                 Behavior on opacity {
                     NumberAnimation { duration: 400 }
                 }
