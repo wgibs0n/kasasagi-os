@@ -234,11 +234,12 @@ binds {
     Mod+Comma { focus-workspace-up; }
     Mod+Period { focus-workspace-down; }
 
-    // columns: V stacks the window into the column on its left, B puts it back out on its own; R and E step the
+    // columns: V stacks the focused window into the column on its left, or takes a stacked one out to the left; B
+    // does the same to the right (niri's expel-window-from-column takes the bottom window instead). R and E step the
     // column's width and the window's height through the presets
     // (height.sh: a stacked window's full step moves it out to its own column)
     Mod+V { consume-or-expel-window-left; }
-    Mod+B { expel-window-from-column; }
+    Mod+B { consume-or-expel-window-right; }
     Mod+R { switch-preset-column-width; }
     Mod+E { spawn-sh "~/.config/kasasagi/height.sh"; }
     Mod+A { center-column; }
@@ -246,7 +247,7 @@ binds {
     // stack and unstack)
     Mod+W { toggle-column-tabbed-display; }
     Mod+S { focus-window-down-or-top; }
-    Mod+Shift+W { expel-window-from-column; }
+    Mod+Shift+W { consume-or-expel-window-right; }
     Mod+F { fullscreen-window; }
     Mod+Shift+F { maximize-column; }
     Mod+Shift+Space { toggle-window-floating; }
