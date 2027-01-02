@@ -237,7 +237,7 @@ binds {
     // columns: V stacks the focused window into the column on its left, or takes a stacked one out to the left; B
     // does the same to the right (niri's expel-window-from-column takes the bottom window instead). R and E step the
     // column's width and the window's height through the presets
-    // (height.sh: a stacked window's full step moves it out to its own column)
+    // (height.sh: a stacked window's full step moves it to the workspace below)
     Mod+V { consume-or-expel-window-left; }
     Mod+B { consume-or-expel-window-right; }
     Mod+R { switch-preset-column-width; }

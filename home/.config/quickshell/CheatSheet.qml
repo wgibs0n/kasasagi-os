@@ -88,7 +88,7 @@ Scope {
         "-": { s: ["VOL −", "Volume down"], ss: ["BRT −", "Brightness down"] },
         "+": { s: ["VOL +", "Volume up (to 150%)"], ss: ["BRT +", "Brightness up"] },
         "Q": { s: ["EINGRIFF", "Quick actions on the focused window: close, kill, mute, float, fullscreen, stash"], ss: ["CLOSE", "Close the window"] },
-        "E": { s: ["HEIGHT", "Next window height (presets)"], ss: ["POWER", "Power menu (hold Enter to run)"] },
+        "E": { s: ["HEIGHT", "Next window height: 1/3, 1/2, 2/3, full (a stacked window moves to the workspace below)"], ss: ["POWER", "Power menu (hold Enter to run)"] },
         "R": { s: ["WIDTH", "Next column width: 1/3, 1/2, 2/3, full"], ss: ["REC", "Start / stop a screen recording"] },
         "I": { s: ["MONITOR", "Monitoring: the instrument rack"] },
         "S": { s: ["TAB ↓", "Next window in the column, wrapping"], ss: ["SHOT", "Screenshot an area (copied and saved)"],
